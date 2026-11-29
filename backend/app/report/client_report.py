@@ -2100,7 +2100,20 @@ def build_client_report(data: dict[str, Any]) -> bytes:
             # drop rows the user removed, and (optionally) rows with no data at all: label + only "-" cells
             gone = lambda r: r[0].getPlainText().strip() in hidden_rows or (lay.get("hide_empty") and all(x.getPlainText().strip() in ("", "-") for x in r[1:]))  # noqa: E731
             body_rows = [r for i, r in enumerate(body_rows) if (since and i == 0) or not gone(r)]
-            cells = [[P(h, center_b) if i else P(h, bold) for i, h in enumerate(hdr)]] + body_rows
+            # drop a column whose every row is blank, "-" or zero (e.g. DEBT 0.00% in an all-equity book); its width goes to the kept columns
+            def blank(x):
+                s = x.getPlainText().replace("†", "").replace("%", "").replace(",", "").strip()
+                try:
+                    return s in ("", "-") or float(s) == 0
+                except ValueError:
+                    return False
+            keep = [0] + [j for j in range(1, len(hdr)) if not all(blank(r[j]) for r in body_rows)]
+            if len(keep) == 1:
+                return []
+            k = sum(widths[1:]) / sum(widths[j] for j in keep[1:])
+            hdr, widths = [hdr[j] for j in keep], [widths[0]] + [widths[j] * k for j in keep[1:]]
+            body_rows, total = [[r[j] for j in keep] for r in body_rows], total and [total[j] for j in keep]
+            cells =[[P(h, center_b) if i else P(h, bold) for i, h in enumerate(hdr)]] + body_rows
             st = base + [("BACKGROUND", (0, 0), (-1, 0), taupe)]
             if since:
                 st.append(("BACKGROUND", (0, 1), (-1, 1), peach))

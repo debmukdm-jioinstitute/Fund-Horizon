@@ -625,3 +625,18 @@ def test_duration_is_calendar_years_months_days():
     assert _dur(d(2020, 1, 31), d(2020, 3, 1), True) == "0y 1m 1d"  # 31 Jan -> 1 Mar: one month and one day
     assert _dur(d(2023, 12, 31), d(2024, 1, 15), True) == "0y 0m 15d" and _dur(d(2024, 3, 5), d(2024, 3, 5), True) == "0y 0m 0d"
     assert _dur(d(2025, 1, 15), d(2026, 1, 14), True) == "0y 11m 30d" and _dur(d(2024, 2, 29), d(2025, 2, 28), True) == "1y 0m 0d"
+
+
+def test_fy_tables_drop_all_blank_or_zero_columns(monkeypatch):
+    from pypdf import PdfReader
+
+    _mock_fh(monkeypatch)
+    nav, _ = _nav_series("2018-01-31")
+    monkeypatch.setattr(pr_api, "_nav", lambda c: nav)
+    mf = {"name": "PPFAS Flexi Cap", "folio": "1", "asset_class": "Mutual Fund", "category": "Flexi Cap", "code": "122640", "invested": 100000, "investments": 0, "div_reinv": 0, "div_payout": 0,
+          "units": 1000.0, "nav": 200.0, "value": 200000.0, "weight": 0, "abs_ret": 0, "ann_ret": 0, "flows": [["2020-06-10", 100000.0]], "lots": [["2020-06-10", 1000.0]]}
+    d = {"client": {"name": "Equity Only", "date": "31 Oct 2026", "arn": "1", "phone": "9"}, "xirr": 12.0, "rows": [mf], "factsheets": [], "sections": ["fy"]}
+    enrich_and_compute_matrices(d)
+    txt = "\n".join(p.extract_text() or "" for p in PdfReader(io.BytesIO(build_client_report(d))).pages)
+    assert "Asset Allocation Movement" in txt and "EQUITY" in txt and "100.00%" in txt
+    assert "DEBT" not in txt and "OTHER" not in txt and "STOCK" not in txt  # all-zero / all-"-" columns are hidden

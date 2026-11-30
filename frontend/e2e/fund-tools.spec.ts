@@ -79,8 +79,9 @@ test("fund performance: per-fund dates, market cap tab, PDF download, rows and g
   await page.getByRole("button", { name: "Submit" }).click();
   await expect.poll(() => urls.some((u) => u.startsWith("trailing-mcap?"))).toBe(true);
   await page.getByRole("tab", { name: "Returns comparison", exact: true }).click();
-  for (const name of ["franklin", "taurus"]) { await page.getByPlaceholder(/Type a fund name/).fill(name); await page.getByRole("option").first().click(); }
+  for (const name of ["franklin", "taurus"]) { await page.getByPlaceholder(/Type a fund name/).fill(name); await expect(page.getByRole("option").first()).toContainText(name, { ignoreCase: true }); await page.getByRole("option").first().click(); }
   await expect(page.getByRole("button", { name: /^Remove / })).toHaveCount(2); // both funds chosen as chips
+  await page.keyboard.press("Escape"); // the multi-select list stays open until dismissed
   await page.getByLabel("Different dates for each fund").check();
   await page.getByLabel(/Start date for Franklin/).fill("2023-01-01");
   await page.getByLabel(/End date for Franklin/).fill("2024-01-01");

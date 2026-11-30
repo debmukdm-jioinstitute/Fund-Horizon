@@ -39,8 +39,10 @@ export function FundPicker({ picks, setPicks, max }: { picks: Pick[]; setPicks: 
         {picks.map((p) => <span key={p.code} className="inline-flex items-center gap-1.5 rounded-lg bg-[#E6F2F0] px-2.5 py-1 text-[12.5px] font-semibold text-[#006F64] dark:bg-[#0C2B28] dark:text-[#75E1CE]">{p.name}
           <button type="button" aria-label={`Remove ${p.name}`} onClick={() => setPicks(picks.filter((x) => x.code !== p.code))}>×</button></span>)}
       </div>
-      {picks.length < max && <FundSearch id="perf-fund-hits" exclude={picks.map((p) => p.code)} placeholder={`Type a fund name or scheme code (${picks.length}/${max})`}
-        onPick={(h) => { if (!picks.some((p) => p.code === h.code)) setPicks([...picks, { code: h.code, name: h.name }]); }} />}
+      {max > 1
+        ? <FundSearch id="perf-fund-hits" selected={picks.map((p) => p.code)} max={max} placeholder={`Type a fund name or scheme code (${picks.length}/${max})`}
+          onPick={(h) => { if (!picks.some((p) => p.code === h.code)) setPicks([...picks, { code: h.code, name: h.name }]); }} onUnpick={(c) => setPicks(picks.filter((p) => p.code !== c))} onClear={() => setPicks([])} />
+        : picks.length < max && <FundSearch id="perf-fund-hits" placeholder="Type a fund name or scheme code" onPick={(h) => setPicks([{ code: h.code, name: h.name }])} />}
     </div>
   );
 }

@@ -394,7 +394,7 @@ def parse_statement(text: str) -> dict[str, Any] | None:
                 if abs(delta) > 1e-9:
                     lots.append((ing.parse_date(r["date"]), round(delta, 4)))
             dates = sorted(d for d, _ in flows if d)
-            max_days = max((r.get("days") or 0 for r in r_list), default=0)
+            max_days = max((r.get("days") or 0 for r in r_list if r["inv"] > 0), default=0)  # zero-cost rows (units credited years earlier) do not start the holding
             tx_rows.append({
                 "name": sec["name"], "folio": r_list[-1]["folio"],
                 "invested": invested, "investments": investments, "div_reinv": div_reinv, "div_payout": 0.0,
@@ -828,6 +828,10 @@ def enrich_and_compute_matrices(data: dict[str, Any]) -> dict[str, Any]:
         if r.get("asset_class") in ("Direct Equity", "PMS"):
             is_mf = False
 
+        if is_mf and re.search(r"\bIDCW\b|\bpayout\b|\breinvest", str(r.get("name") or ""), re.I):
+            msg = f"{r.get('name')}: IDCW plan, but the AMFI price history available is the Growth plan's, so its year-end values and index comparison use Growth NAV and differ from the true IDCW values."
+            if msg not in data.setdefault("warnings", []):
+                data["warnings"].append(msg)
         if is_mf and lookups[0]:
             matched, _m_type, _m_warn = pr_api._match_scheme(
                 r.get("name") or "", r.get("isin"), r.get("code"), lookups, idx
@@ -1820,11 +1824,12 @@ rl_config.useA85 = 0  # raw binary streams: ASCII85-encoding annex JPEGs was ~85
 def _annex_jpegs(fid: str, name: str, data: bytes, pw: str) -> tuple:
     """Render + JPEG-encode a statement once; every preview rebuild reuses it (the slow part of a 20-page report)."""
     out = []
-    for pim in render_pages(data, scale=2.0, password=pw)[:20]:
+    pages = render_pages(data, scale=2.0, password=pw)
+    for pim in pages[:20]:
         buf = io.BytesIO()
         pim.convert("RGB").save(buf, format="JPEG", quality=86)
         out.append((buf.getvalue(), *pim.size))
-    return tuple(out)
+    return tuple(out), len(pages)  # the annex carries at most 20 pages; the caller states how many were left out
 
 
 SECTION_KEYS = ("kpi", "summary", "pms", "holdings", "fy", "charts", "alloc", "heatmap", "cashflow", "benchmark", "risk", "stress", "transactions", "factsheets", "notes", "annex")
@@ -2611,15 +2616,17 @@ def build_client_report(data: dict[str, Any]) -> bytes:
             ]
             if is_pdf(sf_name, sf_bytes):
                 try:
-                    jpegs = _annex_jpegs(fid, sf_name, sf_bytes, sf_pw)
+                    jpegs, n_pages = _annex_jpegs(fid, sf_name, sf_bytes, sf_pw)
                 except Exception:
-                    jpegs = []
+                    jpegs, n_pages = [], 0
                 if jpegs:
                     for p_no in range(1, len(jpegs) + 1):
                         jpg, pw, ph = jpegs[p_no - 1]
                         scale_f = min(268 * mm / max(pw, 1), 160 * mm / max(ph, 1))
                         img = RLImage(io.BytesIO(jpg), width=pw * scale_f, height=ph * scale_f)
-                        story.append(img if p_no == 1 else KeepTogether([P(f"Annexure S{annex_idx} (cont.) — {sf_name} (Page {p_no} of {len(jpegs)})", sec_h), Spacer(1, 3), img]))
+                        story.append(img if p_no == 1 else KeepTogether([P(f"Annexure S{annex_idx} (cont.) — {sf_name} (Page {p_no} of {n_pages})", sec_h), Spacer(1, 3), img]))
+                    if n_pages > len(jpegs):
+                        story.append(P(f"Only the first {len(jpegs)} of {n_pages} pages of this statement are attached here; the original upload is kept on record (SHA-256 above).", small))
                 else:
                     try:
                         raw_t = extract_text(sf_name, sf_bytes)

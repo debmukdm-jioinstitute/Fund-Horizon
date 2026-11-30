@@ -776,6 +776,14 @@ def build_report_charts(data: dict[str, Any]) -> dict[str, str]:
     return out
 
 
+def _real_date(d: str) -> bool:
+    try:
+        date.fromisoformat(d)
+        return True
+    except ValueError:
+        return False
+
+
 def enrich_and_compute_matrices(data: dict[str, Any]) -> dict[str, Any]:
     """Match rows against AMFI/FH universe, calculate exact XIRR from dated cash flows (or implied dates),
     and compute all investment matrices (4-index Nifty matrix, SEBI benchmark matrix, capture/drawdown, asset/category allocation, stress tests)."""
@@ -791,6 +799,9 @@ def enrich_and_compute_matrices(data: dict[str, Any]) -> dict[str, Any]:
     except ValueError:
         val_d = date.today()
         val_iso = val_d.isoformat()
+    if client.get("date") and (not _iso_date(client["date"]) or val_d > date.today()):  # unreadable or future report date: use today, say so
+        data.setdefault("warnings", []).append(f"Report date '{client['date']}' is not a valid past date; today's date is used.")
+        val_d, val_iso, client["date"] = date.today(), date.today().isoformat(), ""
     if not client.get("date"):
         client["date"] = val_d.strftime("%d %b %Y")
 
@@ -864,6 +875,11 @@ def enrich_and_compute_matrices(data: dict[str, Any]) -> dict[str, Any]:
         # Resolve per-row cash flows and XIRR / implied timeframe
         raw_fl = [( _iso_date(str(d)) or str(d), float(a) ) for d, a in (r.get("flows") or []) if d and a]
         raw_fl = [(d, a) for d, a in raw_fl if re.fullmatch(r"\d{4}-\d{2}-\d{2}", d)]
+        ok_fl = [(d, a) for d, a in raw_fl if _real_date(d) and d <= val_iso]  # impossible or post-valuation dates cannot be cash flows
+        if len(ok_fl) < len(raw_fl) or len(ok_fl) < len([1 for _d, _a in (r.get("flows") or []) if _d and _a]):
+            data.setdefault("warnings", []).append(f"{r.get('name')} ({r.get('folio')}): {len(r.get('flows') or []) - len(ok_fl)} cash flow(s) with an invalid or post-valuation date were ignored.")
+            r["flows"] = [[d, a] for d, a in ok_fl]
+        raw_fl = ok_fl
         if raw_fl:
             dates_only = sorted(d for d, _ in raw_fl)
             if not r.get("from_date"):
@@ -958,6 +974,7 @@ def enrich_and_compute_matrices(data: dict[str, Any]) -> dict[str, Any]:
                 except ValueError:
                     pass
 
+        r["ann_ret"] = max(-100.0, min(1e5, float(r.get("ann_ret") or 0.0)))  # the API rejects anything outside this range
         r["period"] = _period_label(r.get("from_date") or "", r.get("to_date") or "", r.get("days"), str(r.get("inst") or ""))
 
         if is_mf and (inv > 0 or val > 0):
@@ -2578,6 +2595,11 @@ def build_client_report(data: dict[str, Any]) -> bytes:
         s5 = Table([[st_tbl, P(""), rec_box]], colWidths=[136 * mm, 5 * mm, 136 * mm])
         s5.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 0)]))
         story += [P("5. Stress Test Matrix & Portfolio Observations", sec_h), s5]
+        other_v = sum(float(r.get("value") or 0) for r in data.get("rows") or [] if r.get("asset_class") in ("PMS", "Direct Equity"))
+        tot_v = sum(float(r.get("value") or 0) for r in data.get("rows") or [])
+        if stress_rows and other_v > 0 and tot_v > 0:
+            story.append(P(f"Stress rows cover mutual funds only. PMS and direct equity (₹{ind(other_v, 0)}, {other_v / tot_v * 100:.1f}% of the portfolio) have no NAV history here and are not stressed; "
+                           "impact percentages are on the mutual-fund value.", small))
 
     cut("factsheets")
     # Factsheets (PMS / AMC)

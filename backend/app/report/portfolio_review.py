@@ -29,6 +29,9 @@ MINUS = "−"
 BUCKETS = {"flexi_cap": "Flexi, multi & large-mid cap", "multi_cap": "Flexi, multi & large-mid cap", "large_mid_cap": "Flexi, multi & large-mid cap",
            "elss": "Flexi, multi & large-mid cap", "mid_cap": "Mid cap", "small_cap": "Small cap", "large_cap": "Large cap",
            "gold": "Gold & silver", "sectoral_thematic": "Sector funds"}
+NON_EQUITY_CATS = {"gold", "liquid", "overnight", "arbitrage", "balanced_advantage", "balanced_hybrid", "conservative_hybrid", "aggressive_hybrid", "multi_asset", "equity_savings",
+                   "index_hybrid", "banking_psu", "corporate_bond", "credit_risk", "dynamic_bond", "fixed_term", "floater", "gilt", "index_debt", "medium_long_duration", "money_market",
+                   "other_debt", "short_duration", "solution_retirement", "solution_children"}
 SIGNAL_COL = {"Buy": GREEN, "Hold": AMBER, "Sell": RED, "Needs review": RED}
 STRESS_WINDOWS = {"covid": ("2020-01-01", "2020-04-30", "Repeat of Covid crash (Jan to Mar 2020)"),
                   "fall2425": ("2024-09-01", "2025-03-31", "Repeat of 2024-25 fall (Sep 2024 to Feb 2025)")}
@@ -425,9 +428,11 @@ def summarize_review(d: dict, live: dict[str, dict]) -> dict:
         c = sum(h["value"] for h in cov)
         loss = sum(h["value"] * h["lv"]["falls"][k] / 100 for h in cov)
         stress_rws.append([label + ", each fund's own fall", f"{c/val*100:.0f}%" if val else "-", rs(loss) if cov else "-", pc(loss / c * 100, 1) if c else "-"])
-    eq = val - share("Gold & silver")
+    # only equity-oriented schemes take the shock; liquid / debt / hybrid / gold stay put (unmatched funds count as equity: the cautious side)
+    eq = sum(h["value"] for h in hold if h["lv"].get("cat") not in NON_EQUITY_CATS)
     for sh in (10, 20, 30):
-        stress_rws.append([f"All equity funds fall {sh}% (parametric; gold & silver unchanged)", "equity", rs(-eq * sh / 100), f"{MINUS}{sh:.1f}%"])
+        stress_rws.append([f"All equity funds fall {sh}% (parametric; hybrid, debt, liquid and gold unchanged)", f"{eq/val*100:.0f}%" if val else "-", rs(-eq * sh / 100),
+                           pc(-eq * sh / val, 1) if val else "-"])
     if share("Gold & silver") and val:
         stress_rws.append(["Gold & silver falls a further 10% (parametric)", f"{share('Gold & silver')/val*100:.0f}%", rs(-share("Gold & silver") * 0.1), f"{MINUS}10.0%"])
     navd = [h["lv"]["nav_date"] for h in hold if h["lv"].get("nav_date")]

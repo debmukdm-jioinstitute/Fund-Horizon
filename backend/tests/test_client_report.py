@@ -660,3 +660,24 @@ def test_transaction_wise_na_xirr_rows_are_read_and_dividend_column_is_not_doubl
     assert (uti["units"], uti["invested"], uti["investments"], uti["div_reinv"], uti["flows"]) == (4800.0, 30000.0, 30000.0, 0.0, [["1994-07-01", 30000.0]])
     assert uti["lots"][-1][1] and sum(u for _, u in uti["lots"]) == 4800.0
     assert (hdfc["invested"], hdfc["value"]) == (15000.0, 14999.25)
+
+
+def test_stress_parametric_shocks_only_equity_schemes_and_states_scope():
+    from app.report.portfolio_review import summarize_review
+
+    h = lambda c, v: {"code": c, "name": c, "invested": v, "value": v, "typ": "", "ret": None, "flag": ""}  # noqa: E731
+    d = {"holdings": [h("eq", 600000.0), h("liq", 300000.0), h("gold", 100000.0)], "compare": None}
+    live = {"eq": {"cat": "large_cap", "falls": {}}, "liq": {"cat": "liquid", "falls": {}}, "gold": {"cat": "gold", "falls": {}}}
+    rows = {r[0].split(" (")[0]: r for r in summarize_review(d, live)["stress_rows"] if r[0].startswith("All equity")}
+    r10 = rows["All equity funds fall 10%"]
+    assert r10[1] == "60%" and "60,000" in r10[2] and r10[3].endswith("6.0%")  # 10% of the equity 6 L only, 6% of the portfolio
+
+
+def test_bad_dates_and_post_valuation_flows_are_dropped_not_crashes(monkeypatch):
+    _mock_fh(monkeypatch)
+    row = {"name": "Parag Parikh Flexi Cap Fund-Reg(G)", "folio": "F", "invested": 100000.0, "investments": 100000.0, "div_reinv": 0.0, "div_payout": 0.0, "value": 150000.0, "units": 1.0, "nav": 1.0,
+           "asset_class": "Mutual Fund", "flows": [["2022-13-45", 1.0], ["2022-01-10", 100000.0], ["2030-01-01", 5.0]]}
+    d = {"client": {"name": "T", "date": "garbage", "arn": "1", "phone": "9"}, "xirr": None, "rows": [row], "factsheets": []}
+    enrich_and_compute_matrices(d)
+    assert d["rows"][0]["flows"] == [["2022-01-10", 100000.0]] and any("post-valuation" in w for w in d["warnings"]) and any("not a valid past date" in w for w in d["warnings"])
+    assert build_client_report(d).startswith(b"%PDF")

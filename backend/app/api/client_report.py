@@ -31,14 +31,14 @@ _SCHEMA = """CREATE TABLE IF NOT EXISTS client_reports (
 class Row(BaseModel):
     name: str = Field(max_length=240)
     folio: str = Field(default="-", max_length=60)
-    invested: float
+    invested: float = Field(ge=0, le=1e13, allow_inf_nan=False)
     investments: float = 0
     div_reinv: float = 0
     div_payout: float = 0
     units: float = 0
     nav: float = 0
-    value: float
-    ann_ret: float = 0
+    value: float = Field(ge=0, le=1e13, allow_inf_nan=False)
+    ann_ret: float = Field(default=0, ge=-100, le=1e5, allow_inf_nan=False)
     weight: float = 0
     abs_ret: float = 0
     isin: str | None = Field(default=None, max_length=20)

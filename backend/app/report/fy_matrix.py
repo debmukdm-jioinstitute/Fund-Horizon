@@ -139,7 +139,8 @@ def _compute(data: dict[str, Any], nav_loader) -> dict[str, Any] | None:
         gaps = []  # why a cell is empty: surfaced in the PDF for investigation, never filled in
         names = lambda ps: ", ".join(sorted({p["name"][:40] for p in ps})[:4]) + ("…" if len({p["name"] for p in ps}) > 4 else "")  # noqa: E731
         if v is None:
-            gaps.append(f"value at 31 Mar: no NAV history, lots or provider value for {names([p for p in pos if value_at(p, end) is None])}")
+            miss = [p for p in pos if value_at(p, end) is None]
+            gaps.append(f"value at 31 Mar: no NAV history, lots or provider value for {names(miss)}" + (" (a PMS statement gives only inception, contribution, withdrawal and today's value)" if any(p["cls"] == "PMS" for p in miss) else ""))
         if not ok:
             gaps.append(f"new investments / XIRR: no dated transactions for {names([p for p in pos if not (p['fl'] or (p['start'] and p['start'] > end))])}")
         elif x_by["PORTFOLIO"] is None and not first and agg(pos, beg) is None:
@@ -211,6 +212,9 @@ def fy_matrix(data: dict[str, Any], nav_loader) -> dict[str, Any] | None:
         cv = ((comp or {}).get("since") or {}).get(g)
         dv = since_d.get(g.lower())
         dv = None if dv == 0 else dv
+        own = [r.get("ann_ret") for r in data.get("rows") or [] if _cls(r) == g]  # a lone PMS / stock account: the provider's own IRR
+        if cv is None and dv is None and len(own) == 1 and own[0]:
+            dv = own[0]
         since[g] = cv if cv is not None else dv
         if cv is None and dv is not None:
             srep.append(g)

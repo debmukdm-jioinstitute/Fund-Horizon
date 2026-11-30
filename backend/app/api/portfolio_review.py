@@ -686,6 +686,9 @@ def _build_lookups(frame: pd.DataFrame):
     return res
 
 
+_STYLE_KEYS = ("mid", "small", "flexi", "multi", "focus", "value", "contra")
+
+
 def _match_scheme(raw_name: str, isin: str | None, amfi: str | None, lookups: tuple, fallback_seq: int) -> tuple[dict[str, Any], str, str | None]:
     code_map, isin_map, pools = lookups
     c_amfi = str(amfi).strip() if amfi and re.fullmatch(r"\d{4,8}", str(amfi).strip()) else None
@@ -705,7 +708,7 @@ def _match_scheme(raw_name: str, isin: str | None, amfi: str | None, lookups: tu
     det_plan = portfolio_screen.detect_plan(raw_name or (meta.get("name") if meta else "") or "")
     pool = pools.get(det_plan if det_plan in ("Direct", "Regular") else "All") or pools["All"]
     prefer_reg = det_plan == "Unknown"
-    best_score, best_row = 0.0, None
+    best_score, best_row, best_ov = 0.0, None, 0.0
     for q_name in names_to_try:
         norm_q = _norm_scheme(q_name)
         q_toks = set(norm_q.split())
@@ -718,6 +721,8 @@ def _match_scheme(raw_name: str, isin: str | None, amfi: str | None, lookups: tu
             c_amc = (_AMFI_PREFIX.match(c_norm).group(1) if _AMFI_PREFIX.match(c_norm) else None)
             if q_amc and c_amc and q_amc != c_amc:
                 continue  # never cross-match one AMC's fund to another AMC's fund
+            if {k for k in _STYLE_KEYS if k in norm_q} != {k for k in _STYLE_KEYS if k in c_norm}:
+                continue  # "Large Cap" must never match "Large & Mid Cap", "Flexi" vs "Multi", etc.
             seq = difflib.SequenceMatcher(None, norm_q, c_norm).ratio()
             overlap = len(q_toks & c_toks) / max(len(q_toks), 1) if q_toks else 0.0
             sc = max(seq, 0.55 * seq + 0.45 * overlap)
@@ -728,18 +733,20 @@ def _match_scheme(raw_name: str, isin: str | None, amfi: str | None, lookups: tu
             if c_row.get("_from_frame"):
                 sc += 0.002
             if sc > best_score:
-                best_score, best_row = sc, c_row
+                best_score, best_row, best_ov = sc, c_row, overlap
     if best_row and best_score >= 0.78:
         return best_row, "matched_name", None
     # Try casparser_isin SQLite DB before accepting a low-confidence match
     cp_row = _lookup_casparser_isin_by_name(raw_name, det_plan)
+    if cp_row and {k for k in _STYLE_KEYS if k in _norm_scheme(raw_name)} != {k for k in _STYLE_KEYS if k in _norm_scheme(cp_row.get("name") or "")}:
+        cp_row = None
     if cp_row:
         cp_code = str(cp_row["amfi_code"]).strip()
         if cp_code in code_map:
             return code_map[cp_code], "matched_name", None
         clean_cp = re.sub(r" - (Regular|Direct) Plan.*$", "", cas.format_scheme_name(raw_name or cp_row.get("name") or cp_code))
         return {"code": cp_code, "name": clean_cp, "cat_label": cas.infer_scheme_category(clean_cp)}, "matched_name", None
-    if best_row and best_score >= 0.62:
+    if best_row and best_score >= 0.62 and best_ov >= 0.75:  # a low-overlap guess (e.g. another fund of the same AMC) is worse than unmatched
         clean_n = re.sub(r" - (Regular|Direct) Plan.*$", "", str(best_row.get("name") or ""))
         return best_row, "ambiguous", f"'{raw_name}' was matched to {clean_n} ({best_row['code']}); please verify."
     code = c_amfi or f"{990000 + fallback_seq}"

@@ -640,3 +640,23 @@ def test_fy_tables_drop_all_blank_or_zero_columns(monkeypatch):
     txt = "\n".join(p.extract_text() or "" for p in PdfReader(io.BytesIO(build_client_report(d))).pages)
     assert "Asset Allocation Movement" in txt and "EQUITY" in txt and "100.00%" in txt
     assert "DEBT" not in txt and "OTHER" not in txt and "STOCK" not in txt  # all-zero / all-"-" columns are hidden
+
+
+def test_transaction_wise_na_xirr_rows_are_read_and_dividend_column_is_not_double_counted():
+    from app.report.client_report import parse_statement
+
+    text = (
+        "Portfolio Valuation Report - Transaction Wise\nA B Test\n27 Nov 2026\n"
+        "UTI Large Cap Fund-Reg(IDCW)   Unrealised Gain / (Loss): ₹2,31,152.16  |  Absolute Return: 770.51%  |  Annualised Return (XIRR): 13.53\n"
+        "537  51417011819  0.00  12-12-1986  0.00  0.00  1000  14594  54.41  54,406.70  0.00%  N/A\n"
+        "540  51417011819  30,000.00  01-07-1994  30,000.00  0.00  4000  11836  54.41  1,08,813.40  262.71%  4.05%\n"
+        "541  51417011819  0.00  06-10-1995  0.00  0.00  4800  11374  54.41  43,525.36  0.00%\n"
+        "Sub Total  30,000.00  4,800.00  2,61,152.16  770.51%  13.53\n"
+        "HDFC Multi Cap Fund-Reg(G)   Unrealised Gain / (Loss): ₹10  |  Absolute Return: 1.00%  |  Annualised Return (XIRR): -\n"
+        "173  20022954/37  15,000.00  26-11-2026  0.00  19.21  48653.434  0  19.21  14,999.25  -0.01%\n"
+        "Sub Total  15,000.00  48,653.43  14,999.25  -0.01%  -\n"
+    )
+    uti, hdfc = parse_statement(text)["rows"]
+    assert (uti["units"], uti["invested"], uti["investments"], uti["div_reinv"], uti["flows"]) == (4800.0, 30000.0, 30000.0, 0.0, [["1994-07-01", 30000.0]])
+    assert uti["lots"][-1][1] and sum(u for _, u in uti["lots"]) == 4800.0
+    assert (hdfc["invested"], hdfc["value"]) == (15000.0, 14999.25)

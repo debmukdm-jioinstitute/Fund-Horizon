@@ -343,7 +343,7 @@ def parse_statement(text: str) -> dict[str, Any] | None:
 
     # 1. Check for 'Portfolio Valuation Report - Transaction Wise' (per-scheme section headers + dated purchase rows + Sub Total)
     if "Transaction Wise" in head or re.search(r"Unrealised\s+Gain\s*/\s*\(Loss\)\s*:\s*₹", text):
-        from app.backoffice.valuation.layouts import _TX_WISE_HDR, _TX_WISE_ROW, _TX_WISE_SUB
+        from app.backoffice.valuation.layouts import _TX_WISE_HDR, _TX_WISE_ROW, _TX_WISE_SUB, tx_xirr as _xv
 
         tx_rows: list[dict[str, Any]] = []
         kpi_m = re.search(r"ANNUALISED\s+RETURN\s*\(XIRR\)\s*(?:\n|\s)+(-?[\d.]+)%", text[:2500], re.I)
@@ -362,9 +362,8 @@ def parse_statement(text: str) -> dict[str, Any] | None:
         for ln in lines:
             s_ln = ln.strip()
             if m := _TX_WISE_HDR.match(s_ln):
-                xs = m.group("xirr").rstrip("%").strip()
                 cur_sec = {"name": re.sub(r"\s+", " ", m.group("name")).strip(), "abs_ret": _num(m.group("abs")),
-                           "ann_ret": 0.0 if xs == "-" else _num(xs), "rows": [], "sub": None}
+                           "ann_ret": _xv(m.group("xirr")) or 0.0, "rows": [], "sub": None}
                 secs.append(cur_sec)
             elif (m := _TX_WISE_ROW.match(s_ln)) and cur_sec is not None:
                 cur_sec["rows"].append({
@@ -373,20 +372,21 @@ def parse_statement(text: str) -> dict[str, Any] | None:
                     "cnav": _num(m.group("cnav")), "val": _num(m.group("val")),
                 })
             elif (m := _TX_WISE_SUB.match(s_ln)) and cur_sec is not None:
-                xs = m.group("xirr").rstrip("%").strip()
                 cur_sec["sub"] = {"inv": _num(m.group("inv")), "val": _num(m.group("val")),
-                                  "abs_ret": _num(m.group("abs")), "ann_ret": 0.0 if xs == "-" else _num(xs)}
+                                  "abs_ret": _num(m.group("abs")), "ann_ret": _xv(m.group("xirr")) or 0.0}
         from app.backoffice.valuation import ingestion as ing
         for sec in secs:
             r_list = sec["rows"]
             if not r_list:
                 continue
             sub = sec["sub"]
-            div_reinv = round(sum(r["div_reinv"] for r in r_list), 2)
-            investments = round(sum(r["inv"] for r in r_list), 2)
-            invested = sub["inv"] if sub else round(investments + div_reinv, 2)
+            # Invested Amount already reconciles to the Sub Total, so it is A+B. The "Dividend Reinvested" cell is only a real
+            # split when it is below the row's amount; the provider repeats the amount in it for some old rows (not a dividend).
+            div_reinv = round(sum(r["div_reinv"] for r in r_list if 0 < r["div_reinv"] < r["inv"]), 2)
+            invested = sub["inv"] if sub else round(sum(r["inv"] for r in r_list), 2)
+            investments = round(invested - div_reinv, 2)
             value = sub["val"] if sub else round(sum(r["val"] for r in r_list), 2)
-            flows = [(ing.parse_date(r["date"]), round(r["inv"] + r["div_reinv"], 2)) for r in r_list if ing.parse_date(r.get("date")) and (r["inv"] + r["div_reinv"]) > 0]
+            flows = [(ing.parse_date(r["date"]), round(r["inv"], 2)) for r in r_list if ing.parse_date(r.get("date")) and r["inv"] > 0]
             lots, run_bal = [], {}  # "Balance Units" is the running balance per folio, so each lot is the change in balance
             for r in sorted((x for x in r_list if ing.parse_date(x.get("date"))), key=lambda x: ing.parse_date(x["date"])):
                 delta = r["bal"] - run_bal.get(r["folio"], 0.0)
@@ -841,12 +841,12 @@ def enrich_and_compute_matrices(data: dict[str, Any]) -> dict[str, Any]:
             r["category"] = (
                 "PMS Strategy" if r.get("asset_class") == "PMS"
                 else "Direct Equity" if r.get("asset_class") == "Direct Equity"
-                else cas.infer_scheme_category(r.get("name") or "")
+                else cas.infer_scheme_category(r.get("name") or "").removesuffix(" Fund")
             )
 
         inv = float(r.get("invested") or 0.0)
         val = float(r.get("value") or 0.0)
-        r["abs_ret"] = round((val / inv - 1) * 100, 2) if inv > 0 else 0.0
+        r["abs_ret"] = round(((val + float(r.get("div_payout") or 0)) / inv - 1) * 100, 2) if inv > 0 else 0.0  # withdrawals are money returned
 
         # A PMS line that only states a start date and a contribution (no withdrawals) is one dated contribution: that makes its
         # XIRR and year-by-year cells computable. The assumption is stated in the report warnings.
@@ -881,7 +881,16 @@ def enrich_and_compute_matrices(data: dict[str, Any]) -> dict[str, Any]:
                             r["ann_ret"] = round(res_x["xirr"] * 100, 2)
                 if not r.get("ann_ret"):
                     r["ann_ret"] = r["abs_ret"]
+            elif span_d >= 365 and val > 0 and r.get("asset_class") != "PMS":  # provider XIRR must agree with its own dated purchases
+                res_c = calculate_xirr([(d, -a) for d, a in raw_fl if d < val_iso], terminal_value=val, terminal_date=val_iso)
+                if res_c.get("xirr") is not None and abs(res_c["xirr"] * 100 - r["ann_ret"]) > 1.0:
+                    data.setdefault("warnings", []).append(f"{r.get('name')} ({r.get('folio')}): provider XIRR {r['ann_ret']:.2f}% differs from {res_c['xirr'] * 100:.2f}% recomputed from its dated purchases; check the statement.")
+            # shortcut: PMS contribution dates are unknown; for the portfolio XIRR use the single day-one amount that reproduces the
+            # provider's own IRR (a lump of the full contribution understates it). Upgrade when a dated PMS ledger is uploaded.
+            pms_eq = r.get("asset_class") == "PMS" and span_d >= 365 and val > 0 and float(r.get("ann_ret") or 0) > -99
             for d, a in raw_fl:
+                if pms_eq and d == dates_only[0]:
+                    a = val / (1 + float(r["ann_ret"]) / 100) ** (span_d / 365.25)
                 all_dated_flows.append((d, -a))
                 if earliest_date is None or d < earliest_date:
                     earliest_date = d
@@ -935,7 +944,10 @@ def enrich_and_compute_matrices(data: dict[str, Any]) -> dict[str, Any]:
                             r["ann_ret"] = r["abs_ret"]
                             r["flag"] = r.get("flag") or "†"
                     if inv > 0 and val > 0 and fd_obj < val_d:
-                        all_dated_flows.append((fd_obj.isoformat(), -inv))
+                        # shortcut: PMS contribution dates are unknown, so use the single day-one amount that reproduces the provider's own IRR
+                        # (a lump of the full contribution understates the portfolio XIRR); upgrade when a dated PMS ledger is uploaded
+                        eq = val / (1 + ann / 100) ** (span_d / 365.25) if r.get("asset_class") == "PMS" and span_d >= 365 and ann > -99 else inv
+                        all_dated_flows.append((fd_obj.isoformat(), -eq))
                         all_dated_flows.append((val_iso, val))
                         if earliest_date is None or fd_obj.isoformat() < earliest_date:
                             earliest_date = fd_obj.isoformat()
@@ -1017,11 +1029,13 @@ def enrich_and_compute_matrices(data: dict[str, Any]) -> dict[str, Any]:
             entry["count"] += 1
             entry["invested"] = round(entry["invested"] + inv, 2)
             entry["value"] = round(entry["value"] + val, 2)
+            entry["wd"] = entry.get("wd", 0.0) + float(r.get("div_payout") or 0.0)
     for m_dict in (asset_map, cat_map):
         for entry in m_dict.values():
-            entry["gain"] = round(entry["value"] - entry["invested"], 2)
+            wd = entry.pop("wd", 0.0)  # withdrawals are money returned
+            entry["gain"] = round(entry["value"] + wd - entry["invested"], 2)
             entry["weight"] = round(entry["value"] / tot_val * 100, 2) if tot_val > 0 else 0.0
-            entry["abs_ret"] = round((entry["value"] / entry["invested"] - 1) * 100, 2) if entry["invested"] > 0 else 0.0
+            entry["abs_ret"] = round(((entry["value"] + wd) / entry["invested"] - 1) * 100, 2) if entry["invested"] > 0 else 0.0
 
     asset_allocation = sorted(asset_map.values(), key=lambda x: -x["value"])
     category_allocation = sorted(cat_map.values(), key=lambda x: -x["value"])
@@ -1681,6 +1695,7 @@ def parse_files(files: list[tuple[str, bytes]], password: str = "") -> dict[str,
         "attach_statements": True,
         "dashboard": None,
     }
+    names_by_file: dict[str, str] = {}
     expanded: list[tuple[str, bytes, bool, str]] = []
     for name, data in files:
         orig_fid = store_statement_blob(name, data, password)
@@ -1725,6 +1740,7 @@ def parse_files(files: list[tuple[str, bytes]], password: str = "") -> dict[str,
             continue
 
         out["warnings"].extend(r.get("warnings") or [])
+        names_by_file[name] = (r.get("client") or {}).get("name") or ""
         for k, v in (r.get("client") or {}).items():
             if v and not out["client"].get(k):
                 out["client"][k] = v
@@ -1772,6 +1788,11 @@ def parse_files(files: list[tuple[str, bytes]], password: str = "") -> dict[str,
         if fid and not from_bundle and not any(sf.get("id") == fid for sf in out["source_files"]):
             out["source_files"].append({"id": fid, "name": name, "kind": rec_meta["kind"], "size": len(data)})
 
+    names = {n for n in names_by_file.values() if n}
+    if len(names) > 1:
+        out["warnings"].append(f"Statements belong to different investors ({', '.join(sorted(names))}); the report is titled with the first and holds all of them.")
+    if len({r.get("source_file") for r in out["rows"]}) > 1:
+        out["xirr"] = None  # a statement's own XIRR covers only its holdings: recompute across every uploaded file
     summarize(out)
     enrich_and_compute_matrices(out)
     out["warnings"] = list(dict.fromkeys(out["warnings"]))
@@ -1784,10 +1805,11 @@ def summarize(data: dict[str, Any]) -> dict[str, Any]:
     """Recompute gain, weights and absolute returns from the (possibly edited) rows."""
     rows = data.get("rows", [])
     inv, val = sum(r["invested"] for r in rows), sum(r["value"] for r in rows)
+    wd = sum(r.get("div_payout", 0.0) for r in rows)
     for r in rows:
         r["weight"] = r["value"] / val * 100 if val else 0.0
-        r["abs_ret"] = (r["value"] / r["invested"] - 1) * 100 if r["invested"] else 0.0
-    return {"invested": inv, "value": val, "gain": val - inv, "abs_ret": (val / inv - 1) * 100 if inv else 0.0,
+        r["abs_ret"] = ((r["value"] + r.get("div_payout", 0.0)) / r["invested"] - 1) * 100 if r["invested"] else 0.0
+    return {"invested": inv, "value": val, "gain": val + wd - inv, "abs_ret": ((val + wd) / inv - 1) * 100 if inv else 0.0,
             "investments": sum(r["investments"] for r in rows), "div_reinv": sum(r["div_reinv"] for r in rows), "div_payout": sum(r["div_payout"] for r in rows)}
 
 

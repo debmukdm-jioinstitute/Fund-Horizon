@@ -4,13 +4,14 @@ import React, { useEffect, useMemo, useState } from "react";
 import { apiGet } from "@/lib/apiGet";
 import FundSearch from "@/components/backoffice/FundSearch";
 import { FundPicker, Result } from "@/components/backoffice/FundPerformance";
+import OverlapReport, { OverlapTable } from "@/components/backoffice/OverlapReport";
 
 interface Field { key: string; label: string; type: "category" | "plan" | "fund" | "funds" | "date" | "number" | "select" | "multi" | "amc"; options?: string[]; default?: string | number | string[]; max?: number; optional?: boolean }
 interface Tool { id: string; group: string; title: string; blurb: string; fields: Field[] }
 interface Spec { tools: Tool[]; meta: { categories: string[]; amcs: string[] }; benchmarks: string[] }
 interface Pick { code: string; name: string }
 type Cell = string | number | null;
-interface Table { title: string; columns: { key: string; label: string; group: string | null; kind: string | null }[]; rows: Record<string, Cell>[]; note: string; as_of: string }
+interface Table { title: string; columns: { key: string; label: string; group: string | null; kind: string | null }[]; rows: Record<string, Cell>[]; note: string; as_of: string; overlap?: unknown }
 type Val = string | number | string[] | Pick[] | Pick | null;
 
 const card = "rounded-[10px] border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A]";
@@ -128,7 +129,7 @@ export default function FundTools() {
         )}
         {err && <p role="alert" className="rounded-lg bg-[#FDECEC] px-3 py-2 text-[13px] font-medium text-[#B42318] dark:bg-[#3A1C1C] dark:text-[#FDA29B]">{err}</p>}
       </div>
-      {table && <Result key={`${toolId}-${table.rows.length}-${table.columns.length}-${table.as_of}`} t={table} />}
+      {table?.overlap ? <OverlapReport key={`${toolId}-${table.rows.length}-${table.as_of}`} t={table as unknown as OverlapTable} /> : table && <Result key={`${toolId}-${table.rows.length}-${table.columns.length}-${table.as_of}`} t={table} />}
     </div>
   );
 }

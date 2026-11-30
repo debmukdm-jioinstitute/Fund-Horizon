@@ -1,0 +1,1348 @@
+{
+"funds": [
+"Nippon India Multi Cap Fund",
+"WhiteOak Capital Mid Cap Fund",
+"Helios Flexi Cap Fund",
+"Canara Robeco Small Cap Fund",
+"Axis Multicap Fund"
+],
+"matrix": [
+[
+null,
+14.29,
+21.42,
+12.76,
+27.63
+],
+[
+14.29,
+null,
+16.78,
+11.83,
+22.9
+],
+[
+21.42,
+16.78,
+null,
+13.11,
+34.07
+],
+[
+12.76,
+11.83,
+13.11,
+null,
+25.36
+],
+[
+27.63,
+22.9,
+34.07,
+25.36,
+null
+]
+],
+"rows": [
+{
+"name": "Multi Commodity Exchange of India L",
+"w": [
+1.26,
+1.1,
+1.7,
+2.21,
+2.06
+]
+},
+{
+"name": "PNB HOUSING FINANCE LTD EQ",
+"w": [
+0.0,
+0.49,
+1.19,
+1.21,
+0.9
+]
+},
+{
+"name": "ATHER ENERGY PRIVATE LIMITED EQ FV RE.1/-",
+"w": [
+0.0,
+0.71,
+2.62,
+0.64,
+2.69
+]
+},
+{
+"name": "CUMMINS INDIA LIMITED EQ FV RS.2",
+"w": [
+0.23,
+0.44,
+1.8,
+0.0,
+0.51
+]
+},
+{
+"name": "Billionbrains Garage Ventures Ltd.",
+"w": [
+0.41,
+0.5,
+1.22,
+0.0,
+0.47
+]
+},
+{
+"name": "DELHIVERY LIMITED EQ NEW FV RE.1/-",
+"w": [
+0.43,
+0.0,
+1.42,
+1.02,
+0.52
+]
+},
+{
+"name": "BLUE STAR LIMITED EQ NEW FV RS.2/-",
+"w": [
+0.62,
+0.53,
+0.0,
+1.34,
+0.46
+]
+},
+{
+"name": "PB FINTECH LIMITED EQ NEW FV RS. 2/-",
+"w": [
+0.67,
+1.48,
+0.6,
+0.0,
+0.7
+]
+},
+{
+"name": "GLAND PHARMA LIMITED EQ NEW FV Re.1/-",
+"w": [
+0.7,
+0.92,
+0.0,
+2.11,
+1.34
+]
+},
+{
+"name": "VISHAL MEGA MART PRIVATE LIMITED EQ",
+"w": [
+0.76,
+0.74,
+0.4,
+0.0,
+0.21
+]
+},
+{
+"name": "Sai Life Sciences Limited",
+"w": [
+1.21,
+0.49,
+0.0,
+0.86,
+1.31
+]
+},
+{
+"name": "GE T&D INDIA LIMITED EQ NEW RS. 2/-",
+"w": [
+1.4,
+0.67,
+0.0,
+1.86,
+1.34
+]
+},
+{
+"name": "ZOMATO LIMITED EQ",
+"w": [
+1.41,
+0.0,
+4.66,
+2.03,
+3.05
+]
+},
+{
+"name": "Bajaj Finance Limited",
+"w": [
+1.81,
+0.0,
+2.65,
+1.07,
+1.19
+]
+},
+{
+"name": "PIRAMAL PHARMA LIMITED EQ",
+"w": [
+0.0,
+0.0,
+0.65,
+1.02,
+0.5
+]
+},
+{
+"name": "TORRENT PHARMACEUTICALS LIMITED EQ NEW FV RS.5/-",
+"w": [
+0.0,
+0.0,
+1.53,
+1.55,
+1.35
+]
+},
+{
+"name": "BHARAT ELECTRONICS LIMITED EQ NEW FV Re 1/-",
+"w": [
+0.0,
+0.0,
+2.17,
+0.78,
+0.61
+]
+},
+{
+"name": "THE KARUR VYSYA BANK LIMITED EQ NEW FV RS. 2/-",
+"w": [
+0.0,
+0.05,
+0.0,
+2.95,
+1.15
+]
+},
+{
+"name": "Travel Food Services Limited",
+"w": [
+0.0,
+0.07,
+0.6,
+0.0,
+0.22
+]
+},
+{
+"name": "SAGILITY INDIA PRIVATE LIMITED EQ",
+"w": [
+0.0,
+0.1,
+0.0,
+1.65,
+0.34
+]
+},
+{
+"name": "DOMS INDUSTRIES PRIVATE LIMITED EQ",
+"w": [
+0.0,
+0.16,
+0.0,
+0.44,
+0.38
+]
+},
+{
+"name": "KIRLOSKAR OIL ENGINES LIMITED EQ",
+"w": [
+0.0,
+0.22,
+0.0,
+0.9,
+0.39
+]
+},
+{
+"name": "CARTRADE TECH LIMITED EQ",
+"w": [
+0.0,
+0.23,
+0.94,
+0.09,
+0.0
+]
+},
+{
+"name": "CITY UNION BANK LIMITED EQ NEW RS. 1/-",
+"w": [
+0.0,
+0.29,
+0.0,
+2.31,
+0.8
+]
+},
+{
+"name": "TD Power Systems Limited",
+"w": [
+0.0,
+0.52,
+0.0,
+1.11,
+1.88
+]
+},
+{
+"name": "ONE 97 COMMUNICATIONS LIMITED EQ NEW FV",
+"w": [
+0.0,
+0.57,
+3.48,
+0.0,
+0.27
+]
+},
+{
+"name": "RE.1/- NAVIN FLUORINE INTERNATIONAL LTD EQ NEW FV RS. 2/-",
+"w": [
+0.0,
+0.77,
+0.0,
+1.71,
+1.04
+]
+},
+{
+"name": "FORTIS HEALTHCARE LIMITED. EQ",
+"w": [
+0.0,
+1.52,
+0.82,
+0.0,
+1.19
+]
+},
+{
+"name": "THE PHOENIX MILLS LIMITED EQ NEW RS.2/-",
+"w": [
+0.0,
+1.76,
+1.53,
+0.0,
+0.6
+]
+},
+{
+"name": "MARICO LIMITED NEW EQ RE.1",
+"w": [
+0.0,
+1.83,
+0.87,
+0.0,
+0.75
+]
+},
+{
+"name": "BHARAT HEAVY ELECTRICALS LIMITED EQ NEW FV RS. 2/-",
+"w": [
+0.0,
+1.85,
+1.28,
+0.0,
+0.9
+]
+},
+{
+"name": "Coforge Limited",
+"w": [
+0.0,
+3.14,
+3.08,
+0.0,
+1.13
+]
+},
+{
+"name": "FASHNEAR TECHNOLOGIES PRIVATE LIMITED EQ",
+"w": [
+0.43,
+1.07,
+0.0,
+0.0,
+0.38
+]
+},
+{
+"name": "AJANTA PHARMA LIMITED EQ NEW FV RS. 2/-",
+"w": [
+0.5,
+1.24,
+0.0,
+1.72,
+0.0
+]
+},
+{
+"name": "BERGER PAINTS INDIA LIMITED EQ NEW FV RE. 1/-",
+"w": [
+0.62,
+1.38,
+0.0,
+0.0,
+0.49
+]
+},
+{
+"name": "UNITED BREWERIES LIMITED EQ NEW FV RE.1/-",
+"w": [
+0.67,
+0.72,
+0.0,
+0.16,
+0.0
+]
+},
+{
+"name": "THE INDIAN HOTELS COMPANY LIMITED EQ NEW FV RE.1/-",
+"w": [
+0.83,
+0.0,
+1.23,
+1.33,
+0.0
+]
+},
+{
+"name": "FSN E-COMMERCE VENTURES LIMITED EQ NEW FV RE.1/-",
+"w": [
+0.89,
+0.92,
+0.0,
+0.0,
+1.03
+]
+},
+{
+"name": "PAGE INDUSTRIES LIMITED EQ NEW FV RS.10/-",
+"w": [
+0.95,
+0.73,
+0.56,
+0.0,
+0.0
+]
+},
+{
+"name": "STATE BANK OF INDIA EQ NEW RE. 1/-",
+"w": [
+1.26,
+0.0,
+2.7,
+0.0,
+1.18
+]
+},
+{
+"name": "RELIANCE INDUSTRIES LIMITED EQ",
+"w": [
+1.35,
+0.0,
+1.86,
+0.0,
+1.07
+]
+},
+{
+"name": "ICICI BANK LIMITED EQ NEW FV RS. 2/-",
+"w": [
+1.61,
+0.0,
+4.92,
+0.0,
+3.37
+]
+},
+{
+"name": "LARSEN AND TOUBRO LIMITED EQ NEW FV RS.2/-",
+"w": [
+1.84,
+0.0,
+1.97,
+0.0,
+1.37
+]
+},
+{
+"name": "HDFC BANK LIMITED EQ NEW FV RE. 1/-",
+"w": [
+7.08,
+0.0,
+4.09,
+0.0,
+2.6
+]
+},
+{
+"name": "SCHAEFFLER INDIA LIMITED EQ NEW FV RS. 2/-",
+"w": [
+0.0,
+0.0,
+0.0,
+0.18,
+0.33
+]
+},
+{
+"name": "SANSERA ENGINEERING LIMITED EQ NEW FV RS. 2/-",
+"w": [
+0.0,
+0.0,
+0.0,
+0.28,
+1.49
+]
+},
+{
+"name": "APAR INDUSTRIES LIMITED EQ",
+"w": [
+0.0,
+0.0,
+0.0,
+0.51,
+1.79
+]
+},
+{
+"name": "MTAR TECHNOLOGIES LIMITED EQ",
+"w": [
+0.0,
+0.0,
+0.0,
+0.66,
+0.56
+]
+},
+{
+"name": "CRAFTSMAN AUTOMATION LIMITED EQ",
+"w": [
+0.0,
+0.0,
+0.0,
+0.67,
+1.5
+]
+},
+{
+"name": "RADICO KHAITAN LIMITED EQ NEW FV RS. 2/-",
+"w": [
+0.0,
+0.0,
+0.0,
+0.99,
+1.21
+]
+},
+{
+"name": "UJJIVAN SMALL FINANCE BANK LIMITED EQ",
+"w": [
+0.0,
+0.0,
+0.0,
+1.14,
+0.22
+]
+},
+{
+"name": "BIRLASOFT LIMITED NEW EQ RS. 2/-",
+"w": [
+0.0,
+0.0,
+0.0,
+1.36,
+0.19
+]
+},
+{
+"name": "FIRSTSOURCE SOLUTIONS LIMITED EQ",
+"w": [
+0.0,
+0.0,
+0.0,
+1.51,
+0.28
+]
+},
+{
+"name": "AMBER ENTERPRISES INDIA LIMITED EQ",
+"w": [
+0.0,
+0.0,
+0.0,
+1.62,
+0.52
+]
+},
+{
+"name": "GLOBAL HEALTH LIMITED EQ",
+"w": [
+0.0,
+0.0,
+0.0,
+1.65,
+0.57
+]
+},
+{
+"name": "RBL BANK LIMITED EQ",
+"w": [
+0.0,
+0.0,
+0.0,
+2.31,
+1.5
+]
+},
+{
+"name": "INTERGLOBE AVIATION LIMITED EQ NEW FV RS. 10/-",
+"w": [
+0.0,
+0.0,
+0.86,
+0.0,
+0.92
+]
+},
+{
+"name": "K.P.R. MILL LIMITED EQ NEW FV Re. 1/-",
+"w": [
+0.0,
+0.0,
+0.92,
+0.0,
+0.35
+]
+},
+{
+"name": "CHOLAMANDALAM INVESTMENT AND FIN. CO. LTD EQ NEW FV RS. 2/-",
+"w": [
+0.0,
+0.0,
+1.16,
+0.0,
+0.8
+]
+},
+{
+"name": "Shriram Finance Limited",
+"w": [
+0.0,
+0.0,
+1.4,
+0.0,
+1.31
+]
+},
+{
+"name": "BHARTI AIRTEL LIMITED EQ NEW FV RS 5/-",
+"w": [
+0.0,
+0.0,
+1.98,
+0.0,
+1.54
+]
+},
+{
+"name": "SYRMA SGS TECHNOLOGY LIMITED EQ",
+"w": [
+0.0,
+0.0,
+2.18,
+1.18,
+0.0
+]
+},
+{
+"name": "TITAN COMPANY LIMITED EQ NEW Re.1/-",
+"w": [
+0.0,
+0.0,
+2.36,
+0.0,
+0.7
+]
+},
+{
+"name": "Onemi Technology Solutions Ltd.",
+"w": [
+0.0,
+0.09,
+0.0,
+0.0,
+0.33
+]
+},
+{
+"name": "Krishna Institute Of Medical Sciences Limited",
+"w": [
+0.0,
+0.1,
+0.0,
+0.0,
+0.1
+]
+},
+{
+"name": "SAFARI INDUSTRIES (INDIA) LIMITED EQ NEW FV RS. 2/-",
+"w": [
+0.0,
+0.11,
+0.0,
+0.7,
+0.0
+]
+},
+{
+"name": "CHOLAMANDALAM FINANCIAL HOLDINGS LIMITED EQ NEW FV RE. 1/-",
+"w": [
+0.0,
+0.13,
+0.0,
+1.12,
+0.0
+]
+},
+{
+"name": "TBO TEK LIMITED EQ NEW FV RE.1/-",
+"w": [
+0.0,
+0.19,
+0.0,
+2.47,
+0.0
+]
+},
+{
+"name": "REDINGTON LIMITED EQ NEW F.V. RS.2/-",
+"w": [
+0.0,
+0.21,
+0.0,
+0.9,
+0.0
+]
+},
+{
+"name": "Clean Max Enviro Energy Solutions Ltd",
+"w": [
+0.0,
+0.22,
+0.0,
+0.52,
+0.0
+]
+},
+{
+"name": "SAREGAMA INDIA LTD. EQ NEW FV RE .1/-",
+"w": [
+0.0,
+0.22,
+1.05,
+0.0,
+0.0
+]
+},
+{
+"name": "ANTHEM BIOSCIENCES PRIVATE LIMITED EQ NEW FV Rs. 2/-",
+"w": [
+0.0,
+0.28,
+0.0,
+0.0,
+0.33
+]
+},
+{
+"name": "Zetwerk Manufacturing Business Limited",
+"w": [
+0.0,
+0.29,
+0.51,
+0.0,
+0.0
+]
+},
+{
+"name": "Tenneco Clean Air India Ltd",
+"w": [
+0.0,
+0.33,
+0.0,
+0.0,
+0.28
+]
+},
+{
+"name": "ADITYA BIRLA REAL ESTATE LIMITED EQ",
+"w": [
+0.0,
+0.34,
+0.0,
+0.79,
+0.0
+]
+},
+{
+"name": "SOBHA LIMITED EQ",
+"w": [
+0.0,
+0.37,
+0.0,
+0.95,
+0.0
+]
+},
+{
+"name": "FIVE-STAR BUSINESS FINANCE LIMITED EQ NEW FV RE.1/-",
+"w": [
+0.0,
+0.37,
+0.0,
+0.25,
+0.0
+]
+},
+{
+"name": "Azad Engineering Limited",
+"w": [
+0.0,
+0.41,
+0.0,
+0.0,
+0.48
+]
+},
+{
+"name": "Ami Organics Limited",
+"w": [
+0.0,
+0.5,
+0.6,
+0.0,
+0.0
+]
+},
+{
+"name": "MPHASIS LIMITED EQ",
+"w": [
+0.0,
+0.54,
+0.0,
+0.0,
+0.99
+]
+},
+{
+"name": "Indo-MIM Limited",
+"w": [
+0.0,
+0.59,
+0.0,
+0.0,
+1.54
+]
+},
+{
+"name": "MAX HEALTHCARE INSTITUTE LIMITED EQ",
+"w": [
+0.0,
+0.61,
+0.0,
+0.77,
+0.0
+]
+},
+{
+"name": "HITACHI ENERGY INDIA LIMITED EQ",
+"w": [
+0.0,
+0.62,
+0.72,
+0.0,
+0.0
+]
+},
+{
+"name": "360 ONE WAM LIMITED EQ NEW FV RE. 1/-",
+"w": [
+0.0,
+0.69,
+1.27,
+0.0,
+0.0
+]
+},
+{
+"name": "INDUSIND BANK LIMITED EQ",
+"w": [
+0.0,
+1.08,
+0.0,
+0.0,
+0.55
+]
+},
+{
+"name": "SONA BLW PRECISION FORGINGS LIMITED EQ",
+"w": [
+0.0,
+1.19,
+0.0,
+0.0,
+2.66
+]
+},
+{
+"name": "KEI INDUSTRIES LIMITED NEW EQ RS. 2/-",
+"w": [
+0.0,
+1.44,
+0.0,
+0.96,
+0.0
+]
+},
+{
+"name": "Persistent Systems Ltd",
+"w": [
+0.0,
+1.54,
+0.0,
+0.0,
+0.08
+]
+},
+{
+"name": "LENSKART SOLUTIONS PRIVATE LIMITED EQ",
+"w": [
+0.0,
+1.81,
+0.0,
+0.0,
+0.75
+]
+},
+{
+"name": "MOTILAL OSWAL FINANCIAL SERVICES LIMITED EQ NEW RS.1/-",
+"w": [
+0.0,
+1.93,
+1.21,
+0.0,
+0.0
+]
+},
+{
+"name": "LAURUS LABS LIMITED EQ NEW FV RS. 2/-",
+"w": [
+0.0,
+2.35,
+0.0,
+0.0,
+1.41
+]
+},
+{
+"name": "THE FEDERAL BANK LIMITED EQ NEW FV RS.2/-",
+"w": [
+0.0,
+2.59,
+0.0,
+0.0,
+1.16
+]
+},
+{
+"name": "AWFIS SPACE SOLUTIONS PRIVATE LIMITED EQ",
+"w": [
+0.13,
+0.0,
+0.0,
+0.44,
+0.0
+]
+},
+{
+"name": "CARE RATINGS LIMITED EQ",
+"w": [
+0.17,
+0.47,
+0.0,
+0.0,
+0.0
+]
+},
+{
+"name": "TUBE INVESTMENTS OF INDIA LIMITED EQ",
+"w": [
+0.23,
+0.79,
+0.0,
+0.0,
+0.0
+]
+},
+{
+"name": "Piramal Finance Ltd",
+"w": [
+0.24,
+0.0,
+0.58,
+0.0,
+0.0
+]
+},
+{
+"name": "UTI ASSET MANAGEMENT COMPANY LTD EQ",
+"w": [
+0.26,
+0.41,
+0.0,
+0.0,
+0.0
+]
+},
+{
+"name": "3M INDIA LIMITED EQ",
+"w": [
+0.31,
+0.11,
+0.0,
+0.0,
+0.0
+]
+},
+{
+"name": "TRIVENI TURBINE LIMITED EQ",
+"w": [
+0.34,
+0.0,
+0.0,
+0.76,
+0.0
+]
+},
+{
+"name": "CESC LIMITED EQ NEW FV Re. 1/-",
+"w": [
+0.35,
+0.0,
+0.0,
+0.83,
+0.0
+]
+},
+{
+"name": "TIMKEN INDIA LIMITED EQ",
+"w": [
+0.42,
+0.0,
+0.0,
+0.53,
+0.0
+]
+},
+{
+"name": "ABB INDIA LIMITED EQ NEW RS. 2/-",
+"w": [
+0.43,
+0.0,
+0.83,
+0.0,
+0.0
+]
+},
+{
+"name": "IPCA LABORATORIES LIMITED EQ NEW FV RE .1/-",
+"w": [
+0.45,
+1.29,
+0.0,
+0.0,
+0.0
+]
+},
+{
+"name": "TVS MOTOR COMPANY LIMITED EQ FV RE.1/-",
+"w": [
+0.49,
+0.0,
+0.0,
+0.0,
+0.97
+]
+},
+{
+"name": "ICICI PRUDENTIAL LIFE INSURANCE CO.LTD EQ",
+"w": [
+0.52,
+0.04,
+0.0,
+0.0,
+0.0
+]
+},
+{
+"name": "KEC INTERNATIONAL LIMITED EQ NEW F.V. RS.2/-",
+"w": [
+0.53,
+0.0,
+0.0,
+0.4,
+0.0
+]
+},
+{
+"name": "CG POWER AND INDUSTRIAL SOLUTIONS LIMITED EQ NEW FV RS.2/-",
+"w": [
+0.54,
+0.0,
+0.0,
+0.0,
+0.6
+]
+},
+{
+"name": "EQ - INFO-EDGE (INDIA) LTD.",
+"w": [
+0.56,
+1.86,
+0.0,
+0.0,
+0.0
+]
+},
+{
+"name": "DIXON TECHNOLOGIES (INDIA) LIMITED EQ NEW FV RS.2/-",
+"w": [
+0.63,
+0.0,
+0.0,
+0.0,
+0.53
+]
+},
+{
+"name": "ICICI LOMBARD GEN INSURANCE CO LTD EQ",
+"w": [
+0.71,
+0.13,
+0.0,
+0.0,
+0.0
+]
+},
+{
+"name": "GILLETTE INDIA LIMITED EQ",
+"w": [
+0.72,
+0.37,
+0.0,
+0.0,
+0.0
+]
+},
+{
+"name": "ITC Hotels Ltd.",
+"w": [
+0.72,
+0.0,
+0.28,
+0.0,
+0.0
+]
+},
+{
+"name": "WESTLIFE DEVELOPMENT LIMITED EQ NEW FV RS. 2/-",
+"w": [
+0.75,
+0.0,
+0.0,
+0.71,
+0.0
+]
+},
+{
+"name": "ABBOTT INDIA LIMITED EQ",
+"w": [
+0.79,
+0.69,
+0.0,
+0.0,
+0.0
+]
+},
+{
+"name": "ADITYA BIRLA SUN LIFE AMC LIMITED EQ NEW FV Rs.5/-",
+"w": [
+0.8,
+0.0,
+0.0,
+0.69,
+0.0
+]
+},
+{
+"name": "VIJAYA DIAGNOSTIC CENTRE LIMITED EQ NEW FV Re.1/-",
+"w": [
+0.86,
+0.0,
+0.0,
+0.0,
+0.5
+]
+},
+{
+"name": "Siemens Energy India Limited",
+"w": [
+0.9,
+0.0,
+0.84,
+0.0,
+0.0
+]
+},
+{
+"name": "SUN PHARMACEUTICAL INDUSTRIES LTD. EQ NEW F.V. RE.1/-",
+"w": [
+0.91,
+0.0,
+0.0,
+0.0,
+0.69
+]
+},
+{
+"name": "COLGATE-PALMOLIVE (INDIA) LIMITED EQ NEW FV RS.1/-",
+"w": [
+0.92,
+0.42,
+0.0,
+0.0,
+0.0
+]
+},
+{
+"name": "DIVIS LABORATORIES LIMITED EQ NEW RS. 2/-",
+"w": [
+1.03,
+0.0,
+0.0,
+0.0,
+2.58
+]
+},
+{
+"name": "AU SMALL FINANCE BANK LIMITED EQ",
+"w": [
+1.11,
+0.13,
+0.0,
+0.0,
+0.0
+]
+},
+{
+"name": "MAHINDRA AND MAHINDRA LIMITED EQ NEW F.V. RS.5",
+"w": [
+1.33,
+0.0,
+0.0,
+0.0,
+1.29
+]
+},
+{
+"name": "MAX FINANCIAL SERVICES LIMITED EQ NEW FV RS. 2/-",
+"w": [
+1.35,
+2.33,
+0.0,
+0.0,
+0.0
+]
+},
+{
+"name": "Swiggy Pvt Ltd",
+"w": [
+1.51,
+0.0,
+0.55,
+0.0,
+0.0
+]
+},
+{
+"name": "JUBILANT FOODWORKS LIMITED EQ NEW FV RS. 2/-",
+"w": [
+1.54,
+0.0,
+0.0,
+0.48,
+0.0
+]
+},
+{
+"name": "SAMVARDHANA MOTHERSON INTERNATIONAL LIMITED EQ FV RS. 1/-",
+"w": [
+1.67,
+0.0,
+0.0,
+0.0,
+0.94
+]
+},
+{
+"name": "ITC LIMITED EQ NEW FV RE.1/-",
+"w": [
+1.74,
+0.0,
+0.99,
+0.0,
+0.0
+]
+},
+{
+"name": "NTPC LIMITED EQ",
+"w": [
+1.8,
+0.0,
+0.0,
+0.0,
+0.77
+]
+},
+{
+"name": "INFOSYS LIMITED EQ FV RS 5",
+"w": [
+3.63,
+0.0,
+0.0,
+0.0,
+0.33
+]
+},
+{
+"name": "AXIS BANK LIMITED EQ NE FV RS. 2/-",
+"w": [
+5.16,
+0.0,
+0.0,
+0.0,
+1.41
+]
+}
+]
+}

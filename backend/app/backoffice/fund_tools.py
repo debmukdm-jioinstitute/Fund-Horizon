@@ -10,6 +10,7 @@ credit-quality ratings are not in the dataset and are not built.
 """
 
 import math
+import re
 from datetime import datetime
 from typing import Any, Callable
 
@@ -393,16 +394,37 @@ def rolling_multi(frame, codes, start, years):
 
 
 # ---------------------------------------------------------------- advanced tools
+_DROP = {"limited", "ltd", "pvt", "private", "eq", "new", "l", "lt", "limite", "co", "company"}
+_IDX: dict[str, Any] = {}
+
+
+def _ckey(name) -> str:
+    """Company name without legal suffixes and face-value text, so "Eternal Ltd." and "ETERNAL LIMITED EQ" meet."""
+    n = re.split(r"\b(?:fv|f v|face value)\b", str(name or "").lower().replace("&", " and "))[0]
+    return " ".join(w for w in re.sub(r"[^a-z0-9 ]", " ", n).split() if w not in _DROP)
+
+
+def _stock_key(h: dict, snap: dict) -> str:
+    """ISIN when the disclosure has one; otherwise the ISIN that every other fund gives the same company name (only when that is unambiguous); otherwise the name."""
+    if _IDX.get("snap") is not snap:
+        m: dict[str, set[str]] = {}
+        for sc in snap.values():
+            for x in sc.get("holdings", []):
+                if x.get("isin") and x.get("instrument_type") == "equity":
+                    m.setdefault(_ckey(x.get("name")), set()).add(x["isin"])
+        _IDX.update(snap=snap, m={k: next(iter(v)) for k, v in m.items() if len(v) == 1})
+    return h.get("isin") or _IDX["m"].get(_ckey(h.get("name"))) or _ckey(h.get("name")) or str(h.get("name"))
+
+
 def _holdings(frame, codes):
     from app.api.backoffice import _holdings_snapshot
-    from app.backoffice.mf_holdings import normalize_holding_name
     snap = (_holdings_snapshot().get("schemes") or {})
     out = {}
     for c in codes:
         w: dict[str, float] = {}
         for h in (snap.get(c) or {}).get("holdings", []):
             if h.get("instrument_type") == "equity" and (h.get("weight_pct") or 0) > 0:
-                k = normalize_holding_name(h.get("name"))
+                k = _stock_key(h, snap)
                 w[k] = w.get(k, 0) + h["weight_pct"]
         out[c] = w
     return out
@@ -410,9 +432,11 @@ def _holdings(frame, codes):
 
 def _display_names(frame, codes) -> dict[str, str]:
     from app.api.backoffice import _holdings_snapshot
-    from app.backoffice.mf_holdings import normalize_holding_name
     snap = (_holdings_snapshot().get("schemes") or {})
-    return {normalize_holding_name(h.get("name")): h["name"] for c in codes for h in (snap.get(c) or {}).get("holdings", []) if h.get("name")}
+    out: dict[str, str] = {}
+    for c in reversed(codes):  # the first fund's spelling wins
+        out.update({_stock_key(h, snap): h["name"] for h in (snap.get(c) or {}).get("holdings", []) if h.get("name")})
+    return out
 
 
 def common_stocks(frame, category, codes, plan):
@@ -435,25 +459,40 @@ def common_stocks(frame, category, codes, plan):
     return _table("Common stocks across schemes", cols, rows, "Stocks held by at least two of the funds, from the latest portfolio disclosures (partial coverage). " + NOTE)
 
 
+BANDS = [{"max": 35, "color": "#86C87D", "label": "≤ 35.0"}, {"max": 40, "color": "#AAD27F", "label": "35.1 – 40.0"}, {"max": 45, "color": "#D6DF81", "label": "40.1 – 45.0"},
+         {"max": 50, "color": "#E8E482", "label": "45.1 – 50.0"}, {"max": 55, "color": "#FECBA2", "label": "50.1 – 55.0"}, {"max": 60, "color": "#FB9C75", "label": "55.1 – 60.0"},
+         {"max": None, "color": "#F8696B", "label": "> 60.0"}]
+
+
 def overlap(frame, codes):
+    """Advisorkhoj-style multiple-scheme overlap: pairwise overlap = sum over shared stocks of the smaller weight; the list is every stock held by two or more of the funds."""
     pick = _fields(frame, codes)
-    if len(pick) < 2:
-        raise PerfError("Select at least two funds.")
-    hold, names = _holdings(frame, list(pick.index)), _display_names(frame, list(pick.index))
     cs = list(pick.index)
+    if len(cs) < 2:
+        raise PerfError("Select at least two funds.")
+    hold, names = _holdings(frame, cs), _display_names(frame, cs)
     miss = [pick.loc[c, "name"] for c in cs if not hold[c]]
     if miss:
         raise PerfError(f"No portfolio disclosure for {_short(miss[0])}.")
+    plain = {c: re.sub(r"\s*-\s*(?:Regular|Direct|Growth).*$", "", str(pick.loc[c, "name"])).strip() for c in cs}
     pair = lambda a, b: sum(min(hold[a][k], hold[b][k]) for k in hold[a] if k in hold[b])  # noqa: E731
-    rows = [{"scheme": "Overall overlap of all funds", **({"all": _r(sum(min(hold[c].get(k, 0) for c in cs) for k in hold[cs[0]]))})}]
-    for k in sorted({k for c in cs for k in hold[c] if all(k in hold[x] for x in cs)} or {k for c in cs[:2] for k in hold[c] if k in hold[cs[0]] and k in hold[cs[1]]},
-                    key=lambda k: -sum(hold[c].get(k, 0) for c in cs))[:50]:
-        row = {"scheme": names.get(k, k), "all": _r(min(hold[c].get(k, 0) for c in cs))}
-        row.update({c: _r(hold[c].get(k)) for c in cs})
-        rows.append(row)
-    matrix = [{"scheme": _short(pick.loc[a, "name"]), **{b: _r(pair(a, b)) if a != b else 100.0 for b in cs}} for a in cs]
-    cols = [("scheme", "Fund / Stock"), ("all", "Overlap (%)")] + [(c, _short(pick.loc[c, "name"]), "Holding (%) / pairwise overlap (%)") for c in cs]
-    return _table("Portfolio overlap", cols, rows + [{"scheme": "Pairwise overlap (%)"}] + matrix, "Overlap = the sum, over shared stocks, of the smaller of the two weights. " + NOTE)
+    matrix = [[None if a == b else _r(pair(a, b)) for b in cs] for a in cs]
+    rows = []
+    for k in {k for c in cs for k in hold[c]}:
+        n = sum(1 for c in cs if k in hold[c])
+        if n >= 2:
+            rows.append((-n, [_r(hold[c].get(k, 0.0)) for c in cs], names.get(k, k)))
+    rows.sort(key=lambda r: (r[0], r[1], r[2]))
+    cols = [("scheme", "Company Name")] + [(c, f"{plain[c]} Holdings (%)") for c in cs]
+    return _table("Multiple Schemes Overlap", cols, [{"scheme": n, **dict(zip(cs, w))} for _, w, n in rows],
+                  "Overlap = the sum, over shared stocks, of the smaller of the two holdings. Stocks are listed when two or more of the selected funds hold them (latest portfolio disclosures, partial coverage). " + NOTE,
+                  overlap={"funds": [{"code": c, "name": plain[c]} for c in cs], "matrix": matrix, "bands": BANDS,
+                           "as_of": sorted({str(((_holdings_meta().get(c) or {}).get("as_of")) or "") for c in cs} - {""})})
+
+
+def _holdings_meta():
+    from app.api.backoffice import _holdings_snapshot
+    return _holdings_snapshot().get("schemes") or {}
 
 
 def capture(frame, category, period, plan):

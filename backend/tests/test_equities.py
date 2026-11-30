@@ -185,3 +185,72 @@ def test_equities_api_endpoints(client):
         r = client.get("/api/backoffice/equities/chart?symbol=INFY&range=1y")
         assert r.status_code == 200
         assert r.json()["data"]["symbol"] == "INFY"
+
+
+def _clear_cache():
+    from app.api import equities
+    equities._cache.clear()
+
+
+def test_fundamentals_endpoint(client):
+    _clear_cache()
+    _login_staff(client, _create_staff("analyst"))
+    det = {"symbol": "AAA", "name": "Alpha", "price": 10.0, "pe_trailing": 12.5, "roe": 0.2, "profile": {"sector": "Banks", "industry": "X"}}
+    with patch("app.api.equities._detail", side_effect=lambda s: {**det, "symbol": s} if s == "AAA" else {"error": "no data"}):
+        r = client.get("/api/backoffice/equities/fundamentals?symbols=aaa,BAD")
+    rows = {x["symbol"]: x for x in r.json()["data"]}
+    assert r.status_code == 200 and rows["AAA"]["sector"] == "Banks" and rows["AAA"]["pe_trailing"] == 12.5
+    assert "error" in rows["BAD"]  # a symbol Yahoo cannot serve is reported, never invented
+    assert client.get("/api/backoffice/equities/fundamentals?symbols=bad$").status_code == 422
+    assert client.get(f"/api/backoffice/equities/fundamentals?symbols={','.join(f'S{i}' for i in range(150))}").json()["data"].__len__() == 100
+
+
+def test_watchlist_notes_alerts_and_isolation(client):
+    _clear_cache()
+    a, b = _create_staff("analyst"), _create_staff("analyst")
+    _login_staff(client, a)
+    base = "/api/backoffice/equities"
+    assert client.put(f"{base}/watchlist/tcs").status_code == 200 and client.put(f"{base}/watchlist/TCS").status_code == 200
+    assert client.get(f"{base}/watchlist").json()["data"] == ["TCS"]  # no duplicates
+    assert client.put(f"{base}/watchlist/bad!").status_code == 422
+    nid = client.post(f"{base}/notes", json={"symbol": "TCS", "text": " buy on dips "}).json()["id"]
+    assert client.get(f"{base}/notes?symbol=TCS").json()["data"][0]["text"] == "buy on dips"
+    assert client.post(f"{base}/notes", json={"symbol": "TCS", "text": ""}).status_code == 422
+    assert client.post(f"{base}/alerts", json={"symbol": "TCS", "direction": "sideways", "price": 1}).status_code == 422
+    assert client.post(f"{base}/alerts", json={"symbol": "TCS", "direction": "above", "price": 0}).status_code == 422
+    aid = client.post(f"{base}/alerts", json={"symbol": "TCS", "direction": "above", "price": 100}).json()["id"]
+    with patch("app.api.equities._quote", return_value={"symbol": "TCS", "price": 120.0}):
+        al = client.get(f"{base}/alerts").json()["data"][0]
+        assert al["triggered"] is True and al["last_price"] == 120.0
+        client.patch(f"{base}/alerts/{aid}", json={"active": False})
+        assert client.get(f"{base}/alerts").json()["data"][0]["triggered"] is False  # paused alerts never fire
+    _login_staff(client, b)  # another staff member sees and touches nothing
+    assert client.get(f"{base}/watchlist").json()["data"] == []
+    assert client.get(f"{base}/alerts").json()["data"] == []
+    assert client.delete(f"{base}/alerts/{aid}").status_code == 404
+    assert client.delete(f"{base}/notes/{nid}").status_code == 404
+    assert client.delete(f"{base}/watchlist/TCS").status_code == 404
+    _login_staff(client, a)
+    assert client.delete(f"{base}/alerts/{aid}").status_code == 200 and client.delete(f"{base}/notes/{nid}").status_code == 200
+    assert client.delete(f"{base}/watchlist/TCS").status_code == 200
+
+
+def test_folder_move_rules_and_delete_guard(client):
+    _login_staff(client, _create_staff("analyst"))
+    base = "/api/backoffice/equities/baskets"
+    f = client.post(base, json={"name": "F", "kind": "folder"}).json()["id"]
+    b = client.post(base, json={"name": "B"}).json()["id"]
+    assert client.put(f"{base}/{b}/parent", json={"parent_id": f}).status_code == 200
+    assert client.put(f"{base}/{f}/parent", json={"parent_id": f}).status_code == 422  # never into itself
+    assert client.put(f"{base}/{f}/parent", json={"parent_id": b}).status_code == 422  # only into folders
+    assert client.delete(f"{base}/{f}").status_code == 409  # folder not empty
+
+
+def test_indices_and_quotes_cap(client):
+    _clear_cache()
+    _login_staff(client, _create_staff("analyst"))
+    with patch("app.api.equities._quote", side_effect=lambda s, *a: {"symbol": s, "price": 1.0}):
+        assert len(client.get("/api/backoffice/equities/indices").json()["data"]) == 3
+        n = len(client.get(f"/api/backoffice/equities/quotes?symbols={','.join(f'S{i}' for i in range(60))}").json()["data"])
+    assert n == 50
+

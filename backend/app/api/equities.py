@@ -339,10 +339,9 @@ def _detail(sym: str) -> dict:
     rec_opinions = _raw(fd.get("numberOfAnalystOpinions"))
 
     fc = ea.get("financialsChart", {})
-    yearly_earnings = [
-        {"year": y.get("date"), "revenue": _raw(y.get("revenue")), "earnings": _raw(y.get("earnings"))}
-        for y in fc.get("yearly", [])
-    ]
+    yearly_earnings = sorted(  # oldest first, whatever order Yahoo returned
+        ({"year": y.get("date"), "revenue": _raw(y.get("revenue")), "earnings": _raw(y.get("earnings"))} for y in fc.get("yearly", [])),
+        key=lambda y: str(y["year"]))
     quarterly_earnings = [
         {"date": q.get("date"), "revenue": _raw(q.get("revenue")), "earnings": _raw(q.get("earnings"))}
         for q in fc.get("quarterly", [])
@@ -625,4 +624,141 @@ def delete_basket(basket_id: str, request: Request, staff: Annotated[dict, Depen
     if res == "notempty":
         raise HTTPException(409, "folder is not empty: move or delete what is inside first")
     _REPO.log_audit(staff["id"], "equity_basket_deleted", "equity_basket", basket_id)
+    return {"success": True}
+
+
+# --- fundamentals for holdings analytics and the screener (cached detail, one row per symbol) ---
+_FUND_KEYS = ("name", "price", "change_pct", "market_cap", "pe_trailing", "pe_forward", "pb_ratio", "peg_ratio", "roe", "roa",
+              "profit_margin", "operating_margin", "debt_to_equity", "dividend_yield", "beta")
+
+
+def _fund_row(sym: str) -> dict[str, Any]:
+    d = _cached("d:" + sym, lambda: _detail(sym), ttl=300.0)
+    if d.get("error"):
+        return {"symbol": sym, "error": d["error"]}
+    return {"symbol": sym, "sector": (d.get("profile") or {}).get("sector"), "industry": (d.get("profile") or {}).get("industry"),
+            **{k: d.get(k) for k in _FUND_KEYS}}
+
+
+@router.get("/fundamentals")
+def equities_fundamentals(staff: Annotated[dict, Depends(require_staff)], symbols: Annotated[str, Query(max_length=2500)]):
+    """Sector and valuation ratios from Yahoo for up to 100 symbols (5-minute cache). A symbol Yahoo cannot serve comes back with `error`."""
+    syms = list(dict.fromkeys(s.strip().upper() for s in symbols.split(",") if s.strip()))[:100]
+    if any(not SYMBOL.match(s) for s in syms):
+        raise HTTPException(422, "invalid NSE symbol")
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        data = list(ex.map(_fund_row, syms))
+    return {"data": data, "source": "Yahoo Finance (unofficial, ~15 min lag)", "as_of": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
+
+
+# --- watchlist, notes, price alerts (staff-private) ---
+def _sym(v: str) -> str:
+    s = v.strip().upper()
+    if not SYMBOL.match(s):
+        raise HTTPException(422, "invalid NSE symbol")
+    return s
+
+
+@router.get("/watchlist")
+def get_watchlist(staff: Annotated[dict, Depends(require_staff)]):
+    return {"data": [i["symbol"] for i in _REPO.list_equity_items(staff["id"], "watch")]}
+
+
+@router.put("/watchlist/{symbol}")
+def add_watch(symbol: str, request: Request, staff: Annotated[dict, Depends(require_staff)]):
+    verify_csrf(request)
+    s = _sym(symbol)
+    if _REPO.add_equity_item(staff["id"], "watch", s, {}, unique=True):
+        _REPO.log_audit(staff["id"], "equity_watch_added", "equity_item", s)
+    return {"success": True}
+
+
+@router.delete("/watchlist/{symbol}")
+def remove_watch(symbol: str, request: Request, staff: Annotated[dict, Depends(require_staff)]):
+    verify_csrf(request)
+    s = _sym(symbol)
+    if not _REPO.delete_equity_item(staff["id"], "watch", s, by_symbol=True):
+        raise HTTPException(404, "not on your watchlist")
+    _REPO.log_audit(staff["id"], "equity_watch_removed", "equity_item", s)
+    return {"success": True}
+
+
+class NoteBody(BaseModel):
+    symbol: str = Field(..., max_length=21)
+    text: str = Field(..., min_length=1, max_length=4000)
+
+
+@router.get("/notes")
+def get_notes(staff: Annotated[dict, Depends(require_staff)], symbol: Annotated[str, Query(max_length=21)]):
+    return {"data": _REPO.list_equity_items(staff["id"], "note", _sym(symbol))}
+
+
+@router.post("/notes", status_code=201)
+def add_note(body: NoteBody, request: Request, staff: Annotated[dict, Depends(require_staff)]):
+    verify_csrf(request)
+    s = _sym(body.symbol)
+    nid = _REPO.add_equity_item(staff["id"], "note", s, {"text": body.text.strip()})
+    _REPO.log_audit(staff["id"], "equity_note_added", "equity_item", nid, {"symbol": s})
+    return {"id": nid}
+
+
+@router.delete("/notes/{note_id}")
+def delete_note(note_id: str, request: Request, staff: Annotated[dict, Depends(require_staff)]):
+    verify_csrf(request)
+    if not _REPO.delete_equity_item(staff["id"], "note", note_id):
+        raise HTTPException(404, "note not found")
+    _REPO.log_audit(staff["id"], "equity_note_deleted", "equity_item", note_id)
+    return {"success": True}
+
+
+class AlertBody(BaseModel):
+    symbol: str = Field(..., max_length=21)
+    direction: Literal["above", "below"]
+    price: float = Field(..., gt=0, le=1e9)
+
+
+@router.get("/alerts")
+def get_alerts(staff: Annotated[dict, Depends(require_staff)]):
+    """Alerts with the latest cached price and whether each has been hit. In-app only: nothing is emailed or pushed."""
+    items = _REPO.list_equity_items(staff["id"], "alert")
+    syms = list(dict.fromkeys(i["symbol"] for i in items))
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        px = {s: q.get("price") for s, q in zip(syms, ex.map(lambda s: _cached("q:" + s, lambda: _quote(s)), syms))}
+    for i in items:
+        p = px.get(i["symbol"])
+        i["last_price"] = p
+        i["triggered"] = bool(i.get("active", True) and p is not None and (p >= i["price"] if i["direction"] == "above" else p <= i["price"]))
+    return {"data": items}
+
+
+@router.post("/alerts", status_code=201)
+def add_alert(body: AlertBody, request: Request, staff: Annotated[dict, Depends(require_staff)]):
+    verify_csrf(request)
+    s = _sym(body.symbol)
+    if len(_REPO.list_equity_items(staff["id"], "alert")) >= 100:
+        raise HTTPException(422, "At most 100 alerts.")
+    aid = _REPO.add_equity_item(staff["id"], "alert", s, {"direction": body.direction, "price": body.price, "active": True})
+    _REPO.log_audit(staff["id"], "equity_alert_added", "equity_item", aid, {"symbol": s, "direction": body.direction, "price": body.price})
+    return {"id": aid}
+
+
+class AlertActive(BaseModel):
+    active: bool
+
+
+@router.patch("/alerts/{alert_id}")
+def set_alert_active(alert_id: str, body: AlertActive, request: Request, staff: Annotated[dict, Depends(require_staff)]):
+    verify_csrf(request)
+    cur = next((i for i in _REPO.list_equity_items(staff["id"], "alert") if i["id"] == alert_id), None)
+    if not cur or not _REPO.update_equity_item(staff["id"], "alert", alert_id, {"direction": cur["direction"], "price": cur["price"], "active": body.active}):
+        raise HTTPException(404, "alert not found")
+    return {"success": True}
+
+
+@router.delete("/alerts/{alert_id}")
+def delete_alert(alert_id: str, request: Request, staff: Annotated[dict, Depends(require_staff)]):
+    verify_csrf(request)
+    if not _REPO.delete_equity_item(staff["id"], "alert", alert_id):
+        raise HTTPException(404, "alert not found")
+    _REPO.log_audit(staff["id"], "equity_alert_deleted", "equity_item", alert_id)
     return {"success": True}

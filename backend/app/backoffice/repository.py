@@ -229,6 +229,15 @@ CREATE TABLE IF NOT EXISTS equity_holdings (
     PRIMARY KEY (basket_id, symbol)
 );
 CREATE TABLE IF NOT EXISTS equity_seed_done (basket_id TEXT PRIMARY KEY);
+CREATE TABLE IF NOT EXISTS equity_items (
+    id TEXT PRIMARY KEY,
+    staff_id TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    symbol TEXT NOT NULL,
+    data TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_equity_items ON equity_items (staff_id, kind, symbol);
 """
 _LIVE_TABLES_READY: set[str] = set()
 
@@ -1787,6 +1796,50 @@ class BackofficeRepository:
                     return "notempty"
                 return "ok" if conn.execute("DELETE FROM equity_baskets WHERE id = ? AND staff_id = ?",
                                     (basket_id, staff_id)).rowcount > 0 else "missing"
+        finally:
+            conn.close()
+
+    # --- Equity watchlist / notes / price alerts: one staff-private table, kind = 'watch' | 'note' | 'alert' ---
+    def list_equity_items(self, staff_id: str, kind: str, symbol: str | None = None) -> list[dict[str, Any]]:
+        conn = self._conn()
+        try:
+            sql, args = "SELECT id, symbol, data, created_at FROM equity_items WHERE staff_id = ? AND kind = ?", [staff_id, kind]
+            if symbol:
+                sql, args = sql + " AND symbol = ?", args + [symbol]
+            return [{"id": r["id"], "symbol": r["symbol"], "created_at": r["created_at"], **json.loads(r["data"] or "{}")}
+                    for r in conn.execute(sql + " ORDER BY created_at DESC", args).fetchall()]
+        finally:
+            conn.close()
+
+    def add_equity_item(self, staff_id: str, kind: str, symbol: str, data: dict[str, Any], unique: bool = False) -> str | None:
+        """New item id; None when `unique` and the symbol is already there."""
+        conn = self._conn()
+        try:
+            with conn:
+                if unique and conn.execute("SELECT 1 FROM equity_items WHERE staff_id = ? AND kind = ? AND symbol = ?", (staff_id, kind, symbol)).fetchone():
+                    return None
+                iid = _new_id()
+                conn.execute("INSERT INTO equity_items (id, staff_id, kind, symbol, data, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+                             (iid, staff_id, kind, symbol, json.dumps(data), _utcnow()))
+                return iid
+        finally:
+            conn.close()
+
+    def update_equity_item(self, staff_id: str, kind: str, item_id: str, data: dict[str, Any]) -> bool:
+        conn = self._conn()
+        try:
+            with conn:
+                return conn.execute("UPDATE equity_items SET data = ? WHERE id = ? AND staff_id = ? AND kind = ?",
+                                    (json.dumps(data), item_id, staff_id, kind)).rowcount > 0
+        finally:
+            conn.close()
+
+    def delete_equity_item(self, staff_id: str, kind: str, key: str, by_symbol: bool = False) -> bool:
+        conn = self._conn()
+        try:
+            with conn:
+                col = "symbol" if by_symbol else "id"
+                return conn.execute(f"DELETE FROM equity_items WHERE {col} = ? AND staff_id = ? AND kind = ?", (key, staff_id, kind)).rowcount > 0
         finally:
             conn.close()
 

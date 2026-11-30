@@ -66,6 +66,7 @@ export function weightedMean(rows, key, { positiveOnly = false } = {}) {
  * Whole-share rebalance on current value. targets: {sym: pct} or null for equal weight. Custom targets must total 100 (+-0.1).
  * Sells round up (capped at held), buys round down. Excludes fees, taxes and price impact. Places no orders.
  */
+/** @param {any[]} rows @param {Record<string, number> | null} [targets] */
 export function rebalance(rows, targets = null) {
   const held = rows.filter((r) => r.qty != null);
   const total = sum(held.map((r) => r.value ?? 0));
@@ -88,6 +89,7 @@ export function rebalance(rows, targets = null) {
 }
 
 /** Linear price shock (%) on every stock, plus an optional extra move (%) for one sector. A what-if, not a forecast. */
+/** @param {any[]} rows @param {number} [shockPct] @param {string | null} [sector] @param {number} [extraPct] */
 export function whatIf(rows, shockPct = 0, sector = null, extraPct = 0) {
   const lines = rows.map((r) => {
     if (r.value == null || r.price == null) return { sym: r.sym, before: r.value, after: null, move: null };
@@ -105,7 +107,7 @@ export const sma = (c, p) => (c.length >= p ? sum(c.slice(-p)) / p : null);
 export function rsi(c, p = 14) {
   if (c.length <= p) return null;
   let g = 0, l = 0;
-  for (let i = 1; i <= p; i++) { const d = c[i] - c[i - 1]; d >= 0 ? (g += d) : (l -= d); }
+  for (let i = 1; i <= p; i++) { const d = c[i] - c[i - 1]; if (d >= 0) g += d; else l -= d; }
   g /= p; l /= p;
   for (let i = p + 1; i < c.length; i++) { const d = c[i] - c[i - 1]; g = (g * (p - 1) + Math.max(d, 0)) / p; l = (l * (p - 1) + Math.max(-d, 0)) / p; }
   return l === 0 ? 100 : 100 - 100 / (1 + g / l);
@@ -117,4 +119,14 @@ export function macd(c) {
   if (c.length < 35) return null;
   const f = ema(c, 12), s = ema(c, 26), m = f.map((x, i) => x - s[i]), sig = ema(m, 9);
   return { macd: m.at(-1), signal: sig.at(-1), hist: m.at(-1) - sig.at(-1) };
+}
+
+/** Compact rupee text: lakh crore, Cr, Lakh. Null/NaN -> "Not available". */
+export function compactInr(v) {
+  if (!Number.isFinite(v)) return "Not available";
+  const a = Math.abs(v), s = v < 0 ? "-" : "";
+  if (a >= 1e12) return `${s}₹${(a / 1e12).toFixed(2)} lakh crore`;
+  if (a >= 1e7) return `${s}₹${(a / 1e7).toLocaleString("en-IN", { maximumFractionDigits: 2 })} Cr`;
+  if (a >= 1e5) return `${s}₹${(a / 1e5).toFixed(2)} Lakh`;
+  return `${s}₹${a.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
 }

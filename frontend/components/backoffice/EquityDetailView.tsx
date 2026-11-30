@@ -10,6 +10,7 @@ import {
 } from "@/lib/backoffice";
 import { formatNumber, inrWords } from "@/lib/terminal-format";
 
+import { Notes, StockActions, Technicals } from "@/components/equities/StockExtras";
 import { useUrlState } from "@/lib/useUrlState";
 interface Props {
   symbol: string;
@@ -219,7 +220,7 @@ export default function EquityDetailView({
   const [loading, setLoading] = useState(true);
   const [chartLoading, setChartLoading] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const [tab, setTab] = useUrlState<"overview" | "financials" | "ownership" | "profile">("tab", "overview", { push: true });
+  const [tab, setTab] = useUrlState<"overview" | "technicals" | "financials" | "ownership" | "profile">("tab", "overview", { push: true });
   const [expandSummary, setExpandSummary] = useState(false);
   const [targetBasketId, setTargetBasketId] = useState(activeBasketId || (baskets[0]?.id ?? ""));
   const [addMsg, setAddMsg] = useState<string | null>(null);
@@ -284,7 +285,7 @@ export default function EquityDetailView({
           onClick={onClose}
           className="inline-flex items-center gap-1.5 text-sm font-medium text-[#1F7AE0] hover:underline"
         >
-          <span>←</span> Back to Baskets
+          <span>←</span> Back
         </button>
 
         <div className="flex flex-wrap items-center gap-3">
@@ -309,6 +310,7 @@ export default function EquityDetailView({
               </button>
             </div>
           )}
+          <StockActions symbol={symbol} price={detail?.price} />
           <button
             onClick={() => {
               loadDetail();
@@ -504,6 +506,7 @@ export default function EquityDetailView({
             {(
               [
                 { id: "overview", label: "Key Metrics & Valuation" },
+                { id: "technicals", label: "Technicals & scores" },
                 { id: "financials", label: "Financials & Trends" },
                 { id: "ownership", label: "Shareholding & Consensus" },
                 { id: "profile", label: "About & Leadership" },
@@ -522,6 +525,8 @@ export default function EquityDetailView({
               </button>
             ))}
           </div>
+
+          {tab === "technicals" && <Technicals symbol={symbol} />}
 
           {/* Tab 1: Overview & Valuation */}
           {tab === "overview" && (
@@ -862,6 +867,8 @@ export default function EquityDetailView({
               )}
             </div>
           )}
+
+          <Notes symbol={symbol} />
 
           <p className="text-xs text-[#81878C]">
             Data source: Yahoo Finance &amp; public filings. Descriptive research metrics for analytical review.

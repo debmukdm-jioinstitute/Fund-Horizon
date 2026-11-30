@@ -4,11 +4,15 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import EquityDetailView from "@/components/backoffice/EquityDetailView";
 import EquitySearch from "@/components/backoffice/EquitySearch";
 import EquityTree from "@/components/backoffice/EquityTree";
+import { Allocation, Analytics, PARAM_COLS, Parameters, Rebalance, WhatIf, card, useParams } from "@/components/equities/PortfolioTabs";
+import ResearchView from "@/components/equities/ResearchView";
+import { rowsOf, totals } from "@/lib/equityCalc.mjs";
 import {
-  EquityBasket, EquityHolding, EquityQuote, EquitySuggestion, createEquityBasket, deleteEquityBasket,
+  EquityBasket, EquityFund, EquityHolding, EquityQuote, EquitySuggestion, createEquityBasket, deleteEquityBasket, getEquityFundamentals,
   getEquityBaskets, getEquityIndices, getEquityQuotes, moveEquityBasket, renameEquityBasket, saveEquityBasket, saveEquityHolding,
 } from "@/lib/backoffice";
 import { formatNumber } from "@/lib/terminal-format";
+import { DEFAULT_PAGE_SIZE } from "@/lib/pagination";
 import { useUrlId, useUrlState } from "@/lib/useUrlState";
 
 const LEGACY_KEY = "fh.equities.baskets.v1"; // pre-server storage; imported once then removed
@@ -65,6 +69,13 @@ export default function EquitiesPage() {
   const [baskets, setBaskets] = useState<EquityBasket[]>([]);
   const [activeId, setActiveId] = useUrlState<string>("basket", HOME, { push: true });
   const [selectedStock, setSelectedStock] = useUrlId("stock", { push: true });
+  const [ws, setWs] = useUrlState<string>("ws", "portfolios", { push: true });
+  const [ptab, setPtab] = useUrlState<string>("ptab", "holdings", { push: true });
+  const [params, setParams] = useParams();
+  const [funds, setFunds] = useState<Record<string, EquityFund>>({});
+  const [filter, setFilter] = useState("");
+  const [sortBy, setSortBy] = useState<string | null>(null);
+  const [size, setSize] = useState(DEFAULT_PAGE_SIZE);
   const [loaded, setLoaded] = useState(false);
   const [quotes, setQuotes] = useState<Record<string, EquityQuote>>({});
   const [err, setErr] = useState<string | null>(null);
@@ -132,6 +143,15 @@ export default function EquitiesPage() {
     const id = setInterval(() => document.visibilityState === "visible" && refresh(ac.signal), REFRESH_MS);
     return () => { ac.abort(); clearInterval(id); };
   }, [refresh]);
+
+  // Sector and ratios (cached 5 min on the server) for the stocks in the open portfolio.
+  const fundKey = symbols.join(",");
+  useEffect(() => {
+    if (isHome || !fundKey) return;
+    const ac = new AbortController();
+    getEquityFundamentals(fundKey.split(","), ac.signal).then((f) => setFunds((p) => ({ ...p, ...Object.fromEntries(f.map((x) => [x.symbol, x])) }))).catch(() => {});
+    return () => ac.abort();
+  }, [fundKey, isHome]);
 
   const createItem = async (kind: "basket" | "folder", parentId: string | null, name: string) => {
     try {
@@ -242,18 +262,61 @@ export default function EquitiesPage() {
   const sgn = (v: number) => `${v >= 0 ? "+" : ""}${formatNumber(v, 2)}`;
   const pct = (a: number, b: number) => (b > 0 ? ` (${sgn((a / b) * 100)}%)` : "");
 
+  const ratioMap = Object.fromEntries(Object.values(funds).map((f) => [f.symbol, { pe: f.pe_trailing, peg: f.peg_ratio, pb: f.pb_ratio, roe: f.roe, dy: f.dividend_yield, beta: f.beta }]));
+  const sectorMap = Object.fromEntries(Object.values(funds).filter((f) => f.sector).map((f) => [f.symbol, f.sector as string]));
+  const calc = rowsOf(symbols, cur.holdings, quotes, sectorMap, ratioMap);
+  const nameOf = (sym: string) => quotes[sym]?.name ?? names.current[sym] ?? sym;
+  const sortKey = editing ? "none" : sortBy ?? params.sort;  // while editing keep insertion order so rows never jump
+  const keyOf = (r: (typeof rows)[number]) => (sortKey === "weight" ? r.invested : sortKey === "today" ? r.today : sortKey === "pnl" ? r.pnl : undefined);
+  const pageRows = rows
+    .filter((r) => !filter || `${r.s} ${nameOf(r.s)}`.toLowerCase().includes(filter.toLowerCase()))
+    .sort((a, b) => (sortKey === "name" ? nameOf(a.s).localeCompare(nameOf(b.s)) : sortKey === "none" ? 0 : (keyOf(b) ?? -Infinity) - (keyOf(a) ?? -Infinity)))
+    .slice(0, size || undefined);
+  const extra = (sym: string, k: string) => {
+    const f = funds[sym];
+    const v = k === "sector" ? f?.sector : k === "pe" ? f?.pe_trailing : k === "pb" ? f?.pb_ratio : k === "roe" ? (f?.roe != null ? f.roe * 100 : null) : k === "dy" ? (f?.dividend_yield != null ? f.dividend_yield * 100 : null) : f?.beta;
+    return v == null ? "Not available" : typeof v === "number" ? formatNumber(v, 2) : v;
+  };
+  const exportCsv = () => {
+    const q = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const head = ["Symbol", "Name", "Shares", "Buy price", "CMP", "Invested", "Value", "Profit and loss", "Weight %"];
+    const body = rows.map((r) => [r.s, nameOf(r.s), r.h?.qty, r.h?.buy_price, quotes[r.s]?.price, r.invested, r.value, r.pnl, r.invested !== undefined && totInv > 0 ? ((r.invested / totInv) * 100).toFixed(2) : ""]);
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([[head, ...body].map((x) => x.map(q).join(",")).join("\n")], { type: "text/csv" }));
+    a.download = `${(basket?.name ?? "portfolio").replace(/[^\w-]+/g, "_")}.csv`; a.click(); URL.revokeObjectURL(a.href);
+  };
+  const ptot = totals(calc);
+  const inResearch = ws === "research";
   const th = "pb-3 pr-3 text-right text-[13px] font-normal text-[#81878C]";
   const outlineBtn = "rounded border border-[#1F7AE0] bg-white px-4 py-2 text-sm font-medium text-[#1F7AE0] hover:bg-[#F2F7FD]";
   const primaryBtn = "w-full rounded bg-[#17408B] px-4 py-3 text-base font-semibold text-white hover:bg-[#12336f]";
 
   return (
-    <div className="w-full p-4 text-[#2F363F] sm:p-6">
-      <h1 className="text-[28px] font-medium leading-tight">
-        {selectedStock ? `Research: ${selectedStock}` : basket ? basket.name : "Equities"}
-      </h1>
+    <div className="eq-shell w-full rounded-2xl p-4 text-[#2F363F] dark:text-[#EDF2FC] sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-[28px] font-medium leading-tight">
+          {selectedStock ? `Research: ${selectedStock}` : inResearch ? "Equity Research" : basket ? basket.name : "Smallcase Portfolios"}
+        </h1>
+        <div role="tablist" aria-label="Equities workspace" className="inline-flex rounded-full border border-[#C9D3E6] dark:border-[#2B3644] p-1 text-[13.5px] font-semibold">
+          {([["portfolios", "Smallcase Portfolios"], ["research", "Equity Research"]] as const).map(([id, label]) => (
+            <button key={id} role="tab" aria-selected={ws === id} className={`rounded-full px-4 py-1.5 ${ws === id ? "bg-[#0B57D0] text-white" : ""}`}
+              onClick={() => { if (id === ws || !guardDiscard()) return; setDraft(null); setSelectedStock(null); setWs(id); }}>{label}</button>
+          ))}
+        </div>
+      </div>
 
       {err && <p className="mt-3 text-sm text-[#E5484D]">{err}</p>}
 
+      {inResearch ? (
+        <div className="mt-6">
+          {selectedStock ? (
+            <EquityDetailView symbol={selectedStock} onClose={() => setSelectedStock(null)} baskets={baskets.filter((b) => b.kind !== "folder")}
+              activeBasketId={activeId !== HOME ? activeId : undefined} onAddStockToBasket={handleAddStockToBasket} />
+          ) : (
+            <ResearchView universe={Array.from(new Set(baskets.flatMap((b) => b.symbols)))} onOpenStock={setSelectedStock} />
+          )}
+        </div>
+      ) : (
       <div className="mt-6 grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
       <EquityTree items={baskets} activeId={isHome ? HOME : activeId} locked={editing}
         onSelect={(id) => selectBasket(id)} onCreate={createItem} onRename={renameItem} onMove={moveItem} onDelete={deleteItem} />
@@ -331,6 +394,17 @@ export default function EquitiesPage() {
                 <div><dt className="text-[#81878C]">Returns</dt><dd className={`mt-0.5 text-base font-medium ${tone(tot.cost > 0 ? tot.pnl : undefined)}`}>{tot.cost > 0 ? `${sgn(tot.pnl)} (${sgn((tot.pnl / tot.cost) * 100)}%)` : "—"}</dd></div>
                 <div><dt className="text-[#81878C]">Today</dt><dd className={`mt-0.5 text-base font-medium ${tone(tot.value > 0 ? tot.today : undefined)}`}>{tot.value > 0 ? sgn(tot.today) : "—"}</dd></div>
               </dl>
+              {tot.value > 0 && (
+                <div className="mt-4 max-w-xl">
+                  <div className="mb-1 text-xs text-[#81878C]">Current value by portfolio</div>
+                  <div className="flex h-2.5 overflow-hidden rounded">
+                    {all.filter((x) => x.st.value > 0).map((x, i) => <div key={x.b.id} title={`${x.b.name}: ${formatNumber((x.st.value / tot.value) * 100, 1)}%`} style={{ width: `${(x.st.value / tot.value) * 100}%`, background: ["#1A6FE8", "#7A5AF8", "#12B76A", "#F79009", "#06AED4", "#EE46BC"][i % 6] }} />)}
+                  </div>
+                  <ul className="mt-1.5 flex flex-wrap gap-x-4 gap-y-0.5 text-xs">
+                    {all.filter((x) => x.st.value > 0).map((x, i) => <li key={x.b.id}><span className="mr-1 inline-block h-2 w-2 rounded-full" style={{ background: ["#1A6FE8", "#7A5AF8", "#12B76A", "#F79009", "#06AED4", "#EE46BC"][i % 6] }} />{x.b.name} {formatNumber((x.st.value / tot.value) * 100, 1)}%</li>)}
+                  </ul>
+                </div>
+              )}
             </section>
 
             <section>
@@ -360,7 +434,24 @@ export default function EquitiesPage() {
             <p className="text-xs text-[#81878C]">Yahoo Finance (unofficial, may lag ~15 min). Auto-refresh {REFRESH_MS / 1000}s{updated ? ` · ${updated.toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata" })} IST` : ""}. Research data, not advice.</p>
           </div>
         );
-      })() : basket ? (
+      })() : basket ? (<>
+        <div role="tablist" aria-label="Portfolio sections" className="mt-6 flex flex-wrap gap-5 border-b border-[#C9D3E6] dark:border-[#2B3644] text-[14px]">
+          {([["holdings", "Holdings"], ["allocation", "Allocation & P&L"], ["analytics", "Analytics"], ["parameters", "Parameters"], ["rebalance", "Rebalance"], ["whatif", "What-if"]] as const).map(([id, label]) => (
+            <button key={id} role="tab" aria-selected={ptab === id} onClick={() => setPtab(id)}
+              className={`-mb-px border-b-2 pb-2.5 font-semibold ${ptab === id ? "border-[#0B57D0] text-[#0B57D0] dark:border-[#9DC1FF] dark:text-[#9DC1FF]" : "border-transparent text-[#4B5A78] dark:text-[#AAB7D0]"}`}>{label}</button>
+          ))}
+        </div>
+        {ptab !== "holdings" ? (
+          <div className="mt-6">
+            {editing && <p className="mb-3 rounded border border-[#F5D58A] bg-[#FFF9E6] px-3 py-2 text-xs text-[#7A5B00]">Showing your unsaved edits. Go to Holdings to save or cancel.</p>}
+            {ptab === "allocation" && <Allocation rows={calc} />}
+            {ptab === "analytics" && <Analytics rows={calc} />}
+            {ptab === "parameters" && <Parameters params={params} onChange={setParams} />}
+            {ptab === "rebalance" && <Rebalance rows={calc} />}
+            {ptab === "whatif" && <WhatIf rows={calc} />}
+            {ptot.count === 0 && <p className={`${card} mt-4 text-sm`}>This portfolio is empty. Add stocks in Holdings.</p>}
+          </div>
+        ) : (
         <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
           {/* Summary panel (first on mobile, right column on desktop) */}
           <aside className="lg:col-start-2 lg:row-start-1">
@@ -404,6 +495,22 @@ export default function EquitiesPage() {
                 onResearch={(x) => { names.current[x.symbol] = x.name; setSelectedStock(x.symbol); }} />
             </div>
 
+            {symbols.length > 0 && (
+              <div className="mb-3 flex flex-wrap items-center gap-3 text-sm">
+                <input aria-label="Filter holdings" placeholder="Filter by name or symbol" value={filter} onChange={(e) => setFilter(e.target.value)} className="rounded border border-[#D5D9DD] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-2.5 py-1.5" />
+                <label className="flex items-center gap-1.5">Sort
+                  <select disabled={editing} value={sortKey === "none" ? params.sort : sortKey} onChange={(e) => setSortBy(e.target.value)} className="rounded border border-[#D5D9DD] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-2 py-1.5">
+                    <option value="weight">Weight</option><option value="today">Today</option><option value="pnl">Profit and loss</option><option value="name">Name</option>
+                  </select>
+                </label>
+                <label className="flex items-center gap-1.5">Rows
+                  <select value={size} onChange={(e) => setSize(Number(e.target.value))} className="rounded border border-[#D5D9DD] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-2 py-1.5">
+                    {[10, 25, 50, DEFAULT_PAGE_SIZE, 0].map((v) => <option key={v} value={v}>{v === 0 ? "All" : v}</option>)}
+                  </select>
+                </label>
+                <button type="button" onClick={exportCsv} className="ml-auto rounded border border-[#0B57D0] px-3 py-1.5 font-medium text-[#0B57D0] dark:text-[#9DC1FF]">Export CSV</button>
+              </div>
+            )}
             {symbols.length === 0 ? (
               <p className="rounded border border-dashed border-[#D5D9DD] p-8 text-center text-sm text-[#81878C]">No stocks yet. Press Edit holdings to add your first pick.</p>
             ) : (
@@ -413,11 +520,11 @@ export default function EquitiesPage() {
                     <tr className="border-b border-[#E8EBED]">
                       <th className="pb-3 pr-3 text-left text-[13px] font-normal text-[#81878C]">Stock</th>
                       <th className={th}>CMP (₹)</th><th className={th}>Shares</th><th className={th}>Buy price (₹)</th>
-                      <th className={th}>Invested</th><th className={th}>Value</th><th className={th}>P&amp;L</th><th className={th}>Weight</th><th className="w-8" />
+                      <th className={th}>Invested</th><th className={th}>Value</th><th className={th}>P&amp;L</th><th className={th}>Weight</th>{params.cols.map((k) => <th key={k} className={th}>{PARAM_COLS.find((c) => c.key === k)?.label}</th>)}<th className="w-8" />
                     </tr>
                   </thead>
                   <tbody>
-                    {rows.map(({ s, h, invested, value, pnl }) => {
+                    {pageRows.map(({ s, h, invested, value, pnl }) => {
                       const r = quotes[s];
                       return (
                         <tr key={s} className="border-b border-[#E8EBED]">
@@ -470,6 +577,7 @@ export default function EquitiesPage() {
                             {pnl === undefined ? "—" : <><div>{sgn(pnl)}</div><div className="text-xs">{`${sgn((pnl / (invested || 1)) * 100)}%`}</div></>}
                           </td>
                           <td className="pr-3 text-right text-[#535B62]">{invested !== undefined && totInv > 0 ? `${formatNumber((invested / totInv) * 100, 2)}%` : "—"}</td>
+                          {params.cols.map((k) => <td key={k} className="pr-3 text-right">{extra(s, k)}</td>)}
                           <td className="text-right">{editing && <button onClick={() => remove(s)} aria-label={`Remove ${s}`} className="px-2 text-lg leading-none text-[#81878C] hover:text-[#E5484D]">×</button>}</td>
                         </tr>
                       );
@@ -481,7 +589,7 @@ export default function EquitiesPage() {
                       <td className="pt-4 pr-3 text-right">{inr(totInv)}</td>
                       <td className="pt-4 pr-3 text-right">{inr(totVal)}</td>
                       <td className={`pt-4 pr-3 text-right ${tone(pricedCost > 0 ? totPnl : undefined)}`}>{pricedCost > 0 ? sgn(totPnl) : "—"}</td>
-                      <td colSpan={2} />
+                      <td colSpan={2 + params.cols.length} />
                     </tr>
                   </tfoot>
                 </table>
@@ -489,9 +597,11 @@ export default function EquitiesPage() {
             )}
           </section>
         </div>
-      ) : null}
+        )}
+      </>) : null}
       </div>
       </div>
+      )}
     </div>
   );
 }

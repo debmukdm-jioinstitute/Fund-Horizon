@@ -790,6 +790,33 @@ export interface EquityChartData {
   error?: string;
 }
 
+/** Yahoo ratios per symbol. roe, roa, margins and dividend_yield are fractions (0.12 = 12%). A symbol Yahoo cannot serve has `error` and no values. */
+export interface EquityFund {
+  symbol: string; error?: string; name?: string | null; sector?: string | null; industry?: string | null; price?: number | null; change_pct?: number | null;
+  market_cap?: number | null; pe_trailing?: number | null; pe_forward?: number | null; pb_ratio?: number | null; peg_ratio?: number | null;
+  roe?: number | null; roa?: number | null; profit_margin?: number | null; operating_margin?: number | null; debt_to_equity?: number | null;
+  dividend_yield?: number | null; beta?: number | null;
+}
+const EQB = "/api/backoffice/equities";
+export const getEquityFundamentals = async (symbols: string[], signal?: AbortSignal): Promise<EquityFund[]> => {
+  const out: EquityFund[] = [];
+  for (let i = 0; i < symbols.length; i += 100) out.push(...(arr((await boFetch<Json>(`${EQB}/fundamentals?symbols=${encodeURIComponent(symbols.slice(i, i + 100).join(","))}`, { signal })).data) as unknown as EquityFund[]));
+  return out;
+};
+export const getEquityWatchlist = async (): Promise<string[]> => arr((await boFetch<Json>(`${EQB}/watchlist`)).data) as unknown as string[];
+export const setEquityWatch = async (symbol: string, on: boolean): Promise<void> => {
+  await boFetch<Json>(`${EQB}/watchlist/${encodeURIComponent(symbol)}`, { method: on ? "PUT" : "DELETE" });
+};
+export interface EquityNote { id: string; symbol: string; text: string; created_at: string }
+export const getEquityNotes = async (symbol: string): Promise<EquityNote[]> => arr((await boFetch<Json>(`${EQB}/notes?symbol=${encodeURIComponent(symbol)}`)).data) as unknown as EquityNote[];
+export const addEquityNote = (symbol: string, text: string) => boFetch<Json>(`${EQB}/notes`, { method: "POST", body: JSON.stringify({ symbol, text }) });
+export const deleteEquityNote = async (id: string): Promise<void> => { await boFetch<Json>(`${EQB}/notes/${encodeURIComponent(id)}`, { method: "DELETE" }); };
+export interface EquityAlert { id: string; symbol: string; direction: "above" | "below"; price: number; active: boolean; last_price: number | null; triggered: boolean }
+export const getEquityAlerts = async (): Promise<EquityAlert[]> => arr((await boFetch<Json>(`${EQB}/alerts`)).data) as unknown as EquityAlert[];
+export const addEquityAlert = (symbol: string, direction: "above" | "below", price: number) => boFetch<Json>(`${EQB}/alerts`, { method: "POST", body: JSON.stringify({ symbol, direction, price }) });
+export const setEquityAlertActive = async (id: string, active: boolean): Promise<void> => { await boFetch<Json>(`${EQB}/alerts/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify({ active }) }); };
+export const deleteEquityAlert = async (id: string): Promise<void> => { await boFetch<Json>(`${EQB}/alerts/${encodeURIComponent(id)}`, { method: "DELETE" }); };
+
 export const getEquityDetail = async (symbol: string, signal?: AbortSignal): Promise<EquityScripDetail> =>
   (await boFetch<{ data: EquityScripDetail }>(`/api/backoffice/equities/detail?symbol=${encodeURIComponent(symbol)}`, { signal })).data;
 

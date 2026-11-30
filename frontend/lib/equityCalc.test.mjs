@@ -92,3 +92,13 @@ test("technicals", () => {
   assert.ok(macd(up).macd > 0);
   assert.equal(macd([1, 2, 3]), null);
 });
+
+import { compactInr } from "./equityCalc.mjs";
+test("compact rupees", () => {
+  assert.equal(compactInr(1.343e12), "₹1.34 lakh crore");
+  assert.equal(compactInr(4.4e9), "₹440 Cr");
+  assert.equal(compactInr(250000), "₹2.50 Lakh");
+  assert.equal(compactInr(999), "₹999");
+  assert.equal(compactInr(null), "Not available");
+  assert.equal(compactInr(-2e7), "-₹2 Cr");
+});

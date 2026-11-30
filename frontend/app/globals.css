@@ -467,3 +467,13 @@ html.dark .recharts-default-tooltip { background: rgba(18, 35, 58, 0.95) !import
 
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Equities workspace: frosted glass panels with a solid fallback where backdrop-filter is unsupported. */
+.eq-shell { background-image: radial-gradient(900px 620px at 6% 0%, rgba(125,179,255,.32), transparent 70%), radial-gradient(820px 640px at 100% 14%, rgba(147,160,255,.22), transparent 70%); }
+.dark .eq-shell { background-image: radial-gradient(900px 620px at 6% 0%, rgba(40,90,180,.28), transparent 70%); }
+.eq-card { background: #fff; border: 1px solid rgba(30,80,160,.13); border-radius: 16px; }
+.dark .eq-card { background: #182238; border-color: rgba(160,190,240,.16); }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .eq-card { background: rgba(255,255,255,.66); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+  .dark .eq-card { background: rgba(24,34,56,.66); }
+}

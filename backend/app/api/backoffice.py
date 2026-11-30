@@ -1103,6 +1103,29 @@ def backoffice_next_wave_detail(
     return fh_next_wave_detail.history(input, row, monthly, median)
 
 
+_SEARCH_COLS = ["code", "name", "cat_label", "amc", "plan", "aum_cr", "ter", "ret_1y", "cagr_3y", "fh_score"]
+_SEARCH_IDX: dict[str, Any] = {"frame": None, "df": None, "key": None}
+
+
+@router.get("/mutual-funds/search", summary="Fast fund type-ahead (cached frame, no facets or metadata)")
+def backoffice_mf_search(
+    staff: Annotated[dict, Depends(require_staff)],
+    q: str = Query(..., min_length=2, max_length=80),
+    plan: str | None = Query(None, pattern="^(?i:direct|regular)$"),
+    limit: int = Query(10, ge=1, le=50),
+):
+    """Only the columns the dropdown shows, ranked by FH score. The lowercase search key is built once per cached frame."""
+    frame = _fh_frame()
+    if _SEARCH_IDX["frame"] is not frame:  # rebuilt only when the scored frame is replaced
+        df = frame[[c for c in _SEARCH_COLS if c in frame.columns]].sort_values("fh_score", ascending=False, na_position="last")
+        _SEARCH_IDX.update(frame=frame, df=df, key=(df["name"] + "\n" + df["code"] + "\n" + df["amc"].fillna("")).str.lower())
+    df, s = _SEARCH_IDX["df"], q.strip().lower()
+    hit = _SEARCH_IDX["key"].str.contains(s, regex=False)
+    if plan:
+        hit &= df["plan"] == plan.title()
+    return {"data": mf_screener.records(df[hit].head(limit))}
+
+
 @router.get("/mutual-funds/screener")
 def backoffice_mf_screener(
     staff: Annotated[dict, Depends(require_staff)],

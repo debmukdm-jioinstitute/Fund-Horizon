@@ -139,7 +139,7 @@ export default function PortfolioReview({ customerId, customerName }: { customer
     try { await fn(); } catch (e) { setMsg({ ok: false, text: e instanceof Error ? e.message : "Something went wrong." }); } finally { setBusy(null); }
   };
 
-  // Type-ahead: after 250 ms of no typing, ask the universal search; a newer keystroke makes older answers stale.
+  // Type-ahead: after 60 ms of no typing, ask the universal search; a newer keystroke makes older answers stale.
   useEffect(() => {
     const term = q.trim();
     if (term.length < 2) { setHits([]); setSearching(false); return; }
@@ -154,7 +154,7 @@ export default function PortfolioReview({ customerId, customerName }: { customer
         setHits((reg.length ? reg : mfs).slice(0, 10).map((r) => ({ id: r.id, title: r.title, sub: r.subtitle ?? "" })));
         setActive(0);
       } catch { if (id === seq.current) setHits([]); } finally { if (id === seq.current) setSearching(false); }
-    }, 250);
+    }, 60);
     return () => clearTimeout(t);
   }, [q]);
 

@@ -10,7 +10,7 @@ async function mockApi(page: Page, handlers: Record<string, (r: Route, url: URL)
   await page.route("**/api/backoffice/**", (r) => {
     const u = new URL(r.request().url());
     for (const [k, h] of Object.entries(handlers)) if (u.pathname.includes(k)) return h(r, u);
-    if (u.pathname.endsWith("/screener")) { const q = (u.searchParams.get("search") ?? "").toLowerCase(); return r.fulfill(json({ data: [HIT, HIT2].filter((h) => h.name.toLowerCase().includes(q)), total: 2 })); }
+    if (u.pathname.endsWith("/mutual-funds/search")) { const q = (u.searchParams.get("q") ?? "").toLowerCase(); return r.fulfill(json({ data: [HIT, HIT2].filter((h) => h.name.toLowerCase().includes(q)), total: 2 })); }
     return r.fulfill(json({ data: {} }));
   });
 }

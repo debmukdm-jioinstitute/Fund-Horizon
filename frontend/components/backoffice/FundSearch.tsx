@@ -7,7 +7,8 @@ import { AmcLogo } from "@/components/BrandLogo";
 export interface FundHit { code: string; name: string; cat: string; amc: string; plan: string; aum: number | null; ter: number | null; r1: number | null; r3: number | null; score: number | null }
 interface Row { code: string; name: string; cat_label?: string; amc?: string; plan?: string; aum_cr?: number | null; ter?: number | null; ret_1y?: number | null; cagr_3y?: number | null; fh_score?: number | null }
 
-const hint = "text-[11.5px] text-[#667085] dark:text-[#9AA3B2]";
+const CACHE = new Map<string, FundHit[]>();  // per tab; the server frame refreshes every 5 min, so a stale hit list is harmless
+const hint ="text-[11.5px] text-[#667085] dark:text-[#9AA3B2]";
 const cols = "sm:grid-cols-[minmax(0,1fr)_92px_64px_72px_72px_56px]";
 const pct = (v: number | null) => (v == null ? "-" : `${v.toFixed(2)}%`);
 const tone = (v: number | null) => (v == null ? "" : v < 0 ? "text-[#B42318] dark:text-[#FDA29B]" : "text-[#067647] dark:text-[#75E1A0]");
@@ -33,15 +34,23 @@ export default function FundSearch({ onPick, onUnpick, onClear, selected = [], e
     const term = q.trim();
     if (term.length < 2) { setHits([]); setBusy(false); return; }
     const n = ++seq.current;
+    const p = new URLSearchParams({ q: term, limit: "10" });
+    if (plan) p.set("plan", plan);
+    const url = `/api/backoffice/mutual-funds/search?${p}`;
+    const cached = CACHE.get(url);
+    if (cached) { setHits(cached); setActive(0); setBusy(false); return; }  // repeat query: instant
     setBusy(true);
-    const t = setTimeout(() => {
-      const p = new URLSearchParams({ search: term, limit: "10", sort: "fh_score", order: "desc" });
-      if (plan) p.set("plan", plan);
-      apiGet<{ data: Row[] }>(`/api/backoffice/mutual-funds/screener?${p}`)
-        .then((d) => { if (n === seq.current) { setHits(d.data.map((r) => ({ code: r.code, name: r.name, cat: r.cat_label ?? "", amc: r.amc ?? "", plan: r.plan ?? "", aum: r.aum_cr ?? null, ter: r.ter ?? null, r1: r.ret_1y ?? null, r3: r.cagr_3y ?? null, score: r.fh_score ?? null }))); setActive(0); } })
+    const t = setTimeout(() => {  // 60 ms: skips keystrokes typed faster than a fast typist, then one tiny request
+      apiGet<{ data: Row[] }>(url)
+        .then((d) => {
+          const h = d.data.map((r) => ({ code: r.code, name: r.name, cat: r.cat_label ?? "", amc: r.amc ?? "", plan: r.plan ?? "", aum: r.aum_cr ?? null, ter: r.ter ?? null, r1: r.ret_1y ?? null, r3: r.cagr_3y ?? null, score: r.fh_score ?? null }));
+          if (CACHE.size > 200) CACHE.clear();
+          CACHE.set(url, h);
+          if (n === seq.current) { setHits(h); setActive(0); }
+        })
         .catch(() => { if (n === seq.current) setHits([]); })
         .finally(() => { if (n === seq.current) setBusy(false); });
-    }, 250);
+    }, 60);
     return () => clearTimeout(t);
   }, [q, plan]);
 

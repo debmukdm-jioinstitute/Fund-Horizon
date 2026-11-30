@@ -48,7 +48,7 @@ export default function EquitySearch({ onPick, onResearch, pickLabel = "Open", i
       searchEquities(term, ac.signal)
         .then((r) => { setRes(r); setFailed(false); setHi(0); setBusy(false); })
         .catch(() => { if (!ac.signal.aborted) { setFailed(true); setBusy(false); } });
-    }, 200);
+    }, 60);
     return () => { clearTimeout(t); ac.abort(); };
   }, [term]);
   useEffect(() => {

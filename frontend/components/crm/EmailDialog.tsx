@@ -63,7 +63,7 @@ export default function EmailDialog({ recipients: fixed, filing, onClose, onSent
 
   useEffect(() => {
     if (fixed || q.trim().length < 2) { setHits([]); return; }
-    const t = setTimeout(() => searchCrm(q.trim()).then((r) => setHits(r.filter((x) => x.type === "contact" || x.type === "household").slice(0, 8))).catch(() => setHits([])), 250);
+    const t = setTimeout(() => searchCrm(q.trim()).then((r) => setHits(r.filter((x) => x.type === "contact" || x.type === "household").slice(0, 8))).catch(() => setHits([])), 60);
     return () => clearTimeout(t);
   }, [q, fixed]);
 

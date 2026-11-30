@@ -31,6 +31,23 @@ def test_screener_range_filter_and_validation(client):
     assert client.get("/api/backoffice/mutual-funds/screener?f=evil:1:2").status_code == 422
 
 
+def test_fund_search_is_fast_and_matches_screener(client):
+    import time
+    client.cookies.clear()
+    assert client.get("/api/backoffice/mutual-funds/search?q=hdfc").status_code in (401, 403)
+    _login_staff(client, _create_staff())
+    assert client.get("/api/backoffice/mutual-funds/search?q=h").status_code == 422
+    r = client.get("/api/backoffice/mutual-funds/search?q=hdfc&plan=Direct&limit=5")  # first call builds the index
+    rows = r.json()["data"]
+    assert r.status_code == 200 and 0 < len(rows) <= 5 and {x["plan"] for x in rows} == {"Direct"}
+    assert all("hdfc" in (x["name"] + x["code"] + (x["amc"] or "")).lower() for x in rows)
+    t = time.perf_counter()
+    client.get("/api/backoffice/mutual-funds/search?q=hdfc&limit=10")
+    assert time.perf_counter() - t < 0.25
+    code = rows[0]["code"]
+    assert client.get(f"/api/backoffice/mutual-funds/search?q={code}").json()["data"][0]["code"] == code
+
+
 def test_screener_csv(client):
     _login_staff(client, _create_staff())
     r = client.get("/api/backoffice/mutual-funds/screener?category=large_cap&format=csv")

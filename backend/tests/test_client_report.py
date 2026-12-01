@@ -169,10 +169,41 @@ def test_prudent_client_wise_pdf_reads_without_ocr(monkeypatch):
         t = summarize(d)
         assert (round(t["invested"], 2), round(t["value"], 2)) == (9420001.0, 9991945.52)
         assert sum(len(r["flows"]) for r in d["rows"]) == 222
+        assert {"2026-11-27", "2026-11-30"} <= {r["nav_date"] for r in d["rows"]}  # per-scheme NAV date kept (2-digit year in the source)
         from app.report import client_report as cr
         monkeypatch.setattr(cr, "extract_text", lambda *_: "")  # server without a usable text_direct and without OCR installed
         monkeypatch.setattr(cr, "render_pages", lambda *_a, **_k: (_ for _ in ()).throw(ValueError("OCR engine not installed")))
         assert len(parse_files([(f.name, f.read_bytes())])["rows"]) == 35
+
+
+PMS_TXT = ("Stallion Asset Private Limited\nAs of 15/11/2026\nStrategy:  CORE\nAccount:  1 - NITHYA KARTHIK - X\nInception Date:  01/07/2026\n"
+           "Portfolio Summary\nSince 01/07/2026 Amount(INR)\nContribution\nWithdrawal\nProfit/Loss\nPortfolio Value(15/11/2026)\n"
+           "18,851,630\n0\n1,356,878\n20,208,508\nPerformance(IRR)\n 1m 3m 1y Since\n 01/07/26\n Portfolio 4.31% 8.84% - 12.29%\n BSE 500 TRI 9.49% 6.67% - 9.54%\n")
+
+
+def test_pms_provider_irr_survives_dash_placeholder_columns():
+    """'-' for a period not yet run must not drop the row: Stallion's IRR is 12.29%, not profit / contribution (7.20%)."""
+    from app.report.statements import parse_pms
+
+    assert parse_pms(PMS_TXT)["grand_total"]["xirr"] == 12.29
+
+
+def test_proaffluence_scheme_line_with_two_isins_is_not_dropped():
+    from app.api.portfolio_review import _TX_SCHEME
+
+    ln = "Edelweiss Focused Fund - Regular Plan - Growth | INF754K01OL0, INF754K01OL0    Avg NAV: 16.8438 | Curt NAV: 17.4930 | NAV as on 30-11-2026"
+    m = _TX_SCHEME.match(ln)
+    assert m and m["name"].startswith("Edelweiss") and m["ndate"] == "30-11-2026"
+
+
+def test_partial_dated_flows_show_xirr_na_not_a_blend(monkeypatch):
+    """One holding with dated purchases next to one without: portfolio XIRR must be NA with a reason, never a guessed blend."""
+    _mock_fh(monkeypatch)
+    d = parse_files([("a.csv", b"Scheme Code,Folio,Invested Amount,Current Value\n108466,1/1,100000,130000\n122640,2/2,100000,120000\n")])
+    d["rows"][0]["flows"] = [["2023-01-10", 50000.0], ["2024-01-10", 50000.0]]
+    d["xirr"] = None
+    summarize(d); enrich_and_compute_matrices(d)
+    assert d["xirr"] is None and any("Portfolio XIRR is not shown" in w for w in d["warnings"])
 
 
 def test_stress_many_files_rows_flows_and_attachments(monkeypatch):

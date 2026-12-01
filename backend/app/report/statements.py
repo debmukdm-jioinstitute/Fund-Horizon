@@ -201,7 +201,7 @@ def parse_fundsindia(pages: list[list[tuple[float, float, str]]]) -> dict[str, A
 _NUMBER = r"₹?\s*(-?[\d,]+(?:\.\d+)?)"
 _PMS_IN = r"(?:Total\s+)?(?:Contribution|Capital\s+Contributed|Amount\s+Invested|Total\s+Investment|Corpus)"
 _PMS_VAL = r"(?:Net\s+)?(?:Portfolio|Closing|Current|Market)\s+Value"
-_PCT_ROW = re.compile(r"(?m)^[ \t]*([A-Za-z][^%\n]*?)[ \t]+((?:-?\d+(?:\.\d+)?%[ \t]*){3,})")
+_PCT_ROW = re.compile(r"(?m)^[ \t]*([A-Za-z][^%\n]*?)[ \t]+((?:(?:-?\d+(?:\.\d+)?%|-)[ \t]*){3,})(?<=%)")  # "-" = period the account has not run yet
 
 
 def _stacked_summary(t: str) -> str:
@@ -237,11 +237,11 @@ def parse_pms(text: str) -> dict[str, Any] | None:
     cols: list[str] = []
     if rows:
         cols = [re.sub(r"\s+", " ", c).title() if c.lower().startswith("since") else c.lower()
-                for c in re.findall(r"(?i)\b\d+\s?[my]\b|since(?:\s+\d{2}/\d{2}/\d{2,4})?|ytd", tail[:rows[0].start()])]
+                for c in re.findall(r"(?i)\b\d+\s?[my]\b|since(?:\s+\d{2}/\d{2}/\d{2,4})?|ytd|mtd|qtd", tail[:rows[0].start()])]
     returns = []
     for r in rows:
-        vals = [float(v) for v in re.findall(r"-?\d+(?:\.\d+)?", r[2])]
-        returns.append({"name": r[1].strip(), "values": dict(zip(cols if len(cols) == len(vals) else [f"p{i + 1}" for i in range(len(vals))], vals))})
+        vals = [None if t == "-" else float(t.rstrip("%")) for t in r[2].split()]
+        returns.append({"name": r[1].strip(), "values": {k: v for k, v in zip(cols if len(cols) == len(vals) else [f"p{i + 1}" for i in range(len(vals))], vals) if v is not None}})
     acct = re.search(r"(?m)^[ \t]*Account(?: Name)?:?[ \t]*(.+?)(?:[ \t]{2,}|$)", text)
     parts = [p.strip() for p in acct[1].split(" - ")] if acct else []
     number = parts[0] if parts and parts[0].isdigit() else ""

@@ -758,7 +758,7 @@ def _match_scheme(raw_name: str, isin: str | None, amfi: str | None, lookups: tu
 
 # ---------- statement extractors ----------
 
-_TX_SCHEME = re.compile(r"^\s*(?P<name>.+?)\s*\|\s*(?P<isin>IN[A-Z0-9]{10})\s+Avg NAV:\s*[\d.,]+\s*\|\s*Curt NAV:\s*(?P<nav>[\d.,]+)(?:\s*\|\s*NAV as on\s*(?P<ndate>\d{1,2}[-/]\d{1,2}[-/]\d{4}))?")
+_TX_SCHEME = re.compile(r"^\s*(?P<name>.+?)\s*\|\s*(?P<isin>IN[A-Z0-9]{10})(?:\s*,\s*IN[A-Z0-9]{10})*\s+Avg NAV:\s*[\d.,]+\s*\|\s*Curt NAV:\s*(?P<nav>[\d.,]+)(?:\s*\|\s*NAV as on\s*(?P<ndate>\d{1,2}[-/]\d{1,2}[-/]\d{4}))?")
 _TX_VAL = re.compile(r"Amt inv:\s*₹?\s*(?P<inv>[\d,.]+)\s*\|\s*Curt val:\s*₹?\s*(?P<cur>[\d,.]+)")
 _TX_FOLIO = re.compile(r"^\s*(?P<holder>[^(\n]+?)\s*\(PAN:[^)]*\)\s*\|\s*(?P<folio>[A-Za-z0-9/\-]+)\s*$")
 _TX_ROW = re.compile(r"^\s*\d+\s+(?P<type>[A-Za-z][A-Za-z ./-]*?)\s+(?P<date>\d{1,2}-\d{1,2}-\d{4})\s+₹\s*(?P<amt>[\d,]+(?:\.\d+)?)"
@@ -778,7 +778,7 @@ def _parse_mf_txn_report(pages: list[str]) -> dict[str, Any] | None:
             if m := _TX_SCHEME.match(line):
                 if m.group("ndate") and not val_date:
                     val_date = ing.parse_date(m.group("ndate")) or ""
-                cur = {"raw_name": m["name"].strip(), "isin": m["isin"], "amfi_code": None, "folio": None,
+                cur = {"raw_name": m["name"].strip(), "isin": m["isin"], "amfi_code": None, "folio": None, "nav_date": ing.parse_date(m["ndate"]) if m["ndate"] else "",
                        "nav": ing.to_num(m["nav"]), "units": None, "invested": None, "value": None, "flows": []}
                 holdings.append(cur)
             elif cur is None:

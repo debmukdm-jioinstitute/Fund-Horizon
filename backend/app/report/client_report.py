@@ -328,7 +328,7 @@ def _trailing_numbers(tokens: list[str], n: int) -> list[str] | None:
 
 
 _CW_ROW = re.compile(r"^(\d{1,2} [A-Z][a-z]{2} \d{4}) (\S+)((?: -?[\d,]+\.?\d*){12})$")
-_CW_HDR = re.compile(r"^(?P<name>.+?) # ISIN: (?P<isin>\S*) # Folio: (?P<folio>.+?) # NAV Date")
+_CW_HDR = re.compile(r"^(?P<name>.+?) # ISIN: (?P<isin>\S*) # Folio: (?P<folio>.+?) # NAV Date: (?P<nav>\d{1,2} [A-Z][a-z]{2} \d{2,4})")
 _CW_TOT = re.compile(r"^Total((?: -?[\d,]+\.?\d*){11})$")
 
 
@@ -349,7 +349,7 @@ def parse_client_wise(text: str) -> dict[str, Any] | None:
     for ln in text.splitlines():
         ln = re.sub(r"\s+", " ", ln).strip()
         if m := _CW_HDR.match(ln):
-            cur = {"name": m.group("name").strip(), "isin": m.group("isin"), "folio": m.group("folio").strip(), "tx": [], "cagr": 0.0}
+            cur = {"name": m.group("name").strip(), "isin": m.group("isin"), "folio": m.group("folio").strip(), "nav_date": ing.parse_date(re.sub(r" (\d{2})$", r" 20\1", m.group("nav"))) or "", "tx": [], "cagr": 0.0}
             rows.append(cur)
         elif cur is not None and (m := _CW_ROW.match(ln)):
             v = [_num(x) for x in m.group(3).split()]
@@ -369,6 +369,7 @@ def parse_client_wise(text: str) -> dict[str, Any] | None:
             value=round(sum(t["val"] for t in tx), 2), ann_ret=r["cagr"], from_date=dates[0], to_date=dates[-1],
             days=max(t["days"] for t in tx), inst=str(len(tx)),
             flows=[(t["date"], t["pur"]) for t in tx if t["pur"] > 0], lots=[(t["date"], t["units"]) for t in tx if t["units"]],
+            nav_date=r["nav_date"],
         ))
     if not out_rows:
         return None
@@ -639,6 +640,7 @@ def _make_row(
     flows: list | None = None,
     source_file: str = "",
     lots: list | None = None,
+    nav_date: str = "",
 ) -> dict[str, Any]:
     inv = round(float(invested or 0.0), 2)
     val = round(float(value or 0.0), 2)
@@ -669,6 +671,7 @@ def _make_row(
         "flag": flag if flag in ("†", "*") else "",
         "flows": [[str(d), round(float(a), 2)] for d, a in (flows or []) if d and a],
         "source_file": str(source_file or ""),
+        "nav_date": str(nav_date or ""),
         "lots": [[str(d), round(float(u), 4)] for d, u in (lots or []) if d and u],  # (date, units) per purchase lot, when the statement gives them
     }
 
@@ -868,6 +871,7 @@ def enrich_and_compute_matrices(data: dict[str, Any]) -> dict[str, Any]:
     mf_holdings: list[dict[str, Any]] = []
     earliest_date: str | None = None
     latest_date: str = val_iso
+    dated_rows = no_flow_rows = 0  # non-PMS holdings with / without real dated transactions
 
     for idx, r in enumerate(rows, 1):
         r.setdefault("asset_class", "Mutual Fund")
@@ -932,6 +936,9 @@ def enrich_and_compute_matrices(data: dict[str, Any]) -> dict[str, Any]:
             data.setdefault("warnings", []).append(f"{r.get('name')} ({r.get('folio')}): {len(r.get('flows') or []) - len(ok_fl)} cash flow(s) with an invalid or post-valuation date were ignored.")
             r["flows"] = [[d, a] for d, a in ok_fl]
         raw_fl = ok_fl
+        rend = min(_iso_date(r.get("nav_date")) or val_iso, val_iso)  # the value is struck on its own NAV date (e.g. 27 Nov), not the report date
+        if r["asset_class"] != "PMS":
+            dated_rows, no_flow_rows = dated_rows + bool(raw_fl), no_flow_rows + (not raw_fl and not r.get("inst"))  # a stated instalment count is a schedule, not a gap (from_date is not a marker: enrichment fills it in)
         if raw_fl:
             dates_only = sorted(d for d, _ in raw_fl)
             if not r.get("from_date"):
@@ -940,21 +947,21 @@ def enrich_and_compute_matrices(data: dict[str, Any]) -> dict[str, Any]:
                 r["to_date"] = dates_only[-1]
             if not r.get("inst"):
                 r["inst"] = str(sum(1 for _, a in raw_fl if a > 0))
-            span_d = max((val_d - date.fromisoformat(dates_only[0])).days, 1)
+            span_d = max((date.fromisoformat(rend) - date.fromisoformat(dates_only[0])).days, 1)
             r["days"] = r.get("days") or span_d
             if span_d < 365 and not r.get("flag"):
                 r["flag"] = "†"
             if not r.get("ann_ret"):
                 if span_d >= 365 and val > 0:
-                    cf_xirr = [(d, -a) for d, a in raw_fl if d < val_iso]
+                    cf_xirr = [(d, -a) for d, a in raw_fl if d < rend]
                     if cf_xirr:
-                        res_x = calculate_xirr(cf_xirr, terminal_value=val, terminal_date=val_iso)
+                        res_x = calculate_xirr(cf_xirr, terminal_value=val, terminal_date=rend)
                         if res_x.get("xirr") is not None:
                             r["ann_ret"] = round(res_x["xirr"] * 100, 2)
                 if not r.get("ann_ret"):
                     r["ann_ret"] = r["abs_ret"]
             elif span_d >= 365 and val > 0 and r.get("asset_class") != "PMS":  # provider XIRR must agree with its own dated purchases
-                res_c = calculate_xirr([(d, -a) for d, a in raw_fl if d < val_iso], terminal_value=val, terminal_date=val_iso)
+                res_c = calculate_xirr([(d, -a) for d, a in raw_fl if d < rend], terminal_value=val, terminal_date=rend)
                 if res_c.get("xirr") is not None and abs(res_c["xirr"] * 100 - r["ann_ret"]) > 1.0:
                     data.setdefault("warnings", []).append(f"{r.get('name')} ({r.get('folio')}): provider XIRR {r['ann_ret']:.2f}% differs from {res_c['xirr'] * 100:.2f}% recomputed from its dated purchases; check the statement.")
             # shortcut: PMS contribution dates are unknown; for the portfolio XIRR use the single day-one amount that reproduces the
@@ -967,7 +974,7 @@ def enrich_and_compute_matrices(data: dict[str, Any]) -> dict[str, Any]:
                 if earliest_date is None or d < earliest_date:
                     earliest_date = d
             if val > 0:
-                all_dated_flows.append((val_iso, val))
+                all_dated_flows.append((rend, val))
         else:
             # Derive timeframe & synthetic flow from from_date, days, or XIRR / NAV history
             f_iso = _iso_date(r.get("from_date"))
@@ -1048,11 +1055,16 @@ def enrich_and_compute_matrices(data: dict[str, Any]) -> dict[str, Any]:
             })
 
     # Calculate overall portfolio XIRR if not already printed or if computable from flows
-    if data.get("xirr") is None and len(all_dated_flows) >= 2:
+    if data.get("xirr") is None and dated_rows and no_flow_rows:
+        # some holdings have dated transactions and others do not: a blend of real and guessed flows is not a XIRR, so show NA
+        msg = f"Portfolio XIRR is not shown: {no_flow_rows} of {dated_rows + no_flow_rows} holdings have no dated transactions. Upload their transaction-wise statements to compute it."
+        if msg not in data.setdefault("warnings", []):
+            data["warnings"].append(msg)
+    elif data.get("xirr") is None and len(all_dated_flows) >= 2:
         rx = calculate_xirr(all_dated_flows)
         if rx.get("xirr") is not None:
             data["xirr"] = round(rx["xirr"] * 100, 2)
-    if data.get("xirr") is None:
+    if data.get("xirr") is None and not (dated_rows and no_flow_rows):
         weighted = [(float(r.get("value") or 0.0), float(r.get("ann_ret") or 0.0)) for r in rows if (r.get("value") or 0) > 0 and r.get("ann_ret")]
         tot_w = sum(w for w, _ in weighted)
         if tot_w > 0:
@@ -1546,7 +1558,7 @@ def _extract_universal_file(name: str, data: bytes, password: str = "", from_bun
                 from_date=pos_dates[0] if pos_dates else "",
                 to_date=(pos_dates[0] if len(pos_dates) == 1 else pos_dates[-1]) if pos_dates else "",
                 inst=str(len(pos_dates)) if pos_dates else "",
-                flows=fls,
+                flows=fls, nav_date=h.get("nav_date") or "",
             ))
         res["kind"] = "mf_txn"
         return res
@@ -1616,6 +1628,7 @@ def _extract_universal_file(name: str, data: bytes, password: str = "", from_bun
             category="PMS Strategy",
             from_date=_iso_date(p.get("inception")),
             to_date=as_on,  # portfolio value is dated to the statement's as-on date
+            nav_date=as_on,
         )
         row["provider"] = pms_st["provider"]
         if as_on:
@@ -2068,7 +2081,7 @@ def build_client_report(data: dict[str, Any]) -> bytes:
         P(""), P("Grand Total", bold), P(""), P(tf.get("span_short") or tf_summary[:28] or "-", center_b),
         P(ind(t["invested"]), right_b), P(ind(t["investments"]), right_b), P(ind(t["div_reinv"]), right_b), P(ind(t["div_payout"]), right_b),
         P(""), P(""), P(ind(t["value"]), right_b), P("100.00%", right_b), P(f"{t['abs_ret']:.2f}%", right_b),
-        P("-" if data.get("xirr") is None else f"{data['xirr']:.2f}%", right_b),
+        P("NA" if data.get("xirr") is None else f"{data['xirr']:.2f}%", right_b),
     ])
     # Total width = 277 mm
     widths = [7, 46, 19, 25, 22, 21, 16, 14, 18, 15, 24, 16, 16, 18]
@@ -2117,7 +2130,7 @@ def build_client_report(data: dict[str, Any]) -> bytes:
             out.append([P(lbl[k], bold), P(str(int(g["n"])), center), P(ind(g["inv"], 0), right), P(ind(g["wd"], 0), right), P(ind(g["val"], 0), right),
                         P(ind(gain, 0), right), P(f"{gain / g['inv'] * 100:.2f}%" if g["inv"] else "-", right), P("-" if x is None else f"{x:.2f}%", right_b)])
         out.append([P("Total", bold), P(str(len(data["rows"])), center), P(ind(t["invested"], 0), right_b), P(ind(sum(g["wd"] for g in grp.values()), 0), right_b), P(ind(t["value"], 0), right_b),
-                    P(ind(t["gain"], 0), right_b), P(f"{t['abs_ret']:.2f}%", right_b), P("-" if data.get("xirr") is None else f"{data['xirr']:.2f}%", right_b)])
+                    P(ind(t["gain"], 0), right_b), P(f"{t['abs_ret']:.2f}%", right_b), P("NA" if data.get("xirr") is None else f"{data['xirr']:.2f}%", right_b)])
         tb = Table(out, colWidths=[w * mm for w in (50, 20, 34, 30, 38, 34, 32, 39)], repeatRows=1)
         tb.setStyle(TableStyle([("GRID", (0, 0), (-1, -1), 0.35, grey), ("BACKGROUND", (0, 0), (-1, 0), navy), ("BACKGROUND", (0, -1), (-1, -1), blue),
                                 ("VALIGN", (0, 0), (-1, -1), "MIDDLE"), ("TOPPADDING", (0, 0), (-1, -1), 3), ("BOTTOMPADDING", (0, 0), (-1, -1), 3)]))
@@ -2126,10 +2139,28 @@ def build_client_report(data: dict[str, Any]) -> bytes:
             for g in y.get("gaps", []):
                 by_reason.setdefault(g, []).append(y["fy"])
         items = [KeepTogether([P("Portfolio Summary", sec_h), tb])]
+        if note := nav_note():
+            items.append(P(note, small))
         if by_reason:
             yr = lambda ys: ys[0] if len(ys) == 1 else f"{ys[0]} to {ys[-1]} ({len(ys)} years)"  # noqa: E731
             items.append(P("Data gaps for investigation (nothing was estimated): " + " • ".join(f"{yr(ys)}: {g}" for g, ys in by_reason.items()), small))
         return items
+
+    def pms_dates(pr: list[dict[str, Any]]) -> str:
+        rep = _iso_date(data["client"].get("date"))
+        off = [r for r in pr if r.get("to_date") and rep and r["to_date"] < rep]
+        return "".join(f" {r['name'].split(' - ', 1)[-1]} is valued on {_fmt_date(r['to_date'])}, not on the report date {_fmt_date(rep)}." for r in off)
+
+    def nav_note() -> str:
+        """Schemes whose NAV is struck before the report date (e.g. a 27 Nov NAV in a 30 Nov report): listed, never hidden."""
+        rep = _iso_date(data["client"].get("date"))
+        off = [r for r in data["rows"] if r.get("asset_class") != "PMS" and r.get("nav_date") and rep and r["nav_date"] < rep]
+        if not off:
+            return ""
+        by: dict[str, list[str]] = {}
+        for r in off:
+            by.setdefault(r["nav_date"], []).append(r["name"][:34])
+        return "NAV date earlier than the report date: " + " • ".join(f"{_fmt_date(d)}: {', '.join(sorted(set(n)))}" for d, n in sorted(by.items()))
 
     def pms_block() -> list[Any]:
         """One line per PMS account: provider as printed in the statement, contribution, withdrawal, value as on its date."""
@@ -2148,7 +2179,8 @@ def build_client_report(data: dict[str, Any]) -> bytes:
         tb.setStyle(TableStyle([("GRID", (0, 0), (-1, -1), 0.35, grey), ("BACKGROUND", (0, 0), (-1, 0), navy), ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, soft]),
                                 ("VALIGN", (0, 0), (-1, -1), "MIDDLE"), ("TOPPADDING", (0, 0), (-1, -1), 3), ("BOTTOMPADDING", (0, 0), (-1, -1), 3)]))
         return [KeepTogether([P("PMS Accounts", sec_h), tb, P("Contribution is the invested amount; withdrawals are shown apart and counted as money returned, so profit = value + withdrawal - contribution. "
-                                                              "Value is as on the date shown. IRR is the provider's own figure.", small)])]
+                                                              "Value is as on the date shown. IRR is the provider's own figure since inception (not annualised under one year). "
+                                                              "The portfolio XIRR places each PMS contribution on its inception date, because factsheets give no dated contributions." + pms_dates(pr), small)])]
 
     def transactions_block() -> list[Any]:
         """Dated transactions per folio for the chosen financial years only. Totals outside the choice are stated, not hidden,

@@ -168,6 +168,8 @@ def _fy_key(y: int) -> str:
 
 
 def fy_matrix(data: dict[str, Any], nav_loader) -> dict[str, Any] | None:
+    from app.report.client_report import _iso_date  # local: avoid an import cycle
+
     """Computed FY table (exact, from statements) topped up with the provider's own FY dashboard where history is missing.
     Provider-filled cells are listed in year['rep'] so the PDF marks them; computed cells are never overwritten."""
     comp, dash = _compute(data, nav_loader), (data.get("dashboard") or {})
@@ -215,6 +217,12 @@ def fy_matrix(data: dict[str, Any], nav_loader) -> dict[str, Any] | None:
         own = [r.get("ann_ret") for r in data.get("rows") or [] if _cls(r) == g]  # a lone PMS / stock account: the provider's own IRR
         if cv is None and dv is None and len(own) == 1 and own[0]:
             dv = own[0]
+        if g == "PMS" and cv is None and dv is None:
+            # several PMS accounts, no dated ledger: each contribution is placed on its inception date (stated in the report note)
+            pms = [r for r in data.get("rows") or [] if _cls(r) == "PMS" and _iso_date(r.get("from_date")) and float(r.get("invested") or 0) > 0 and _iso_date(r.get("to_date"))]
+            cf = [(_iso_date(r["from_date"]), -float(r["invested"])) for r in pms] + [(_iso_date(r["to_date"]), float(r["value"]) + float(r.get("div_payout") or 0)) for r in pms]
+            x = calculate_xirr(cf).get("xirr") if pms else None
+            dv = None if x is None else round(x * 100, 2)
         if (comp or {}).get("classes") == [g] and data.get("xirr") is not None:
             cv = data["xirr"]  # one asset class: its since-inception XIRR is the portfolio's, which the provider reports
         since[g] = cv if cv is not None else dv

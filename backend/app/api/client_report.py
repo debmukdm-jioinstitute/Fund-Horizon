@@ -53,6 +53,7 @@ class Row(BaseModel):
     flag: str = Field(default="", max_length=5)
     flows: list[list[Any]] = Field(default_factory=list, max_length=5000)  # 30 years of weekly SIPs; a lower cap would reject old history
     source_file: str = Field(default="", max_length=200)
+    nav_date: str = Field(default="", max_length=30)  # ISO date the value is struck on, when it differs from the report date
     provider: str = Field(default="", max_length=120)  # PMS provider as printed in the statement
     lots: list[list[Any]] = Field(default_factory=list, max_length=5000)
     fy_values: dict[str, float] = Field(default_factory=dict, max_length=60)  # dated values (31 Mar) for holdings without NAV history

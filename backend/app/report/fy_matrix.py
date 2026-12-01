@@ -70,9 +70,15 @@ def _compute(data: dict[str, Any], nav_loader) -> dict[str, Any] | None:
             except Exception:
                 nav = None
         fl = [(str(d), float(a)) for d, a in (r.get("flows") or []) if re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(d)) and str(d) <= val_iso]
-        lots = _lots(r, nav)
+        est = False
+        f0 = str(r.get("from_date") or "")[:10]
+        if not fl and _cls(r) == "MF" and float(r.get("invested") or 0) > 0 and re.fullmatch(r"\d{4}-\d{2}-\d{2}", f0) and f0 <= val_iso:
+            # No dated transactions (e.g. a folio-wise statement): model one purchase on the start date implied by the provider's XIRR. Marked as estimated.
+            fl, est = [(f0, float(r["invested"]))], True
+        lots = _lots({**r, "flows": fl} if est else r, nav)
         start = min([d for d, _ in fl] + ([str(r["from_date"])[:10]] if re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(r.get("from_date") or "")[:10]) else []), default=None)
-        pos.append({"name": str(r.get("name") or "holding"), "cls": _cls(r), "bkt": _bucket(r), "fl": fl, "lots": lots, "nav": nav, "val": float(r.get("value") or 0), "start": start,
+        rate = float(r.get("ann_ret") or 0) / 100
+        pos.append({"est": est, "rate": rate if est and rate > -0.99 else None, "name": str(r.get("name") or "holding"), "cls": _cls(r), "bkt": _bucket(r), "fl": fl, "lots": lots, "nav": nav, "val": float(r.get("value") or 0), "start": start,
                     "fyv": {str(d)[:10]: float(v) for d, v in (r.get("fy_values") or {}).items() if v is not None}})
     starts = [p["start"] for p in pos if p["start"]]
     if not pos or not starts:
@@ -88,10 +94,12 @@ def _compute(data: dict[str, Any], nav_loader) -> dict[str, Any] | None:
             return 0.0
         if d in p["fyv"]:  # a dated value supplied for this holding (PMS / stock statement, provider sheet)
             return p["fyv"][d]
-        if not p["lots"] or p["nav"] is None:
-            return None
-        n = _nav_at(p["nav"], d)
-        return None if n is None else sum(u for ld, u in p["lots"][0] if ld <= d) * n
+        n = _nav_at(p["nav"], d) if p["lots"] and p["nav"] is not None else None
+        if n is not None:
+            return sum(u for ld, u in p["lots"][0] if ld <= d) * n
+        if p["est"] and p["rate"] is not None and p["start"]:  # no NAV on that date: walk today's value back at the provider's own XIRR (estimate)
+            return p["val"] / (1 + p["rate"]) ** ((date.fromisoformat(val_iso) - date.fromisoformat(d)).days / 365.25)
+        return None
 
     def agg(ps: list[dict[str, Any]], d: str, key=lambda p: True) -> float | None:
         vals = [value_at(p, d) for p in ps if key(p)]
@@ -125,6 +133,8 @@ def _compute(data: dict[str, Any], nav_loader) -> dict[str, Any] | None:
         ok = covered(pos, end)
         v = agg(pos, end)
         new = round(sum(x for p in pos for d, x in p["fl"] if (first or d > beg) and d <= end), 2) if ok else None
+        win = [x for p in pos for d, x in p["fl"] if (first or d > beg) and d <= end]
+        bought, sold = (round(sum(x for x in win if x > 0), 2), round(-sum(x for x in win if x < 0), 2)) if ok else (None, None)
         x_by: dict[str, float | None] = {}
         wk: dict[str, Any] = {}
         for g, ps in groups.items():
@@ -145,7 +155,7 @@ def _compute(data: dict[str, Any], nav_loader) -> dict[str, Any] | None:
             gaps.append(f"new investments / XIRR: no dated transactions for {names([p for p in pos if not (p['fl'] or (p['start'] and p['start'] > end))])}")
         elif x_by["PORTFOLIO"] is None and not first and agg(pos, beg) is None:
             gaps.append(f"XIRR: no value at the previous 31 Mar for {names([p for p in pos if value_at(p, beg) is None])}")
-        years.append({"fy": f"FY {y}-{str(y + 1)[2:]}", "end": end, "value": None if v is None else round(v), "new": None if new is None else round(new), "xirr": x_by, "alloc": alloc, "gaps": gaps, "work": wk,
+        years.append({"fy": f"FY {y}-{str(y + 1)[2:]}", "end": end, "value": None if v is None else round(v), "new": None if new is None else round(new), "bought": bought, "sold": sold, "xirr": x_by, "alloc": alloc, "gaps": gaps, "work": wk,
                       "new_n": sum(1 for p in pos for d, _ in p["fl"] if (first or d > beg) and d <= end)})
     since_work: dict[str, Any] = {}
     since: dict[str, Any] = {"PORTFOLIO": data.get("xirr")}
@@ -160,6 +170,7 @@ def _compute(data: dict[str, Any], nav_loader) -> dict[str, Any] | None:
         "since": since, "since_work": since_work,
         "net_new": None if any(y["new"] is None for y in years) else sum(y["new"] for y in years),
         "classes": [c for c in CLASSES if groups[c]],
+        "est": [p["name"] for p in pos if p["est"]],
     }
 
 
@@ -205,7 +216,7 @@ def fy_matrix(data: dict[str, Any], nav_loader) -> dict[str, Any] | None:
         if new is None and d.get("new") is not None:
             new = d["new"]; rep.append("new")
         gaps = [g for g in (c or {}).get("gaps", []) if not (("value at" in g and val is not None) or ("XIRR" in g and xr.get("PORTFOLIO") is not None))]  # a provider-reported cell closes its gap
-        years.append({"fy": f"FY {k}", "end": end, "value": val, "new": new, "xirr": xr, "alloc": al, "rep": rep, "gaps": gaps,
+        years.append({"fy": f"FY {k}", "end": end, "value": val, "new": new, "bought": (c or {}).get("bought"), "sold": (c or {}).get("sold"), "xirr": xr, "alloc": al, "rep": rep, "gaps": gaps,
                       "work": (c or {}).get("work", {}), "new_n": (c or {}).get("new_n")})
     since_d = dash.get("since") or {}
     since = {"PORTFOLIO": data.get("xirr") if data.get("xirr") is not None else since_d.get("portfolio")}
@@ -235,6 +246,6 @@ def fy_matrix(data: dict[str, Any], nav_loader) -> dict[str, Any] | None:
         "inception": inc, "from": (comp or {}).get("from") or dash.get("from") or inc, "to": (comp or {}).get("to") or dash.get("to") or "",
         "years": years, "exact": (comp or {}).get("exact", True), "since": since, "since_rep": srep, "since_work": (comp or {}).get("since_work", {}),
         "net_new": sum(news) if news and all(n is not None for n in news) else dash.get("net_investment"),
-        "classes": (comp or {}).get("classes", []), "header": hdr,
+        "classes": (comp or {}).get("classes", []), "header": hdr, "est": (comp or {}).get("est", []),
         "reported": any(y["rep"] for y in years) or bool(srep),
     }

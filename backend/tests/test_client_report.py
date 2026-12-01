@@ -196,14 +196,69 @@ def test_proaffluence_scheme_line_with_two_isins_is_not_dropped():
     assert m and m["name"].startswith("Edelweiss") and m["ndate"] == "30-11-2026"
 
 
-def test_partial_dated_flows_show_xirr_na_not_a_blend(monkeypatch):
-    """One holding with dated purchases next to one without: portfolio XIRR must be NA with a reason, never a guessed blend."""
+def test_partial_dated_flows_give_approximate_xirr_with_warning(monkeypatch):
+    """One holding with dated purchases next to one without: XIRR is still computed, with an explicit 'approximate' warning."""
     _mock_fh(monkeypatch)
     d = parse_files([("a.csv", b"Scheme Code,Folio,Invested Amount,Current Value\n108466,1/1,100000,130000\n122640,2/2,100000,120000\n")])
     d["rows"][0]["flows"] = [["2023-01-10", 50000.0], ["2024-01-10", 50000.0]]
     d["xirr"] = None
     summarize(d); enrich_and_compute_matrices(d)
-    assert d["xirr"] is None and any("Portfolio XIRR is not shown" in w for w in d["warnings"])
+    assert d["xirr"] is not None and any("Portfolio XIRR is approximate" in w for w in d["warnings"])
+
+
+def test_pms_accounts_table_has_a_total_row(monkeypatch):
+    from pypdf import PdfReader
+
+    _mock_fh(monkeypatch)
+    other = PMS_TXT.replace("Stallion Asset Private Limited", "Buoyant Capital Private Limited").replace("1 - NITHYA", "2 - NITHYA")
+    d = parse_files([("a.txt", PMS_TXT.encode()), ("b.txt", other.encode())])
+    pdf = build_client_report(d)
+    txt = "\n".join(p.extract_text() or "" for p in PdfReader(io.BytesIO(pdf)).pages)
+    assert "Total PMS" in txt and "2 account(s)" in txt
+
+
+def test_year_values_filled_for_holding_without_transactions_or_nav_history():
+    """Folio-wise holding (no dated transactions, no NAV history): FY cells are estimated from the provider XIRR, not left empty."""
+    from app.report.fy_matrix import fy_matrix
+
+    def no_nav(_code):
+        raise KeyError
+
+    rows = [{"name": "Some Fund", "folio": "1", "invested": 100000.0, "value": 150000.0, "ann_ret": 12.0, "from_date": "2021-04-15", "asset_class": "Mutual Fund",
+             "flows": [], "units": 100.0}]
+    import pandas as pd
+
+    late = pd.Series([10.0, 11.0], index=pd.to_datetime(["2024-01-01", "2026-01-01"]))  # NAV history that starts after the early year-ends
+    rows[0]["code"] = "1"
+    m = fy_matrix({"client": {"date": "30 Nov 2026"}, "rows": rows, "xirr": None}, lambda _c: late)
+    assert m["years"][0]["value"], "year-end before the NAV history starts must still be estimated"
+    m = fy_matrix({"client": {"date": "30 Nov 2026"}, "rows": rows, "xirr": None}, no_nav)
+    vals = {y["fy"]: y["value"] for y in m["years"]}
+    assert vals["FY 2021-22"] and vals["FY 2025-26"] and vals["FY 2021-22"] < vals["FY 2025-26"] and m["est"] == ["Some Fund"]
+
+
+def test_net_investment_is_reconciled_to_invested_amount(monkeypatch):
+    """Net Investment (purchases - redemptions) differs from Invested (cost of units held): the report must show purchases, withdrawals and the gap."""
+    from pypdf import PdfReader
+
+    _mock_fh(monkeypatch)
+    txt = "\n".join([
+        "ProAffluence Associates Private Limited", "Report as on: 04-Nov-2026",
+        "PPFAS Flexi Cap Fund - Regular Plan - Growth | INF879O01019      Avg NAV: 50.00 | Curt NAV: 80.00 | NAV as on 04-11-2026",
+        "      Amt inv: ₹80,000.00 | Curt val: ₹1,85,000.00", "   ADITYA PARCHURE(PAN:ABCDE1234F)|70414596465",
+        "   Opening balance   01-01-2016   ₹0   0   0",
+        " 1   SIP   10-01-2019   ₹50,000   40.00   1250.000   1250.000   2855",
+        " 2   SIP   10-01-2020   ₹50,000   50.00   1000.000   2250.000   2490",
+        " 3   Redemption   10-01-2021   ₹20,000   60.00   333.333   1916.667   1760",
+    ]).encode("utf-8")
+    d = parse_files([("txn.txt", txt)])
+    summarize(d); enrich_and_compute_matrices(d)
+    fy = d["matrices"]["fy"]
+    assert round(fy["net_new"]) == 80000 and sum(y["sold"] or 0 for y in fy["years"]) == 20000 and sum(y["bought"] or 0 for y in fy["years"]) == 100000
+    d["rows"][0]["invested"] = 100000.0  # cost of units still held differs from cash in - cash out
+    summarize(d)
+    out = "\n".join(p.extract_text() or "" for p in PdfReader(io.BytesIO(build_client_report(d))).pages)
+    assert "Net Investment vs Invested Amount" in out and "Withdrawals / redemptions" in out
 
 
 def test_stress_many_files_rows_flows_and_attachments(monkeypatch):
@@ -742,3 +797,21 @@ def test_bad_dates_and_post_valuation_flows_are_dropped_not_crashes(monkeypatch)
     enrich_and_compute_matrices(d)
     assert d["rows"][0]["flows"] == [["2022-01-10", 100000.0]] and any("post-valuation" in w for w in d["warnings"]) and any("not a valid past date" in w for w in d["warnings"])
     assert build_client_report(d).startswith(b"%PDF")
+
+
+def test_audit_trail_stores_inputs_results_review_and_replay(tmp_path, monkeypatch):
+    """Every upload run keeps its input file, result and engine version; a review sticks; replay re-parses the stored file with current code."""
+    from app.db import sqlite
+    from app.report import audit
+
+    _mock_fh(monkeypatch)
+    monkeypatch.setattr(sqlite, "get_default_db_path", lambda: tmp_path / "audit.db")
+    csv = b"Scheme Code,Folio,Invested Amount,Current Value\n108466,1/1,100000,130000\n"
+    d = parse_files([("a.csv", csv)])
+    rid = audit.record_run({"id": "u1"}, [("a.csv", csv)], d)
+    assert rid
+    run = audit.get_run(rid, with_result=True)
+    assert run["files"][0]["sha256"] and run["engine"] == audit.engine_version() and run["result"]["rows"]
+    assert audit.get_file(run["files"][0]["sha256"])[1] == csv
+    assert audit.review(rid, "correct", "checked against provider", {"id": "u1"}) and audit.get_run(rid)["verdict"] == "correct"
+    assert audit.replay(rid)["same_result"] is True

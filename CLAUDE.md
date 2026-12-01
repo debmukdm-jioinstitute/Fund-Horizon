@@ -71,3 +71,20 @@ secondary and must never disturb them.
   the newest *complete* month; writers refuse a partial scrape.
 - Every core change ships with a test. A deploy whose `/health/core` counts fall below the floors in `deploy-api.yml` fails CI.
 - Do not bundle unrelated work into core pushes, and do not push without the user's yes.
+
+## Client report: accuracy rules (each one is a mistake that already happened)
+
+- **The provider's printed headline is the source of truth** (Invested, Current value, XIRR). Keep its difference from the row sums as `total_adj`
+  and warn; never silently recompute. UI, `/analyze` and PDF must all use `summarize()`. A new field must be added to the `Report` model or the
+  API round-trip drops it.
+- **Every scheme block must become a row.** Each reader counts the blocks in the statement and warns when fewer rows were read (a two-ISIN line once
+  dropped two Proaffluence funds and corrupted a third).
+- **A text PDF never goes to OCR** (OCR is not installed on every server). Try plain text before OCR; a new statement layout gets a parser, not an OCR path.
+- **XIRR**: never blend real and guessed cash flows silently. Holdings without dated transactions are modelled as one purchase on the date implied by
+  the provider XIRR, and the report says "approximate" and "estimated". PMS contributions sit on the inception date and the note says so. Each scheme keeps
+  its own NAV date; days and XIRR run to it, and mismatches are listed.
+- **A "-" placeholder column must not drop a row** (Stallion 12.29% was read as profit / contribution 7.20%).
+- **Before pushing a report change**: run it on the real client sets (Ruchi Nagar, Nithya Karthik, Aditya Parchure, Prudent.pdf) and compare with the
+  provider figures; then parse -> `Report(**data)` round-trip -> `summarize` -> PDF. Unit tests alone missed every one of these.
+- **History tab (Operations)** stores every upload (input files, per-file result, warnings, totals, engine hash). Mark runs correct/incorrect and use
+  "Re-run on current code" after each deploy: a changed total on a reviewed-correct run is a regression.

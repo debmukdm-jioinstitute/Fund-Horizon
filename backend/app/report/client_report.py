@@ -1056,15 +1056,16 @@ def enrich_and_compute_matrices(data: dict[str, Any]) -> dict[str, Any]:
 
     # Calculate overall portfolio XIRR if not already printed or if computable from flows
     if data.get("xirr") is None and dated_rows and no_flow_rows:
-        # some holdings have dated transactions and others do not: a blend of real and guessed flows is not a XIRR, so show NA
-        msg = f"Portfolio XIRR is not shown: {no_flow_rows} of {dated_rows + no_flow_rows} holdings have no dated transactions. Upload their transaction-wise statements to compute it."
+        # real and modelled flows are mixed: still give the XIRR (a pooled money-weighted figure) but say plainly that it is approximate
+        msg = (f"Portfolio XIRR is approximate: {no_flow_rows} of {dated_rows + no_flow_rows} holdings have no dated transactions, so each is modelled as one purchase "
+               "on the date implied by its provider XIRR. Upload their transaction-wise statements for the exact figure.")
         if msg not in data.setdefault("warnings", []):
             data["warnings"].append(msg)
-    elif data.get("xirr") is None and len(all_dated_flows) >= 2:
+    if data.get("xirr") is None and len(all_dated_flows) >= 2:
         rx = calculate_xirr(all_dated_flows)
         if rx.get("xirr") is not None:
             data["xirr"] = round(rx["xirr"] * 100, 2)
-    if data.get("xirr") is None and not (dated_rows and no_flow_rows):
+    if data.get("xirr") is None:
         weighted = [(float(r.get("value") or 0.0), float(r.get("ann_ret") or 0.0)) for r in rows if (r.get("value") or 0) > 0 and r.get("ann_ret")]
         tot_w = sum(w for w, _ in weighted)
         if tot_w > 0:
@@ -1497,6 +1498,8 @@ def _extract_universal_file(name: str, data: bytes, password: str = "", from_bun
     if cw := parse_client_wise(full_plain):
         res["client"].update({k: (_fmt_date(v) if k == "date" else v) for k, v in cw["client"].items() if v})
         res["xirr"], res["rows"], res["kind"], res["method"] = cw["xirr"], cw["rows"], "client_wise", "text"
+        if (heads := full_plain.count(" # ISIN:")) > len(cw["rows"]):
+            res["warnings"].append(f"{name}: {heads} scheme headers found but {len(cw['rows'])} read; check the statement before sending the report.")
         if cw["reported_invested"] is not None and cw["reported_value"] is not None:
             res["reported_invested"], res["reported_value"] = cw["reported_invested"], cw["reported_value"]
         return res
@@ -1561,6 +1564,9 @@ def _extract_universal_file(name: str, data: bytes, password: str = "", from_bun
                 flows=fls, nav_date=h.get("nav_date") or "",
             ))
         res["kind"] = "mf_txn"
+        blocks = len(re.findall(r"Avg NAV:", "\n".join(pages_layout or [text])))
+        if blocks > len(txn["holdings"]):  # a scheme block the reader could not parse must never vanish silently
+            res["warnings"].append(f"{name}: {blocks} scheme blocks found but {len(txn['holdings'])} read; check the statement before sending the report.")
         return res
 
     # 3. CAMS / KFintech / NSDL / CDSL Consolidated Account Statement (CAS)
@@ -1898,6 +1904,8 @@ def parse_files(files: list[tuple[str, bytes]], password: str = "") -> dict[str,
         # The provider's own headline is the source of truth; keep its difference from the row sums so later row edits still flow through.
         out["total_adj"] = {"invested": round(out["reported_invested"] - sum(r["invested"] for r in out["rows"]), 2),
                             "value": round(out["reported_value"] - sum(r["value"] for r in out["rows"]), 2)}
+        if abs(out["total_adj"]["invested"]) > 1 or abs(out["total_adj"]["value"]) > 1:
+            out["warnings"].append(f"The provider's headline differs from the sum of its own rows by invested ₹{out['total_adj']['invested']:,.2f} and value ₹{out['total_adj']['value']:,.2f}; the report follows the headline.")
     summarize(out)
     enrich_and_compute_matrices(out)
     out["warnings"] = list(dict.fromkeys(out["warnings"]))
@@ -2141,9 +2149,12 @@ def build_client_report(data: dict[str, Any]) -> bytes:
         items = [KeepTogether([P("Portfolio Summary", sec_h), tb])]
         if note := nav_note():
             items.append(P(note, small))
+        if est := fy_.get("est"):
+            items.append(P(f"Estimated, not reported: {len(est)} holding(s) have no dated transactions in the uploaded statements, so each is modelled as one purchase on the date implied by "
+                           "the provider's XIRR. Their year-end values use AMFI NAV history; their new investments and the XIRR cells that include them are approximate.", small))
         if by_reason:
             yr = lambda ys: ys[0] if len(ys) == 1 else f"{ys[0]} to {ys[-1]} ({len(ys)} years)"  # noqa: E731
-            items.append(P("Data gaps for investigation (nothing was estimated): " + " • ".join(f"{yr(ys)}: {g}" for g, ys in by_reason.items()), small))
+            items.append(P("Data gaps for investigation: " + " • ".join(f"{yr(ys)}: {g}" for g, ys in by_reason.items()), small))
         return items
 
     def pms_dates(pr: list[dict[str, Any]]) -> str:
@@ -2175,8 +2186,12 @@ def build_client_report(data: dict[str, Any]) -> bytes:
             prov = r.get("provider") or (r["name"].split(" - ")[0] if " - " in r["name"] else "-")
             out.append([P(prov, bold), P(f"{r['name'].split(' - ', 1)[-1]} · {r.get('folio') or '-'}"), P(dmy(r.get("from_date")), center), P(ind(inv, 0), right), P(ind(wd, 0), right),
                         P(ind(val, 0), right_b), P(dmy(r.get("to_date")), center), P(ind(val + wd - inv, 0), right), P(f"{float(r.get('ann_ret') or 0):.2f}%", right_b)])
+        tc, tw, tv = (sum(float(r.get(k) or 0) for r in pr) for k in ("invested", "div_payout", "value"))
+        px = (mat.get("fy") or {}).get("since", {}).get("PMS") if len(pr) > 1 else None
+        out.append([P("Total PMS", bold), P(f"{len(pr)} account(s)"), P(""), P(ind(tc, 0), right_b), P(ind(tw, 0), right_b), P(ind(tv, 0), right_b), P(""),
+                    P(ind(tv + tw - tc, 0), right_b), P("-" if px is None else f"{px:.2f}%", right_b)])
         tb = Table(out, colWidths=[w * mm for w in (50, 55, 20, 30, 24, 32, 20, 28, 18)], repeatRows=1)
-        tb.setStyle(TableStyle([("GRID", (0, 0), (-1, -1), 0.35, grey), ("BACKGROUND", (0, 0), (-1, 0), navy), ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, soft]),
+        tb.setStyle(TableStyle([("GRID", (0, 0), (-1, -1), 0.35, grey), ("BACKGROUND", (0, 0), (-1, 0), navy), ("BACKGROUND", (0, -1), (-1, -1), blue), ("ROWBACKGROUNDS", (0, 1), (-1, -2), [colors.white, soft]),
                                 ("VALIGN", (0, 0), (-1, -1), "MIDDLE"), ("TOPPADDING", (0, 0), (-1, -1), 3), ("BOTTOMPADDING", (0, 0), (-1, -1), 3)]))
         return [KeepTogether([P("PMS Accounts", sec_h), tb, P("Contribution is the invested amount; withdrawals are shown apart and counted as money returned, so profit = value + withdrawal - contribution. "
                                                               "Value is as on the date shown. IRR is the provider's own figure since inception (not annualised under one year). "
@@ -2287,6 +2302,19 @@ def build_client_report(data: dict[str, Any]) -> bytes:
             [P(y["fy"], bold), P(num(y["value"]) + mk(y, "value"), center), P(num(y["new"]) + mk(y, "new"), center), P(pct(y["xirr"]["PORTFOLIO"]) + mk(y, "xirr.PORTFOLIO"), center)] for y in yrs]
         sm_blk = fy_tbl("SUMMARY :", ["Financial Year", "Value As on 31/03", "New Investments", "XIRR"], sm, [77, 80, 80, 40],
                         total=[P("Net Investment:", bold), P(""), P(num(fy["net_new"]), center_b), P("")])
+        rec_blk: list[Any] = []
+        if fy.get("net_new") is not None and abs(t["invested"] - fy["net_new"]) > 1:
+            bo = [y.get("bought") for y in yrs]
+            so = [y.get("sold") for y in yrs]
+            have = all(v is not None for v in bo + so)
+            rows_ = ([[P("Purchases (all years)", bold), P(num(sum(bo)), center)], [P("Withdrawals / redemptions (all years)", bold), P(num(sum(so)), center)]] if have else [])
+            rows_ += [[P("Net Investment (purchases - withdrawals)", bold), P(num(fy["net_new"]), center_b)], [P("Invested Amount (cost of units still held)", bold), P(num(t["invested"]), center_b)],
+                      [P("Difference", bold), P(num(t["invested"] - fy["net_new"]), center_b)]]
+            rt = Table(rows_, colWidths=[100 * mm, 50 * mm], hAlign="LEFT")
+            rt.setStyle(TableStyle(base + [("BACKGROUND", (0, 0), (0, -1), taupe)]))
+            rec_blk = [P("Net Investment vs Invested Amount :", ParagraphStyle("fyr", parent=sec_h, fontSize=9.5, spaceBefore=8)), rt,
+                       P("Invested Amount is the cost of the units still held. Net Investment is cash put in less cash taken out, so a redeemed unit adds its cost to purchases and its sale "
+                         "proceeds to withdrawals. The difference is therefore the gain (or loss) already taken out through redemptions, plus any dividends reinvested.", small)]
         cls = ["PORTFOLIO", "MF", "PMS", "STOCK"]
         lbl = {"PORTFOLIO": "Portfolio", "MF": "MF", "PMS": "PMS", "STOCK": "STOCK"}
         xr = [[P("Since Inception", bold)] + [P(pct(fy["since"].get(g)) + (" †" if g in fy.get("since_rep", []) else ""), center) for g in cls]] + [
@@ -2297,10 +2325,10 @@ def build_client_report(data: dict[str, Any]) -> bytes:
         al_blk = fy_tbl("Asset Allocation Movement :", ["FINANCIAL YEAR"] + ab, al, [77] + [200 / len(ab)] * len(ab), since=False)
         note = ("Value As on 31/03 = units held x AMFI month-end NAV (last row: as on the report date). "
                 + ("Units are taken lot-by-lot from the uploaded statement. " if fy["exact"] else "Where a statement gives no lot units, units are rebuilt from dated transactions and NAV. ")
-                + '"-" = history for that holding is not in the uploaded statements; nothing is estimated. XIRR for the first and last (part) years is annualised.'
+                + '"-" = history for that holding is not in the uploaded statements; nothing is estimated unless the report says so below the Portfolio Summary. XIRR for the first and last (part) years is annualised.'
                 + (" † = as reported in the uploaded provider FY dashboard (PMS / stock history); figures without † are calculated from the statements." if fy.get("reported") else ""))
         # tables may split across pages (header row repeats); CondPageBreak only starts a new page when a title would be stranded
-        story += [CondPageBreak(50 * mm), P("Financial-Year Summary", sec_h), hbox, CondPageBreak(45 * mm), *sm_blk, CondPageBreak(45 * mm), *xr_blk,
+        story += [CondPageBreak(50 * mm), P("Financial-Year Summary", sec_h), hbox, CondPageBreak(45 * mm), *sm_blk, *rec_blk, CondPageBreak(45 * mm), *xr_blk,
                   CondPageBreak(45 * mm), *al_blk, P(note, ParagraphStyle("fyn", parent=small, spaceBefore=4))]
         if any(y.get("gaps") for y in yrs):
             story.append(P("Data gaps for investigation: see the Portfolio Summary section; empty cells above are not estimated.", small))

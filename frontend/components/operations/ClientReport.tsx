@@ -49,7 +49,7 @@ interface ClientInfo {
   name: string; date: string; arn: string; phone: string; email?: string; pan?: string; inception?: string; timeframe?: string;
 }
 interface Report {
-  client: ClientInfo; xirr: number | null; rows: Row[]; factsheets: Fact[]; matrices?: Matrices | null;
+  client: ClientInfo; audit_id?: string | null; xirr: number | null; rows: Row[]; factsheets: Fact[]; matrices?: Matrices | null;
   dashboard?: { table?: Record<string, unknown> } | null; total_adj?: { invested?: number; value?: number } | null; source_files?: { id: string; name: string; kind: string; size: number }[]; attach_statements?: boolean;
 }
 interface HistoryItem { id: string; report_date: string; emailed_at: string | null; created_at: string }
@@ -238,6 +238,7 @@ export default function ClientReport({ customerId, customerName }: { customerId?
             timeframe: report.client.timeframe || d.client.timeframe || "",
           },
           xirr: report.xirr ?? d.xirr,
+          audit_id: d.audit_id ?? report.audit_id,
           rows: mergedRows,
           factsheets: mergedFacts,
           source_files: [...(report.source_files ?? []), ...(d.source_files ?? []).filter((f) => !(report.source_files ?? []).some((x) => x.id === f.id))],

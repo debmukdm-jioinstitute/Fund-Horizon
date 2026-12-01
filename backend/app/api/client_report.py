@@ -19,6 +19,7 @@ from app.api.crm_core import Me, _optouts, _visible_customer
 from app.db import sqlite
 from app.mailer import MailerError, send_email
 from app.repo_crm_core import get_crm_repository
+from app.report import audit
 from app.report.client_report import build_client_report, enrich_and_compute_matrices, parse_files, summarize
 
 router = APIRouter(prefix="/api/backoffice/client-report", tags=["client-report"])
@@ -111,6 +112,7 @@ class Report(BaseModel):
     matrices: dict[str, Any] | None = None
     source_files: list[SourceFileRef] = Field(default_factory=list, max_length=40)
     attach_statements: bool = True
+    audit_id: str | None = Field(default=None, max_length=40)  # the upload run this report came from (audit trail)
     total_adj: dict[str, float] | None = None  # provider headline minus row sums (invested, value); applied to totals
     sections: list[str] | None = None  # None = default sections; else only these keys, rendered in this order (see build_client_report)
     txn_years: list[str] | None = Field(default=None, max_length=80)  # FY labels ("2024-25") shown in the transaction report; None = all years
@@ -139,7 +141,8 @@ async def parse(me: Me, files: Annotated[list[UploadFile], File()], password: An
             raise HTTPException(422, f"{f.filename}: larger than 15 MB.")
         blobs.append((f.filename or "file.pdf", b))
     data = await run_in_threadpool(parse_files, blobs, password=password)  # CPU-bound: keep the event loop free for other requests
-    return {**data, "summary": summarize(data)}
+    audit_id = await run_in_threadpool(audit.record_run, me, blobs, data, password)
+    return {**data, "summary": summarize(data), "audit_id": audit_id}
 
 
 @router.post("/analyze")
@@ -199,7 +202,50 @@ def push(body: PushIn, me: Me):
     get_crm_repository().create_activity(
         kind="note", subject=f"Client report {body.report.client.date}" + (" (emailed)" if emailed else ""),
         body=f"Portfolio valuation report stored (id {rid}).", customer_id=body.customer_id, actor_id=me["id"])
+    audit.attach_report(body.report.audit_id or "", rid)
     return {"id": rid, "emailed": bool(emailed)}
+
+
+class ReviewIn(BaseModel):
+    verdict: str = Field(pattern="^(correct|incorrect)$")
+    note: str = Field(default="", max_length=2000)
+
+
+@router.get("/audit")
+def audit_list(me: Me, q: str = "", limit: int = 100):
+    return audit.list_runs(limit, q)
+
+
+@router.get("/audit/files/{sha}")
+def audit_file(sha: str, me: Me):
+    got = audit.get_file(sha) if re.fullmatch(r"[0-9a-f]{64}", sha) else None
+    if not got:
+        raise HTTPException(404, "File not found")
+    name, data = got
+    return Response(data, media_type="application/octet-stream", headers={"Content-Disposition": f'attachment; filename="{re.sub(r"[^A-Za-z0-9._ -]", "_", name)}"'})
+
+
+@router.get("/audit/{run_id}")
+def audit_get(run_id: str, me: Me):
+    run = audit.get_run(run_id)
+    if not run:
+        raise HTTPException(404, "Run not found")
+    return run
+
+
+@router.post("/audit/{run_id}/review")
+def audit_review(run_id: str, body: ReviewIn, me: Me):
+    if not audit.review(run_id, body.verdict, body.note, me):
+        raise HTTPException(404, "Run not found")
+    return {"ok": True}
+
+
+@router.post("/audit/{run_id}/replay")
+async def audit_replay(run_id: str, me: Me):
+    out = await run_in_threadpool(audit.replay, run_id)  # re-parses the stored files with the current code
+    if out is None:
+        raise HTTPException(404, "Run not found")
+    return out
 
 
 @router.get("/customers/{customer_id}")

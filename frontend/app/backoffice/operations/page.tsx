@@ -5,6 +5,7 @@ import Link from "next/link";
 import EmailDialog, { type Recipient } from "@/components/crm/EmailDialog";
 import UpdatesFeed from "@/components/operations/UpdatesFeed";
 import ClientReport from "@/components/operations/ClientReport";
+import ReportAudit from "@/components/operations/ReportAudit";
 import PortfolioReview from "@/components/operations/PortfolioReview";
 import PdfFormFiller, { type ClientDetails, type FillContext, type PdfSource } from "@/components/operations/PdfFormFiller";
 import { FILING_STATUSES, type Filing, deleteFiling, getFilings, getOfficialForms, setFilingStatus } from "@/lib/backoffice";
@@ -16,7 +17,7 @@ import { startDownload, type DownloadResult } from "@/lib/api";
 import { domain, isReference, JOBS, type Job, jobForms } from "@/lib/operations";
 
 import { useUrlState, useUrlFlag } from "@/lib/useUrlState";
-type Tab = "updates" | "tasks" | "library" | "register" | "report" | "review";
+type Tab = "updates" | "tasks" | "library" | "register" | "report" | "review" | "history";
 interface Filling { source: PdfSource; prefill?: Partial<ClientDetails>; context?: FillContext }
 interface Filters { q: string; sources: Set<string>; amc: string; cat: string; amcQ: string }
 
@@ -123,7 +124,7 @@ function FormFilling({ initialTab = "updates" }: { initialTab?: Tab }) {
           </label>
         </div>
         <nav className="flex gap-0.5 overflow-x-auto border-t border-[#E4E9EF] dark:border-[#2B3644]" role="tablist" aria-label="Operations sections">
-          {([["updates", "Updates", null], ["tasks", "Start a task", null], ["library", "Forms library", forms.length || null], ["register", "Filings register", openCount ? `${openCount} open` : null], ["report", "Client report", null], ["review", "Portfolio review", null]] as [Tab, string, string | number | null][]).map(([t, label, cnt]) => (
+          {([["updates", "Updates", null], ["tasks", "Start a task", null], ["library", "Forms library", forms.length || null], ["register", "Filings register", openCount ? `${openCount} open` : null], ["report", "Client report", null], ["review", "Portfolio review", null], ["history", "History", null]] as [Tab, string, string | number | null][]).map(([t, label, cnt]) => (
             <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
               className={`whitespace-nowrap border-b-[3px] px-4 py-3 text-[14.5px] font-semibold ${tab === t ? "border-[#006F64] text-[#006F64] dark:text-[#75E1CE]" : `border-transparent ${muted}`}`}>
               {label}{cnt !== null && <span className={`ml-1.5 rounded-full border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-px text-[11.5px] ${soft}`}>{cnt}</span>}
@@ -136,6 +137,7 @@ function FormFilling({ initialTab = "updates" }: { initialTab?: Tab }) {
 
       {tab === "updates" && <UpdatesFeed />}
       {tab === "report" && <ClientReport customerId={member?.customer_id} customerName={hhName} />}
+      {tab === "history" && <ReportAudit />}
       {tab === "review" && <PortfolioReview customerId={member?.customer_id} customerName={hhName} />}
       {tab === "tasks" && (
         <TasksTab forms={mfForms} filings={filings} jobId={jobId} setJobId={setJobId} hhName={hhName} member={member} pan4={pan4} fillLabel={fillLabel}
@@ -417,7 +419,7 @@ export default function OperationsPage() {
   useEffect(() => {
     const sync = () => {
       const h = window.location.hash.slice(1);
-      if (h === "forms" || h === "tasks" || h === "report" || h === "review") {
+      if (h === "forms" || h === "tasks" || h === "report" || h === "review" || h === "history") {
         setInitialTab(h === "forms" ? "updates" : h);
         setView("forms");
       } else if (h === "download") {

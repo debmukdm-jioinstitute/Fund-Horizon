@@ -1,0 +1,168 @@
+"""Audit trail for the client report: every upload run keeps its input files (deduplicated by SHA-256), the parse result per file,
+warnings, the computed totals, the engine version (a hash of the parsing/report source) and the full result, so any figure can
+be traced, reviewed and replayed against newer code. Staff can mark a run correct/incorrect: that verdict is the ground truth
+the replay check compares against, so a fixed mistake cannot silently come back."""
+from __future__ import annotations
+
+import hashlib
+import json
+import logging
+import uuid
+import zlib
+from datetime import UTC, datetime
+from functools import lru_cache
+from pathlib import Path
+from typing import Any
+
+from app.db import sqlite
+
+log = logging.getLogger(__name__)
+_SCHEMA = (
+    """CREATE TABLE IF NOT EXISTS report_audit_files (
+        sha256 TEXT PRIMARY KEY, name TEXT NOT NULL, size INTEGER NOT NULL, data BLOB NOT NULL, first_seen TEXT NOT NULL)""",
+    """CREATE TABLE IF NOT EXISTS report_audit_runs (
+        id TEXT PRIMARY KEY, created_at TEXT NOT NULL, created_by TEXT, customer_id TEXT, client_name TEXT, report_date TEXT,
+        engine TEXT NOT NULL, files TEXT NOT NULL, warnings TEXT NOT NULL, summary TEXT NOT NULL, result BLOB NOT NULL,
+        verdict TEXT, review_note TEXT, reviewed_by TEXT, reviewed_at TEXT, report_id TEXT)""",
+)
+_SRC = ("app/report/client_report.py", "app/report/fy_matrix.py", "app/report/statements.py", "app/backoffice/valuation/layouts.py",
+        "app/backoffice/valuation/ingestion.py", "app/api/portfolio_review.py")
+
+
+@lru_cache(maxsize=1)
+def engine_version() -> str:
+    """Hash of the code that reads statements and builds the report: identifies exactly which 'model' produced a result."""
+    root, h = Path(__file__).resolve().parents[2], hashlib.sha256()
+    for rel in _SRC:
+        try:
+            h.update((root / rel).read_bytes())
+        except OSError:
+            h.update(rel.encode())
+    return h.hexdigest()[:12]
+
+
+def _now() -> str:
+    return datetime.now(UTC).isoformat(timespec="seconds")
+
+
+def _conn():
+    conn = sqlite.get_default_connection()
+    for ddl in _SCHEMA:
+        conn.execute(ddl)
+    return conn
+
+
+def _summary(data: dict[str, Any]) -> dict[str, Any]:
+    from app.report.client_report import summarize
+
+    t = summarize(data)
+    return {"holdings": len(data.get("rows") or []), "invested": round(t["invested"], 2), "value": round(t["value"], 2), "gain": round(t["gain"], 2),
+            "abs_ret": round(t["abs_ret"], 2), "xirr": data.get("xirr")}
+
+
+def record_run(me: dict[str, Any], blobs: list[tuple[str, bytes]], data: dict[str, Any], password: str = "", customer_id: str | None = None) -> str:
+    """Store one upload run. Never raises: an audit failure must not block the report."""
+    try:
+        from app.report.client_report import _decrypted
+
+        files, rid, now = [], uuid.uuid4().hex[:16], _now()
+        results = {f["name"]: f for f in data.get("file_results") or []}
+        conn = _conn()
+        try:
+            with conn:
+                for name, raw in blobs:
+                    plain = _decrypted(name, raw, password)  # the password is never stored; the PDF is kept readable for replay
+                    sha = hashlib.sha256(plain).hexdigest()
+                    conn.execute("INSERT OR IGNORE INTO report_audit_files VALUES (?,?,?,?,?)", (sha, name[:200], len(plain), zlib.compress(plain, 6), now))
+                    r = results.get(name) or {}
+                    files.append({"name": name, "sha256": sha, "size": len(plain), "kind": r.get("kind"), "method": r.get("method"),
+                                  "rows": r.get("rows"), "flows": r.get("flows"), "error": r.get("error")})
+                conn.execute("INSERT INTO report_audit_runs (id, created_at, created_by, customer_id, client_name, report_date, engine, files, warnings, summary, result)"
+                             " VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                             (rid, now, me.get("id"), customer_id, (data.get("client") or {}).get("name"), (data.get("client") or {}).get("date"), engine_version(),
+                              json.dumps(files), json.dumps(data.get("warnings") or []), json.dumps(_summary(data)),
+                              zlib.compress(json.dumps(data, default=str).encode(), 6)))
+        finally:
+            conn.close()
+        return rid
+    except Exception:  # noqa: BLE001
+        log.exception("report audit record failed")
+        return ""
+
+
+def attach_report(run_id: str, report_id: str) -> None:
+    if not run_id:
+        return
+    try:
+        conn = _conn()
+        try:
+            with conn:
+                conn.execute("UPDATE report_audit_runs SET report_id=? WHERE id=?", (report_id, run_id))
+        finally:
+            conn.close()
+    except Exception:  # noqa: BLE001
+        log.exception("report audit attach failed")
+
+
+def list_runs(limit: int = 100, q: str = "") -> list[dict[str, Any]]:
+    conn = _conn()
+    try:
+        like = f"%{q.strip()}%"
+        rows = conn.execute("SELECT id, created_at, created_by, customer_id, client_name, report_date, engine, files, warnings, summary, verdict, report_id FROM report_audit_runs"
+                            " WHERE (? = '%%' OR client_name LIKE ? OR files LIKE ?) ORDER BY created_at DESC LIMIT ?", (like, like, like, max(1, min(limit, 500)))).fetchall()
+    finally:
+        conn.close()
+    return [{**dict(r), "files": json.loads(r["files"]), "warnings": json.loads(r["warnings"]), "summary": json.loads(r["summary"]), "current_engine": engine_version()} for r in rows]
+
+
+def get_run(run_id: str, with_result: bool = False) -> dict[str, Any] | None:
+    conn = _conn()
+    try:
+        r = conn.execute("SELECT * FROM report_audit_runs WHERE id=?", (run_id,)).fetchone()
+    finally:
+        conn.close()
+    if not r:
+        return None
+    out = {k: r[k] for k in r.keys() if k != "result"}
+    out.update(files=json.loads(r["files"]), warnings=json.loads(r["warnings"]), summary=json.loads(r["summary"]), current_engine=engine_version())
+    if with_result:
+        out["result"] = json.loads(zlib.decompress(r["result"]))
+    return out
+
+
+def get_file(sha: str) -> tuple[str, bytes] | None:
+    conn = _conn()
+    try:
+        r = conn.execute("SELECT name, data FROM report_audit_files WHERE sha256=?", (sha,)).fetchone()
+    finally:
+        conn.close()
+    return (r["name"], zlib.decompress(r["data"])) if r else None
+
+
+def review(run_id: str, verdict: str, note: str, me: dict[str, Any]) -> bool:
+    conn = _conn()
+    try:
+        with conn:
+            cur = conn.execute("UPDATE report_audit_runs SET verdict=?, review_note=?, reviewed_by=?, reviewed_at=? WHERE id=?", (verdict, note[:2000], me.get("id"), _now(), run_id))
+        return cur.rowcount > 0
+    finally:
+        conn.close()
+
+
+def replay(run_id: str) -> dict[str, Any] | None:
+    """Re-run the stored input files through the CURRENT code and compare with what the run produced at the time."""
+    from app.report.client_report import parse_files
+
+    run = get_run(run_id)
+    if not run:
+        return None
+    blobs = []
+    for f in run["files"]:
+        got = get_file(f["sha256"])
+        if got:
+            blobs.append((f["name"], got[1]))
+    fresh = parse_files(blobs)
+    now, then = _summary(fresh), run["summary"]
+    diff = {k: {"then": then.get(k), "now": now.get(k)} for k in now if then.get(k) != now.get(k)}
+    return {"run_id": run_id, "engine_then": run["engine"], "engine_now": engine_version(), "same_result": not diff, "differences": diff, "verdict": run["verdict"],
+            "warnings_now": fresh.get("warnings") or []}

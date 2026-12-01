@@ -169,6 +169,10 @@ def test_prudent_client_wise_pdf_reads_without_ocr(monkeypatch):
         t = summarize(d)
         assert (round(t["invested"], 2), round(t["value"], 2)) == (9420001.0, 9991945.52)
         assert sum(len(r["flows"]) for r in d["rows"]) == 222
+        from app.report import client_report as cr
+        monkeypatch.setattr(cr, "extract_text", lambda *_: "")  # server without a usable text_direct and without OCR installed
+        monkeypatch.setattr(cr, "render_pages", lambda *_a, **_k: (_ for _ in ()).throw(ValueError("OCR engine not installed")))
+        assert len(parse_files([(f.name, f.read_bytes())])["rows"]) == 35
 
 
 def test_stress_many_files_rows_flows_and_attachments(monkeypatch):

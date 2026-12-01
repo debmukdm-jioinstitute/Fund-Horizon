@@ -1468,8 +1468,11 @@ def _extract_universal_file(name: str, data: bytes, password: str = "", from_bun
             pages_pdfium = ing.pdfium_pages(data, password)
             text = "\n".join(pages_layout)
             if len("".join(pages_layout).strip()) < 80:
-                res["method"] = "ocr"
-                text = text_direct or "\n".join("\n".join(ls) for ls in map(_ocr_lines, render_pages(data)))
+                if pages_plain and not ing.is_scanned(pages_plain):  # real text layer that only the layout extractor misses: never OCR it
+                    text = text_direct or "\n".join(pages_plain)
+                else:
+                    res["method"] = "ocr"
+                    text = text_direct or "\n".join("\n".join(ls) for ls in map(_ocr_lines, render_pages(data)))
         else:
             text = text_direct
     else:

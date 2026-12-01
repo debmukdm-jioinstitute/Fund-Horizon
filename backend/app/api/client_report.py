@@ -110,6 +110,7 @@ class Report(BaseModel):
     matrices: dict[str, Any] | None = None
     source_files: list[SourceFileRef] = Field(default_factory=list, max_length=40)
     attach_statements: bool = True
+    total_adj: dict[str, float] | None = None  # provider headline minus row sums (invested, value); applied to totals
     sections: list[str] | None = None  # None = default sections; else only these keys, rendered in this order (see build_client_report)
     txn_years: list[str] | None = Field(default=None, max_length=80)  # FY labels ("2024-25") shown in the transaction report; None = all years
     layout: Layout | None = None

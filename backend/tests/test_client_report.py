@@ -151,7 +151,11 @@ def test_transaction_wise_totals_follow_provider_banner(monkeypatch):
     f = Path("/Users/debabrata/Downloads/portfolio-valuation_1160870_TRANSACTION_WISE_20261127.pdf")
     if f.exists():
         d = parse_files([(f.name, f.read_bytes())])
-        assert round(summarize(d)["invested"], 2) == 13074806.89
+        t = summarize(d)
+        assert (round(t["invested"], 2), round(t["value"], 2), round(t["gain"], 2)) == (13074806.89, 16896566.76, 3821759.87)
+        d["rows"][0]["invested"] += 100  # a row edit still flows into the total
+        assert round(summarize(d)["invested"], 2) == 13074906.89
+        d["rows"][0]["invested"] -= 100
         assert d["matrices"]["fy"]["since"]["MF"] == d["xirr"] == 10.5
 
 

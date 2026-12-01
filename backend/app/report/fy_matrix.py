@@ -215,6 +215,8 @@ def fy_matrix(data: dict[str, Any], nav_loader) -> dict[str, Any] | None:
         own = [r.get("ann_ret") for r in data.get("rows") or [] if _cls(r) == g]  # a lone PMS / stock account: the provider's own IRR
         if cv is None and dv is None and len(own) == 1 and own[0]:
             dv = own[0]
+        if (comp or {}).get("classes") == [g] and data.get("xirr") is not None:
+            cv = data["xirr"]  # one asset class: its since-inception XIRR is the portfolio's, which the provider reports
         since[g] = cv if cv is not None else dv
         if cv is None and dv is not None:
             srep.append(g)

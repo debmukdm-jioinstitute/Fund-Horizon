@@ -410,7 +410,9 @@ def parse_statement(text: str) -> dict[str, Any] | None:
             tot_v = sum(r["value"] for r in tx_rows)
             for r in tx_rows:
                 r["weight"] = round(r["value"] / tot_v * 100, 2) if tot_v else 0.0
-            return {"client": client_hdr, "xirr": tx_xirr, "rows": tx_rows}
+            # the provider's banner is the source of truth: its Invested Amount can differ from the sum of its scheme Sub Totals
+            inv_m = re.search(r"INVESTED AMOUNT.*?₹\s*([\d,]+(?:\.\d+)?)", re.sub(r"\s+", " ", text[:2500]), re.I)
+            return {"client": client_hdr, "xirr": tx_xirr, "rows": tx_rows, "reported_invested": _num(inv_m.group(1)) if inv_m else None}
 
     # 2. Check for ProAffluence 'MF Summary Report'
     if "MF Summary Report" in text and "|" in text:
@@ -1455,6 +1457,7 @@ def _extract_universal_file(name: str, data: bytes, password: str = "", from_bun
         if res["client"]["date"]:
             res["client"]["date"] = _fmt_date(res["client"]["date"])
         res["xirr"] = st.get("xirr")
+        res["reported_invested"] = st.get("reported_invested")
         res["rows"] = [_make_row(
             name=r["name"], folio=r["folio"], invested=r["invested"], investments=r.get("investments"),
             div_reinv=r.get("div_reinv", 0.0), div_payout=r.get("div_payout", 0.0),
@@ -1767,6 +1770,8 @@ def parse_files(files: list[tuple[str, bytes]], password: str = "") -> dict[str,
                 out["client"][k] = v
         if r.get("xirr") is not None and out["xirr"] is None:
             out["xirr"] = float(r["xirr"])
+        if r.get("reported_invested") is not None and out.get("reported_invested") is None:
+            out["reported_invested"] = float(r["reported_invested"])
         if r.get("dashboard") and (not out["dashboard"] or not out["dashboard"].get("table")):
             out["dashboard"] = r["dashboard"]
             if r["dashboard"].get("since", {}).get("portfolio") is not None and out["xirr"] is None:
@@ -1814,6 +1819,7 @@ def parse_files(files: list[tuple[str, bytes]], password: str = "") -> dict[str,
         out["warnings"].append(f"Statements belong to different investors ({', '.join(sorted(names))}); the report is titled with the first and holds all of them.")
     if len({r.get("source_file") for r in out["rows"]}) > 1:
         out["xirr"] = None  # a statement's own XIRR covers only its holdings: recompute across every uploaded file
+        out["reported_invested"] = None
     summarize(out)
     enrich_and_compute_matrices(out)
     out["warnings"] = list(dict.fromkeys(out["warnings"]))
@@ -1826,6 +1832,8 @@ def summarize(data: dict[str, Any]) -> dict[str, Any]:
     """Recompute gain, weights and absolute returns from the (possibly edited) rows."""
     rows = data.get("rows", [])
     inv, val = sum(r["invested"] for r in rows), sum(r["value"] for r in rows)
+    if data.get("reported_invested") is not None:
+        inv = data["reported_invested"]
     wd = sum(r.get("div_payout", 0.0) for r in rows)
     for r in rows:
         r["weight"] = r["value"] / val * 100 if val else 0.0

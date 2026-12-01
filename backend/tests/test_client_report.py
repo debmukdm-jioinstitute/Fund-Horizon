@@ -145,6 +145,16 @@ def test_sample_pdf_if_present(monkeypatch):
         assert len(parse_files([(f.name, f.read_bytes())])["rows"]) == 22
 
 
+def test_transaction_wise_totals_follow_provider_banner(monkeypatch):
+    """FundsIndia banner (Invested, XIRR) is the source of truth even when its scheme Sub Totals sum differently."""
+    _mock_fh(monkeypatch)
+    f = Path("/Users/debabrata/Downloads/portfolio-valuation_1160870_TRANSACTION_WISE_20261127.pdf")
+    if f.exists():
+        d = parse_files([(f.name, f.read_bytes())])
+        assert round(summarize(d)["invested"], 2) == 13074806.89
+        assert d["matrices"]["fy"]["since"]["MF"] == d["xirr"] == 10.5
+
+
 def test_stress_many_files_rows_flows_and_attachments(monkeypatch):
     """20 mixed statements, 150 holdings with 5 years of monthly flows: parses, attaches every copy, stays Google Sans only."""
     import time

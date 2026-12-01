@@ -159,6 +159,18 @@ def test_transaction_wise_totals_follow_provider_banner(monkeypatch):
         assert d["matrices"]["fy"]["since"]["MF"] == d["xirr"] == 10.5
 
 
+def test_prudent_client_wise_pdf_reads_without_ocr(monkeypatch):
+    """Prudent CAS 'Client Wise Valuation Report' (text PDF) parses to scheme rows with flows and the family headline."""
+    _mock_fh(monkeypatch)
+    f = Path("/Users/debabrata/Downloads/Prudent.pdf")
+    if f.exists():
+        d = parse_files([(f.name, f.read_bytes())])
+        assert d["file_results"][0]["error"] is None and len(d["rows"]) == 35 and d["xirr"] == 10.73
+        t = summarize(d)
+        assert (round(t["invested"], 2), round(t["value"], 2)) == (9420001.0, 9991945.52)
+        assert sum(len(r["flows"]) for r in d["rows"]) == 222
+
+
 def test_stress_many_files_rows_flows_and_attachments(monkeypatch):
     """20 mixed statements, 150 holdings with 5 years of monthly flows: parses, attaches every copy, stays Google Sans only."""
     import time

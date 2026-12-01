@@ -327,6 +327,55 @@ def _trailing_numbers(tokens: list[str], n: int) -> list[str] | None:
     return tail if len(tail) == n and len(tokens) > n and all(_NUM.match(t) for t in tail) else None
 
 
+_CW_ROW = re.compile(r"^(\d{1,2} [A-Z][a-z]{2} \d{4}) (\S+)((?: -?[\d,]+\.?\d*){12})$")
+_CW_HDR = re.compile(r"^(?P<name>.+?) # ISIN: (?P<isin>\S*) # Folio: (?P<folio>.+?) # NAV Date")
+_CW_TOT = re.compile(r"^Total((?: -?[\d,]+\.?\d*){11})$")
+
+
+def parse_client_wise(text: str) -> dict[str, Any] | None:
+    """Prudent CAS 'Client Wise Valuation Report': per-investor sections of '<scheme> # ISIN # Folio' headers, dated purchase
+    rows (Tran Date, Type, Pur Amt, Div Rein, Pur NAV, Units, Curr NAV, Curr Amt, Div Amt, Days, GL ST, GL LT, Ret ABS, Ret CAGR)
+    and a Total line, with a family summary on page 1. None when the text is not that layout."""
+    if "Client Wise Valuation Report" not in text or "Tran Date" not in text:
+        return None
+    from app.backoffice.valuation import ingestion as ing
+
+    flat = re.sub(r"\s+", " ", text)
+    nm = re.search(r"Client Wise Valuation Report of (.+?) as on (\d{1,2} [A-Z][a-z]{2} \d{4})", flat)
+    amt = lambda label: (m := re.search(rf"{label} (-?[\d,]+\.\d+)", flat)) and _num(m.group(1))  # noqa: E731
+    xr = re.search(r"XIRR-Since Beginning .*?(-?\d+\.\d+)%", flat)
+    rows: list[dict[str, Any]] = []
+    cur: dict[str, Any] | None = None
+    for ln in text.splitlines():
+        ln = re.sub(r"\s+", " ", ln).strip()
+        if m := _CW_HDR.match(ln):
+            cur = {"name": m.group("name").strip(), "isin": m.group("isin"), "folio": m.group("folio").strip(), "tx": [], "cagr": 0.0}
+            rows.append(cur)
+        elif cur is not None and (m := _CW_ROW.match(ln)):
+            v = [_num(x) for x in m.group(3).split()]
+            cur["tx"].append({"date": ing.parse_date(m.group(1)), "pur": v[0], "div_reinv": v[1], "units": v[3], "cnav": v[4], "val": v[5], "div_pay": v[6], "days": int(v[7])})
+        elif cur is not None and (m := _CW_TOT.match(ln)):
+            cur["cagr"] = _num(m.group(1).split()[-1])
+    out_rows = []
+    for r in rows:
+        tx = [t for t in r["tx"] if t["date"]]
+        if not tx:
+            continue
+        inv, dr = round(sum(t["pur"] for t in tx), 2), round(sum(t["div_reinv"] for t in tx), 2)
+        dates = sorted(t["date"] for t in tx)
+        out_rows.append(_make_row(
+            name=r["name"], folio=r["folio"], isin=r["isin"], invested=inv, investments=round(inv - dr, 2), div_reinv=dr,
+            div_payout=round(sum(t["div_pay"] for t in tx), 2), units=round(sum(t["units"] for t in tx), 4), nav=tx[-1]["cnav"],
+            value=round(sum(t["val"] for t in tx), 2), ann_ret=r["cagr"], from_date=dates[0], to_date=dates[-1],
+            days=max(t["days"] for t in tx), inst=str(len(tx)),
+            flows=[(t["date"], t["pur"]) for t in tx if t["pur"] > 0], lots=[(t["date"], t["units"]) for t in tx if t["units"]],
+        ))
+    if not out_rows:
+        return None
+    return {"client": {"name": nm.group(1).strip() if nm else "", "date": nm.group(2) if nm else ""}, "rows": out_rows,
+            "xirr": float(xr.group(1)) if xr else None, "reported_invested": amt("Invested Amount"), "reported_value": amt("Current Amount")}
+
+
 def parse_statement(text: str) -> dict[str, Any] | None:
     """Folio-wise or Transaction-wise valuation table -> client header + rows. None when no fund rows are found."""
     lines = [ln.rstrip() for ln in text.splitlines() if ln.strip()]
@@ -1428,6 +1477,14 @@ def _extract_universal_file(name: str, data: bytes, password: str = "", from_bun
 
     full_plain = "\n".join(pages_plain) if pages_plain else text
     full_pdfium = "\n".join(pages_pdfium) if pages_pdfium else text
+
+    # 0. Prudent CAS 'Client Wise Valuation Report' (text PDF: never needs OCR)
+    if cw := parse_client_wise(full_plain):
+        res["client"].update({k: (_fmt_date(v) if k == "date" else v) for k, v in cw["client"].items() if v})
+        res["xirr"], res["rows"], res["kind"], res["method"] = cw["xirr"], cw["rows"], "client_wise", "text"
+        if cw["reported_invested"] is not None and cw["reported_value"] is not None:
+            res["reported_invested"], res["reported_value"] = cw["reported_invested"], cw["reported_value"]
+        return res
 
     # 1. Folio-wise / Transaction-wise / ProAffluence MF Summary via parse_statement + layouts.folio_wise_mf
     st = parse_statement(text) or (parse_statement(full_plain) if full_plain != text else None)

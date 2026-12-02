@@ -1,5 +1,5 @@
 """Financial-year summary for the client report: value at 31 Mar, net new investments, XIRR (portfolio / MF / PMS / stock)
-and DEBT / EQUITY allocation, per Indian FY (Apr-Mar). Nothing is estimated: a cell is "-" (None) when a holding's
+and asset-class / sub-category allocation (equity, debt, hybrid, gold, international, PMS, direct equity), per Indian FY (Apr-Mar). Nothing is estimated: a cell is "-" (None) when a holding's
 history is not in the uploaded statements."""
 from __future__ import annotations
 
@@ -10,8 +10,51 @@ from typing import Any
 from app.backoffice.analytics.pms_math import calculate_xirr
 
 CLASSES = ("MF", "PMS", "STOCK")
-_DEBT = re.compile(r"\b(liquid|overnight|money market|bond|gilt|debt|banking\s*(?:&|and)\s*psu|duration|corporate|credit risk|floater|treasury)\b", re.I)
-_OTHER = re.compile(r"\b(hybrid|balanced|multi.?asset|arbitrage|equity savings|gold|silver|commodity)\b", re.I)
+# Asset classes for the allocation tables, in display order. A mutual fund is placed by the first match, most specific first
+# (SEBI category and scheme name together); no match means OTHER ("Other / Unclassified"), never a guess.
+CLASS_ORDER = ("EQUITY", "DEBT", "HYBRID", "GOLD", "INTL", "PMS", "STOCK", "OTHER")
+CLASS_LABEL = {"EQUITY": "Equity", "DEBT": "Debt", "HYBRID": "Hybrid", "GOLD": "Gold & Silver", "INTL": "International", "PMS": "PMS", "STOCK": "Direct equity", "OTHER": "Other / Unclassified"}
+_RULES = (
+    ("INTL", re.compile(r"\b(overseas|international|nasdaq|s&p|world|global|china|japan|europe|emerging market|hang seng|us (?:equity|opportunit|bluechip|blue chip)|feeder)\b", re.I)),
+    ("GOLD", re.compile(r"\b(gold|silver)\b", re.I)),  # commodity-sector equity funds stay Equity
+    ("HYBRID", re.compile(r"\b(hybrid|balanced|multi.?asset|arbitrage|equity savings|asset allocation|retirement|children\W?s|solution oriented)\b", re.I)),
+    ("DEBT", re.compile(r"\b(liquid|overnight|money market|bond|gilt|g-?sec|sdl|debt|income|banking\s*(?:&|and)\s*psu|duration|corporate|credit risk|floater|floating|treasury|ultra short|short term|medium term|long term|dynamic term|fixed (?:maturity|term)|fmp|target maturity)\b", re.I)),
+    ("EQUITY", re.compile(r"\b(equity|large|mid|small|flexi|multi.?cap|focused|value|contra|dividend yield|elss|tax saver|sectoral|thematic|index|nifty|sensex|etf|bluechip|blue chip|infrastructure|pharma|technology|consumption|momentum|quality|alpha)\b", re.I)),
+)
+_PREFIX = re.compile(r"^(?:exchange traded funds \(etfs\)|solution oriented schemes\s*\*+|equity|hybrid|debt|solution oriented|other|income/debt oriented|index|overseas fund of funds|fund of funds)(?:\s+(?:schemes?|funds?))?\s*-\s*", re.I)
+
+
+def _bucket(r: dict[str, Any]) -> str:
+    c = _cls(r)
+    if c != "MF":
+        return c
+    cat = f"{r.get('category') or ''} {r.get('name') or ''}"
+    return next((k for k, rx in _RULES if rx.search(cat)), "OTHER")
+
+
+def _subcat(r: dict[str, Any]) -> str:
+    """Sub-category label from the recorded SEBI category (prefix and trailing 'Fund' removed); 'Unclassified' when none is recorded."""
+    c = _cls(r)
+    if c != "MF":
+        return CLASS_LABEL[c]
+    s = re.sub(r"\s+", " ", str(r.get("category") or "").strip())
+    for _ in range(2):
+        s = _PREFIX.sub("", s)
+    s = re.sub(r"\s*(?:funds?|schemes?)$", "", s, flags=re.I).strip(" -/")
+    low = s.lower()
+    if "elss" in low or "tax saver" in low:
+        return "ELSS (tax saver)"
+    if "balanced advantage" in low or "dynamic asset" in low:
+        return "Balanced advantage"
+    if "multi asset" in low or "multi-asset" in low:
+        return "Multi asset allocation"
+    if "sectoral" in low or "thematic" in low:
+        return "Sectoral / thematic"
+    if "fof" in low or "fund of funds" in low:
+        return "Fund of funds (overseas)" if "overseas" in low else "Fund of funds (domestic)"
+    if low.startswith("index") or low == "equity" and "index" in str(r.get("name") or "").lower():
+        return "Index funds"
+    return s or "Unclassified"
 
 
 def fy_of(d: str) -> int:
@@ -22,13 +65,6 @@ def fy_of(d: str) -> int:
 def _cls(r: dict[str, Any]) -> str:
     ac = str(r.get("asset_class") or "")
     return "PMS" if ac == "PMS" else "STOCK" if ac == "Direct Equity" else "MF"
-
-
-def _bucket(r: dict[str, Any]) -> str:
-    if _cls(r) != "MF":
-        return "EQUITY"
-    cat = f"{r.get('category') or ''} {r.get('name') or ''}"
-    return "OTHER" if _OTHER.search(cat) else "DEBT" if _DEBT.search(cat) else "EQUITY"
 
 
 def _nav_at(nav, d: str) -> float | None:
@@ -78,7 +114,7 @@ def _compute(data: dict[str, Any], nav_loader) -> dict[str, Any] | None:
         lots = _lots({**r, "flows": fl} if est else r, nav)
         start = min([d for d, _ in fl] + ([str(r["from_date"])[:10]] if re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(r.get("from_date") or "")[:10]) else []), default=None)
         rate = float(r.get("ann_ret") or 0) / 100
-        pos.append({"est": est, "rate": rate if est and rate > -0.99 else None, "name": str(r.get("name") or "holding"), "cls": _cls(r), "bkt": _bucket(r), "fl": fl, "lots": lots, "nav": nav, "val": float(r.get("value") or 0), "start": start,
+        pos.append({"est": est, "rate": rate if est and rate > -0.99 else None, "name": str(r.get("name") or "holding"), "cls": _cls(r), "bkt": _bucket(r), "sub": _subcat(r), "fl": fl, "lots": lots, "nav": nav, "val": float(r.get("value") or 0), "start": start,
                     "fyv": {str(d)[:10]: float(v) for d, v in (r.get("fy_values") or {}).items() if v is not None}})
     starts = [p["start"] for p in pos if p["start"]]
     if not pos or not starts:
@@ -141,11 +177,13 @@ def _compute(data: dict[str, Any], nav_loader) -> dict[str, Any] | None:
             x_by[g] = xirr(ps, None if first else beg, end) if ps and covered(ps, end) and any(p["start"] and p["start"] <= end for p in ps) else None
             if x_by[g] is not None and info:
                 wk[g] = {**info, "xirr": x_by[g]}
-        alloc = None
+        alloc = alloc_sub = None
         if v:
-            tot = {b: agg(pos, end, lambda p, b=b: p["bkt"] == b) for b in ("DEBT", "EQUITY", "OTHER")}
+            tot = {b: agg(pos, end, lambda p, b=b: p["bkt"] == b) for b in CLASS_ORDER}
             if all(t is not None for t in tot.values()):
                 alloc = {b: round(t / v * 100, 2) for b, t in tot.items()}
+                subs = sorted({(p["bkt"], p["sub"]) for p in pos}, key=lambda k: (CLASS_ORDER.index(k[0]), k[1]))
+                alloc_sub = {f"{CLASS_LABEL[b]} · {sc}" if sc != CLASS_LABEL[b] else sc: round((agg(pos, end, lambda p, k=(b, sc): (p["bkt"], p["sub"]) == k) or 0) / v * 100, 2) for b, sc in subs}
         gaps = []  # why a cell is empty: surfaced in the PDF for investigation, never filled in
         names = lambda ps: ", ".join(sorted({p["name"][:40] for p in ps})[:4]) + ("…" if len({p["name"] for p in ps}) > 4 else "")  # noqa: E731
         if v is None:
@@ -155,7 +193,7 @@ def _compute(data: dict[str, Any], nav_loader) -> dict[str, Any] | None:
             gaps.append(f"new investments / XIRR: no dated transactions for {names([p for p in pos if not (p['fl'] or (p['start'] and p['start'] > end))])}")
         elif x_by["PORTFOLIO"] is None and not first and agg(pos, beg) is None:
             gaps.append(f"XIRR: no value at the previous 31 Mar for {names([p for p in pos if value_at(p, beg) is None])}")
-        years.append({"fy": f"FY {y}-{str(y + 1)[2:]}", "end": end, "value": None if v is None else round(v), "new": None if new is None else round(new), "bought": bought, "sold": sold, "xirr": x_by, "alloc": alloc, "gaps": gaps, "work": wk,
+        years.append({"fy": f"FY {y}-{str(y + 1)[2:]}", "end": end, "value": None if v is None else round(v), "new": None if new is None else round(new), "bought": bought, "sold": sold, "xirr": x_by, "alloc": alloc, "alloc_sub": alloc_sub, "gaps": gaps, "work": wk,
                       "new_n": sum(1 for p in pos for d, _ in p["fl"] if (first or d > beg) and d <= end)})
     since_work: dict[str, Any] = {}
     since: dict[str, Any] = {"PORTFOLIO": data.get("xirr")}
@@ -216,7 +254,7 @@ def fy_matrix(data: dict[str, Any], nav_loader) -> dict[str, Any] | None:
         if new is None and d.get("new") is not None:
             new = d["new"]; rep.append("new")
         gaps = [g for g in (c or {}).get("gaps", []) if not (("value at" in g and val is not None) or ("XIRR" in g and xr.get("PORTFOLIO") is not None))]  # a provider-reported cell closes its gap
-        years.append({"fy": f"FY {k}", "end": end, "value": val, "new": new, "bought": (c or {}).get("bought"), "sold": (c or {}).get("sold"), "xirr": xr, "alloc": al, "rep": rep, "gaps": gaps,
+        years.append({"fy": f"FY {k}", "end": end, "value": val, "new": new, "bought": (c or {}).get("bought"), "sold": (c or {}).get("sold"), "xirr": xr, "alloc": al, "alloc_sub": (c or {}).get("alloc_sub"), "rep": rep, "gaps": gaps,
                       "work": (c or {}).get("work", {}), "new_n": (c or {}).get("new_n")})
     since_d = dash.get("since") or {}
     since = {"PORTFOLIO": data.get("xirr") if data.get("xirr") is not None else since_d.get("portfolio")}

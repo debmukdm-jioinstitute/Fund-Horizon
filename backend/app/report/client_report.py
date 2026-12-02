@@ -2395,16 +2395,22 @@ def build_client_report(data: dict[str, Any]) -> bytes:
         xr = [[P("Since Inception", bold)] + [P(pct(fy["since"].get(g)) + (" †" if g in fy.get("since_rep", []) else ""), center) for g in cls]] + [
             [P(y["fy"], bold)] + [P(pct(y["xirr"].get(g)) + mk(y, f"xirr.{g}"), center) for g in cls] for y in yrs]
         xr_blk = fy_tbl("XIRR :", ["FINANCIAL YEAR"] + [lbl[g] for g in cls], xr, [77] + [200 / len(cls)] * len(cls))
-        ab = [b for b in ("DEBT", "EQUITY", "OTHER") if b != "OTHER" or any((y["alloc"] or {}).get("OTHER") for y in yrs)]
-        al = [[P(y["fy"], bold)] + [P(("-" if not y["alloc"] else f"{y['alloc'][b]:.2f}%") + mk(y, "alloc"), center) for b in ab] for y in yrs]
-        al_blk = fy_tbl("Asset Allocation Movement :", ["FINANCIAL YEAR"] + ab, al, [77] + [200 / len(ab)] * len(ab), since=False)
+        from app.report.fy_matrix import CLASS_LABEL, CLASS_ORDER
+
+        ab = [b for b in CLASS_ORDER if any((y["alloc"] or {}).get(b) for y in yrs)] or ["EQUITY"]  # classes that hold anything; empty ones are not printed
+        al = [[P(y["fy"], bold)] + [P(("-" if not y["alloc"] or y["alloc"].get(b) is None else f"{y['alloc'][b]:.2f}%") + mk(y, "alloc"), center) for b in ab] for y in yrs]
+        al_blk = fy_tbl("Asset Allocation Movement :", ["FINANCIAL YEAR"] + [CLASS_LABEL[b].upper() for b in ab], al, [77] + [200 / len(ab)] * len(ab), since=False)
+        subs = list(dict.fromkeys(k for y in yrs for k in (y.get("alloc_sub") or {})))
+        sy = [y for y in yrs if y.get("alloc_sub")]
+        sb_blk = fy_tbl("Allocation by Category :", ["CATEGORY"] + [y["fy"] for y in sy], [[P(k, bold)] + [P(f"{y['alloc_sub'][k]:.2f}%" if k in y["alloc_sub"] else "-", center) for y in sy] for k in subs],
+                        [77] + [200 / len(sy)] * len(sy), since=False) if subs and sy else []
         note = ("Value As on 31/03 = units held x AMFI month-end NAV (last row: as on the report date). "
                 + ("Units are taken lot-by-lot from the uploaded statement. " if fy["exact"] else "Where a statement gives no lot units, units are rebuilt from dated transactions and NAV. ")
                 + '"-" = history for that holding is not in the uploaded statements; nothing is estimated unless the report says so below the Portfolio Summary. XIRR for the first and last (part) years is annualised.'
                 + (" † = as reported in the uploaded provider FY dashboard (PMS / stock history); figures without † are calculated from the statements." if fy.get("reported") else ""))
         # tables may split across pages (header row repeats); CondPageBreak only starts a new page when a title would be stranded
         story += [CondPageBreak(50 * mm), P("Financial-Year Summary", sec_h), hbox, CondPageBreak(45 * mm), *sm_blk, *rec_blk, CondPageBreak(45 * mm), *xr_blk,
-                  CondPageBreak(45 * mm), *al_blk, P(note, ParagraphStyle("fyn", parent=small, spaceBefore=4))]
+                  CondPageBreak(45 * mm), *al_blk, *([CondPageBreak(40 * mm), *sb_blk, P("Classes follow the scheme's recorded SEBI category and name; a fund that cannot be placed is listed as Other / Unclassified, never guessed. PMS and direct equity are shown as their own classes.", small)] if sb_blk else []), P(note, ParagraphStyle("fyn", parent=small, spaceBefore=4))]
         if any(y.get("gaps") for y in yrs):
             story.append(P("Data gaps for investigation: see the Portfolio Summary section; empty cells above are not estimated.", small))
 

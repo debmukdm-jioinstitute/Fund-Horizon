@@ -49,7 +49,7 @@ const RULES: Rule[] = [
   { id: "valueon", col: true, re: /^value as on$/i, t: "Value as on", how: "Date the provider's value was struck.", src: "The PMS provider's statement." },
   { id: "pirr", col: true, re: /^provider irr/i, t: "Provider IRR", how: "Yearly return reported by the PMS provider. Not recalculated by Fund Horizon.", src: "The PMS provider's statement." },
   // ---- Financial-year tables
-  { id: "fytitle", re: /^(summary|xirr|asset allocation movement)\s*:?$/i, t: "Financial-year table", how: "Year-by-year (April to March) view built from your dated transactions and AMFI month-end NAVs. A '-' means that history is not in the uploaded statements. Nothing is estimated.", src: STMT },
+  { id: "fytitle", re: /^(summary|xirr|asset allocation movement|allocation by category)\s*:?$/i, t: "Financial-year table", how: "Year-by-year (April to March) view built from your dated transactions and AMFI month-end NAVs. A '-' means that history is not in the uploaded statements. Nothing is estimated.", src: STMT },
   { id: "fy", col: true, re: /^financial year/i, t: "Financial year", how: "Indian financial year, 1 April to 31 March.", src: "Calendar." },
   { id: "fyvalue", col: true, re: /^value as on 31/i, t: "Value as on 31 March", how: "Units held at that date × AMFI NAV of that date, added across all holdings. The last row is as on the report date.", src: NAV },
   { id: "fynew", col: true, re: /^new investments/i, t: "New investments", how: "Money invested in that year minus money withdrawn, from dated transactions.", src: STMT },

@@ -323,7 +323,7 @@ def test_fy_summary_from_transaction_wise_statement_is_exact(monkeypatch):
     assert [y["new"] for y in fy["years"]] == [100000, 50000, 25000] and fy["net_new"] == 175000
     exp = ((121000 / 100000) ** (365 / (date(2025, 3, 31) - date(2024, 6, 10)).days) - 1) * 100
     assert abs(fy["years"][0]["xirr"]["MF"] - exp) < 0.02 and fy["years"][0]["xirr"]["PMS"] is None
-    assert fy["years"][2]["alloc"] == {"DEBT": 0.0, "EQUITY": 100.0, "OTHER": 0.0} and fy["exact"] is True
+    assert fy["years"][2]["alloc"]["EQUITY"] == 100.0 and sum(fy["years"][2]["alloc"].values()) == 100.0 and fy["exact"] is True
     from pypdf import PdfReader
     txt = "\n".join(p.extract_text() or "" for p in PdfReader(io.BytesIO(build_client_report(d))).pages)
     for s in ("Group Head Name", "Family Member Name", "SUMMARY :", "Value As on 31/03", "Net Investment:", "XIRR :", "Asset Allocation Movement :", "FY 2025-26", "1,94,600", "10-06-2024"):
@@ -950,3 +950,72 @@ def test_two_accounts_of_one_strategy_never_share_a_performance_table(monkeypatc
     assert len([r for r in d["rows"] if r["asset_class"] == "PMS"]) == 2
     txt = _summary_text(d)
     assert "4.31%" not in txt  # neither account is given the other's returns
+
+
+CLASSIFY = [
+    ("Equity Scheme - Large Cap Fund", "HDFC Top 100 Fund", "EQUITY", "Large Cap"),
+    ("Debt Scheme - Liquid Fund", "ICICI Prudential Liquid Fund", "DEBT", "Liquid"),
+    ("Hybrid Scheme - Arbitrage Fund", "Kotak Equity Arbitrage Fund", "HYBRID", "Arbitrage"),
+    ("Hybrid Schemes - Aggressive Hybrid Fund", "SBI Equity Hybrid Fund", "HYBRID", "Aggressive Hybrid"),
+    ("Other Scheme - Other  ETFs", "Nippon India ETF Gold BeES", "GOLD", "Other ETFs"),
+    ("Equity Scheme - Sectoral/ Thematic", "ICICI Prudential Commodities Fund", "EQUITY", "Sectoral / thematic"),
+    ("Equity Scheme - Sectoral/ Thematic", "ICICI Prudential US Bluechip Equity Fund", "INTL", "Sectoral / thematic"),
+    ("Other Scheme - Index Funds", "UTI Nifty 50 Index Fund", "EQUITY", "Index funds"),
+    ("Other Scheme - Index Funds", "Bandhan Gilt 2028 Index Fund", "DEBT", "Index funds"),
+    ("Other Scheme - FoF Overseas", "Franklin India Feeder US Opportunities", "INTL", "Fund of funds (overseas)"),
+    ("Equity Schemes - ELSS- Tax Saver Fund", "Axis ELSS Tax Saver", "EQUITY", "ELSS (tax saver)"),
+    ("Solution Oriented Scheme - Retirement Fund", "HDFC Retirement Savings Fund", "HYBRID", "Retirement"),
+    ("Fund of Funds Scheme (Domestic) - Fund of Funds Scheme (Domestic)", "Axis Multi Factor Passive FoF", "OTHER", "Fund of funds (domestic)"),
+    ("", "Some Unknown Scheme", "OTHER", "Unclassified"),
+]
+
+
+def test_mf_classes_follow_category_and_name_never_guess():
+    from app.report.fy_matrix import _bucket, _subcat
+
+    for cat, name, cls, sub in CLASSIFY:
+        r = {"asset_class": "Mutual Fund", "category": cat, "name": name}
+        assert (_bucket(r), _subcat(r)) == (cls, sub), (cat, name)
+    assert _bucket({"asset_class": "PMS", "name": "x"}) == "PMS" and _bucket({"asset_class": "Direct Equity", "name": "x"}) == "STOCK"
+
+
+def test_classifier_handles_the_whole_scheme_universe():
+    import csv
+
+    from app.report.fy_matrix import _bucket, _subcat
+
+    f = Path(__file__).resolve().parents[2] / "data" / "fundhorizon_mf_rag_dataset" / "all_schemes_metrics.csv"
+    if not f.exists():
+        return
+    n = other = 0
+    for row in csv.DictReader(f.open(newline="", encoding="utf-8")):
+        r = {"asset_class": "Mutual Fund", "category": row["category"], "name": row["scheme_name"]}
+        n += 1
+        other += _bucket(r) == "OTHER"
+        assert _subcat(r)
+    assert n > 1000 and other / n < 0.02  # a handful of multi-factor / life-cycle funds stay unclassified, on purpose
+
+
+def test_detailed_allocation_sums_to_100_and_renders_both_tables(monkeypatch):
+    _mock_fh(monkeypatch)
+    nav, _ = _nav_series("2018-01-31")
+    monkeypatch.setattr(pr_api, "_nav", lambda c: nav)
+    base = {"folio": "1", "invested": 100000.0, "investments": 100000.0, "div_reinv": 0.0, "div_payout": 0.0, "units": 1000.0, "nav": 100.0, "value": 100000.0, "ann_ret": 10.0, "weight": 20.0,
+            "abs_ret": 0.0, "from_date": "2024-06-10", "flows": [["2024-06-10", 100000.0]]}
+    mix = [("Flexi Cap Fund", "Equity Scheme - Flexi Cap Fund", "Mutual Fund"), ("Liquid Fund", "Debt Scheme - Liquid Fund", "Mutual Fund"), ("Arbitrage Fund", "Hybrid Scheme - Arbitrage Fund", "Mutual Fund"),
+           ("Gold ETF", "Other Scheme - Other ETFs", "Mutual Fund"), ("Global Equity FoF", "Other Scheme - FoF Overseas", "Mutual Fund"),
+           ("Stallion - CORE", "PMS Strategy", "PMS"), ("Reliance Industries", "Direct Equity", "Direct Equity")]
+    d = {"client": {"name": "T", "date": "30 Nov 2026", "arn": "1", "phone": "1"}, "xirr": None, "factsheets": [],
+         "rows": [dict(base, name=n, category=c, asset_class=a, folio=str(i)) for i, (n, c, a) in enumerate(mix)]}
+    summarize(d)
+    enrich_and_compute_matrices(d)
+    last = [y for y in d["matrices"]["fy"]["years"] if y["alloc"]][-1]
+    assert abs(sum(last["alloc"].values()) - 100) < 0.05
+    assert all(last["alloc"][k] > 0 for k in ("EQUITY", "DEBT", "HYBRID", "GOLD", "INTL", "PMS", "STOCK"))
+    assert abs(sum(last["alloc_sub"].values()) - 100) < 0.1
+    from pypdf import PdfReader
+
+    txt = "\n".join(p.extract_text() or "" for p in PdfReader(io.BytesIO(build_client_report({**d, "sections": ["fy"]}))).pages).replace("\n", " ")
+    assert "Asset Allocation Movement" in txt and "Allocation by Category" in txt
+    for s in ("GOLD & SILVER", "INTERNATIONAL", "HYBRID", "Equity · Flexi Cap", "Debt · Liquid", "Hybrid · Arbitrage"):
+        assert s in txt, s

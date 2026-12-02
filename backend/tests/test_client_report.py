@@ -105,13 +105,14 @@ def test_universal_client_report_parses_mf_txn_spreadsheet_pms_and_direct_equity
     pdf = build_client_report(d)
     txt = "\n".join(p.extract_text() or "" for p in PdfReader(io.BytesIO(pdf)).pages)
     for expected in (
-        "Portfolio Valuation Report - Consolidated & Folio Wise",
+        "valuation report",
         "Aditya Parchure",
-        "1. Consolidated Portfolio Valuation",
-        "2. Asset Allocation & Category Matrix",
-        "3. Benchmark & 4-Index Nifty Comparison Matrix",
-        "4. Fund Horizon Quality, Risk, Capture Ratios & Drawdown Matrix",
-        "5. Stress Test Matrix & Portfolio Observations",
+        "Portfolio overview",
+        "Consolidated holdings",
+        "Asset allocation",
+        "Benchmark comparison",
+        "Quality & risk metrics",
+        "Stress tests & observations",
         "Stallion Core Fund",
     ):
         assert expected in txt
@@ -287,11 +288,11 @@ def test_stress_many_files_rows_flows_and_attachments(monkeypatch):
     pdf = build_client_report(d)
     pages = PdfReader(io.BytesIO(pdf)).pages
     txt = "\n".join(p.extract_text() or "" for p in pages)
-    assert "Annexure S1" in txt and "Category-Wise Flows" in txt and len(pages) > 15
+    assert "Source statement" in txt and "Monthly category inflows" in txt and len(pages) > 20
     fonts = {m.decode() for m in re.findall(rb"/BaseFont\s*/(?:[A-Z]{6}\+)?([A-Za-z0-9_-]+)", pdf)}
     assert fonts and all(f.startswith("GoogleSans") for f in fonts), fonts
     d["attach_statements"] = False
-    assert "Annexure S1" not in "\n".join(p.extract_text() or "" for p in PdfReader(io.BytesIO(build_client_report(d))).pages)
+    assert "Source statement" not in "\n".join(p.extract_text() or "" for p in PdfReader(io.BytesIO(build_client_report(d))).pages)
     assert time.time() - t0 < 120
 
 
@@ -326,7 +327,7 @@ def test_fy_summary_from_transaction_wise_statement_is_exact(monkeypatch):
     assert fy["years"][2]["alloc"]["EQUITY"] == 100.0 and sum(fy["years"][2]["alloc"].values()) == 100.0 and fy["exact"] is True
     from pypdf import PdfReader
     txt = "\n".join(p.extract_text() or "" for p in PdfReader(io.BytesIO(build_client_report(d))).pages)
-    for s in ("Group Head Name", "Family Member Name", "SUMMARY :", "Value As on 31/03", "Net Investment:", "XIRR :", "Asset Allocation Movement :", "FY 2025-26", "1,94,600", "10-06-2024"):
+    for s in ("GROUP HEAD", "FAMILY / CATEGORY", "Financial-year valuation", "Value as on 31/03", "Net investment", "Annualised returns", "Asset Allocation Movement", "FY 2025-26", "1,94,600"):
         assert s in txt, s
 
 
@@ -587,7 +588,7 @@ def test_stacked_pms_pdf_maps_contribution_withdrawal_value_and_provider_from_in
     assert (r["invested"], r["div_payout"], r["value"], r["to_date"], r["from_date"]) == (11033696.0, 2353.0, 22271735.0, "2026-10-11", "2021-11-09")
     assert r["provider"] == "Stallion Asset Private Limited" and r["fy_values"] == {"2026-10-11": 22271735.0} and r["ann_ret"] == 27.14
     txt = "\n".join(_pdf_text(build_client_report({**d, "sections": ["pms"]})))
-    assert "Stallion Asset Private Limited" in txt and "1,10,33,696" in txt and "2,22,71,735" in txt and "11-10-2026" in txt
+    assert "Stallion Asset Private Limited" in txt and "1,10,33,696" in txt and "2,22,71,735" in txt and "11 OCT 2026" in txt
     other = _pms_report(monkeypatch, STALLION.replace("Stallion Asset Private Limited", "Boiant Capital Pvt Ltd"))
     t2 = "\n".join(_pdf_text(build_client_report({**other, "sections": ["pms"]})))
     assert "Boiant Capital Pvt Ltd" in t2 and "Stallion" not in t2
@@ -597,9 +598,9 @@ def test_sections_render_in_the_chosen_order_and_only_those(monkeypatch):
     d = _pms_report(monkeypatch)
     pos = lambda secs, s: "\n".join(_pdf_text(build_client_report({**d, "sections": secs}))).find(s)  # noqa: E731
     a = "\n".join(_pdf_text(build_client_report({**d, "sections": ["notes", "holdings", "summary"]})))
-    assert 0 <= a.find("PMS Summary") and a.find("Notes & Regulatory") < a.find("1. Consolidated") < a.find("PMS Summary")
-    assert pos(["holdings"], "Notes & Regulatory") == -1 and pos(["holdings"], "PMS Summary") == -1 and pos(["summary"], "1. Consolidated") == -1
-    assert pos(["holdings"], "PMS Accounts") == -1
+    assert 0 <= a.find("Important reporting context") and a.find("PMS strategy & disclosures") < a.find("Consolidated holdings") < a.find("Portfolio overview")
+    assert pos(["holdings"], "PMS strategy & disclosures") == -1 and pos(["holdings"], "Important reporting context") == -1 and pos(["summary"], "Consolidated holdings") == -1
+    assert pos(["holdings"], "PROVIDER IRR") == -1
 
 
 def test_transaction_report_shows_only_chosen_years_with_context_and_keeps_1994(monkeypatch):
@@ -620,7 +621,7 @@ def test_transaction_report_shows_only_chosen_years_with_context_and_keeps_1994(
     assert "FY 2025-26" in txt and "05-05-2025" in txt and "10-06-1994" not in txt and "05-05-2026" not in txt
     assert "Not shown (outside the selected years): 3 transactions" in txt and "FY 1994-95 to 2026-27" in txt
     allv = "\n".join(_pdf_text(build_client_report({**d, "sections": ["transactions"]})))
-    assert "10-06-1994" in allv and "all years" in allv
+    assert "10-06-1994" in allv and "All years" in allv
     assert "cost of units still held" in allv and "DOES NOT RECONCILE" not in allv
 
 
@@ -661,8 +662,8 @@ def test_missing_fy_cells_are_listed_as_gaps_not_filled(monkeypatch):
 
     rep = Report(client={"name": "T", "date": "11 Nov 2026"}, xirr=9.0, rows=[mf, pms]).model_dump()
     enrich_and_compute_matrices(rep)
-    txt = "\n".join(_pdf_text(build_client_report({**rep, "sections": ["summary"]})))
-    assert "Data gaps for investigation" in txt
+    txt = "\n".join(_pdf_text(build_client_report({**rep, "sections": ["notes"]})))
+    assert "Data gaps requiring investigation" in txt
 
 
 def test_no_blank_page_for_any_section_or_order(monkeypatch):
@@ -689,9 +690,9 @@ def test_layout_edits_margins_and_hidden_fy_rows(monkeypatch):
     d = parse_files([("s.pdf", b"")])
     txt = lambda: "\n".join(p.extract_text() or "" for p in PdfReader(io.BytesIO(build_client_report(d))).pages)  # noqa: E731
     base = txt()
-    d["layout"] = {"edits": {"Grand Total": "Portfolio Total"}, "margins_mm": {"left": 25, "right": 25}, "font_scale": 1.2, "indent_mm": 5, "hide_empty": True}
+    d["layout"] = {"edits": {"Grand total": "Portfolio Total"}, "margins_mm": {"left": 25, "right": 25}, "font_scale": 1.2, "indent_mm": 5, "hide_empty": True}
     out = txt()  # 25 mm margins: wide tables must shrink to fit, not raise
-    assert "Portfolio Total" in out and "Grand Total" not in out and base
+    assert "Portfolio Total" in out and "Grand total" not in out and base
     yrs = [y["fy"] for y in ((d["matrices"].get("fy") or {}).get("years") or [])]
     if yrs:
         d["layout"] = {"hidden_rows": [yrs[0]]}
@@ -1179,4 +1180,4 @@ def test_a_scheme_with_no_nav_history_gives_a_marked_subtotal_naming_what_is_mis
     rep = {"client": {"name": "T", "date": "31 Mar 2023"}, "xirr": None, "rows": [a, b, gone], "factsheets": []}
     enrich_and_compute_matrices(rep)
     txt = "\n".join(_pdf_text(build_client_report({**rep, "sections": ["fy"]})))
-    assert "§" in txt and "could be valued on that date only" in txt and "Scheme Z No Nav" in txt
+    assert "§" in txt and "Partial portfolio only" in txt and "Scheme Z No Nav" in txt

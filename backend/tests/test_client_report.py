@@ -843,3 +843,6 @@ def test_mf_split_lists_each_uploaded_file_above_total(monkeypatch):
         return "\n".join(p.extract_text() or "" for p in PdfReader(io.BytesIO(build_client_report(d))).pages)
     assert "MF: one.pdf" in txt(True) and "MF: two.pdf" in txt(True)
     assert "MF: one.pdf" not in txt(False)
+    d["mf_labels"] = {"one.pdf": "Asha Rao", "two.pdf": "Ravi Rao"}
+    t = txt(True)
+    assert "MF: Asha Rao" in t and "MF: Ravi Rao" in t and "MF: one.pdf" not in t

@@ -38,6 +38,14 @@ export default function ReportPreview() {
   const [order, setOrder] = useState<string[]>(SECTIONS.map(([k]) => k));
   const [picked, setPicked] = useState<Set<string>>(new Set(SECTIONS.map(([k]) => k).filter((k) => k !== "transactions"))); // the transaction report is long: opt-in
   const [mfSplit, setMfSplit] = useState(false); // Portfolio Summary: mutual funds listed per uploaded file
+  // Distinct uploaded files holding mutual funds, labelled by the account holder; a repeated holder gets the file name appended.
+  const mfFiles = useMemo(() => {
+    const rows = ((report?.rows ?? []) as { source_file?: string; asset_class?: string }[]).filter((r) => r.asset_class !== "PMS" && r.asset_class !== "Direct Equity");
+    const files = Array.from(new Set(rows.map((r) => r.source_file || "")));
+    const holder = (f: string) => ((report?.source_files ?? []) as { name: string; holder?: string }[]).find((s) => s.name === f)?.holder || "";
+    return files.map((f) => ({ file: f, label: holder(f) && files.filter((g) => holder(g) === holder(f)).length === 1 ? holder(f) : holder(f) ? `${holder(f)} (${f})` : f }));
+  }, [report]);
+  const [mfLabels, setMfLabels] = useState<Record<string, string>>({}); // file name -> label the user typed
   const [years, setYears] = useState<Set<string> | null>(null); // FYs shown in the transaction report; null = all
   const [drag, setDrag] = useState<string | null>(null);
   const [url, setUrl] = useState<string | null>(null);
@@ -86,7 +94,7 @@ export default function ReportPreview() {
       try {
         const blob = await call<Blob>("/pdf", {
           method: "POST", headers: { "Content-Type": "application/json" }, signal: ctl.signal,
-          body: JSON.stringify({ ...report, sections: chosen, attach_statements: picked.has("annex"), mf_split: mfSplit, txn_years: years && years.size < allYears.length ? Array.from(years) : null,
+          body: JSON.stringify({ ...report, sections: chosen, attach_statements: picked.has("annex"), mf_split: mfSplit, mf_labels: Object.fromEntries(mfFiles.map((f) => [f.file, (mfLabels[f.file] ?? f.label).trim()]).filter(([, v]) => v)), txn_years: years && years.size < allYears.length ? Array.from(years) : null,
             layout: { margins_mm: fmt.margins, font_scale: fmt.font_scale, indent_mm: fmt.indent_mm, hide_empty: fmt.hide_empty, hidden_rows: fmt.hidden, edits: Object.fromEntries(fmt.edits.filter(([a]) => a.trim())) } }),
         }, true);
         if (ctl.signal.aborted) return;
@@ -99,7 +107,7 @@ export default function ReportPreview() {
       } finally { if (!ctl.signal.aborted) setBusy(false); }
     }, 300);
     return () => { clearTimeout(t); ctl.abort(); };
-  }, [report, picked, chosen, years, allYears.length, fmt, mfSplit]);
+  }, [report, picked, chosen, years, allYears.length, fmt, mfSplit, mfLabels, mfFiles]);
 
   useEffect(() => () => { if (blobUrl.current) URL.revokeObjectURL(blobUrl.current); }, []);
 
@@ -156,6 +164,16 @@ export default function ReportPreview() {
             <label className="mt-3 flex cursor-pointer items-start gap-2 border-t border-[#E4E9EF] dark:border-[#2B3644] pt-2 text-[12.5px]">
               <input type="checkbox" className="mt-0.5" checked={mfSplit} onChange={(e) => setMfSplit(e.target.checked)} /> Summary: show mutual funds separately for each uploaded file (plus the overall total)
             </label>
+          )}
+          {picked.has("summary") && mfSplit && mfFiles.length > 1 && (
+            <div className="mt-2 space-y-1.5">
+              <p className="text-[11.5px] text-[#667085] dark:text-[#9AA3B2]">Name on each line. Pre-filled with the account holder read from the statement; edit if wrong.</p>
+              {mfFiles.map((f) => (
+                <input key={f.file} type="text" maxLength={120} aria-label={`Summary name for ${f.file}`} placeholder={f.label} title={f.file}
+                  value={mfLabels[f.file] ?? f.label} onChange={(e) => setMfLabels({ ...mfLabels, [f.file]: e.target.value })}
+                  className="w-full rounded-md border border-[#E4E9EF] dark:border-[#2B3644] bg-transparent px-2 py-1 text-[12.5px]" />
+              ))}
+            </div>
           )}
           {picked.has("transactions") && allYears.length > 0 && (
             <div className="mt-3 border-t border-[#E4E9EF] dark:border-[#2B3644] pt-2">

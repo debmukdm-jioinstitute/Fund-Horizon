@@ -340,9 +340,12 @@ def test_fy_summary_never_estimates_holdings_without_history():
     fy = fy_matrix({"client": {"date": "11 Nov 2026"}, "xirr": 9.0, "rows": [mf, pms]}, lambda c: nav)
     assert fy["inception"] == "2022-04-05" and fy["years"][0]["fy"] == "FY 2022-23"
     assert all(y["xirr"]["PMS"] is None and y["xirr"]["STOCK"] is None for y in fy["years"])
-    assert all(y["new"] is None and y["xirr"]["PORTFOLIO"] is None for y in fy["years"][:-1])  # PMS has no dated flows
+    assert all(y["new"] is None for y in fy["years"][:-1])  # PMS has no dated flows, so new investments stay unavailable
+    # the PMS holding cannot be valued at 31 Mar, so any portfolio figure for those years is the MF subtotal: marked §, never silent
+    assert all(y["xirr"]["PORTFOLIO"] is None or "xirr.PORTFOLIO" in y["part"] for y in fy["years"][:-1])
     assert fy["years"][0]["value"] is None and fy["years"][-1]["value"] == 620  # last FY = statement values, earlier FYs not guessed
-    assert fy["years"][-1]["alloc"] is not None and fy["years"][1]["alloc"] is None
+    assert fy["years"][2]["value"] is not None and "value" in fy["years"][2]["part"] and fy["years"][2]["gaps"]
+    assert fy["years"][-1]["alloc"] is not None and (fy["years"][1]["alloc"] is None or "alloc" in fy["years"][1]["part"])
     assert fy["years"][2]["xirr"]["MF"] is not None  # MF-only column still computed; redemption counted as a negative new investment
     assert fy["years"][2]["xirr"]["MF"] == fy["years"][2]["xirr"]["MF"]
 
@@ -1125,3 +1128,55 @@ def test_an_ambiguous_scheme_match_and_an_unstated_plan_reach_the_report(monkeyp
     assert rows[0]["code"] == "108466"
     assert any("Regular plan's NAV history" in w for w in d["warnings"]), d["warnings"]
     assert any("could not be matched" in w for w in d["warnings"]), d["warnings"]
+
+
+def test_scheme_ledger_carries_units_and_cost_forward_behind_every_total(monkeypatch):
+    """The worked example: FY 2021-22 closing units = the 2020 units PLUS the 2021 purchases, valued at the
+    31 Mar 2022 NAV (157) and not at the 2,00,000 invested."""
+    nav, _ = _nav_series("2019-01-31")
+    assert [float(nav[nav.index <= pd.Timestamp(d)].iloc[-1]) for d in ("2021-03-31", "2022-03-31")] == [139.0, 157.0]
+    from app.report.fy_matrix import fy_matrix
+
+    a = {"name": "Scheme A", "folio": "1", "asset_class": "Mutual Fund", "category": "Flexi Cap", "code": "1", "invested": 200000.0,
+         "units": 1500.0, "value": 1500 * 175.0, "flows": [["2020-06-10", 100000.0], ["2021-06-10", 70000.0], ["2021-11-10", 30000.0]],
+         "lots": [["2020-06-10", 800.0], ["2021-06-10", 500.0], ["2021-11-10", 200.0]]}
+    b = {"name": "Scheme B", "folio": "2", "asset_class": "Mutual Fund", "category": "Flexi Cap", "code": "1", "invested": 45000.0,
+         "units": 300.0, "value": 300 * 175.0, "flows": [["2021-09-10", 45000.0]], "lots": [["2021-09-10", 300.0]]}
+    fy = fy_matrix({"client": {"date": "31 Mar 2023"}, "xirr": None, "rows": [a, b]}, lambda c: nav)
+    assert [y["cum_new"] for y in fy["years"]] == [100000.0, 245000.0, 245000.0]
+    led = {s["name"]: s["years"] for s in fy["schemes"]}
+    y21 = next(y for y in led["Scheme A"] if y["fy"] == "FY 2021-22")
+    assert y21 == {"fy": "FY 2021-22", "end": "2022-03-31", "opening_units": 800.0, "new_investment": 100000.0,
+                   "cum_invested": 200000.0, "closing_units": 1500.0, "closing_value": 1500 * 157.0}
+    assert [y["fy"] for y in led["Scheme B"]] == ["FY 2021-22", "FY 2022-23"]   # no row before its first transaction
+    assert led["Scheme A"][1]["closing_value"] + led["Scheme B"][0]["closing_value"] == fy["years"][1]["value"]
+
+
+def test_a_scheme_with_no_nav_history_gives_a_marked_subtotal_naming_what_is_missing(monkeypatch):
+    from app.report.fy_matrix import fy_matrix
+
+    nav, _ = _nav_series("2019-01-31")
+    mk = lambda n, code, units, val, lots, flows: {  # noqa: E731
+        "name": n, "folio": n[-1], "asset_class": "Mutual Fund", "category": "Flexi Cap", "code": code,
+        "invested": sum(a for _, a in flows), "investments": sum(a for _, a in flows), "div_reinv": 0.0, "div_payout": 0.0,
+        "units": units, "nav": 175.0, "value": val, "weight": 0.0, "abs_ret": 0.0, "ann_ret": 0.0, "flows": flows, "lots": lots}
+    a = mk("Scheme A", "1", 800.0, 800 * 175.0, [["2020-06-10", 800.0]], [["2020-06-10", 100000.0]])
+    b = mk("Scheme B", "1", 300.0, 300 * 175.0, [["2020-06-10", 300.0]], [["2020-06-10", 40000.0]])
+    gone = mk("Scheme Z No Nav", "151133", 500.0, 90000.0, [["2020-06-10", 500.0]], [["2020-06-10", 50000.0]])
+    load = lambda c: (_ for _ in ()).throw(FileNotFoundError(c)) if c == "151133" else nav  # noqa: E731
+    data = {"client": {"date": "31 Mar 2023"}, "xirr": None, "rows": [a, b, gone]}
+    fy = fy_matrix(data, load)
+    y = fy["years"][0]
+    assert y["value"] == round(1100 * 139.0) and "value" in y["part"]          # A + B only, marked
+    assert y["partial"]["schemes"] == 2 and y["partial"]["of"] == 3 and "Scheme Z No Nav" in y["partial"]["missing"]
+    assert "xirr.PORTFOLIO" in y["part"] and y["xirr"]["PORTFOLIO"] is not None
+    assert abs(sum(y["alloc"].values()) - 100) < 0.05 and "alloc" in y["part"]
+    assert y["gaps"], "a marked subtotal must not close the gap that explains it"
+    assert fy["partial"] == ["Scheme Z No Nav"]
+
+    _mock_fh(monkeypatch)
+    monkeypatch.setattr(pr_api, "_nav", load)
+    rep = {"client": {"name": "T", "date": "31 Mar 2023"}, "xirr": None, "rows": [a, b, gone], "factsheets": []}
+    enrich_and_compute_matrices(rep)
+    txt = "\n".join(_pdf_text(build_client_report({**rep, "sections": ["fy"]})))
+    assert "§" in txt and "could be valued on that date only" in txt and "Scheme Z No Nav" in txt

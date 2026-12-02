@@ -2390,7 +2390,7 @@ def build_client_report(data: dict[str, Any]) -> bytes:
         dm = lambda iso: dmy(iso) if iso else "-"  # noqa: E731
         hb = [("Group Head Name :", c.get("name") or fh.get("group_head") or "-"), ("Family Member Name :", fh.get("family_member") or "All"), ("Category :", fh.get("category") or "All"),
               ("Inception Date :", dm(fy["inception"])), ("From Period :", dm(fy["from"])), ("To Period :", dm(fy["to"] or _iso_date(c.get("date"))))]
-        mk = lambda y, key: " †" if key in y["rep"] else ""  # noqa: E731
+        mk = lambda y, key: " †" if key in y["rep"] else (" §" if key in y.get("part", []) else "")  # noqa: E731  (Google Sans has no ‡)
         hbox = Table([[P(k, bold), P(v)] for k, v in hb], colWidths=[77 * mm, 100 * mm], hAlign="LEFT")
         hbox.setStyle(TableStyle(base + [("BACKGROUND", (0, 0), (0, -1), taupe)]))
         sm = [[P("Since Inception", bold), P(""), P(""), P(pct(fy["since"].get("PORTFOLIO")), center_b)]] + [
@@ -2427,7 +2427,9 @@ def build_client_report(data: dict[str, Any]) -> bytes:
         note = ("Value As on 31/03 = units held x AMFI month-end NAV (last row: as on the report date). "
                 + ("Units are taken lot-by-lot from the uploaded statement. " if fy["exact"] else "Where a statement gives no lot units, units are rebuilt from dated transactions and NAV. ")
                 + '"-" = history for that holding is not in the uploaded statements; nothing is estimated unless the report says so below the Portfolio Summary. XIRR for the first and last (part) years is annualised.'
-                + (" † = as reported in the uploaded provider FY dashboard (PMS / stock history); figures without † are calculated from the statements." if fy.get("reported") else ""))
+                + (" † = as reported in the uploaded provider FY dashboard (PMS / stock history); figures without † are calculated from the statements." if fy.get("reported") else "")
+                + (" § = the schemes that could be valued on that date only, NOT the whole portfolio: " + "; ".join(fy["partial"])
+                   + " could not be valued then." if fy.get("partial") else ""))
         # tables may split across pages (header row repeats); CondPageBreak only starts a new page when a title would be stranded
         story += [CondPageBreak(50 * mm), P("Financial-Year Summary", sec_h), hbox, CondPageBreak(45 * mm), *sm_blk, *rec_blk, CondPageBreak(45 * mm), *xr_blk,
                   CondPageBreak(45 * mm), *al_blk, *([CondPageBreak(40 * mm), *sb_blk, P("Classes follow the scheme's recorded SEBI category and name; a fund that cannot be placed is listed as Other / Unclassified, never guessed. PMS and direct equity are shown as their own classes.", small)] if sb_blk else []), P(note, ParagraphStyle("fyn", parent=small, spaceBefore=4))]

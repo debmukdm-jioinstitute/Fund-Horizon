@@ -188,11 +188,16 @@ def _compute(data: dict[str, Any], nav_loader) -> dict[str, Any] | None:
         res = calculate_xirr(cf, terminal_value=cl_v, terminal_date=b)
         return None if res.get("xirr") is None else round(res["xirr"] * 100, 2)
 
+    def units_at(p, d: str) -> float | None:
+        """Closing units held on ``d``: every lot up to that date, carried forward from earlier years."""
+        return None if not p["lots"] else round(sum(u for ld, u in p["lots"][0] if ld <= d), 4)
+
     def covered(ps: list[dict[str, Any]], d: str) -> bool:
         return all(p["fl"] or (p["start"] and p["start"] > d) for p in ps)  # a row with no dated flows cannot give new-investment/XIRR
 
     groups = {"PORTFOLIO": pos, **{c: [p for p in pos if p["cls"] == c] for c in CLASSES}}
     years = []
+    cum_new = 0.0
     for y in range(y0, y1 + 1):
         end = val_iso if y == y1 else f"{y + 1}-03-31"
         beg = f"{y}-03-31"
@@ -224,8 +229,41 @@ def _compute(data: dict[str, Any], nav_loader) -> dict[str, Any] | None:
             gaps.append(f"new investments / XIRR: no dated transactions for {names([p for p in pos if not (p['fl'] or (p['start'] and p['start'] > end))])}")
         elif x_by["PORTFOLIO"] is None and not first and agg(pos, beg) is None:
             gaps.append(f"XIRR: no value at the previous 31 Mar for {names([p for p in pos if value_at(p, beg) is None])}")
-        years.append({"fy": f"FY {y}-{str(y + 1)[2:]}", "end": end, "value": None if v is None else round(v), "new": None if new is None else round(new), "bought": bought, "sold": sold, "xirr": x_by, "alloc": alloc, "alloc_sub": alloc_sub, "gaps": gaps, "work": wk,
+        # some schemes valuable, others not: keep the covered subset's own figures so the row is not simply empty.
+        # Shown only where the full figure is missing, always marked and always naming what is left out - never as the total.
+        partial = None
+        cov = [p for p in pos if value_at(p, end) is not None]
+        pv = sum(value_at(p, end) for p in cov)
+        if v is None and pv > 0:  # a subtotal of zero means nothing was valued: leave the cell empty instead
+            miss = [p for p in pos if value_at(p, end) is None]
+            cov_x = {id(p) for p in cov if first or value_at(p, beg) is not None}
+            pb = {b: sum(value_at(p, end) for p in cov if p["bkt"] == b) for b in CLASS_ORDER}
+            partial = {
+                "value": round(pv), "schemes": len(cov), "of": len(pos), "missing": names(miss),
+                "missing_value_now": round(sum(p["val"] for p in miss)),
+                "alloc": {b: round(t / pv * 100, 2) for b, t in pb.items()},
+                "xirr": {g: (xirr(ps2, None if first else beg, end) if ps2 and covered(ps2, end) else None)
+                         for g, ps in groups.items() if (ps2 := [p for p in ps if id(p) in cov_x])},
+            }
+        cum_new = None if new is None or cum_new is None else round(cum_new + new, 2)
+        years.append({"fy": f"FY {y}-{str(y + 1)[2:]}", "end": end, "value": None if v is None else round(v), "new": None if new is None else round(new), "cum_new": cum_new,
+                      "bought": bought, "sold": sold, "xirr": x_by, "alloc": alloc, "alloc_sub": alloc_sub, "gaps": gaps, "work": wk, "partial": partial,
                       "new_n": sum(1 for p in pos for d, _ in p["fl"] if (first or d > beg) and d <= end)})
+    # scheme-wise ledger behind every portfolio total: units and cost carried forward, closing units x as-of NAV = closing value
+    schemes = []
+    for p in pos:
+        ys, cum = [], 0.0
+        for yr in years:
+            e = yr["end"]
+            if p["start"] and p["start"] > e:
+                continue
+            b = f"{fy_of(e)}-03-31"
+            per = [x for d, x in p["fl"] if (b <= inc or d > b) and d <= e]
+            cum = round(cum + sum(per), 2)
+            cv = value_at(p, e)
+            ys.append({"fy": yr["fy"], "end": e, "opening_units": units_at(p, b), "new_investment": round(sum(per), 2),
+                       "cum_invested": cum, "closing_units": units_at(p, e), "closing_value": None if cv is None else round(cv, 2)})
+        schemes.append({"name": p["name"], "folio": p["folio"], "cls": p["cls"], "sub": p["sub"], "start": p["start"], "est": p["est"], "years": ys})
     since_work: dict[str, Any] = {}
     since: dict[str, Any] = {"PORTFOLIO": data.get("xirr")}
     for g, ps in groups.items():
@@ -239,7 +277,7 @@ def _compute(data: dict[str, Any], nav_loader) -> dict[str, Any] | None:
         "since": since, "since_work": since_work,
         "net_new": None if any(y["new"] is None for y in years) else sum(y["new"] for y in years),
         "classes": [c for c in CLASSES if groups[c]],
-        "est": [p["name"] for p in pos if p["est"]],
+        "est": [p["name"] for p in pos if p["est"]], "schemes": schemes,
     }
 
 
@@ -284,11 +322,24 @@ def fy_matrix(data: dict[str, Any], nav_loader) -> dict[str, Any] | None:
             val = d["value"]; rep.append("value")
         if new is None and d.get("new") is not None:
             new = d["new"]; rep.append("new")
+        # last resort, after the provider's own figures: the covered schemes' subtotal, marked and with the rest named
+        pt, part = (c or {}).get("partial"), []
+        if pt:
+            if val is None:
+                val, _ = pt["value"], part.append("value")
+            if not al and pt.get("alloc"):
+                al, _ = pt["alloc"], part.append("alloc")
+            for g in ("PORTFOLIO", *CLASSES):
+                if xr.get(g) is None and pt["xirr"].get(g) is not None:
+                    xr[g], _ = pt["xirr"][g], part.append(f"xirr.{g}")
         # a provider-reported cell closes its own gap; match the message's leading label, not any substring of it
-        # ("XIRR: no value at the previous 31 Mar" was being closed by a reported value, leaving a blank XIRR unexplained)
-        filled = {"value at": val is not None, "new investments": new is not None and xr.get("PORTFOLIO") is not None, "XIRR": xr.get("PORTFOLIO") is not None}
+        # ("XIRR: no value at the previous 31 Mar" was being closed by a reported value, leaving a blank XIRR unexplained).
+        # A partial subtotal closes nothing: the gap is what explains the mark.
+        full_x = xr.get("PORTFOLIO") is not None and "xirr.PORTFOLIO" not in part
+        filled = {"value at": val is not None and "value" not in part, "new investments": new is not None and full_x, "XIRR": full_x}
         gaps = [g for g in (c or {}).get("gaps", []) if not any(g.startswith(k) and f for k, f in filled.items())]
-        years.append({"fy": f"FY {k}", "end": end, "value": val, "new": new, "bought": (c or {}).get("bought"), "sold": (c or {}).get("sold"), "xirr": xr, "alloc": al, "alloc_sub": (c or {}).get("alloc_sub"), "rep": rep, "gaps": gaps,
+        years.append({"fy": f"FY {k}", "end": end, "value": val, "new": new, "cum_new": (c or {}).get("cum_new"), "bought": (c or {}).get("bought"), "sold": (c or {}).get("sold"),
+                      "xirr": xr, "alloc": al, "alloc_sub": (c or {}).get("alloc_sub"), "rep": rep, "part": part, "partial": pt if part else None, "gaps": gaps,
                       "work": (c or {}).get("work", {}), "new_n": (c or {}).get("new_n")})
     since_d = dash.get("since") or {}
     since = {"PORTFOLIO": data.get("xirr") if data.get("xirr") is not None else since_d.get("portfolio")}
@@ -319,5 +370,7 @@ def fy_matrix(data: dict[str, Any], nav_loader) -> dict[str, Any] | None:
         "years": years, "exact": (comp or {}).get("exact", True), "since": since, "since_rep": srep, "since_work": (comp or {}).get("since_work", {}),
         "net_new": sum(news) if news and all(n is not None for n in news) else dash.get("net_investment"),
         "classes": (comp or {}).get("classes", []), "header": hdr, "est": (comp or {}).get("est", []),
+        "schemes": (comp or {}).get("schemes", []),  # scheme-wise units / cost / value behind every portfolio total
+        "partial": sorted({y["partial"]["missing"] for y in years if y.get("partial")}),  # schemes left out of a marked subtotal
         "reported": any(y["rep"] for y in years) or bool(srep),
     }

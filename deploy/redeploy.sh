@@ -48,6 +48,9 @@ CONF
 
 echo "$GHCR_TOKEN" | $D login ghcr.io -u actions --password-stdin >/dev/null
 $D image inspect fh-api:latest >/dev/null 2>&1 && $D tag fh-api:latest fh-api:prev || true
+# free space first: the pull needs room for the new image beside the live one; -a drops only images no container uses
+$D image prune -af >/dev/null 2>&1 || true
+$D builder prune -af >/dev/null 2>&1 || true
 $D pull -q "$FH_IMAGE"
 $D tag "$FH_IMAGE" fh-api:new
 $D logout ghcr.io >/dev/null

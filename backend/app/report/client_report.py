@@ -2178,6 +2178,8 @@ def build_client_report(data: dict[str, Any]) -> bytes:
 
             def perf(r: dict[str, Any]) -> list[tuple[str, float]]:
                 """The provider's 'Performance (IRR)' columns for this account, in printed order: [('1m', 4.31), ('Since 01/07/26', 12.29)]. Read as printed, never recalculated."""
+                if sum(1 for x in pr if x["name"] == r["name"]) > 1:  # the performance table is keyed by provider + strategy: two accounts of one strategy cannot be told apart, so show none rather than the wrong one
+                    return []
                 for it in (fsrc.get(str(r["name"])[:120].strip(" -")) or {}).get("items", []):
                     if str(it.get("label", "")).endswith("returns (IRR)"):
                         return [(m[2], float(m[3])) for seg in str(it.get("value", "")).split(" | ") if (m := re.match(r"^(\s*)(.*?) (-?\d+(?:\.\d+)?)%$", seg))]

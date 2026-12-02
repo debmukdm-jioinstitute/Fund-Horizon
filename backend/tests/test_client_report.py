@@ -940,3 +940,13 @@ def test_conflicting_pms_statements_with_same_date_keep_first_and_say_so(monkeyp
     d = parse_files([("a.txt", PMS_TXT.encode()), ("b.txt", other.encode())])
     assert [r["value"] for r in d["rows"] if r["asset_class"] == "PMS"] == [20208508]
     assert any("kept" in w or "cannot be compared" in w for w in d["warnings"])
+
+
+def test_two_accounts_of_one_strategy_never_share_a_performance_table(monkeypatch):
+    _mock_fh(monkeypatch)
+    nav, _ = _nav_series("2024-01-31")
+    monkeypatch.setattr(pr_api, "_nav", lambda c: nav)
+    d = parse_files([("a.txt", PMS_TXT.encode()), ("b.txt", PMS_TXT.replace("1 - NITHYA", "2 - NITHYA").replace("18,851,630", "5,000,000").encode())])
+    assert len([r for r in d["rows"] if r["asset_class"] == "PMS"]) == 2
+    txt = _summary_text(d)
+    assert "4.31%" not in txt  # neither account is given the other's returns

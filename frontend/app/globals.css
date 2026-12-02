@@ -480,3 +480,17 @@ html.dark .recharts-default-tooltip { background: rgba(18, 35, 58, 0.95) !import
 
 /* Tables whose columns were dragged (see TableResizer): keep narrow columns tidy instead of spilling into neighbours */
 table[data-fh-resized] th, table[data-fh-resized] td { overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- Private access (login) + screener "Prism" motion. All off for reduced-motion users. ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes fh-up { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+  @keyframes fh-ring { 0%, 100% { opacity: 0.35; transform: scale(0.985); } 50% { opacity: 1; transform: scale(1.012); } }
+  @keyframes fh-sign { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  .fh-up { animation: fh-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .fh-ring { transform-origin: center; animation: fh-ring 6s ease-in-out infinite; }
+  .fh-sign { transform-origin: left; animation: fh-sign 0.9s 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes fh-pop { from { opacity: 0; transform: translateY(-6px) scale(0.94); } to { opacity: 1; transform: none; } }
+  .fh-pop { transform-origin: top center; animation: fh-pop 0.22s cubic-bezier(0.22, 1, 0.36, 1) both; }
+}

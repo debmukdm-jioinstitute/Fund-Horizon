@@ -137,419 +137,177 @@ export default function AuthPortal({
   }
 
 
+  // "!" beats the global input[type] rule in globals.css, which is unlayered.
+  const field =
+    "w-full pl-11 pr-3.5 !h-14 !rounded-lg !border !border-[#292724] !bg-[#141414] !text-[#F0EDE6] placeholder-[#6f6a60] !text-[15px] transition-all duration-200 hover:!border-[#4a4436] focus:!border-[#C4AB7C] focus:!bg-[#181714] focus:!shadow-[0_0_0_3px_rgba(196,171,124,0.16)]";
+  const tab = (t: "customer" | "admin") =>
+    `relative flex items-center justify-center gap-2 h-[46px] rounded-md text-[15px] font-medium transition-all duration-300 ${
+      activeTab === t ? "bg-[#26231d] text-[#F0EDE6] shadow-[inset_0_0_0_1px_#C4AB7C]" : "text-[#96928b] hover:text-[#F0EDE6] hover:bg-[#1c1a16]"
+    }`;
+  const icon = "w-[18px] h-[18px]";
+
   return (
-    <div className="min-h-screen w-full flex flex-col lg:flex-row bg-transparent text-[#101828] dark:text-[#EDF2F7]">
-      {/* ================= LEFT BRAND / HERO PANE ================= */}
+    <div className="min-h-screen w-full flex flex-col lg:flex-row bg-[#0B0B0B] text-[#F0EDE6]">
+      {/* ================= LEFT BRAND PANE ================= */}
       <section
         aria-label="Fund Horizon Brand Overview"
-        className="w-full lg:w-[48%] xl:w-[46%] min-h-[480px] lg:min-h-screen relative flex flex-col justify-between p-6 sm:p-10 lg:p-14 overflow-hidden select-none bg-[#0B2A5B]"
+        className="fh-auth-brand w-full lg:w-1/2 lg:min-h-screen relative flex flex-col justify-between gap-6 p-7 sm:p-12 lg:p-16 overflow-hidden select-none bg-[#101010] lg:border-r lg:border-[#373229]"
       >
-        {/* Background Artwork: Rolling emerald hills, golden contour curves & glowing sunrise */}
-        <div
-          className="absolute inset-0 bg-cover bg-bottom opacity-90 transition-transform duration-700 hover:scale-105 pointer-events-none"
-          style={{
-            backgroundImage: "url('/images/auth-hero-art.jpg')",
-            filter: "hue-rotate(95deg) saturate(0.9)",
-          }}
-        />
-        {/* Subtle Vignette & Dark Overlay for optimal text contrast */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#0B2A5B]/90 via-[#1A4FB5]/35 to-[#081F45]/85 pointer-events-none" />
+        {/* Architectural horizon rings: concentric ellipses that breathe outward */}
+        <svg aria-hidden className="absolute -top-8 left-1/2 -translate-x-1/2 w-[130%] max-w-[1100px] pointer-events-none" viewBox="-560 -330 1120 660" fill="none">
+          {Array.from({ length: 15 }, (_, i) => (
+            <ellipse key={i} className="fh-ring" style={{ animationDelay: `${i * 0.18}s` }} cx="0" cy="0" rx={150 + i * 34} ry={78 + i * 21} stroke="#C4AB7C" strokeOpacity={0.5 - i * 0.03} />
+          ))}
+        </svg>
 
-        {/* Top: Brand Logo */}
-        <header className="relative z-10">
-          <Link href="/" className="inline-flex items-center gap-3 group">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/logo-emblem-clean.png"
-              alt="Fund Horizon Emblem"
-              className="h-10 sm:h-12 w-auto object-contain transition-transform duration-200 group-hover:scale-105"
-            />
-            <div className="flex flex-col">
-              <div className="flex items-center gap-1.5 leading-none">
-                <span className="text-white font-bold tracking-tight text-xl sm:text-2xl">
-                  FUND
-                </span>
-                <span className="text-[#72C542] font-bold tracking-tight text-xl sm:text-2xl">
-                  HORIZON
-                </span>
-              </div>
-              <span className="text-white/80 text-[11px] sm:text-xs tracking-wide font-normal mt-0.5">
-                Your Future Our Focus
-              </span>
-            </div>
+        <header className="relative z-10 fh-up">
+          <Link href="/" className="inline-block group">
+            <div className="text-[22px] font-medium tracking-[0.16em] text-[#F0EDE6] transition-colors group-hover:text-[#CDB991]">FUND HORIZON</div>
+            <div className="text-[13px] text-[#9b978f] mt-1.5">Your Future Our Focus</div>
           </Link>
         </header>
 
-        {/* Mid-Hero Typography */}
-        <div className="relative z-10 my-auto py-10 max-w-lg">
-          <h1 className="text-3xl sm:text-4xl lg:text-[46px] font-bold tracking-tight text-white leading-[1.18]">
+        <div className="relative z-10 my-auto py-6 lg:py-12 max-w-[560px] fh-up" style={{ animationDelay: "0.1s" }}>
+          <p className="text-[11px] font-medium tracking-[0.22em] text-[#C4AB7C] mb-7">PERSPECTIVE. PRECISION. POSSIBILITY.</p>
+          <h1 className="text-[44px] sm:text-[60px] lg:text-[72px] font-bold tracking-[-0.04em] leading-[1.05] text-[#F0EDE6]">
             Plan with clarity.
             <br />
-            Grow with <span className="text-[#F3B33D]">confidence.</span>
+            Grow with
+            <br />
+            <span className="text-[#CDB991]">confidence.</span>
           </h1>
-          <p className="text-white/75 text-base sm:text-lg mt-3 font-normal">
-            Your future, in focus.
-          </p>
-          <div className="w-12 h-1 bg-[#F3B33D] mt-3 rounded-full" />
+          <p className="text-[20px] text-[#a8a49d] mt-7">Your future, in focus.</p>
+          <div className="fh-sign w-14 h-0.5 bg-[#C4AB7C] mt-6" />
         </div>
 
-        {/* Bottom Trust Badge */}
-        <footer className="relative z-10 flex items-center gap-3 pt-6 mt-auto">
-          <div className="flex-shrink-0 w-8 h-8 rounded-full border border-[#D5A036] flex items-center justify-center text-[#D5A036] bg-[#0B2A5B]/60">
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={1.8}
-                d="M12 15v2m-6 4l6-3 6 3V5a2 2 0 00-2-2H8a2 2 0 00-2 2v16z"
-              />
-            </svg>
-          </div>
-          <p className="text-[12px] sm:text-[13px] text-white/80 leading-snug">
-            Your data is secure with industry-standard encryption and trusted infrastructure.
-          </p>
+        <footer className="relative z-10 max-w-sm fh-up hidden lg:block" style={{ animationDelay: "0.2s" }}>
+          <p className="text-[10px] font-medium tracking-[0.2em] text-[#C4AB7C] mb-3.5">BUILT ON TRUST. DESIGNED FOR YOU.</p>
+          <p className="text-[14px] leading-6 text-[#a8a49d]">Your data is secure with industry-standard encryption and trusted infrastructure.</p>
         </footer>
       </section>
 
-      {/* ================= RIGHT FORM / PORTAL PANE ================= */}
-      <main className="w-full lg:w-[52%] xl:w-[54%] min-h-screen bg-transparent flex flex-col justify-center px-6 sm:px-12 lg:px-16 xl:px-24 py-12 relative">
-        {/* Top Right "Staff access ↗" Link */}
-        <div className="absolute top-6 right-6 sm:top-8 sm:right-10 flex items-center gap-3 z-20">
+      {/* ================= RIGHT SIGN-IN PANE ================= */}
+      <main className="w-full lg:w-1/2 min-h-screen bg-[#0B0B0B] flex flex-col justify-between px-6 sm:px-12 lg:px-[112px] py-10 relative">
+        <div className="flex justify-end">
           <button
             type="button"
             onClick={() => {
               setActiveTab("admin");
               setError(null);
             }}
-            className="text-xs sm:text-sm font-medium text-[#1A73E8] dark:text-[#8AB8FF] hover:underline flex items-center gap-1 transition-colors"
+            className="group inline-flex items-center gap-2 text-[13px] font-medium text-[#bfb8ab] hover:text-[#CDB991] transition-colors"
           >
-            Staff access ↗
+            Staff access
+            <span aria-hidden className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">↗</span>
           </button>
         </div>
 
-        <div className="max-w-md w-full mx-auto relative">
-          {/* Subtle Annotations / Callouts (Visible on Desktop >= 1280px) */}
-          {/* 1. "Start with your account" */}
-          <div className="hidden xl:flex absolute -left-36 top-14 items-center gap-1 pointer-events-none select-none z-10">
-            <span className="bg-[#E3EEFF] text-[#0B3D91] border border-[#BBD4F8] text-[11px] font-medium px-2.5 py-1 rounded-full shadow-sm">
-              Start with your account
-            </span>
-            <svg className="w-12 h-10 text-[#1A73E8] overflow-visible" fill="none" stroke="currentColor" strokeWidth="1.5">
-              <path strokeDasharray="3 3" d="M2,4 Q24,6 38,32" />
-              <polyline points="33,32 38,33 39,26" />
-            </svg>
-          </div>
-
-          {/* 2. "For the Fund Horizon team" */}
-          <div className="hidden xl:flex absolute -right-36 top-8 items-center gap-1 pointer-events-none select-none z-10">
-            <svg className="w-12 h-10 text-[#1A73E8] overflow-visible" fill="none" stroke="currentColor" strokeWidth="1.5">
-              <path strokeDasharray="3 3" d="M40,2 Q20,12 6,34" />
-              <polyline points="5,27 6,34 13,34" />
-            </svg>
-            <span className="bg-[#F6EFE2] text-[#7A531A] border border-[#ECD8BA] text-[11px] font-medium px-2.5 py-1 rounded-full shadow-sm">
-              For the Fund Horizon team
-            </span>
-          </div>
-
-          {/* 3. "Your registered email" */}
-          <div className="hidden xl:flex absolute -left-36 top-[236px] items-center gap-1 pointer-events-none select-none z-10">
-            <span className="bg-[#E3EEFF] text-[#0B3D91] border border-[#BBD4F8] text-[11px] font-medium px-2.5 py-1 rounded-full shadow-sm">
-              Your registered email
-            </span>
-            <svg className="w-10 h-8 text-[#1A73E8] overflow-visible" fill="none" stroke="currentColor" strokeWidth="1.5">
-              <path strokeDasharray="3 3" d="M2,8 Q18,6 30,22" />
-              <polyline points="25,22 30,22 30,16" />
-            </svg>
-          </div>
-
-          {/* 4. "New here? Begin here" */}
-          <div className="hidden xl:flex absolute -left-36 bottom-2 items-center gap-1 pointer-events-none select-none z-10">
-            <span className="bg-[#E3EEFF] text-[#0B3D91] border border-[#BBD4F8] text-[11px] font-medium px-2.5 py-1 rounded-full shadow-sm">
-              New here? Begin here
-            </span>
-            <svg className="w-10 h-8 text-[#1A73E8] overflow-visible" fill="none" stroke="currentColor" strokeWidth="1.5">
-              <path strokeDasharray="3 3" d="M2,4 Q18,6 28,24" />
-              <polyline points="23,24 28,24 28,18" />
-            </svg>
-          </div>
-
-          {/* Portal Sub-heading Badge */}
-          <div className="flex items-center gap-1.5 text-xs font-semibold tracking-wider uppercase text-[#1A73E8] dark:text-[#8AB8FF] mb-2">
+        <div className="w-full max-w-[566px] mx-auto py-10 fh-up">
+          <div className="flex items-center gap-2 text-[11px] font-medium tracking-[0.2em] text-[#C4AB7C] mb-3.5">
             <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
-              />
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
             </svg>
             SECURE CLIENT PORTAL
           </div>
-
-          {/* Main Title */}
-          <h2 className="text-2xl sm:text-3xl font-bold text-[#101828] dark:text-[#EDF2F7] tracking-tight">
-            Welcome to Fund Horizon
+          <h2 className="text-[34px] sm:text-[40px] leading-[1.1] font-medium tracking-[-0.025em] text-[#F0EDE6]">
+            Welcome to
+            <br />
+            Fund Horizon
           </h2>
-          <p className="text-sm text-[#667085] dark:text-[#A8B4C4] mt-1">
-            Choose how you want to sign in
-          </p>
+          <p className="text-[16px] text-[#96928b] mt-3">Choose how you want to sign in</p>
 
-          {/* Switcher Tabs: Customer vs Admin */}
-          <div className="mt-6">
-            <div className="grid grid-cols-2 p-1 bg-white/60 dark:bg-white/5 rounded-full border border-[#E4E9EF] dark:border-[#2B3644]">
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveTab("customer");
-                  setError(null);
-                }}
-                className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-sm font-semibold transition-all ${
-                  activeTab === "customer"
-                    ? "bg-gradient-to-b from-[#4C9AFF] to-[#1A73E8] text-white shadow-sm"
-                    : "text-[#475467] dark:text-[#A8B4C4] hover:text-[#101828] dark:hover:text-white"
-                }`}
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-                  />
-                </svg>
+          <div className="mt-6" role="tablist" aria-label="Account type">
+            <div className="grid grid-cols-2 gap-1 p-1.5 bg-[#141414] border border-[#292724] rounded-lg">
+              <button type="button" role="tab" aria-selected={activeTab === "customer"} onClick={() => { setActiveTab("customer"); setError(null); }} className={tab("customer")}>
+                <svg className={icon} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
                 Customer
               </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveTab("admin");
-                  setError(null);
-                }}
-                className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-sm font-semibold transition-all ${
-                  activeTab === "admin"
-                    ? "bg-gradient-to-b from-[#4C9AFF] to-[#1A73E8] text-white shadow-sm"
-                    : "text-[#475467] dark:text-[#A8B4C4] hover:text-[#101828] dark:hover:text-white"
-                }`}
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
-                  />
-                </svg>
+              <button type="button" role="tab" aria-selected={activeTab === "admin"} onClick={() => { setActiveTab("admin"); setError(null); }} className={tab("admin")}>
+                <svg className={icon} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>
                 Admin
               </button>
             </div>
-
-            {/* Helper captions beneath the tabs */}
-            <div className="grid grid-cols-2 gap-4 mt-2 px-1">
-              <p
-                className={`text-[11px] leading-tight transition-colors ${
-                  activeTab === "customer"
-                    ? "text-[#344054] dark:text-[#EDF2F7] font-medium"
-                    : "text-[#98A2B3] dark:text-[#64748B]"
-                }`}
-              >
-                Access your investments and manage your account.
-              </p>
-              <p
-                className={`text-[11px] leading-tight transition-colors ${
-                  activeTab === "admin"
-                    ? "text-[#344054] dark:text-[#EDF2F7] font-medium"
-                    : "text-[#98A2B3] dark:text-[#64748B]"
-                }`}
-              >
-                Staff terminal for advisors, operations and administrators.
-              </p>
+            <div className="grid grid-cols-2 gap-5 mt-3 px-1">
+              <p className={`text-[13px] leading-[18px] transition-colors duration-300 ${activeTab === "customer" ? "text-[#bfb8ab]" : "text-[#6f6a60]"}`}>Access your investments and manage your account.</p>
+              <p className={`text-[13px] leading-[18px] transition-colors duration-300 ${activeTab === "admin" ? "text-[#bfb8ab]" : "text-[#6f6a60]"}`}>Staff terminal for advisors, operations and administrators.</p>
             </div>
           </div>
 
-          {/* Form */}
-          <form onSubmit={handleLogin} className="mt-6 space-y-4" noValidate>
-            {/* Email Field */}
+          <form onSubmit={handleLogin} className="mt-7 space-y-5" noValidate>
             <div>
-              <label
-                htmlFor="portal-email"
-                className="text-xs font-semibold text-[#344054] dark:text-[#EDF2F7] block mb-1.5"
-              >
-                Email
-              </label>
+              <label htmlFor="portal-email" className="text-[13px] font-medium text-[#bfb8ab] block mb-2.5">Email</label>
               <div className="relative flex items-center">
-                <span className="absolute left-3.5 text-[#98A2B3] pointer-events-none">
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={1.8}
-                      d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-                    />
-                  </svg>
+                <span className="absolute left-4 text-[#7d776b] pointer-events-none">
+                  <svg className={icon} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
                 </span>
-                <input
-                  id="portal-email"
-                  type="text"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder={
-                    activeTab === "customer"
-                      ? "Enter your email address"
-                      : "Enter your staff email"
-                  }
-                  autoComplete="username"
-                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-[#C3D6F2] dark:border-[#2B3644] bg-white dark:bg-[#17202C] text-[#101828] dark:text-[#EDF2F7] placeholder-[#98A2B3] text-sm focus:outline-none focus:ring-2 focus:ring-[#1A73E8] focus:border-transparent transition-all shadow-sm"
-                />
+                <input id="portal-email" type="text" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={activeTab === "customer" ? "Enter your email address" : "Enter your staff email"} autoComplete="username" className={field} />
               </div>
             </div>
 
-            {/* Password Field */}
             <div>
-              <label
-                htmlFor="portal-password"
-                className="text-xs font-semibold text-[#344054] dark:text-[#EDF2F7] block mb-1.5"
-              >
-                Password
-              </label>
+              <label htmlFor="portal-password" className="text-[13px] font-medium text-[#bfb8ab] block mb-2.5">Password</label>
               <div className="relative flex items-center">
-                <span className="absolute left-3.5 text-[#98A2B3] pointer-events-none">
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={1.8}
-                      d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
-                    />
-                  </svg>
+                <span className="absolute left-4 text-[#7d776b] pointer-events-none">
+                  <svg className={icon} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
                 </span>
-                <input
-                  id="portal-password"
-                  type={showPassword ? "text" : "password"}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter your password"
-                  autoComplete="current-password"
-                  className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-[#C3D6F2] dark:border-[#2B3644] bg-white dark:bg-[#17202C] text-[#101828] dark:text-[#EDF2F7] placeholder-[#98A2B3] text-sm focus:outline-none focus:ring-2 focus:ring-[#1A73E8] focus:border-transparent transition-all shadow-sm"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="absolute right-3 text-[#98A2B3] hover:text-[#475467] transition-colors p-1"
-                >
-                  {showPassword ? (
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={1.8}
-                        d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"
-                      />
-                    </svg>
-                  ) : (
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={1.8}
-                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                      />
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={1.8}
-                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-                      />
-                    </svg>
-                  )}
+                <input id="portal-password" type={showPassword ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Enter your password" autoComplete="current-password" className={`${field} pr-12`} />
+                <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Hide password" : "Show password"} className="absolute right-3 text-[#7d776b] hover:text-[#CDB991] transition-colors p-1.5">
+                  <svg className={icon} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    {showPassword ? (
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                    ) : (
+                      <>
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                      </>
+                    )}
+                  </svg>
                 </button>
               </div>
-
-              {/* Forgot password link */}
-              <div className="flex justify-end mt-1.5">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowForgotModal(true);
-                    setForgotSubmitted(false);
-                  }}
-                  className="text-xs font-medium text-[#1A73E8] dark:text-[#8AB8FF] hover:underline"
-                >
+              <div className="flex justify-end mt-3">
+                <button type="button" onClick={() => { setShowForgotModal(true); setForgotSubmitted(false); }} className="text-[13px] font-medium text-[#bfb8ab] hover:text-[#CDB991] hover:underline underline-offset-4 transition-colors">
                   Forgot password?
                 </button>
               </div>
             </div>
 
-            {/* Error Message */}
             {error && (
-              <div
-                role="alert"
-                className="p-3 rounded-xl bg-[#B42332]/5 border border-[#B42332]/20 text-xs text-[#B42332] dark:text-[#FF7D86] flex items-center gap-2"
-              >
-                <svg className="w-4 h-4 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                  <path
-                    fillRule="evenodd"
-                    d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
-                    clipRule="evenodd"
-                  />
-                </svg>
+              <div role="alert" className="fh-up p-3.5 rounded-lg bg-[#B42332]/10 border border-[#B42332]/40 text-[13px] text-[#FF9AA2] flex items-center gap-2">
+                <svg className="w-4 h-4 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" /></svg>
                 {error}
               </div>
             )}
 
-            {/* Primary Action Button */}
-            <button
-              type="submit"
-              disabled={submitting}
-              className="w-full py-3 px-4 rounded-xl bg-gradient-to-b from-[#4C9AFF] to-[#1A73E8] hover:brightness-105 text-white font-semibold text-sm shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-70 cursor-pointer"
-            >
+            <button type="submit" disabled={submitting} className="group w-full h-[58px] rounded-md bg-[#E9E2D5] text-[#181715] font-medium text-[16px] shadow-[0_10px_30px_-12px_rgba(205,185,145,0.5)] transition-all duration-200 hover:bg-[#F4EEE2] hover:-translate-y-0.5 hover:shadow-[0_16px_36px_-12px_rgba(205,185,145,0.7)] active:translate-y-0 disabled:opacity-70 disabled:hover:translate-y-0 flex items-center justify-center gap-3">
               {submitting ? (
                 <>
-                  <svg className="animate-spin h-4 w-4 text-white" viewBox="0 0 24 24" fill="none">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
-                    <path
-                      className="opacity-75"
-                      fill="currentColor"
-                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                    />
-                  </svg>
+                  <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" /><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" /></svg>
                   <span>Authenticating…</span>
                 </>
               ) : (
                 <>
                   <span>{activeTab === "admin" ? "Log in as Staff" : "Log in"}</span>
-                  <span className="text-base leading-none">→</span>
+                  <span aria-hidden className="text-lg leading-none transition-transform duration-200 group-hover:translate-x-1">→</span>
                 </>
               )}
             </button>
           </form>
 
-          {/* Divider */}
-          <div className="relative my-6">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-[#E4E9EF] dark:border-[#2B3644]" />
-            </div>
-            <div className="relative flex justify-center text-xs">
-              <span className="rounded-full bg-[#EEF4FF] dark:bg-[#12233A] px-3 py-0.5 text-[#5B6B85] dark:text-[#A8B4C4]">
-                New to Fund Horizon?
-              </span>
-            </div>
+          <div className="flex items-center gap-4 my-7 text-[13px] text-[#878176]">
+            <span className="h-px flex-1 bg-[#292724]" />
+            New to Fund Horizon?
+            <span className="h-px flex-1 bg-[#292724]" />
           </div>
 
-          {/* Secondary Action: Create Account */}
-          <button
-            type="button"
-            onClick={() => {
-              setShowSignupModal(true);
-              setSignupError(null);
-            }}
-            className="w-full py-2.5 px-4 rounded-xl border border-[#1A73E8] text-[#1A73E8] dark:text-[#8AB8FF] dark:border-[#8AB8FF] hover:bg-[#1A73E8]/5 dark:hover:bg-[#8AB8FF]/10 font-semibold text-sm transition-all text-center cursor-pointer shadow-sm"
-          >
+          <button type="button" onClick={() => { setShowSignupModal(true); setSignupError(null); }} className="w-full h-[54px] rounded-md border border-[#504738] text-[#F0EDE6] text-[15px] font-medium transition-all duration-200 hover:border-[#C4AB7C] hover:bg-[#C4AB7C]/10 hover:-translate-y-0.5 active:translate-y-0">
             Create account
           </button>
-
         </div>
+
+        <p className="flex items-center justify-center gap-2 text-[9px] font-medium tracking-[0.2em] text-[#878176]">
+          <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
+          PRIVATE. PROTECTED. PERSONAL.
+        </p>
       </main>
 
       {/* ================= FORGOT PASSWORD MODAL ================= */}

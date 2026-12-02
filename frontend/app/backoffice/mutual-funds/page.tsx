@@ -24,6 +24,7 @@ import { mfCompareId, useCompareSelection } from "@/lib/compare-selection";
 import InfoTip from "@/components/InfoTip";
 import MfPortfolioScreen from "@/components/backoffice/MfPortfolioScreen";
 import DropdownClose from "@/components/DropdownClose";
+import ViewNav from "@/components/backoffice/ViewNav";
 import SectionLauncher, { useFullScreen } from "@/components/backoffice/SectionLauncher";
 import { getMfMissingReason } from "@/lib/backoffice-display";
 import { DEFAULT_PAGE_SIZE } from "@/lib/pagination";
@@ -429,27 +430,19 @@ function MutualFunds() {
       </div>
 
       {home ? null : (
-      <div role="tablist" className="flex flex-wrap items-center gap-1 border-b border-[#E5E5E5] dark:border-[#2B3644]">
-          {SECTIONS.map((s) => (
-            <button
-              key={s}
-              role="tab"
-              aria-selected={section === s}
-              onClick={() => {
-                setUrl({ section: s });
-                setShowFilter(false);
-                setRecDropdownOpen(false);
-                setPlanSelectOpen(false);
-                setColsOpen(false);
-                setSort(s === "Risk Vs Reward" ? "sharpe_3y" : s === "Capture Ratio" ? "cap_ratio_3y" : s === "Returns" ? "cagr_3y" : "fh_score");
-                setOrder("desc");
-              }}
-              className={`text-[13px] py-1 px-3 border-b-2 ${section === s ? "border-[#0176D3] text-[#0176D3] dark:border-[#1B96FF] dark:text-[#1B96FF] font-medium" : "border-transparent text-[#706E6B] dark:text-[#A8B4C4]"}`}
-            >
-              {s.replace("Vs", "vs")}
-            </button>
-          ))}
-      </div>
+      <ViewNav
+        items={SECTIONS.map((s) => ({ key: s, label: s.replace("Vs", "vs"), icon: SECTION_TEXT[s][0], text: SECTION_TEXT[s][1] }))}
+        active={section}
+        onSelect={(s) => {
+          setUrl({ section: s as Section });
+          setShowFilter(false);
+          setRecDropdownOpen(false);
+          setPlanSelectOpen(false);
+          setColsOpen(false);
+          setSort(s === "Risk Vs Reward" ? "sharpe_3y" : s === "Capture Ratio" ? "cap_ratio_3y" : s === "Returns" ? "cagr_3y" : "fh_score");
+          setOrder("desc");
+        }}
+      />
       )}
 
       <div className="flex flex-wrap items-center gap-2.5">
@@ -459,7 +452,7 @@ function MutualFunds() {
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search fund, AMC or scheme code"
           aria-label="Search fund, AMC or scheme code"
-          className="terminal-input flex-1 min-w-[220px] text-[13px] py-2 px-3"
+          className="terminal-input flex-1 min-w-[220px] text-[14px] py-2 px-3 !h-[42px] !rounded-lg !border-[#47748a] !bg-[#10243b] !text-[#d8e9f6] placeholder:text-[#7f97b5] focus:!border-[#9fefe5] focus:!shadow-[0_0_0_3px_rgba(159,239,229,0.22)]"
         />
         <div className="relative">
           <button

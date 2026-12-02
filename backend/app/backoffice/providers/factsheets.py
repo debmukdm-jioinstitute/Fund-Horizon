@@ -105,6 +105,7 @@ AMC_SOURCES: dict[str, tuple[str, str | None]] = {
     "Axis Mutual Fund": ("axis", "https://www.axismf.com/downloads"),
     "Bajaj Finserv Mutual Fund": ("bajaj", "https://www.bajajamc.com/downloads?factsheet"),
     "Bandhan Mutual Fund": ("bandhan", None),
+    "Carnelian Mutual Fund": ("carnelian_mf", None),  # no verified factsheet page yet; add its URL to enable the browser scraper
     "Bank of India Mutual Fund": ("boi", None),
     "Baroda BNP Paribas Mutual Fund": ("baroda_bnp", "https://www.barodabnpparibasmf.in/downloads/monthly-factsheet"),
     "Canara Robeco Mutual Fund": ("canara", "https://www.canararobeco.com/documents/forms-downloads/forms-information-documents/information-documents/factsheets/"),

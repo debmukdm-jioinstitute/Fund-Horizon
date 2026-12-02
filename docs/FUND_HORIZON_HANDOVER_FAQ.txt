@@ -1,0 +1,1105 @@
+FUND HORIZON - COMPLETE HANDOVER GUIDE (FAQ FORMAT)
+====================================================
+Audience: anyone on the team (and Savam, who will answer questions from this text).
+How to use: search this file for a word (for example "quartile", "Next Wave", "valuation", "deploy"). Every section starts
+with the question a user would ask, then the answer in simple English.
+
+Live website : https://fundhorizon.website
+API          : https://api.fundhorizon.website
+Code         : GitHub repo debmukdm-jioinstitute/Fund-Horizon, branch main (local folder: projects/Fund Horizon/Fund-Horizon)
+Business     : Fund Horizon is an AMFI-registered mutual fund distributor (ARN 345439). It sells REGULAR plans only.
+All output is illustrative. It is not a recommendation, guarantee or investment advice.
+
+HOW THIS GUIDE WAS WRITTEN (be honest about its limits)
+- Written from the repo's own code, config files and docs. Numbers such as weights, thresholds and cut-offs are copied from
+  the code as it stands on the day of writing (25-11-2026). If code changes later, the code wins.
+- Where something is "provisional" (not confirmed by the business owner) the guide says so. Provisional rules are marked [PROVISIONAL].
+- Live-site behaviour was not re-tested while writing. Anything marked [CHECK] should be confirmed on the live site.
+
+CONTENTS
+ 1. The big picture (what exists, how it fits)
+ 2. How to log in and who can do what
+ 3. Home page (landing page)
+ 4. Where all the data comes from (sources, how often, how it is processed)
+ 5. How returns and risk numbers are calculated (the maths behind every column)
+ 6. Mutual funds in the Back Office (every nested page)
+     6.1 Fund Screener
+     6.2 FH Checklist Score and FH Star Rating
+     6.3 Quartile rankings
+     6.4 FH Score (the 0-100 score, filter by filter)
+     6.5 FH Recommended list and its history
+     6.6 FH Next Wave
+     6.7 Fund detail page
+     6.8 Fund Performance reports
+     6.9 Fund Tools (SIP, STP, SWP, rolling, rankings and more)
+     6.10 Category Returns
+     6.11 Investment Proposal
+     6.12 MF Research
+     6.13 Portfolio screening (upload a client statement)
+     6.14 Fund managers and holdings data
+ 7. PMS tracker (every tab and the PMS score)
+ 8. Equities, Finance Desk, Trade
+ 9. CRM, customer chat, Service desk
+10. Operations (forms, paperwork, client report, monthly valuation, calculators, emails)
+11. HRMS
+12. Risk profiling studio
+13. Market boards (Macro, Derivatives, Flows, Briefings, Markets, Research)
+14. Data health page
+15. Customer-side website (plan wizard and the plan engine, tax, CAS, funds, Academy, lead pages)
+16. The AI layer
+17. Claude (MCP) connection
+18. Settings and staff management
+19. Backend and infrastructure (how the machine is built, deploy, security, backups)
+20. Rules the team must follow
+21. Troubleshooting FAQ ("X looks wrong, what do I check?")
+22. Known limits, provisional items and open decisions
+23. Glossary
+
+
+====================================================================================================
+1. THE BIG PICTURE
+====================================================================================================
+
+Q: What is Fund Horizon in one paragraph?
+A: A website with two sides. The CUSTOMER side lets a person answer about five minutes of questions and get a financial plan
+   (risk profile, asset mix, fund shortlist, goal planning, tax ideas, PDF report). The STAFF side, called the Back Office,
+   is a research and operations platform for PMS (portfolio management services) and mutual funds, plus CRM, paperwork,
+   reporting, HR and market data.
+
+Q: What is "the core product"?
+A: PMS and mutual funds: the fund screener, quartiles, FH Recommended list, monthly valuation and portfolio screening.
+   Everything else is secondary and must never disturb these. This is written in the project rules (CLAUDE.md).
+
+Q: What are the main building blocks?
+A: (1) Web app: Next.js 14 site, runs as a Cloudflare Worker (frontend/ folder).
+   (2) API: Python FastAPI program in a Docker container on an AWS EC2 server in Mumbai (backend/ folder).
+   (3) Database: one SQLite file (plans.db / fund_horizon.db) on that server; a daily backup keeps 7 days.
+   (4) Data files: CSVs and JSON in the repo's data/ folder, refreshed by GitHub robots and baked into the API image.
+   (5) Collectors: a loop inside the API that fetches live market feeds every few minutes/hours.
+   (6) AI layer: OpenAI is used only to pick among approved funds and to write short wording. It never calculates.
+   (7) Cobalt container: a small media-download engine used only by the staff "Download Content" tool.
+
+Q: Where is code for each part?
+A: frontend/app = pages; frontend/components = reusable UI; frontend/lib = API calls and helpers.
+   backend/app/api = HTTP endpoints; backend/app/engine = plan maths; backend/app/backoffice = research, data, scoring;
+   backend/app/report = PDFs and charts; backend/app/ai = AI picks and checks; backend/app/config = editable rules (YAML/JSON);
+   data/ = datasets; docs/ = documents; deploy/ = server scripts; .github/workflows = robots and deploy.
+
+Q: Which languages and libraries?
+A: Web: TypeScript, React, Next.js 14, Tailwind. API: Python 3.11+, FastAPI, Pydantic, SQLAlchemy, pandas/numpy, ReportLab (PDFs),
+   matplotlib (charts), pypdf/pypdfium2 (statement reading). Database: SQLite (PostgreSQL adapter exists but is not used live).
+
+Q: What is the single most important design rule?
+A: Every number comes from deterministic Python code. If a value cannot be computed it is shown as "not available" with a
+   reason; it is never guessed, never shown as zero and never silently filled in.
+
+
+====================================================================================================
+2. LOGIN, ROLES AND ACCESS
+====================================================================================================
+
+Q: How do customers log in?
+A: Open https://fundhorizon.website. The landing page has a Customer box (log in or create account). After login they land in
+   /account/plans.
+
+Q: How do staff log in?
+A: Click the Admin box on the landing page (goes to /login). Staff land in /backoffice.
+
+Q: How are staff accounts created?
+A: An admin adds them in Back Office > Settings > Staff & permissions. First-ever admin: run the command-line tool
+   backend/app/cli/bootstrap_admin.py (it asks for the password securely; no default or committed password exists).
+
+Q: Which roles exist and what can each do?
+A: admin (everything), analyst, rm (relationship manager: sees only own clients), operations, read_only, compliance
+   (sees all CRM, read-only). CRM rows are scoped by role. Compliance accounts cannot change anything.
+
+Q: How is login protected?
+A: Passwords are stored as PBKDF2-HMAC-SHA256 with 600,000 rounds. The session cookie (fh_session) is HttpOnly and Secure; the
+   database keeps only a SHA-256 hash of the token. There are rate limits on sign-in and plan creation, CSRF checks on writes,
+   a CORS allow-list, strict security headers and a Content-Security-Policy.
+
+Q: What is the guest login?
+A: A passwordless READ-ONLY staff session switched on by the setting FH_GUEST_LOGIN (currently "1" in the live container).
+   WARNING: it exposes staff data to anyone with the link. Switch it off for real use.
+
+Q: Are plan links private?
+A: A plan is reachable by its random UUID link with no login. Treat plan links like private links.
+
+
+====================================================================================================
+3. THE HOME PAGE (LANDING PAGE)
+====================================================================================================
+
+Q: What is on the home page and what does it do?
+A: The home page (/) is an access portal. It shows two boxes: Customer (log in or create an account) and Admin (goes to the staff
+   login). Users who are already signed in are sent straight to their area (customers to /account, staff to /backoffice).
+   There is no market data or research on the home page itself; research lives behind the staff login.
+   Code: frontend/app/page.tsx renders the AuthPortal component (frontend/components/auth/AuthPortal.tsx).
+
+Q: Where do the public tools live if the home page is only a portal?
+A: Public pages reachable by link: /plan/new (plan wizard), /tax, /cas, /funds/compare, /funds/ask, /funds/[code], /learn,
+   /knowledge, /crossword, /lead, /risk-profile?ref=... See section 15.
+
+Q: Which settings change the home-page behaviour?
+A: FH_INTERNAL_ONLY. When true, public sign-up is disabled and "/" redirects to /login or /backoffice. In the live container it
+   is false, so public sign-up is allowed.
+[CHECK] The home page wording and exact buttons should be confirmed on the live site; the component file has the details.
+
+
+====================================================================================================
+4. DATA SOURCES: WHERE EVERYTHING COMES FROM AND HOW IT IS PROCESSED
+====================================================================================================
+
+Q: What is the budget rule for data?
+A: Zero extra spend. Only free or official public sources are used. If a source needs a licence, blocks bots or has no free feed,
+   the system shows an honest status (ready, needs_key, manual_only, unavailable, blocked, schema_error) and offers a validated
+   CSV/Excel import template instead of making numbers up.
+
+Q: Which sources feed the mutual fund data?
+A: - AMFI NAVAll.txt (https://portal.amfiindia.com/spages/NAVAll.txt): scheme master and latest NAV, 8 columns including plan and option.
+   - mfapi.in (https://api.mfapi.in/mf/<code>): full NAV history per scheme (free, AMFI-derived). Latest value is compared with AMFI;
+     a gap above 0.05% is flagged.
+   - AMFI expense ratios (TER), collected daily.
+   - Advisorkhoj: quartile ranks and up/down capture ratios (Regular plan; equity categories).
+   - AMFI/SEBI reference snapshot (data/India_MF_Static_Reference_Consolidated.csv.gz) and AMC portfolio disclosures (data/mf_holdings/)
+     for managers, holdings, sectors.
+   - AMC websites (factsheet links via headless browser; manager profile pages).
+   - Fund manager seed list (data/mf_managers_seed.csv) and manual edits by staff.
+   - AUM per scheme (fetched by the dataset builder).
+
+Q: Which sources feed PMS data?
+A: APMI (Association of Portfolio Managers in India) monthly performance disclosures, the PMS universe refreshed every 12 hours; PMS
+   factsheets from provider sites for the nine recommended strategies; manual CSV/XLSX import for strategies, holdings and flows.
+
+Q: Which sources feed the market boards?
+A: NSE (index levels, India VIX, option chains, FII/DII flows), ECB (euro reference rates), Cboe (US VIX), US Treasury yields, FRED
+   (US yields, broad dollar index DTWEXBGS; needs a free FRED_API_KEY), FBIL/RBI and scraped India G-Sec yields, news RSS feeds.
+
+Q: What does each source look like in the system? (Provider list)
+A: backend/app/backoffice/providers/: advisorkhoj, amfi, amfi_ter, apmi, cboe, ecb, factsheets, fred, india_yields, manual, mfapi, nse,
+   rss, treasury. Each one is a small adapter file.
+
+Q: What are the "capability states" shown next to a source?
+A: ready = works automatically. needs_key = needs a free API key (FRED). manual_only = official feed exists but cannot be scraped
+   reliably, so staff import a file. unavailable = no legal free feed (for example licensed ICE DXY). blocked / schema_error =
+   the site blocked us or its layout changed.
+
+Q: Which data is NOT automatic?
+A: NSE option chains are often blocked for scripts (HTTP 404/blocked without browser cookies); validated end-of-day CSV import
+   is the fallback. APMI strategy disclosures can be imported by CSV. Licensed DXY is unavailable (a labelled broad dollar proxy is
+   used and never called DXY). Index TRI series (NSE niftyindices) are NOT being ingested: NSE put the endpoint behind a login wall
+   on 28-10-2026, so index-based alpha/beta/tracking error stay empty and benchmark lines use a passive index fund as proxy.
+
+Q: What are the three ways data enters the system?
+A: Way 1 - GitHub robots (scheduled workflows) fetch and commit files to the repo's data/ folder.
+   Way 2 - the collector loop inside the API fetches live feeds and writes to SQLite.
+   Way 3 - live look-ups when a user asks (for example the AI-picks backtest fetches NAVs from mfapi.in, cached for the day,
+   with the monthly files in the image as a fallback if mfapi.in is down).
+
+Q: What are the GitHub robots and when do they run?
+A: daily-refresh.yml: weekdays 00:00 IST (18:30 UTC). Rebuilds returns for every scheme from AMFI + mfapi.in. It refuses to overwrite
+      if the new file has under 90% of the old row count. Writes all_schemes_metrics.csv, category_summary.csv, nav_monthly/*.csv.
+   factsheets-browser.yml: daily 08:00 IST. Headless Chromium collects factsheet download links -> data/factsheet_links/browser.json.
+   manager-profiles.yml: Sundays 08:30 IST. Refreshes data/mf_manager_profiles.json.
+   Also present: amc-managers-refresh.yml, holdings-refresh.yml, tri-refresh.yml (manual only, because of the NSE login wall),
+   capture-ratio-refresh.yml (Advisorkhoj up/down capture -> capture_ratio.json), heavy-jobs.yml (left over, NOT part of the live system).
+   deploy-web.yml and deploy-api.yml are the deploy pipelines (section 19).
+   All can be started by hand: GitHub > Actions > choose workflow > Run workflow. Bot commits are made as user fh-data-bot.
+
+Q: IMPORTANT: why does fresh bot data not show up instantly on the site?
+A: A bot commit updates the repository. The live API holds a copy of the dataset baked into its Docker image, so new data reaches
+   the live site on the next API deploy (which happens automatically when something is pushed to main touching backend/deploy/data).
+   Live NAVs for the AI-picks backtest are the exception (fetched at request time).
+
+Q: What does the collector loop (inside the API) fetch, and how often?
+A: It wakes every 60 seconds and runs each source that is due:
+   SRC_NSE_FNO (index levels, VIX, option chains, flows): 5 min.   SRC_RSS (news): 10 min.   SRC_IN_YIELDS (India yields): 30 min.
+   SRC_ECB, SRC_CBOE, SRC_TREASURY, SRC_FRED: 1 hour.   SRC_AMFI, SRC_FACTSHEETS: 6 hours.   SRC_APMI (PMS universe): 12 hours.
+   SRC_AMFI_TER, SRC_SCREENING (expense ratios, fund screening funnel): 24 hours.
+   After a failure it retries soon, not after the full interval. Every run is logged (table collector_runs) and shown on the Data health page.
+   It is switched on by FH_BACKOFFICE_COLLECTORS=true.
+
+Q: How is the raw data processed before it is shown?
+A: Mutual fund NAV pipeline (data/fundhorizon_mf_rag_dataset/build_dataset.py):
+   1. Read the AMFI master; keep Regular and Direct, Growth option (IDCW/dividend options are left out so nothing is counted twice).
+      Classify each scheme into Fund Horizon's own category keys (large_cap, mid_cap, ... see 6.1).
+   2. Download full NAV history for each scheme from mfapi.in (parallel, with retries).
+   3. Clean the series: detect NAV splits/bonus-like jumps and adjust them (recorded as "split_adjusted"); flag stale or flat NAV
+      series; give each fund a data-quality label (ok, split_adjusted, others). Poor-quality funds stay out of scoring.
+   4. Compute returns, volatility, Sharpe, Sortino, drawdown, rolling returns, calendar-year returns, alpha/beta/Treynor (section 5).
+   5. Fetch AUM; merge Advisorkhoj capture ratios; write all_schemes_metrics.csv and monthly NAV files.
+   6. At API start, the backend loads these CSVs into memory (app/data/loader.py), builds the screener table, and layers the
+      scores (checklist, stars, quartiles, FH score, Next Wave) on top.
+   Market data pipeline: the collector fetches, validates (units, dates, completeness) and stores observations in SQLite;
+   analytics modules (analytics/yields_math.py, derivatives_math.py, pms_math.py, briefing_builder.py, attribution.py) compute
+   spreads, put-call ratio, XIRR and the daily briefing text from stored numbers.
+
+Q: What protects against bad or partial data?
+A: (1) Daily refresh refuses a file under 90% of the old rows. (2) PMS/APMI readers use the newest COMPLETE month; writers refuse a
+   partial scrape (a 1-row month once hid about 1,850 PMS strategies). (3) Missing values stay empty with a reason, never zero.
+   (4) /health/core shows live counts and CI fails a deploy if counts drop below set floors. (5) Imports are previewed, validated
+   row by row and committed atomically with rollback; leading = + - @ in cells are neutralised (formula-injection defence).
+
+
+====================================================================================================
+5. HOW RETURNS AND RISK NUMBERS ARE CALCULATED
+====================================================================================================
+All formulas below are from build_dataset.py, mf_screener.py and fh_catscore.py.
+
+Q: How is a return for a period calculated?
+A: Take the latest NAV and the NAV on or before the start date (start = latest date minus the period). Periods up to and including
+   1 year are ABSOLUTE return (end / start - 1). Periods above 1 year are annualised, called CAGR: (end / start)^(1/years) - 1.
+   If the fund is younger than the period (start date earlier than its first NAV), the value is blank, not zero.
+   Periods shown: 1M, 3M, 6M, 1Y, 2Y, 3Y, 5Y, 7Y, 10Y and since inception. Percent values are shown to 1-2 decimals.
+
+Q: Why are some 3Y/5Y numbers blank for a young fund?
+A: A 3-year figure needs enough history. The builder produces 3Y risk numbers only from about 3.1 years of NAV. A fund with exactly
+   3.0 years (example: Edelweiss Multi Cap, started 31-10-2023) therefore shows blank Sharpe, Sortino, beta, capture and 3Y CAGR
+   until it has about a month more. That is genuine short history, not a data error.
+
+Q: How are volatility, Sharpe and Sortino calculated?
+A: Volatility = standard deviation of daily returns x square root of 252 (annualised).
+   Sharpe = (CAGR - risk-free rate) / volatility. Sortino = (CAGR - risk-free rate) / downside deviation (only the bad days count).
+   Risk-free rate in the dataset builder = 6.5%. Computed for 1, 3, 5 and 10 year windows; blank if history is shorter than the window.
+   Note: the Fund Performance reports (6.8) use their own risk-free rate of 6.0% and month-end data, so their Sharpe/alpha can
+   differ slightly from the screener's. This is by design (different tool, documented) - not a bug.
+
+Q: How is maximum drawdown calculated?
+A: The biggest fall from a peak to a later low. Shown for 3 years and for full history. Stored as a negative number; the FH score
+   compares magnitudes.
+
+Q: What are alpha, beta and Treynor here, and what is the catch?
+A: Beta = how much the fund moves with the "market"; alpha = return above what beta predicts; Treynor = (return - risk-free) / beta.
+   THE CATCH: the market used is the MEDIAN DAILY RETURN OF THE FUND'S OWN CATEGORY AND PLAN, not an index. So these are
+   peer-relative and informational. True index-based alpha/beta/tracking error (columns "idx_*") stay empty until a real TRI
+   series is ingested, and the screen says so. Treynor needs |beta| of at least 0.3.
+
+Q: What are up capture, down capture and capture spread?
+A: Up capture = how much of the market's gains the fund captured; down capture = how much of the falls. Higher up and lower down is
+   better. Capture ratio (up/down) and spread are derived. These numbers are imported from Advisorkhoj (equity categories). A
+   down capture of 0 or less, or capture above 300%, is treated as invalid, not rewarded.
+
+Q: What are rolling returns and "rolling win %"?
+A: Rolling return = the return over every possible window of fixed length sliding month by month (monthly sampling).
+   "Rolling 1Y positive %" = share of 1-year windows with a return above zero (vs zero, NOT vs category).
+   "Rolling 1Y win %" (roll_win_pct) = share of 1-year windows in the last 5 years where the fund beat the category median over the
+   same window. "Calendar win %" = share of calendar years the fund beat the category median. "Calendar top-quartile years" =
+   count of years in the top quarter. These consistency numbers are precomputed from month-end NAVs.
+
+Q: What is the "category" and "peer group"?
+A: Fund Horizon's own category keys group schemes (Equity: contra, dividend_yield, elss, flexi_cap, focused, large_mid_cap,
+   large_cap, mid_cap, multi_cap, sectoral_thematic, small_cap, value. Hybrid: aggressive, arbitrage, balanced advantage, balanced
+   hybrid, conservative, equity savings, multi asset. Debt: banking & PSU, corporate bond, credit risk, dynamic bond, fixed term,
+   floater, gilt, liquid, medium to long, money market, other, overnight, short duration. Solution oriented: children's,
+   retirement. Others: ETFs, FoF domestic, gold, index debt/equity/hybrid, international, other). A "peer group" is the same
+   category AND the same plan (Direct vs Regular) so they are never mixed. Peer percentiles, category averages and quartiles all use it.
+
+Q: What is the benchmark per category?
+A: SEBI tier-1 benchmark labels are stored (for example NIFTY 500 TRI for flexi/contra/value/focused/ELSS; NIFTY 100 TRI for large cap;
+   NIFTY Midcap 150 TRI; NIFTY Smallcap 250 TRI; NIFTY LargeMidcap 250 TRI; Multicap 50:25:25 TRI; CRISIL indices for debt/hybrid).
+   There is no raw index series. To draw a benchmark line, the system uses the NAV of a passive index fund that tracks that
+   benchmark (large cap -> a Nifty 100 index fund, mid cap, small cap, large&mid, multi cap, and a Nifty 500 fund for the rest).
+   This lags the true TRI slightly (fund costs about 0.2%). Categories with no tracker cannot be compared to a benchmark.
+
+Q: What is the "category average" and does it include the fund itself?
+A: Equal-weight arithmetic mean over the peer group, and YES it includes the fund being scored (one documented policy).
+
+
+====================================================================================================
+6. MUTUAL FUNDS IN THE BACK OFFICE  (Menu: Mutual funds)
+====================================================================================================
+The Mutual funds menu has a dropdown with six pages: Fund Screener, Fund Performance, Fund Tools, Category Returns,
+Investment Proposal, MF Research. Each is explained below. Any fund also has a detail page at /backoffice/mutual-funds/[code].
+
+----------------------------------------------------------------------------------------------------
+6.1 FUND SCREENER  (/backoffice/mutual-funds)
+----------------------------------------------------------------------------------------------------
+Q: What is the Fund Screener?
+A: The main search table over every AMFI scheme in the dataset (Direct and Regular, Growth option). Staff pick a category group
+   (Equity, Hybrid, Debt, Solution Oriented, Others) and a category, then sort and filter. It is the starting point for most research.
+
+Q: What columns can be shown?
+A: Fund, Category, Plan, FH Checklist Score /100, FH Star Rating, Quartile (computed), 1Y return, 2Y/3Y/5Y CAGR, Sharpe 3Y,
+   Sortino 3Y, Alpha 3Y and Beta 3Y (vs category median), Volatility 3Y, Max drawdown 3Y, Up/Down capture 3Y and capture spread,
+   Calmar 3Y, TER gap vs category+plan median, Expense ratio, AUM, Fund age, Rolling 1Y positive %, percentile columns for
+   Sharpe/Sortino/Alpha/CAGR, Rolling 1Y win %, Calendar top-quartile years, Calendar win %, downside deviation, SIP CAGR 3Y/5Y,
+   and index-based alpha/beta/tracking error (empty until TRI data exists). Also FH score, rating, coverage, signal, Next Wave score.
+   Column picker and CSV/Excel export are available. Tables load 100 rows by default.
+
+Q: What does the search box (universal search) do?
+A: Finds funds by name or code across the dataset (backoffice/search.py, UniversalSearch component) and opens the fund drawer or page.
+
+Q: What is the screening funnel?
+A: A sequential filter engine (backoffice/screening/funnel.py, service.py, quartiles.py, ratios.py): step-by-step filters that remove funds
+   until a shortlist remains, then rank survivors by an equal-weight z-score of Sharpe, Sortino, capture spread and rolling
+   consistency (weights can be changed). Funds missing fields from imports (manager name, tenure, expense ratio) are flagged
+   "needs_data"; funds whose metric cannot be computed because of short history are dropped as "insufficient history". The nightly
+   refresh (SRC_SCREENING) runs it. The UI parts are ScreeningFilters, ScreeningFunnel, ScreeningTable, ScreeningFundDrawer.
+
+----------------------------------------------------------------------------------------------------
+6.2 FH CHECKLIST SCORE (/100) AND FH STAR RATING  (the simpler, older scores in the Screener)
+----------------------------------------------------------------------------------------------------
+Q: How is the FH Checklist Score calculated?
+A: Four "pillars", each worth up to 25 points, each the average of the fund's PEER PERCENTILES (rank inside same category and plan,
+   ties share the average rank):
+   - Performance: 1-year return, 3-year CAGR, 5-year CAGR (higher is better).
+   - Risk vs Reward: 3Y Sharpe, 3Y Sortino, 3Y max drawdown (smaller fall is better), 3Y volatility (lower is better).
+   - Portfolio: fund size (AUM) and 3Y alpha.
+   - Operations: cost (expense ratio, weight 60%) and fund age (weight 40%, age counts up to 5 years).
+   Each pillar is labelled Good if it earns 19+ points of 25, Fair if 12-18, otherwise Weak. Total = sum of pillars, 0-100.
+
+Q: How is the FH Star Rating calculated?
+A: From a Morningstar-style weighted Sharpe: 3Y Sharpe 20%, 5Y 30%, 10Y 50% (missing windows are re-weighted). Funds are ranked
+   as a percentile inside category + plan. Above the 90th percentile = 5 stars, above 67.5 = 4, above 32.5 = 3, above 10 = 2,
+   otherwise 1. It needs at least 3 funds in the peer group. Funds under 3 years old get a PROVISIONAL rating from their 1Y Sharpe
+   (needs 5+ peers) and the screen flags it. Stale or flat-NAV funds stay unrated. This is FH's own rating, not Morningstar's.
+
+----------------------------------------------------------------------------------------------------
+6.3 QUARTILE RANKINGS
+----------------------------------------------------------------------------------------------------
+Q: What is a quartile?
+A: Funds in a category+plan are ranked by return and split into four equal groups. Quartile 1 (Q1) = top quarter, Q4 = bottom
+   quarter. Formula: quartile = int((rank - 1) / number_of_funds x 4) + 1, with tied funds sharing average rank.
+
+Q: Where do FH quartiles come from?
+A: A cascade, first available wins: (1) EXTERNAL = Advisorkhoj / manual value; (2) COMPUTED by Fund Horizon from month-end NAVs;
+   (3) unavailable. The source is shown next to the value.
+   Advisorkhoj gives trailing 1Y, 3Y, 5Y quartiles (current quarter) and the last 5 calendar years, for Regular plans and EQUITY
+   categories only (the 12 equity category labels). Advisorkhoj publishes NO Direct-plan quartiles.
+   Computed quartiles cover YTD (year to date), previous calendar year (PY1) and the year before (PY2) per category+plan, and need at
+   least 8 funds in the peer group; otherwise "unavailable".
+
+Q: What are the quartile screens?
+A: In Fund Tools > Rankings: "Quartile ranking - annual", "Quartile ranking - quarterly", "Top quartile funds". On the fund detail page and
+   MF Research: quartile rank table (trailing and calendar years). The components are MfQuartileRankings, MfQuartileAnnual, FundQuartile.
+
+Q: Why does a fund show no quartile?
+A: Not an equity category, a Direct plan (Advisorkhoj has none), fewer than 8 peers for the computed method, or the fund is too new
+   to have those calendar periods. The page shows "unavailable", never a made-up value.
+
+----------------------------------------------------------------------------------------------------
+6.4 THE FH SCORE (0-100)  - the main scoring model
+----------------------------------------------------------------------------------------------------
+Where: backend/app/backoffice/fh_score.py (filters), fh_catscore.py (ratio scoring against peers), config in data/fh_score_config.json
+(overrides) with defaults inside fh_score.py. The score is deterministic: same data in, same score out. The "FH Score" panel and
+the "explain" view in the UI show every filter's points and why.
+
+Q: What are the five filters and their weights?
+A: Default weights (total 100) when the optional drawdown filter is OFF:
+   Filter 1 History 20 | Filter 2 Quartile consistency 20 | Filter 3 Risk-adjusted ratios 25 | Filter 4 Outperformance 20 |
+   Filter 5 Excess return 15.
+   If the drawdown filter is switched ON: History 20, Quartile 20, Ratios 20, Outperformance 15, Excess 15, Drawdown 10.
+   Weights must always add to 100 or the config is rejected.
+
+Q: Filter 1 - Fund manager and history. How?
+A: Two parts averaged: manager tenure divided by 3 years, and fund age divided by 5 years, each capped at 100%. So a manager with 3+
+   years and a fund 5+ years old earns full 20 points. Missing manager data earns 0 for that part and lowers coverage.
+   [PROVISIONAL] The business source's two history criteria were undefined; the owner delegated the call. There is also a "custom"
+   score that judges Filter 1 on manager tenure alone (tenure >= 3 years = full credit; below that scales by tenure/3).
+
+Q: Filter 2 - Quartile consistency. How?
+A: Looks at the fund's calendar-year quartiles: YTD (weight 25%), previous year (37.5%), year before (37.5%). Points per quartile:
+   Q2 and Q3 = 1.0 (best), Q1 = 0.6, Q4 = 0. The order is intentional: the model prefers steady upper-middle funds over last year's
+   top performer. If the fund is in Q2/Q3 in at least 2 periods it earns FULL credit. A period before the current manager's start
+   date is flagged (never silently credited to the current manager).
+   [PROVISIONAL] points, period weights and the two-period rule are proposed defaults.
+
+Q: Filter 3 - Risk-adjusted ratios. How?
+A: Capture, Sortino and Sharpe are each scored by PEER PERCENTILE in the same category+plan across 1, 3 and 5 years (period
+   weights 20%/40%/40%). Component weights: capture 50%, Sortino 30%, Sharpe 20% (with drawdown ON: 40/35/25). Mode "B" (live) also
+   adds a bounded bonus (up to 15% of the component maximum) when Sharpe or Sortino is above 1.0. Mode "A" is percentile only.
+   Minimum 5 peers; below that the metric is unscored and coverage falls (never scored as poor). Down capture <= 0 is not scored.
+   Beta and Treynor are shown for information only (no preferred direction is defensible).
+   History: the earlier absolute-threshold scoring was removed on 30-10-2026; data/fh_scoring_baseline_legacy.json keeps old scores for reference.
+
+Q: Filter 4 - Benchmark and category outperformance. How?
+A: Six yes/no tests: fund return vs benchmark proxy for 1Y, 3Y, 5Y, and fund return vs category average for 1Y, 3Y, 5Y.
+   Points = share of tests passed / 6. A tie counts as a FAIL (strict "beats"). Each failure also adds a penalty (below).
+
+Q: Filter 5 - Magnitude of excess return. How?
+A: Excess = fund return minus category average for 1Y, 3Y and 5Y. It is scaled by how spread-out the peer returns are (standard
+   deviation) so beating a tight category by a little counts more than beating a wild one. Score = 0.5 + 0.5 x excess / (1.5 x
+   peer standard deviation), limited to 0-1, then weighted by period (20/40/40). Needs 5+ peers.
+
+Q: What is the optional drawdown filter?
+A: Compares the fund's 3Y max-drawdown size with the category+plan average. Smaller fall than peers scores higher (band 50%).
+   Off by default.
+
+Q: What are penalties and the consistency adjustment?
+A: Penalty: each failed outperformance test costs 1.5 points, growing for repeated failures (exponent 1.25: each extra failure costs more
+   than the last). Consistency adjustment [CHECK which factors count in fh_score.py score_frame; config: 0.7+ is strong, under 0.4 is weak]: bonus +1.5 per strong factor beyond two
+   (maximum +5); penalty -2 per weak factor (maximum -8). [PROVISIONAL] all of these are proposed defaults.
+   Final score = base score - penalties + adjustment, limited to 0-100.
+
+Q: How are coverage and missing data treated?
+A: "Missing data never scores as a value and is never redistributed." A missing component earns 0 points and COVERAGE (share of
+   weight with real data) is reported. A filter needs at least 50% of its own coverage. A rating needs 60% total coverage; the
+   recommendation gate needs 80%. Separate machine-readable flags: data status (complete, partial, insufficient_history,
+   missing_series, insufficient_peers, stale_or_bad_data) and review status (none, investment_review_required, data_incomplete).
+
+Q: How does the score become stars and Buy/Hold/Sell?
+A: Stars: score above 80 = 5, above 65 = 4, above 50 = 3, above 35 = 2, else 1 (needs 60% coverage). Signal mapping [PROVISIONAL]:
+   4 or 5 stars = Buy, 3 = Hold, 1 or 2 = Sell, and "Needs review" when rating is missing, category unsupported or coverage < 60%.
+   The UI also lists 2-3 plain-language reasons behind each signal. Flags: "Outstanding" at score 90+, "Poor" under 40,
+   "Concentration" (one factor supplies 70%+ of points), "Inconsistent" (large spread across factors).
+   The signal is an INTERNAL screening label, not advice and not a client suitability view.
+
+Q: Does a high FH score automatically add a fund to FH Recommended?
+A: No. recommend.auto_enabled is false. The gate (when enabled) is score >= 80 and coverage >= 80%, Regular plan only.
+   Today the list is curated by people (see 6.5).
+
+Q: Known calibration warning?
+A: Moving from the old absolute-threshold scoring to percentile scoring lifted the average score by about 12 points and moved roughly
+   0 -> 146 funds to "Buy". That is a level shift, not better selection. The 80-point threshold and star bands were designed for
+   the old scale. Recalibrating (or keeping legacy) is a business decision still open. See docs/FH_SCORING_METHOD.md and
+   docs/FH_SCORING_COMPARISON.md.
+
+----------------------------------------------------------------------------------------------------
+6.5 FH RECOMMENDED LIST AND ITS HISTORY
+----------------------------------------------------------------------------------------------------
+Q: What is the FH Recommended list?
+A: The approved set of funds the firm stands behind (Regular plan, Growth). Stored by AMFI scheme code in
+   backend/app/backoffice/fh_recommended.py (curated seed of 30 mutual funds across Large cap, Large & mid, Mid, Small, Multi, Flexi,
+   Sectoral, Multi-asset) plus staff additions/removals saved in data/recommended_overrides.json and an auto file
+   (data/fh_auto_recommended.json, unused while auto is off). Only the PICK is stored; every number shown comes from live feeds.
+   The AI fund picks can ONLY choose from this list.
+
+Q: How do staff change the list?
+A: On a fund's page use "Toggle FH Recommended" (admin). Adding or removing needs a written reason. Every change is recorded.
+
+Q: What is the recommendation history?
+A: backoffice/fh_history.py keeps episodes, an append-only event log (Added, Reviewed, Updated, Removed, Re-added) and immutable
+   snapshots (SQLite triggers block UPDATE/DELETE; corrections are new versions). Funds already on the list got a "migration"
+   snapshot with no invented date, score or reason. Views: snapshot as of a date (never reconstructed), then-versus-now, outcome
+   after a recorded date (while recommended / after removal), and reconstructed trailing returns (labelled; scores are never
+   reconstructed). Limits: month-end NAV only; category outcomes use today's peers (survivorship bias); no TRI; mandate changes and
+   mergers not tracked; auto-score-driven list changes are not logged (none occur).
+
+Q: Where do factsheets for recommended funds come from?
+A: MF_FACTSHEET_SOURCE maps each pick to the publisher's factsheet source (ICICI, DSP, Invesco, Nippon, HSBC, HDFC, Kotak, Edelweiss,
+   WhiteOak, Bandhan, Helios, Mirae). A pick with no automated source says so on screen (360 ONE and Sundaram publish no
+   public factsheet download).
+
+----------------------------------------------------------------------------------------------------
+6.6 FH NEXT WAVE
+----------------------------------------------------------------------------------------------------
+Q: What is FH Next Wave?
+A: A forward-looking SCREEN that sits ON TOP of the FH score and never changes it. It hunts for "the next multi-bagger": funds that are
+   in quartile 2 or 3, are climbing, show improving and steady performance, and whose size still lets the manager add value. It
+   deliberately gives past return only a small share, because high returns alone would just rank last year's winners first
+   (version 1 weights are kept in fh_next_wave_v1.py). It is a screen, NOT a forecast. Code: fh_next_wave.py (score),
+   fh_next_wave_detail.py (drill-down data). UI: NextWavePanel, NextWaveMethod, NextWaveDetail.
+
+Q: What are the seven parts and their weights?
+A: Quartile 35, Momentum 10, Acceleration 15, Consistency 15, Risk skill 10, Size 10, Cost 5 (total 100). Each part is the average of
+   its inputs:
+   - Quartile (35): "level" = where the fund ranks now (Q1 0.75 points, Q2 1.0, Q3 0.9, Q4 0.2, averaged over YTD 25% / PY1 37.5% /
+     PY2 37.5%) and "trend" = how many quartiles it climbed from oldest to latest period (Q4->Q1 = 1, no move = 0.5, Q1->Q4 = 0).
+   - Momentum (10): 1-year return and 3-year CAGR.
+   - Acceleration (15): 3Y CAGR minus 5Y CAGR (positive = getting better).
+   - Consistency (15): rolling 1Y win % and calendar-year win % (both vs category median).
+   - Risk skill (10): 3Y alpha, 3Y Sortino, 3Y max drawdown.
+   - Size (10): "AUM fit" - 1.0 inside a category's sweet spot, fading below it and by 0.4 per doubling above it, never below 0.2.
+     Sweet spots in Rs crore: small cap 500-10,000; mid 1,000-30,000; large 1,000-100,000; large&mid 1,000-50,000; flexi 1,000-100,000;
+     multi 1,000-60,000; sectoral/thematic 300-8,000; focused and ELSS 500-40,000; default 500-100,000.
+   - Cost (5): expense ratio (lower is better).
+
+Q: How is the score produced?
+A: Most inputs become PEER PERCENTILES inside the fund's category+plan (quartile level/trend and AUM fit are already 0-1 scores and are
+   used as they are). Each part = mean of its inputs x its weight. Missing inputs are DROPPED and the remaining weights re-spread
+   (a missing input never counts as zero). Raw score = earned points / available weight x 100.
+   Confidence = 0.5 + 0.5 x (years of history / 5), capped at 1, so a 3-year-old fund keeps 80% of its own score. Final Next Wave
+   score = confidence x raw + (1 - confidence) x 50 (pulled toward the middle, not excluded).
+   Eligibility: at least 3 years of history, at least 8 peers in category+plan, at least 60% of weights present; otherwise
+   a reason is shown ("Needs 3 years of history", "Fewer than 8 peers...", "Too many inputs missing"). PASS = score of 70 or more.
+
+Q: What are the results today and how good is it, honestly?
+A: Comparison (Regular plan, equity categories, 239 funds): 33 pass Next Wave; 23 have FH score 80+; 15 are in both; 20 are FH
+   Recommended; 7 are both Recommended and Next Wave. Next Wave surfaces many funds under 5 years old that the FH score cannot rate
+   (13 of 92 young funds pass Next Wave vs 0 for FH score 80+).
+   Backtest (docs/FH_BACKTEST.md, point-in-time, top 20% of each category vs category median): Next Wave 12-month average excess
+   +0.32 points a year (52% beat the median, small and not statistically strong); 36-month -0.30 (47%). Simply ranking by last-year
+   return did slightly better in the test. Conclusion to tell clients and staff: it is a research SCREEN to prompt a closer look,
+   not a proven predictor. Do not present it as a forecast.
+
+Q: What does the drill-down show?
+A: For every input: tiles, plain insights, a chart and a table of the history, and the peer ranking. Example: rolling windows won, longest
+   winning and losing streak, 12-month window edge bars, calendar-year returns. History uses month-end NAV and the monthly median
+   return of the category (same basis as the precomputed consistency columns, so totals match the table).
+
+----------------------------------------------------------------------------------------------------
+6.7 FUND DETAIL PAGE  (/backoffice/mutual-funds/[code])
+----------------------------------------------------------------------------------------------------
+Q: What does a fund page contain?
+A: NAV history and NAV chart; Returns across horizons; Risk at a glance; FH score (with explain); Fund manager; Identification &
+   settlement details; Toggle FH Recommended; Consistency of returns; Risk against peers; Peer comparison; Returns calculator;
+   Asset allocation; Sector allocation; Holdings; Research coverage; Factsheets; Research & external links; Compare funds; Frequently
+   asked questions; Quartile tables; Recommendation history (FhHistoryPanel); Next Wave breakdown; a one-pager PDF (MfOnePager).
+   Metric names open an explainer (MfMetricExplain) that says how the number is built.
+
+----------------------------------------------------------------------------------------------------
+6.8 FUND PERFORMANCE  (/backoffice/mutual-funds/performance)
+----------------------------------------------------------------------------------------------------
+Q: What is it?
+A: A set of report tabs (built to match the advisor tool the team used before): trailing returns, annual returns, returns comparison,
+   lumpsum returns, consistent performers, comparison with asset classes, monthly/quarterly returns, top performing fund and
+   point-to-point returns. Every report is a generic table with optional grouped columns and a note.
+
+Q: What rules apply?
+A: Up to 5 funds and 5 date ranges per report. Dates use month-end NAV (no daily NAV in the dataset). Returns under 1 year are
+   absolute; 1 year and above are annualised (CAGR). Risk-free rate for Sharpe/alpha = 6.0%. Asset-class comparison uses
+   index-fund, gold-fund and debt-category proxies. Categories are Fund Horizon's own. Launch dates come from the first NAV in the data.
+   Footnote: "Past performance may not be sustained."
+
+----------------------------------------------------------------------------------------------------
+6.9 FUND TOOLS  (/backoffice/mutual-funds/tools)
+----------------------------------------------------------------------------------------------------
+Q: What tools are inside and how do they work?
+A: A catalogue of calculators over real fund NAV history (fund_tools.py; each tool declares its own input form). Groups:
+   SIP / STP / SWP: SIP returns; SIP with annual increase (top-up); Top performing SIP funds in a category; SWP returns; SWP with annual
+     increase; Top SWP funds; SWP with multiple schemes; STP returns; STP with annual increase; STP profit-only transfers.
+   Rolling returns: against category median; against a benchmark; multi-fund.
+   Advanced tools: common stocks across funds; portfolio overlap (shared holdings); capture ratios by category; NAV changes; latest NAV;
+     historical NAV; drawdown now; drawdown recovery vs a benchmark; ELSS vs PPF.
+   Benchmark tools: benchmark returns (SIP/lumpsum), benchmark NAV, benchmark SWP, STP, rolling.
+   Rankings: volatility ranking, risk-adjusted ranking, annual quartile ranking, quarterly quartile ranking, top-quartile funds.
+   Method: SIP/STP/SWP simulate dated cash flows on month-end NAV, with a settable frequency and date range; the answer is the
+   annualised return XIRR of those dated flows (xirr needs at least one outflow and one inflow). Dates must be inside the fund's history,
+   otherwise a clear message says which date is too early. Percent results are labelled.
+
+----------------------------------------------------------------------------------------------------
+6.10 CATEGORY RETURNS  (/backoffice/mutual-funds/category-returns)
+----------------------------------------------------------------------------------------------------
+Q: What is it?
+A: Category-wise return tables (average/median/best/worst by category over standard periods) for a chosen NAV date, with JSON,
+   Excel and PDF downloads. Uses the same month-end NAV and category definitions as the screener.
+
+----------------------------------------------------------------------------------------------------
+6.11 INVESTMENT PROPOSAL  (/backoffice/mutual-funds/proposal)
+----------------------------------------------------------------------------------------------------
+Q: What is it and what modes exist?
+A: A tool to build a client proposal PDF. Modes: Lumpsum, Lumpsum Custom, SIP, SIP Custom, STP, SWP, Lumpsum + SIP. (Original design was
+   reverse-engineered from the advisor tool the firm used.)
+
+Q: How does it choose the funds?
+A: 1. Staff enter amount, horizon in years and risk level (Conservative, Moderately Conservative, Moderate, Moderately Aggressive,
+      Aggressive). Minimum lumpsum Rs 5,000; minimum SIP Rs 500.
+   2. A 5 x 5 grid (horizon band x risk level) gives the category mix across ten buckets: Debt-Liquid, Debt-Short Duration,
+      Debt-Long Duration, Hybrid-Conservative, Hybrid-Aggressive, Equity-Large cap, Flexi cap, Mid cap, Small cap, Large & Mid cap.
+      Horizon bands: up to 2 years, up to 4 years, 5 years and above (the original treated 5-7, 8-15, 15+ identically).
+      Example: horizon band 3 + Moderate = Hybrid-Aggressive 30%, Large 30%, Mid 10%, Flexi 15%, Large&Mid 15%.
+   3. Small amounts (Rs 50,000 or less) collapse categories (smallest categories merge) to avoid tiny pieces.
+   4. Schemes are picked per category: ONE scheme per category when its share is 15% or less, TWO when above 15%. Ranked by the FH
+      score (the original used Advisorkhoj ratings).
+   5. Amounts are rounded to the nearest Rs 1,000, the last scheme takes the remainder.
+   6. Expected portfolio return = weighted category expected returns (data/proposal_expected_returns.json), rounded to 2 decimals;
+      future value = round-up of amount x (1 + r)^years.
+   7. Output tables: allocation, trailing returns, rolling returns (month-end NAV), and holdings (from the shipped portfolio-disclosure
+      snapshot, partial coverage shown). Download as PDF.
+   Output is illustrative, with disclosures on every page.
+
+----------------------------------------------------------------------------------------------------
+6.12 MF RESEARCH  (/backoffice/mutual-funds/research)
+----------------------------------------------------------------------------------------------------
+Q: What is MF Research (V2)?
+A: A wide research table plus per-fund research views. It adds columns the screener does not show and keeps data strictly honest
+   ("a missing input yields None plus a reason, never 0, never a fabricated figure"). It also uses the wording "Marked pick" rather than
+   "pick".
+
+Q: What extra things does it compute?
+A: Portfolio look-through (holdings, sector mix), consistency metrics (rolling win %, calendar win %, top-quartile years), downside
+   deviation, SIP CAGR 3Y/5Y, co-manager handling and manager tenure (parses AMFI SSD text like "Managing Since <date>"), fund
+   operations (TER gap vs category median), client overlap (which clients hold the fund), and true-index metrics (alpha, beta, tracking
+   error, information ratio vs TRI) which stay NULL until a real TRI series exists (NSE login wall).
+   All formulas are pure functions in mf_research_v2.py so they can be unit-tested without a database or network.
+
+----------------------------------------------------------------------------------------------------
+6.13 PORTFOLIO SCREENING (upload a client statement)
+----------------------------------------------------------------------------------------------------
+Q: What does it do?
+A: Staff upload a client's CAMS, KFintech, CDSL or NSDL CAS PDF. It is parsed IN MEMORY (PDF and password never stored). Each holding is
+   matched to the canonical AMFI scheme by ISIN, then scheme code, then close name match, preserving Direct vs Regular and
+   Growth vs IDCW. Each holding gets the FH score /100, stars, Buy/Hold/Sell signal and short evidence reasons. Component:
+   MfPortfolioScreen; engine: portfolio_screen.py. A fund that cannot be matched is shown as unmatched, never guessed.
+
+----------------------------------------------------------------------------------------------------
+6.14 FUND MANAGERS AND HOLDINGS DATA
+----------------------------------------------------------------------------------------------------
+Q: Where do fund manager names and start dates come from?
+A: manager_resolver.py merges sources into table mf_managers, never overwriting a staff edit. Order of trust (first hit wins per scheme):
+   (1) rows already stored (manual import / earlier sync); (2) data/mf_managers_seed.csv; (3) cached CSVs in data/mf_manager_cache/;
+   (4) AMFI/SEBI reference snapshot; (5) the sibling plan of the same fund (Direct <-> Regular). Each row keeps its source and
+   sync time. Sites whose terms forbid scraping (for example Groww's API) are NOT fetched. Staff can also import a CSV (template:
+   docs/mf_managers_template.csv) or edit in the manager drawer (MfManagerDrawer). Manager profile pages are refreshed weekly.
+
+Q: Where do holdings and sectors come from?
+A: Monthly AMC portfolio disclosures, ingested by backend/scripts/ingest_holdings.py into data/mf_holdings/ CSVs with a manifest. Columns:
+   scheme_code, holding_name, isin, sector, weight_pct, instrument_type (equity, debt, mf_units, cash, other). Sector is the
+   disclosure's own Industry column, never inferred. Cash rows land in "Unclassified". Regular and Direct plans share one portfolio.
+   Coverage is partial and the screen says so.
+
+
+====================================================================================================
+7. PMS TRACKER  (/backoffice/pms)
+====================================================================================================
+Q: What is the PMS tracker and what are its tabs?
+A: Research and tracking of PMS (portfolio management services) strategies and client PMS accounts. Tabs (cards on the page):
+   - All strategies: every PMS strategy (from the APMI universe) with returns, AUM, FH rating and signal, sortable and searchable.
+   - FH Recommended: returns: the recommended strategies against the chosen benchmark, period by period.
+   - FH Recommended: details: structure, fees, manager and inception for each recommended strategy.
+   - Client accounts: client PMS accounts with XIRR, cash flows and high-water-mark fee checks.
+   Extras: PMS matrix (compare strategies side by side), strategy drawer, manager drawer, methodology modal, and a document modal
+   to parse a provider factsheet/disclosure document (pms_doc_parser.py).
+
+Q: Which nine PMS strategies are FH Recommended?
+A: (APMI strategy id) 174 Stallion Asset Core Fund; 781 ICICI Prudential PMS Value Strategy; 606 Buoyant Opportunities PMS;
+   1193 Carnelian Capital Compounder Strategy; 2512 Abakkus Emerging Opportunities Approach; 731 360 ONE Multicap PMS;
+   325 Sundaram S.E.L.F; 324 Sundaram SISOP; 327 Sundaram Rising Star. Benchmark used: BSE 500 TRI.
+   Factsheet sources are connected for Stallion, Abakkus, Carnelian, ICICI PMS Value, Buoyant; 360 ONE and Sundaram show performance on-page
+   only (no public download).
+
+Q: Where does PMS data come from?
+A: APMI monthly performance disclosures (strategy returns, AUM, benchmark) refreshed every 12 hours by the collector, with manual CSV/XLSX
+   import available (columns: provider_name, strategy_name, investment_approach, aum_crore, return_1m_pct, return_1y_pct,
+   return_3y_cagr_pct, benchmark_name, report_month). Imports have preview, row validation and atomic commit. Readers always use the
+   newest COMPLETE month.
+
+Q: How is the PMS score calculated?  (pms_screen.py, policy version 1.0.0-provisional)
+A: Score out of 100 from three blocks:
+   1. Benchmark-relative return (40 points): 1Y alpha and 3Y alpha vs the benchmark. For each: alpha >= 10 points = 20 points;
+      0 to 10 = 14 + (alpha/10 x 6); slightly behind (down to -5) = 8; worse = 3 (1Y) or 2 (3Y).
+   2. Consistency (30 points): share of reported horizons (1M, 3M, 6M, 1Y, 3Y) with positive return x 30. Needs at least 3 horizons.
+   3. Downside protection and scale (30 points): up to 15 for resilience in the latest month when the benchmark fell (beat it = 15,
+      lagged = 5, benchmark not down = 10); up to 15 for disclosed AUM (>= Rs 1,000 crore = 15, >= 200 crore = 10, else 5).
+   Bands: 80+ = 5 stars Buy; 65-79.9 = 4 stars Buy; 50-64.9 = 3 stars Hold; 35-49.9 = 2 stars Sell; under 35 = 1 star Sell.
+   "Needs review" if 1Y or 3Y return is missing or two or more inputs are missing. Up to 3 plain reasons are shown.
+   Label shown in app: "Internal screening signal only. Does not constitute transaction instruction or client suitability assessment."
+   [PROVISIONAL] the whole PMS policy is provisional. [CHECK] The code currently holds default BSE 500 TRI benchmark returns for
+   September 2026 (1M -5.57, 1Y -2.33, 3Y +9.20, since inception +13.72) used when no live benchmark values are passed in; refresh
+   these or wire live benchmark data before relying on later months.
+
+Q: How is client PMS performance tracked?
+A: pms_math.py computes XIRR from dated cash flows, Modified Dietz (when an opening value and period are known), CAGR (only for 90+ days
+   with no external flows) and high-water-mark fee estimates. Anything that cannot be computed shows "Not available" with the reason.
+
+Q: What are the Next Wave and FH score equivalents for PMS?
+A: None. Next Wave and the FH score apply to mutual funds only.
+
+
+====================================================================================================
+8. EQUITIES, FINANCE DESK, TRADE
+====================================================================================================
+Q: What is Equities (/backoffice/equities)?
+A: NSE stock search and live quotes pulled from Yahoo Finance (free, unofficial). It can occasionally fail or be delayed. A quirk: Yahoo
+   rejects requests without a normal user-agent string.
+
+Q: What is the Finance Desk (/backoffice/finance-desk; customer version /account/finance)?
+A: A personal-finance summary: the person types income, expenses, debts and savings (no bank link, no third party). Python arithmetic
+   (finance_calc.py) produces the numbers; the AI only explains them and its text is dropped in favour of the fixed one if it quotes a number
+   we did not compute or uses banned wording. Staff view available for use with clients.
+
+Q: What is the Trade desk (/backoffice/trade)?
+A: A staff pipeline for NSE cash-equity day trading, PAPER (simulated) by default. Modules: scanner (daily chart and ORB opening-range
+   breakout setups), universe, entry planning, exit plan, pre-trade risk checks (order validation, fresh-data limit of 15 minutes, order
+   types market/limit/stop/stop-limit), budget, alerts, news, a "time machine" replay, a broker adapter and a store. Treat as
+   experimental; no real orders unless someone deliberately configures a live broker. Not part of the core product.
+
+
+====================================================================================================
+9. CRM, CUSTOMER CHAT, SERVICE DESK
+====================================================================================================
+Q: What does the CRM hold?  (/backoffice/crm)
+A: Households, contacts, leads, opportunities, cases, KYC, holdings, SIPs, insurance, fixed deposits, PMS accounts, mandates, campaigns,
+   commissions, reports and CSV import. Detail pages exist for each household, contact, lead and opportunity. Code: crm_core.py,
+   crm_extras.py, crm_phase3.py, crm_products.py, crm_reports.py, crm_auth.py (who sees which row), tables defined in models and repo_crm_*.py.
+   Alembic migrations 0003 (CRM core) and 0004 (CRM products & compliance).
+
+Q: Who sees what in the CRM?
+A: Admin and compliance see everything (compliance is read-only); an RM sees only the households assigned to them/their team.
+
+Q: How do leads arrive?
+A: Staff create them, or visitors scan a QR code and use the public Crossword (/crossword), Lead form (/lead) or the risk-profile link
+   (/risk-profile?ref=...). Public lead endpoints validate input and rate-limit; the lead lands in the CRM with its source.
+
+Q: How does customer chat work?
+A: Customers write at /account/messages; staff reply in Back Office > Customer chats (/backoffice/chats). Guest login cannot use staff chat.
+
+Q: What is the Service desk? (/backoffice/service-desk)
+A: One place for incoming client service queries and completed work, plus the monthly-report send tracker. A query has a client name, a
+   category (operational, recommendation/investment or other; "other" needs free text) and notes whether it was dictated or typed.
+   Same access rules as the CRM.
+
+
+====================================================================================================
+10. OPERATIONS  (/backoffice/operations)
+====================================================================================================
+Q: What is in Operations?
+A: A launcher with: Form filling, Paperwork Processing, Client report, Monthly valuation, Calculators, Emails, Report preview, Filings
+   register, Download Content, Portfolio review.
+
+--- 10.1 Form filling (official forms)
+Q: How do forms work and what is the rule?
+A: Forms are the PUBLISHERS' OWN PDFs (CAMS, KFintech/Karvy, PMS, AMCs), listed in data/official_forms.json. Entries, ticks and the
+   signature are drawn onto the original PDF (PdfFormFiller + SignaturePad on screen, pdf_fill.py in the backend). NEVER generate a
+   lookalike of an RTA/AMC/PMS form, never invent a form code and never call a generated document "official". If no official PDF
+   exists, link the publisher's page. A filed form is recorded in the filings register and can be emailed to the client.
+Q: How is the form list refreshed?
+A: Run "make forms" on a dev machine with visible Chrome (it harvests each AMC's forms page, rebuilds and link-checks the list). Headless Chrome
+   is blocked by several AMC sites so there is no CI job. To add an AMC: add its page to AMCS in scripts/harvest_amc_forms.mjs, AMC_PAGES in
+   backend/scripts/build_official_forms.py and AMC_ORDER in frontend/app/backoffice/operations/page.tsx. NEVER bypass or solve a
+   CAPTCHA; for a gated site (Kotak) run with a human at the window or link only the forms page. Handoff notes: docs/HANDOFF_AMC_FORMS_BATCH2.md.
+
+--- 10.2 Paperwork Processing
+Q: What is it?
+A: Monthly bucket reports built from client statements. The report is SAVED first, then emailed, so a failed or unconfigured email never loses
+   the report. A successful email is also logged. It can split a distributor "Summary Report" bundle (MF summary, each PMS factsheet, direct
+   equity page) and uses the printed portfolio XIRR from the dashboard page, labelled as provider-printed.
+
+--- 10.3 Client report
+Q: What does it do?
+A: Upload any statements/factsheets, compute XIRR and investment matrices, render the Fund Horizon consolidated PDF, and push to the CRM
+   and email.
+
+--- 10.4 Monthly valuation  (/backoffice/operations/valuation)
+Q: What is it?
+A: Consolidates one client's monthly statements (FundsIndia MF, ProAffluence PMS, Stallion PMS) into a reconciled, approved,
+   immutable snapshot and one consolidated PDF per client-month. Docs: docs/MONTHLY_VALUATION.md.
+Q: What is the workflow?
+A: Create a batch (client, month, valuation date) -> upload statements (many files; PDF passwords used in memory only) -> Process
+   (extract) -> Review extracted records -> Validate & reconcile -> resolve warnings / override errors (admin, with a reason of 10+ characters)
+   -> admin attests cash-flow completeness -> Approve (writes snapshot, can generate PDF v1) -> download PDF, month-end pack ZIP, or email
+   (respecting the client's opt-out). History per client lists snapshots and report versions.
+Q: What rules does it enforce?
+A: - Accounts are never merged; securities match by account + ISIN. - Cash is added only when the provider's own total proves it is
+   separate. - Consolidated XIRR = combined dated external flows + each account's closing value at its own valuation date; provider XIRRs
+   are never averaged. - Internal transfers (matching in/out pair within one day) are excluded from external flows; unpaired ones block
+   approval until confirmed. - Modified Dietz only if every account has an opening value; CAGR only for 90+ days with no flows; otherwise
+   "Not available" with the reason. - Missing source values stay empty. - Approval needs validation run after the last change and no
+   failed error check. - Approved snapshots, report versions and the audit log are APPEND-ONLY (database triggers): a correction is a new
+   revision batch. - Identical files (SHA-256) are refused; same provider + account + statement date twice is a blocking duplicate. - A
+   client identity check searches the PDF for the CRM client's name. - Files are stored content-addressed in a private folder, never
+   in a web root. - Tolerances: Rs 1.00 absolute, 0.05% relative, row tolerance 0.5, month-on-month threshold 15%, date gap 3 days.
+   Approval is IRREVERSIBLE; ask twice.
+Q: What can it read?
+A: Text-layer PDFs and Excel/CSV via header-driven column mapping. NO OCR: scanned/image PDFs are flagged for manual review. Layouts verified
+   on two real demo statements (FundsIndia folio-wise report, distributor Summary Report bundle, PMS factsheet). The three provider adapters
+   are still "verified = False" until a person checks each against real statements (checklist in the doc). Factsheet pages for MF
+   lines are cut from the AMC's own PDF as Annexure D when the registry is populated.
+Q: Are the client files private?
+A: Yes: stored under the data volume (valuation_private/, permissions 0700/0600), reachable only through authenticated, client-scoped
+   endpoints. Back up that folder separately (the daily SQLite backup does not include it).
+
+--- 10.5 Calculators  (/backoffice/operations/calculators)
+Q: Which calculators exist?
+A: About 30, in groups. SIP & investing: SIP value, Step-up SIP, SIP to reach a target, Lumpsum value, Lumpsum + SIP, Impact of 1% return.
+   Goal planning: Financial goal, Child education, Retirement, Lumpsum needed for a target, Goal setting, Future cost with inflation, NPS,
+   Composite goal planner. Withdrawals: SWP how long it lasts, SWP with tax. Returns & allocation: CAGR, Portfolio rebalancing, Compounding,
+   Asset allocation. Loans & deposits: EMI, RD, FD, PPF, Home loan vs SIP. Protection: Human life value. Tax: Capital gain with Cost
+   Inflation Index. Planning: Net worth, Save more by spending less. Each has charts and an export (calcExport/xlsxFromTables).
+
+--- 10.6 Emails, Report preview, Filings register, Download Content, Portfolio review
+Q: What are these?
+A: Emails = templates and send dialog for client mail (mailer.py; needs mail settings on the server). Report preview = view reports before sending.
+   Filings register = log of every form filed/sent. Download Content = staff-only proxy to the cobalt media-download container
+   (FH_COBALT_URL). Portfolio review = a PDF review of a client portfolio (portfolio_review.py).
+
+
+====================================================================================================
+11. HRMS  (/backoffice/hrms)
+====================================================================================================
+Q: What is HRMS?
+A: The firm's HR module. Tabs: Overview & KPIs; Employees; ID Cards & QR; Document & Letter Generator; Indian Payroll & Payslips (execute a
+   monthly payroll run, generate payslips and dispatch them); Attendance & Leaves. Code: api/hrms.py, hrms_db.py, report/hrms_docs.py.
+   Letters (appointment, experience, etc.) open as PDFs. Employee ID cards carry a QR; /verify/employee is the public verification page for
+   an employee. [CHECK] exact letter types and payroll rules (PF/ESI/TDS settings) in the code before changing statutory logic.
+
+
+====================================================================================================
+12. RISK PROFILING STUDIO  (/backoffice/risk-profiling)
+====================================================================================================
+Q: What is it?
+A: Staff run the risk questionnaire with a client (or send the /risk-profile?ref link), get the risk band, asset allocation, AI fund picks
+   (editable, with a backtest), and a Risk Profile PDF report.
+Q: How is the band decided?
+A: Two scores out of 100. Capacity (can they afford risk?) = age 20%, income stability 15%, dependents 10%, savings rate 15%, emergency fund
+   15%, net-worth multiple 10%, debt burden 10%, insurance 5%. Tolerance (can they stomach it?) = mean of ten questionnaire answers
+   rescaled. FINAL SCORE = the LOWER of the two. A mismatch note appears if they differ by more than 25 points. Emergency fund under 3 months
+   caps the band at Moderate; dependents with no term cover adds an "Insurance first" action.
+Q: What allocation does each band suggest?
+A: Equity / Debt / Gold / Liquid (percent): Conservative 15/65/5/15; Moderately Conservative 30/52/8/10; Moderate 50/33/10/7;
+   Moderately Aggressive 70/18/8/4; Aggressive 85/7/6/2. A goal-horizon cap limits equity: under 3 years 0% (half liquid, half short
+   duration, no gold); 3-4 years 30%; 5-6 years 50%; 7-9 years 70%; 10+ years no cap. (Year 5 is 50%, year 7 is 70%.)
+   Questionnaire: backend/app/config/questionnaire.json; rules: allocation.yaml, scoring.yaml; engine: engine/profiling.py, allocation.py.
+
+
+====================================================================================================
+13. MARKET BOARDS  (Back Office: Overview, Macro, Derivatives, Flows, Briefings, Markets, Research)
+====================================================================================================
+Q: What do they show and how are they calculated?
+A: - Overview/Markets: index levels, India VIX and key tiles with a freshness badge (availability, frequency, freshness shown on every card).
+   - Macro/Yields: US 10Y/2Y/30Y (FRED), India 10Y/2Y G-Sec, ECB FX reference rates, curves such as 10Y-2Y. Spread in basis points is
+     (Yield_a - Yield_b) x 100 (so a 3.00 point difference = 300 bps). Cross-rates from ECB: USD/INR = INR_per_EUR / USD_per_EUR, etc.
+     These are REFERENCE rates, not tradable quotes. The dollar chart is the FRED Trade Weighted Broad Dollar Index (never called DXY).
+   - Derivatives: option chains for NIFTY etc. with open interest, volume, implied volatility; Put-Call Ratio by open interest and by
+     volume, computed only from COMPLETE snapshots. Cash-index PCR is N/A.
+   - Flows: FII/DII cash-market buy, sell and net in Rs crore, keeping provisional vs final status.
+   - Briefings: an automatic daily market note written by deterministic templates from stored numbers (briefing_builder.py); no paid AI needed.
+   - Impact engine (analytics/attribution.py): explains moves with continuous log returns and bps changes on aligned common dates (needs
+     at least 80% paired dates). Bond duration shock: price change ~ -modified duration x yield change (+25 bps = +0.0025 in decimal).
+   - Research: notes and watchlists (AddToWatchlist). News feed from RSS (NewsFeed).
+   Market chart code: market_charts.py, market_desk.py; UI MarketDesk and MarketDeskNav.
+Q: Manual import for these boards?
+A: Templates for option chain and FII/DII flows (see docs/BACKOFFICE_SOURCES.md). Two stage: download template -> upload -> preview and
+   validation -> atomic commit with rollback.
+
+
+====================================================================================================
+14. DATA HEALTH  (/backoffice/data-health)
+====================================================================================================
+Q: What is it for?
+A: Health of every source: last run time, status, rows, how fresh. First stop when a page shows old, empty or odd numbers. Also check
+   https://api.fundhorizon.website/health (service ok) and /health/core (record counts for the core PMS/MF data). All times shown in IST.
+
+
+====================================================================================================
+15. CUSTOMER-SIDE WEBSITE
+====================================================================================================
+Q: What does the plan wizard do step by step?  (/plan/new, then /plan/[id])
+A: 1. PROFILE: capacity and comfort scores; the lower picks the band; priority actions such as "Build emergency fund first".
+   2. ALLOCATE: mix per goal (shorter goals hold less equity) and a goal-weighted portfolio mix. Simple view = 4 buckets; Detailed =
+      9 categories.
+   3. SHORTLIST: at most 8 Regular-plan funds, max 2 per AMC, positions under 5% merged. Eligible: Regular, Growth, clean data, open-ended,
+      latest NAV within 10 days, not exchange-traded gold; 5+ years history for equity, 3+ for debt/gold/liquid. Ranked by a percentile
+      composite from scoring.yaml: growth funds = 5Y (or 3Y) return 25%, 3Y rolling median 20%, 3Y rolling % positive 15%, low rolling dispersion
+      15%, 3Y Sharpe 15%, small drawdown 10%. Income funds (liquid, overnight, money market, short duration) = 3Y return 30%, 1Y rolling
+      median 25%, 1Y rolling % positive 25%, low volatility 20% (never Sharpe). "Why it ranked" text plus the next three alternatives.
+   4. STRESS TEST: the mix replayed on past NAVs including Feb-Mar 2020 (engine/stress.py).
+   5. TAX: old vs new regime FY 2026-27, ranked saving ideas with switches, after-tax goal view, tax note per fund (see below).
+   6. GOALS: future cost (with goal inflation), SIP needed, funded or not, chance of success via Monte Carlo, ways to close any gap.
+   7. SAFETY NET: emergency fund (6 months of expenses + EMI; 9 for variable income), term cover by human-life-value, health cover (Rs 10 lakh,
+      +5 lakh if age over 40 or 3+ dependents), with an illustrative list of researched cover plans when there is a gap.
+   8. PDF report with disclosures on every page.
+Q: What assumptions drive the maths?
+A: Planning returns: equity 11%, debt 6.5%, gold 7.5%, liquid 6%. Goal inflation: education 9%, marriage 7%, others 6%. Post-retirement
+   return 6.5%; life expectancy 85; retirement spending if not entered = 70% of current expenses. Monte Carlo: 5,000 paths, fixed seed
+   20261009; equity mean 12% vol 17%, debt 6.5% / 2.5%, gold 8% / 14%, liquid 6% / 0.5%; correlations equity-debt 0.10, equity-gold 0.05,
+   debt-gold 0.10; correlated lognormal annual returns, annual rebalance, monthly SIPs; target success level 80% for the "SIP for ~80%
+   chance" figure. Full list and limitations: docs/ASSUMPTIONS.md. Editable in backend/app/config/assumptions.yaml (restart to apply; one plan can override).
+Q: Why can a "funded" goal still show about 50% success?
+A: "Funded" means the SIP reaches the inflated target on the central path at the planning return (11%), while the simulation mean is 12%
+   with real volatility. So fully-sized goals sit near 50% success by design. Read the success % and the "SIP for ~80%" number beside it.
+Q: How is tax computed?  (/tax; docs/TAX_RULES.md; config tax_rules.yaml, mf_tax_classes.yaml, tax_catalog.yaml)
+A: Resident individuals, FY 2026-27 (AY 2027-28). New regime slabs 0-4L nil, 4-8L 5%, 8-12L 10%, 12-16L 15%, 16-20L 20%, 20-24L 25%, above
+   24L 30%; standard deduction 75,000; 87A rebate up to 60,000 if income up to 12L with marginal relief; cess 4%; surcharge with marginal
+   relief. Old regime with standard deduction 50,000 and the usual limits (80C 1.5L, 80CCD(1B) 50k, 80D, 24(b) 2L...). Equity MF LTCG 12.5%
+   above 1.25L after 12 months, STCG 20%. Debt-fund gains at slab rate; gold has a 24-month rule. 24 savings options are explained in
+   plain English. STATUS: compiled October 2026 from public sources, verified=false, NOT reviewed by a chartered accountant; the app says so.
+   Out of scope: NRIs, HUFs, businesses, foreign income, AMT, loss set-off. Planning SIPs are PRE-TAX by default; "Show after tax" re-sizes
+   goals on after-tax returns at the customer's marginal rate (1.25L equity exemption ignored).
+Q: What are the portal pages?  (/portal/[id]/goals, planner, portfolio, funds, risk, analytics, reports)
+A: A dashboard for one plan: edit inputs and recompute in place, see health, analytics, fund list, risk and reports.
+Q: CAS reader  (/cas)?
+A: A customer uploads a CAMS/KFintech CAS PDF; it is parsed in memory (engine/cas.py) and portfolio analysis shown. Raw PDF and password are
+   never written to disk or database.
+Q: Fund pages, compare, ask?  (/funds/[code], /funds/compare, /funds/ask)
+A: Fund analytics from NAV history; side-by-side compare; question answering over a fund knowledge base (ChromaDB with bge-small embeddings,
+   off by default) built from templates and live analytics.
+Q: Academy  (/learn, /learn/[id]; admin /backoffice/learn)?
+A: Lessons, quizzes, flashcards, XP, leaderboard, certificates and learning tracks, including taxation and a "Varsity" style path with
+   mind-maps. Staff manage content from Back Office > Academy. Tables in models; API in api/learn.py.
+Q: Knowledge pages  (/knowledge, /knowledge/data-guide, /knowledge/my-money, /knowledge/mcp-setup)?
+A: Help pages: how the data works, a "my money" explainer, and the Claude connection setup.
+Q: Customer area?
+A: /account/plans (saved plans), /account/crm (read-only household view), /account/messages (chat with the team), /account/finance (personal finance).
+
+
+====================================================================================================
+16. THE AI LAYER
+====================================================================================================
+Q: What does the AI do and not do?
+A: The AI NEVER calculates. Python computes every number. The AI only (a) chooses among already approved funds and (b) writes short wording,
+   and everything is checked. Code: backend/app/ai (picks.py, backtest.py, explain.py, guardrails.py, client.py, control.py).
+Q: How do AI fund picks work?
+A: Input = the client's risk band + asset allocation + the latest market briefing. Candidates = top 2 funds per category from the FH
+   Recommended list (about 11 of 31 shown to the model as short number rows). The prompt is about 500 tokens; OpenAI Responses API at low
+   reasoning effort (model default set by FH_OPENAI_MODEL; effort FH_OPENAI_EFFORT). The answer is validated: every fund code must be on the
+   FH list, weights must total 100, no digits or banned words in the text. If any check fails or there is no answer, FIXED RULE picks are used
+   (highest 3Y Sharpe per category). Result is stored once per plan (plan_ai_picks), cached by risk band and allocation. The client can Edit
+   weights; the server re-checks (only FH funds, total 100) before saving. A typical call is about 800 tokens.
+Q: How does the backtest work?
+A: Holds the chosen funds at their weights, rebalanced daily, using daily NAVs from mfapi.in (cached for the day; monthly files if mfapi
+   is down). A fund that did not exist yet is left out of the early period and the others are rescaled. Reports 1, 3, 5, 10 year annualised return,
+   whole-window return, volatility, maximum drawdown and worst 12 months. Past data only.
+Q: What are the guardrails?
+A: Banned wording (for example "best", "guaranteed", "advice", "advisory"), number checks (every number in text must exist in the engine
+   output), personal-data scrubbing, and disclosures appended. The explanation layer is optional (FH_AI_ENABLED, default false); with
+   no AI keys the whole product still works. Fallback provider chain (Groq, Gemini, OpenRouter, local Ollama) in config/ai.yaml.
+Q: Where is the key?
+A: OPENAI_API_KEY only on the server in /home/ubuntu/fh.env (never in Git).
+
+
+====================================================================================================
+17. CLAUDE (MCP) CONNECTION
+====================================================================================================
+Q: What is it?
+A: A single MCP server at https://api.fundhorizon.website/mcp (backend/app/mcp_server.py, oauth in mcp_oauth.py). Staff connect Claude and
+   ask questions in plain language; Claude calls Fund Horizon tools with the staff member's OWN permissions. Staff only.
+Q: What can Claude do through it?
+A: Read and act on: market overview, mutual fund screener/quartiles/peers/performance/overlap/score breakdown/methodology/managers, PMS
+   providers/strategies/matrix/accounts, portfolio screening, recommended lists, risk questionnaire and evaluation, CRM households and clients,
+   valuation (upload, validate, process, approve, report, email), forms (official forms list, fill), filings register, finance summary,
+   data health, search, an API catalogue + generic API call for anything else, and an audit log of every call (mcp_audit_log).
+   Rule: before any create/update/delete Claude must show current values, explain the change and wait for a clear yes (confirm=true).
+   Approving a valuation is irreversible.
+Q: How do I connect?
+A: Back Office > Settings > Claude connection (MCP). Desktop: download the .mcpb file. Claude Code: copy the connect command. claude.ai and
+   phones: Settings > Connectors > Add custom connector with the /mcp address, then sign in with staff email and password (OAuth with
+   PKCE, 1-day access token, 90-day rotating refresh token). Needs a Claude paid plan. Remove a connection in Settings to cut access at
+   once. Full guide: docs/MCP_SETUP.md.
+
+
+====================================================================================================
+18. SETTINGS AND STAFF MANAGEMENT  (/backoffice/settings)
+====================================================================================================
+Q: What is there?
+A: Staff & permissions (create staff, set roles, restrict pages) and Claude connection (MCP) with My connections and Remove. The admin control
+   centre at /admin shows plans, CAS sessions, customers, config; it fails closed unless FH_ADMIN_KEY is set (FH_ADMIN_OPEN=true is for local
+   development only).
+
+
+====================================================================================================
+19. BACKEND AND INFRASTRUCTURE
+====================================================================================================
+Q: How does a click travel?
+A: Browser -> Cloudflare (DNS and the web Worker) -> for data, /api/... is forwarded through a Cloudflare Tunnel (api.fundhorizon.website) ->
+   cloudflared on the EC2 server -> API container (FastAPI) -> SQLite file. No web port is open on the server; all traffic uses the tunnel.
+Q: What is inside the API (main.py)?
+A: One FastAPI app that wires all routers, CORS, rate limits, security headers and two background loops: the daily database backup and the
+   collector loop. Docs/Swagger is off in production.
+Q: Where is the database and what is in it?
+A: SQLite at /dbdata/plans.db (mounted from /home/ubuntu/fhdata on the server). Tables cover plans, funds, metrics, CAS sessions, customers and
+   sessions, CRM (households, leads, opportunities, activities, cases, products), backoffice (source/instrument registries, observations, option
+   snapshots, flows, PMS strategy observations, research notes, watchlists, audit events), valuation (val_* tables), HRMS, Academy, MCP
+   tokens/OAuth, plan_ai_picks, mf_managers, collector_runs. Schema changes use Alembic migrations (0001 initial ... 0013 monthly
+   valuation); the container runs "alembic upgrade head" on start and refuses to start if migrations are pending in production.
+Q: How does a change go live?
+A: Push to main. Web: deploy-web.yml builds with npm and OpenNext and deploys the Cloudflare Worker (about 2 minutes, runs when frontend/**
+   changes). API: deploy-api.yml builds deploy/api.Dockerfile in GitHub Actions, pushes the image to GHCR (ghcr.io/debmukdm-jioinstitute/
+   fund-horizon-api:<sha>), then uses AWS SSM to run deploy/redeploy.sh on the instance, which only pulls the image and does a HEALTH-GATED
+   BLUE/GREEN swap with automatic rollback. Nothing is built on EC2. A deploy whose /health/core counts fall below set floors FAILS CI.
+   Do not deploy by hand and never add a hotfix path that skips the health check. Details: docs/DEPLOY.md.
+Q: What runs by itself on the server?
+A: Docker containers fh-api and cobalt (restart automatically), the cloudflared tunnel service and a daily SQLite backup cron (7 days kept).
+Q: How do I get onto the server?
+A: AWS Session Manager (browser terminal) as the app user: use "sudo -iu ubuntu" (without it you cannot read the app folders). SSH is limited to
+   one IP address in the AWS security group.
+Q: Which settings control behaviour (environment variables)?
+A: FH_DB_PATH, FH_COOKIE_SECURE=true, FH_GUEST_LOGIN, FH_INTERNAL_ONLY, FH_SEED_CRM=false (never insert demo data), FH_COBALT_URL,
+   FH_CORS_ORIGINS, OPENAI_API_KEY, FH_OPENAI_MODEL/EFFORT, FH_BACKOFFICE_COLLECTORS=true, FH_AI_ENABLED=false, FH_RATE_LIMIT=true,
+   FH_REQUIRE_PRODUCTION_MIGRATIONS=true, FRED_API_KEY (optional), FH_MCP_URL, FH_ADMIN_KEY, FH_VAL_* (valuation tolerances/store).
+Q: Which accounts must be handed over?
+A: GitHub (repo, Actions secrets incl. AWS deploy keys for IAM user fh-github-deploy), Cloudflare (DNS, Worker, tunnel), AWS (EC2 "fund-horizon-api"
+   in Mumbai, Session Manager, security group), GoDaddy (domain registrar; only nameserver setting), OpenAI (API key), FRED (free key),
+   the admin login of the site, the mail settings used by the mailer, and the Claude workspace if MCP is used.
+Q: How to run locally and test?
+A: See README Quick start. Run "make lint" (includes the Google Sans font check) and backend tests before pushing. Frontend has e2e tests including
+   a font check; backend has more than 700 engine tests plus backoffice, auth and valuation tests. Engine coverage floor is 85%.
+
+
+====================================================================================================
+20. RULES THE TEAM MUST FOLLOW
+====================================================================================================
+1. FONT: Google Sans is the ONLY font everywhere (web, charts, PDFs, form controls). Never add another. The build and lint fail otherwise.
+2. FORMS: only the publishers' own official forms; no lookalikes; never solve a CAPTCHA.
+3. TABLES: 100 rows by default (DEFAULT_PAGE_SIZE in frontend/lib/pagination.ts).
+4. DATES in DD-MM-YYYY on the site; times in IST when reporting.
+5. LABELS in full words (Category average, percentage points, 1 Year), not abbreviations.
+6. DEVICES: every screen must work on phone, iPad, Android, iOS and desktop.
+7. CORE FIRST: PMS and mutual funds never regress. After any push, verify the live site (/health/core counts, then the page). Every core change
+   needs a test. Do not bundle unrelated work into core pushes. Do not push without the owner's yes.
+8. DATA: a new or partial month must never replace a complete one.
+9. WORDING: compliance wording lives in backend/app/config/disclosures.py; banned words ("best", "guaranteed", "advice", "advisory").
+10. CODE STYLE: smallest complete change, reuse existing code, a test for non-trivial logic, never cut security or error handling.
+11. NEVER commit secrets.
+
+
+====================================================================================================
+21. TROUBLESHOOTING FAQ
+====================================================================================================
+Q: A page shows old or missing market data.
+A: Open Data health. See which source failed and when. NSE feeds are often blocked: use the manual CSV import. FRED needs FRED_API_KEY.
+Q: A fund is missing from the screener.
+A: It may be a non-Growth option, failed data-quality checks (stale or flat NAV), not in the dataset yet, or the nightly refresh was rejected
+   because the new file had under 90% of the old rows. Check the latest daily-refresh run in GitHub Actions.
+Q: Fresh bot data is in GitHub but not on the site.
+A: It reaches the site on the next API deploy (image bakes the data). Push any backend/data change or run deploy-api.yml.
+Q: A fund has no 3Y numbers, no stars or no quartile.
+A: History under about 3.1 years (3Y figures), under 3 funds in the peer group (stars), under 5 peers (percentile metrics) or under 8 peers
+   (quartile and Next Wave), not an equity category (Advisorkhoj quartiles), or a Direct plan (no Advisorkhoj quartiles).
+Q: Alpha/beta look odd.
+A: They are against the category+plan median, not an index. Index-based versions are blank until TRI data exists.
+Q: The FH score changed a lot after the method change.
+A: On 30-10-2026 the absolute-threshold scoring was replaced by peer percentiles; scores rose about 12 points on average. Not better selection;
+   see 6.4 calibration note.
+Q: A PMS strategy vanished.
+A: Check that the newest APMI month is complete. Readers pick the newest COMPLETE month; a partial month must not replace a full one.
+Q: A statement will not read in Monthly valuation.
+A: Scanned/image PDFs are not read (no OCR). Password-protected PDFs need the password at process time. Unknown header words are not read; the
+   file shows "manual review". Extend the synonym lists in valuation/ingestion.py after seeing a real sample.
+Q: An approved valuation is wrong.
+A: Approved snapshots cannot be edited. Create a revision batch (revises_batch_id); the earlier snapshot and audit trail remain.
+Q: Email did not send.
+A: The report is already saved (save-first). Check mail settings on the server and the client's opt-out, then resend.
+Q: The AI picks look off or missing.
+A: If OpenAI fails or breaks a rule, fixed-rule picks are used (highest 3Y Sharpe per category). Check OPENAI_API_KEY in /home/ubuntu/fh.env.
+Q: A deploy failed.
+A: GitHub > Actions > deploy-api.yml or deploy-web.yml. API failures usually mean a failed health check (automatic rollback keeps the old
+   version live) or /health/core counts under the floors. Read the log; fix and push again.
+Q: Someone left; how do I cut Claude/MCP access?
+A: Settings > Staff & permissions: remove or change the user's access [CHECK exact button]; Settings > Claude connection > My connections > Remove. An already-issued access token can
+   live up to 1 day unless removed.
+
+
+====================================================================================================
+22. KNOWN LIMITS, PROVISIONAL ITEMS AND OPEN DECISIONS
+====================================================================================================
+- FH score: filter weights beyond History 20/Quartile 20, quartile points, penalties, consistency adjustment, flag thresholds, star bands,
+  the 80 / 80% recommendation gate and the Buy/Hold/Sell mapping are PROVISIONAL (proposed defaults awaiting owner sign-off).
+- FH score calibration after the 30-10-2026 change (80-point threshold) is an open business decision.
+- No index TRI series: benchmarks use a passive-fund proxy; index alpha/beta/tracking error are empty (NSE login wall since 28-10-2026).
+- Beta/alpha/Treynor are peer-relative (category median), not index-based.
+- Monthly NAV windows: Fund Performance and History tools use month-end NAV, so windows snap to the observation at or before each date.
+- Recommendation history: survivorship bias in category outcomes; manager history is the current record only.
+- Next Wave is a screen, not a proven predictor (see backtest numbers in 6.6).
+- PMS policy is provisional; benchmark defaults in code are fixed to September 2026 values.
+- Monthly valuation: provider adapters not verified on enough real statements; no OCR; scanned PDFs need manual handling.
+- Tax rules are not CA-reviewed (verified=false).
+- Compliance wording marked TODO(owner-compliance-review).
+- Guest login exposes staff data; public sign-up is open.
+- Equities page depends on unofficial Yahoo data; Trade desk is paper trading.
+- AMC forms refresh needs a human at a visible Chrome (some AMC sites block bots).
+- Valuation source files are not in the SQLite backup; back up valuation_private/ separately.
+- Advisorkhoj publishes no Direct-plan quartiles.
+
+
+====================================================================================================
+23. GLOSSARY
+====================================================================================================
+AMFI: Association of Mutual Funds in India. AMC: asset management company (fund house). APMI: Association of Portfolio Managers in India.
+ARN: AMFI registration number of a distributor. AUM: assets under management. NAV: net asset value per unit.
+Regular / Direct plan: Regular pays distributor commission (what Fund Horizon sells); Direct does not. Growth / IDCW: gains reinvested vs paid out.
+CAGR: compounded annual growth rate. XIRR: annualised return of dated cash flows. Modified Dietz: return adjusted for cash-flow timing.
+SIP / STP / SWP: systematic investment / transfer / withdrawal plan. TER: total expense ratio. TRI: total return index (includes dividends).
+Sharpe: return above risk-free per unit of volatility. Sortino: same but only counts downside volatility. Drawdown: fall from a peak.
+Alpha / Beta / Treynor: see section 5. Capture ratio: share of market gains/falls captured. Percentile: rank position from 0 to 100 in the peer group.
+Quartile: which fourth of the peer group a fund sits in (Q1 top, Q4 bottom). PMS: portfolio management service (minimum Rs 50 lakh, run on
+the investor's own demat). CAS: consolidated account statement. KYC: know-your-customer. RM: relationship manager.
+MCP: Model Context Protocol, the connector that lets Claude use Fund Horizon tools. OAuth/PKCE: secure sign-in handshake.
+Blue/green deploy: start the new version beside the old, check it is healthy, then switch traffic. Tunnel: private secure link from Cloudflare to the server.
+HWM: high-water mark (fees only on new highs). FII/DII: foreign / domestic institutional investors. PCR: put-call ratio. VIX: volatility index.
+G-Sec: government security. bps: basis points (0.01 percentage point). ORB: opening range breakout.
+
+Where to read even more in the repo: README.md (architecture, journeys, glossary), CLAUDE.md (project rules), docs/ARCHITECTURE.md, docs/ASSUMPTIONS.md,
+docs/TAX_RULES.md, docs/FH_SCORING_METHOD.md, docs/FH_SCORING_COMPARISON.md, docs/FH_NEXT_WAVE_COMPARISON.md, docs/FH_BACKTEST.md,
+docs/MONTHLY_VALUATION.md, docs/MCP_SETUP.md, docs/BACKOFFICE_SOURCES.md, docs/BACKOFFICE_BUILD.md, docs/BACKOFFICE_DEPLOY.md, docs/DEPLOY.md,
+docs/HANDOFF_AMC_FORMS_BATCH2.md, docs/HANDOFF_AMC_MANAGER_SCRAPERS.md.

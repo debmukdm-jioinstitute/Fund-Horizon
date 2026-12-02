@@ -342,7 +342,7 @@ def build(frame: pd.DataFrame, snapshot: dict[str, Any], years: float, rows: lis
     if mode == "stp":
         src = source_fund(frame) if not source else {**lookup(frame, source)}
         src_rate = src["exp_ret"]
-    proj = _project(mode, clean, years, ret, withdraw, src_rate)
+    x = _project(mode, clean, years, ret, withdraw, src_rate)
     pts = sorted({*range(int(years) + 1), years})  # year-by-year path for the growth chart
     curve = []
     for y in pts:
@@ -370,13 +370,13 @@ def build(frame: pd.DataFrame, snapshot: dict[str, Any], years: float, rows: lis
     rolling = []
     for c in clean:
         if c["group"] in ("Equity Schemes", "Hybrid Schemes"):
-            x = _rolling(c["code"])
-            if x:
-                rolling.append({"code": c["code"], "name": c["name"], "category": c["category"], **x})
+            rl = _rolling(c["code"])  # not `x`: that holds the _project result used below
+            if rl:
+                rolling.append({"code": c["code"], "name": c["name"], "category": c["category"], **rl})
     flat = [{**{k: v for k, v in c.items() if k != "s"}, "amount": c["inv"]} for c in clean]
     return {
-        "mode": mode, "title": MODES[mode], "amount": int(total), "sip": int(sip_total), "invested": proj["invested"], "years": years, "expected_return": ret,
-        "future_value": proj["fv"], "curve": curve, "kpis": _kpis(mode, total, sip_total, years, ret, proj, withdraw, src_rate), "source": src,
+        "mode": mode, "title": MODES[mode], "amount": int(total), "sip": int(sip_total), "invested": x["invested"], "years": years, "expected_return": ret,
+        "future_value": x["fv"], "curve": curve, "kpis": _kpis(mode, total, sip_total, years, ret, x, withdraw, src_rate), "source": src,
         "schemes": schemes, "trailing": trailing, "rolling": rolling,
         "amc": _split(flat, "amc", inv_total), "category": _split(flat, "category", inv_total), "asset": _split(flat, "group", inv_total),
         "holdings": _holdings(snapshot, flat, inv_total),

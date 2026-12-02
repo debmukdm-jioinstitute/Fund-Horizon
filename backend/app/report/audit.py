@@ -7,6 +7,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import re
 import uuid
 import zlib
 from datetime import UTC, datetime
@@ -23,7 +24,7 @@ _SCHEMA = (
     """CREATE TABLE IF NOT EXISTS report_audit_runs (
         id TEXT PRIMARY KEY, created_at TEXT NOT NULL, created_by TEXT, customer_id TEXT, client_name TEXT, report_date TEXT,
         engine TEXT NOT NULL, files TEXT NOT NULL, warnings TEXT NOT NULL, summary TEXT NOT NULL, result BLOB NOT NULL,
-        verdict TEXT, review_note TEXT, reviewed_by TEXT, reviewed_at TEXT, report_id TEXT)""",
+        verdict TEXT, review_note TEXT, reviewed_by TEXT, reviewed_at TEXT, report_id TEXT, device TEXT)""",
 )
 _SRC = ("app/report/client_report.py", "app/report/fy_matrix.py", "app/report/statements.py", "app/backoffice/valuation/layouts.py",
         "app/backoffice/valuation/ingestion.py", "app/api/portfolio_review.py")
@@ -49,7 +50,36 @@ def _conn():
     conn = sqlite.get_default_connection()
     for ddl in _SCHEMA:
         conn.execute(ddl)
+    if "device" not in {c[1] for c in conn.execute("PRAGMA table_info(report_audit_runs)")}:
+        conn.execute("ALTER TABLE report_audit_runs ADD COLUMN device TEXT")  # runs made before device capture
     return conn
+
+
+def describe_device(ua: str, ip: str = "") -> dict[str, str]:
+    """Readable device facts from the User-Agent. shortcut: browsers send no model for desktops and (unless Client Hints are requested) only Android phones
+    reveal one, so a Mac or Windows PC shows make and system but no model."""
+    m = re.search(r"Android [\d.]+; ([^;)]+)", ua)
+    if "iPhone" in ua or "iPad" in ua:
+        make, model, os_ = "Apple", "iPhone" if "iPhone" in ua else "iPad", "iOS"
+    elif m:
+        model = m.group(1).replace("Build/", "").strip()
+        make = next((b for p, b in (("SM-", "Samsung"), ("Pixel", "Google"), ("CPH", "Oppo"), ("RMX", "Realme"), ("Redmi", "Xiaomi"), ("M2", "Xiaomi"),
+                                    ("Mi ", "Xiaomi"), ("moto", "Motorola"), ("OnePlus", "OnePlus"), ("IN20", "Micromax"), ("V2", "Vivo")) if model.startswith(p)), "")
+        os_ = "Android"
+    elif "Macintosh" in ua:
+        make, model, os_ = "Apple", "Mac", "macOS"
+    elif "Windows" in ua:
+        make, model, os_ = "", "PC", "Windows"
+    elif "CrOS" in ua:
+        make, model, os_ = "Google", "Chromebook", "ChromeOS"
+    elif "Linux" in ua:
+        make, model, os_ = "", "PC", "Linux"
+    else:
+        make, model, os_ = "", "", ""
+    b = next(((n, re.search(rx, ua)) for n, rx in (("Edge", r"Edg\w*/(\d+)"), ("Opera", r"OPR/(\d+)"), ("Firefox", r"(?:Firefox|FxiOS)/(\d+)"),
+                                                   ("Chrome", r"(?:Chrome|CriOS)/(\d+)"), ("Safari", r"Version/(\d+)")) if re.search(rx, ua)), None)
+    browser = f"{b[0]} {b[1].group(1)}" if b else ""
+    return {"make": make, "model": model, "os": os_, "browser": browser, "ip": ip[:45]}
 
 
 def _summary(data: dict[str, Any]) -> dict[str, Any]:
@@ -60,7 +90,8 @@ def _summary(data: dict[str, Any]) -> dict[str, Any]:
             "abs_ret": round(t["abs_ret"], 2), "xirr": data.get("xirr")}
 
 
-def record_run(me: dict[str, Any], blobs: list[tuple[str, bytes]], data: dict[str, Any], password: str = "", customer_id: str | None = None) -> str:
+def record_run(me: dict[str, Any], blobs: list[tuple[str, bytes]], data: dict[str, Any], password: str = "", customer_id: str | None = None,
+               device: dict[str, str] | None = None) -> str:
     """Store one upload run. Never raises: an audit failure must not block the report."""
     try:
         from app.report.client_report import _decrypted
@@ -77,11 +108,11 @@ def record_run(me: dict[str, Any], blobs: list[tuple[str, bytes]], data: dict[st
                     r = results.get(name) or {}
                     files.append({"name": name, "sha256": sha, "size": len(plain), "kind": r.get("kind"), "method": r.get("method"),
                                   "rows": r.get("rows"), "flows": r.get("flows"), "error": r.get("error")})
-                conn.execute("INSERT INTO report_audit_runs (id, created_at, created_by, customer_id, client_name, report_date, engine, files, warnings, summary, result)"
-                             " VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                conn.execute("INSERT INTO report_audit_runs (id, created_at, created_by, customer_id, client_name, report_date, engine, files, warnings, summary, result, device)"
+                             " VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
                              (rid, now, me.get("id"), customer_id, (data.get("client") or {}).get("name"), (data.get("client") or {}).get("date"), engine_version(),
                               json.dumps(files), json.dumps(data.get("warnings") or []), json.dumps(_summary(data)),
-                              zlib.compress(json.dumps(data, default=str).encode(), 6)))
+                              zlib.compress(json.dumps(data, default=str).encode(), 6), json.dumps(device or {})))
         finally:
             conn.close()
         return rid
@@ -104,15 +135,24 @@ def attach_report(run_id: str, report_id: str) -> None:
         log.exception("report audit attach failed")
 
 
+def _who(user_id: str | None) -> str | None:
+    c = sqlite.get_customer_by_id(user_id) if user_id else None
+    return (c.get("name") or c.get("email")) if c else None
+
+
 def list_runs(limit: int = 100, q: str = "") -> list[dict[str, Any]]:
     conn = _conn()
     try:
         like = f"%{q.strip()}%"
-        rows = conn.execute("SELECT id, created_at, created_by, customer_id, client_name, report_date, engine, files, warnings, summary, verdict, report_id FROM report_audit_runs"
+        rows = conn.execute("SELECT id, created_at, created_by, customer_id, client_name, report_date, engine, files, warnings, summary, verdict, report_id, device FROM report_audit_runs"
                             " WHERE (? = '%%' OR client_name LIKE ? OR files LIKE ?) ORDER BY created_at DESC LIMIT ?", (like, like, like, max(1, min(limit, 500)))).fetchall()
+        since = dict(conn.execute("SELECT engine, MIN(created_at) FROM report_audit_runs GROUP BY engine").fetchall())  # when each engine version first ran
     finally:
         conn.close()
-    return [{**dict(r), "files": json.loads(r["files"]), "warnings": json.loads(r["warnings"]), "summary": json.loads(r["summary"]), "current_engine": engine_version()} for r in rows]
+    names: dict[str | None, str | None] = {}
+    return [{**dict(r), "files": json.loads(r["files"]), "warnings": json.loads(r["warnings"]), "summary": json.loads(r["summary"]), "current_engine": engine_version(),
+             "device": json.loads(r["device"] or "{}"), "engine_since": since.get(r["engine"]),
+             "created_by_name": names.setdefault(r["created_by"], _who(r["created_by"]))} for r in rows]
 
 
 def get_run(run_id: str, with_result: bool = False) -> dict[str, Any] | None:

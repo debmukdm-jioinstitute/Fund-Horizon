@@ -815,6 +815,13 @@ def test_audit_trail_stores_inputs_results_review_and_replay(tmp_path, monkeypat
     assert audit.get_file(run["files"][0]["sha256"])[1] == csv
     assert audit.review(rid, "correct", "checked against provider", {"id": "u1"}) and audit.get_run(rid)["verdict"] == "correct"
     assert audit.replay(rid)["same_result"] is True
+    mac = audit.describe_device("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Chrome/131.0.0.0 Safari/537.36", "1.2.3.4")
+    assert (mac["make"], mac["model"], mac["os"], mac["browser"]) == ("Apple", "Mac", "macOS", "Chrome 131")
+    ph = audit.describe_device("Mozilla/5.0 (Linux; Android 14; SM-S918B) Chrome/120.0 Mobile Safari/537.36")
+    assert (ph["make"], ph["model"], ph["os"]) == ("Samsung", "SM-S918B", "Android")
+    rid2 = audit.record_run({"id": "u1"}, [("a.csv", csv)], d, device=mac)
+    row = next(r for r in audit.list_runs() if r["id"] == rid2)
+    assert row["device"]["os"] == "macOS" and row["engine_since"]
 def test_mf_split_lists_each_uploaded_file_above_total(monkeypatch):
     _mock_fh(monkeypatch)
     nav, _ = _nav_series("2024-01-31")

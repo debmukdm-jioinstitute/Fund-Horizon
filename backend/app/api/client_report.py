@@ -9,7 +9,7 @@ import uuid
 from datetime import UTC, datetime
 from typing import Annotated, Any
 
-from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import Response
 from pydantic import Field
@@ -132,7 +132,7 @@ def _filename(r: Report) -> str:
 
 
 @router.post("/parse")
-async def parse(me: Me, files: Annotated[list[UploadFile], File()], password: Annotated[str, Form()] = ""):
+async def parse(me: Me, request: Request, files: Annotated[list[UploadFile], File()], password: Annotated[str, Form()] = ""):
     if not files or len(files) > MAX_FILES:
         raise HTTPException(422, f"Upload 1 to {MAX_FILES} files.")
     blobs = []
@@ -142,7 +142,8 @@ async def parse(me: Me, files: Annotated[list[UploadFile], File()], password: An
             raise HTTPException(422, f"{f.filename}: larger than 15 MB.")
         blobs.append((f.filename or "file.pdf", b))
     data = await run_in_threadpool(parse_files, blobs, password=password)  # CPU-bound: keep the event loop free for other requests
-    audit_id = await run_in_threadpool(audit.record_run, me, blobs, data, password)
+    audit_id = await run_in_threadpool(audit.record_run, me, blobs, data, password, None,
+                                      audit.describe_device(request.headers.get("user-agent", ""), (request.headers.get("x-forwarded-for") or (request.client.host if request.client else "")).split(",")[0].strip()))
     return {**data, "summary": summarize(data), "audit_id": audit_id}
 
 

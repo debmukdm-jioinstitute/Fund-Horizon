@@ -4,8 +4,9 @@ For funds the shipped dataset does not carry (a renamed or taken-over scheme, e.
 L&T acquisition). Without the file every "value as on 31 March" for that holding is blank, and one such holding
 blanks the whole portfolio row of a client report.
 
-Source: mfapi.in, the project's own NAV source (see app/config/disclosures.py). Each month keeps that month's last
-published NAV, labelled with the calendar month end - the same convention as the shipped files.
+Sources, in order: mfapi.in (the project's own NAV source, see app/config/disclosures.py), then the local
+historical-mf-data archive of AMFI's own exports if mfapi has nothing or will not answer. Each month keeps that
+month's last published NAV, labelled with the calendar month end - the same convention as the shipped files.
 
 A scheme that was taken over keeps its units but gets a NEW code, so its history starts at the handover
 (151133 HSBC Small Cap begins Nov 2022). `--chain` prepends the predecessor's history so the holding can be valued
@@ -17,17 +18,39 @@ Usage:
     python backend/scripts/add_nav_history.py 151133 [more codes...]
     python backend/scripts/add_nav_history.py --check 151133              # report, write nothing
     python backend/scripts/add_nav_history.py 151133 --chain 129223       # HSBC Small Cap <- L&T Emerging Businesses
+    python backend/scripts/add_nav_history.py --fill-gaps                 # every scheme with no NAV file (daily refresh)
+    python backend/scripts/add_nav_history.py --hmf                       # install the fallback archive (~380 MB), then exit
 """
 from __future__ import annotations
 
 import argparse
+import shutil
 import sys
 from pathlib import Path
 
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from app.data.loader import data_dir, fetch_nav_monthly, load_nav  # noqa: E402
+from app.data.loader import HMF_PATH, HMF_URL, data_dir, fetch_nav_monthly, hmf_db, load_nav  # noqa: E402
+
+
+def install_hmf() -> None:
+    """Download and unpack the historical-mf-data archive next to the dataset. One file, read-only from then on."""
+    import urllib.request
+
+    from compression.zstd import ZstdFile  # stdlib 3.14: no new dependency for one download
+    dst = Path(data_dir()) / HMF_PATH
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dst.with_suffix(".db.zst.part")
+    print(f"downloading {HMF_URL}")
+    req = urllib.request.Request(HMF_URL, headers={"User-Agent": "fund-horizon-data-build/1.0"})
+    with urllib.request.urlopen(req, timeout=1800) as r, tmp.open("wb") as o:  # noqa: S310 - fixed https host
+        shutil.copyfileobj(r, o, length=8 << 20)
+    print(f"  {tmp.stat().st_size / 1e6:.0f} MB, unpacking")
+    with ZstdFile(tmp, "rb") as f, dst.open("wb") as o:
+        shutil.copyfileobj(f, o, length=8 << 20)
+    tmp.unlink()
+    print(f"  wrote {dst} ({dst.stat().st_size / 1e6:.0f} MB)")
 
 
 def fetch(code: str):
@@ -58,6 +81,35 @@ def backfill_all(workers: int = 4) -> None:
         print("  ", m)
 
 
+def fill_gaps() -> None:
+    """Every scheme the metrics file lists but nav_monthly has no file for, fetched (mfapi, then the archive).
+
+    Installs the archive only when gaps remain after mfapi, so the usual daily run downloads nothing."""
+    d = Path(data_dir())
+    codes = sorted(set(pd.read_csv(d / "all_schemes_metrics.csv", dtype={"scheme_code": str})["scheme_code"])
+                   - {f.stem for f in (d / "nav_monthly").glob("*.csv")})
+    print(f"{len(codes)} scheme(s) with no NAV history file")
+    if not codes:
+        return
+    left = []
+    for c in codes:
+        try:
+            load_nav.__wrapped__(c)
+        except FileNotFoundError:
+            left.append(c)
+    print(f"  {len(codes) - len(left)} filled from mfapi, {len(left)} left")
+    if left and hmf_db() is None:
+        install_hmf()
+    for c in left:
+        try:
+            meta, nav = fetch_nav_monthly(c)
+        except Exception as e:  # noqa: BLE001 - report the ones no source has, never fail the refresh
+            print(f"  {c}: no source has it ({e})")
+            continue
+        nav.rename("nav").rename_axis("date").to_csv(d / "nav_monthly" / f"{c}.csv", float_format="%.4f")
+        print(f"  {c}: {meta.get('scheme_name')} from {meta.get('source', 'mfapi')}, {len(nav)} month-ends")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("codes", nargs="*")
@@ -65,7 +117,14 @@ def main() -> None:
     ap.add_argument("--check", action="store_true", help="print what would be written and exit")
     ap.add_argument("--chain", action="append", default=[], metavar="OLD_CODE",
                     help="predecessor scheme whose earlier history belongs to the same units (repeatable)")
+    ap.add_argument("--hmf", action="store_true", help="install the historical-mf-data fallback archive and exit")
+    ap.add_argument("--fill-gaps", action="store_true", help="fetch every scheme in the metrics file that has no NAV history file")
     a = ap.parse_args()
+    if a.hmf:
+        return install_hmf()
+    if a.fill_gaps:
+        return fill_gaps()
+    print("fallback archive:", hmf_db() or "not installed (mfapi only; run --hmf to add it)")
     if a.all:
         return backfill_all()
     if not a.codes:
@@ -81,7 +140,7 @@ def main() -> None:
         if len(older):  # the fund's own history wins wherever both have a month
             nav = pd.concat([older[~older.index.isin(nav.index)], nav]).sort_index()
         path = out_dir / f"{code}.csv"
-        print(f"{code}: {meta.get('scheme_name')} ({meta.get('isin_growth')}) - {len(nav)} month-ends "
+        print(f"{code}: {meta.get('scheme_name')} ({meta.get('isin_growth') or meta.get('source') or ''}) - {len(nav)} month-ends "
               f"{nav.index[0]:%Y-%m-%d}..{nav.index[-1]:%Y-%m-%d}, last {nav.iloc[-1]}"
               f"{' [exists, would overwrite]' if path.exists() else ''}")
         if a.check:

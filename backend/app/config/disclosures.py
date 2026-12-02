@@ -127,7 +127,8 @@ CAS_DISCLAIMER = (
 )  # TODO(owner-compliance-review)
 
 RAG_DISCLAIMER = (
-    "Descriptive performance metrics computed from AMFI scheme master and mfapi.in NAV histories. "
+    "Descriptive performance metrics computed from AMFI scheme master and mfapi.in NAV histories, with the "
+    "MIT-licensed captn3m0/historical-mf-data archive of AMFI's own exports as a fallback. "
     "Illustrative information; not an investment recommendation. Past performance may or may not be sustained. "
     "Regular mutual fund plans distributed under ARN 345439."
 )  # TODO(owner-compliance-review)

@@ -32,3 +32,6 @@ backend/src/app/
 
 .DS_Store
 */.DS_Store
+
+# historical-mf-data fallback archive: ~380 MB download, unpacked to ~GBs; installed on demand, never committed
+data/fundhorizon_mf_rag_dataset/historical-mf-data/

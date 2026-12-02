@@ -50,6 +50,11 @@ jobs:
           cp "$RUNNER_TEMP/mf/all_schemes_metrics.csv" "$RUNNER_TEMP/mf/category_summary.csv" data/fundhorizon_mf_rag_dataset/
           cp "$RUNNER_TEMP/mf/nav_monthly/"*.csv data/fundhorizon_mf_rag_dataset/nav_monthly/
 
+      # mfapi drops wound-up and merged schemes; the AMFI archive still has them. Only downloaded if gaps remain.
+      - name: Fill NAV history gaps (mfapi, then the AMFI archive)
+        if: ${{ inputs.dry_run != true }}
+        run: python backend/scripts/add_nav_history.py --fill-gaps
+
       - name: Run data refresh orchestrator
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}

@@ -846,3 +846,26 @@ def test_mf_split_lists_each_uploaded_file_above_total(monkeypatch):
     d["mf_labels"] = {"one.pdf": "Asha Rao", "two.pdf": "Ravi Rao"}
     t = txt(True)
     assert "MF: Asha Rao" in t and "MF: Ravi Rao" in t and "MF: one.pdf" not in t
+
+
+def test_mf_split_stress_odd_labels_many_files_blank_names(monkeypatch):
+    _mock_fh(monkeypatch)
+    nav, _ = _nav_series("2024-01-31")
+    monkeypatch.setattr(pr_api, "_nav", lambda c: nav)
+    text = "\n".join([
+        "Portfolio Valuation Report - Transaction Wise", "Nithya Karthik", "11 Nov 2026", "Fund Horizon",
+        "PPFAS Flexi Cap Fund-Reg(G) Unrealised Gain / (Loss): ₹1  |  Absolute Return: 15.77%  |  Annualised Return (XIRR): 6.19%",
+        "1 F1 1,00,000.00 10-06-2024 0.00 100.00 1000.000 889 170.00 1,70,000.00 15.77% 6.19%",
+        "Sub Total 1,00,000.00 1,000.00 1,70,000.00 70.00% 6.19%",
+    ])
+    monkeypatch.setattr("app.report.client_report.extract_text", lambda n, b: text)
+    d = parse_files([("a.pdf", b"")])
+    base = d["rows"][0]
+    d["rows"] = [dict(base, source_file=("" if i == 0 else f"f{i}.pdf")) for i in range(40)]  # blank + 39 files
+    d["mf_split"] = True
+    d["mf_labels"] = {"f1.pdf": "A & B <Rao> \"x\" 'y'", "f2.pdf": "L" * 5000, "f3.pdf": ""}
+    from pypdf import PdfReader
+    txt = "\n".join(p.extract_text() or "" for p in PdfReader(io.BytesIO(build_client_report(d))).pages)
+    assert "MF: A & B <Rao>" in txt and "MF: Unnamed file" in txt and "MF: f3.pdf" in txt and "L" * 200 not in txt
+    d["rows"] = [dict(base, source_file="only.pdf")]  # a single file: no split lines
+    assert "MF: only.pdf" not in "\n".join(p.extract_text() or "" for p in PdfReader(io.BytesIO(build_client_report(d))).pages)

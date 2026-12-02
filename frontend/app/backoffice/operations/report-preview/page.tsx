@@ -94,7 +94,7 @@ export default function ReportPreview() {
       try {
         const blob = await call<Blob>("/pdf", {
           method: "POST", headers: { "Content-Type": "application/json" }, signal: ctl.signal,
-          body: JSON.stringify({ ...report, sections: chosen, attach_statements: picked.has("annex"), mf_split: mfSplit, mf_labels: Object.fromEntries(mfFiles.map((f) => [f.file, (mfLabels[f.file] ?? f.label).trim()]).filter(([, v]) => v)), txn_years: years && years.size < allYears.length ? Array.from(years) : null,
+          body: JSON.stringify({ ...report, sections: chosen, attach_statements: picked.has("annex"), mf_split: mfSplit, mf_labels: Object.fromEntries(mfFiles.map((f) => [f.file, (mfLabels[f.file]?.trim() || f.label).trim()]).filter(([, v]) => v)), txn_years: years && years.size < allYears.length ? Array.from(years) : null,
             layout: { margins_mm: fmt.margins, font_scale: fmt.font_scale, indent_mm: fmt.indent_mm, hide_empty: fmt.hide_empty, hidden_rows: fmt.hidden, edits: Object.fromEntries(fmt.edits.filter(([a]) => a.trim())) } }),
         }, true);
         if (ctl.signal.aborted) return;

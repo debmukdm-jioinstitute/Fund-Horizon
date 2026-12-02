@@ -115,7 +115,7 @@ class Report(BaseModel):
     attach_statements: bool = True
     audit_id: str | None = Field(default=None, max_length=40)  # the upload run this report came from (audit trail)
     total_adj: dict[str, float] | None = None  # provider headline minus row sums (invested, value); applied to totals
-    mf_labels: dict[str, str] = Field(default_factory=dict, max_length=40)  # uploaded file name -> label shown on its summary line
+    mf_labels: dict[str, str] = Field(default_factory=dict, max_length=80)  # uploaded file name -> label shown on its summary line
     mf_split: bool = False  # Portfolio Summary: also list mutual funds per uploaded statement file
     sections: list[str] | None = None  # None = default sections; else only these keys, rendered in this order (see build_client_report)
     txn_years: list[str] | None = Field(default=None, max_length=80)  # FY labels ("2024-25") shown in the transaction report; None = all years

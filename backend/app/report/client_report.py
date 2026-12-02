@@ -2144,7 +2144,7 @@ def build_client_report(data: dict[str, Any]) -> bytes:
                 fr = [r for r in data["rows"] if _cls(r) == "MF" and (r.get("source_file") or "") == f]
                 inv, wd, val = (sum(float(r.get(k) or 0) for r in fr) for k in ("invested", "div_payout", "value"))
                 gain = val + wd - inv
-                out.append([P(f"MF: {(data.get('mf_labels') or {}).get(f) or f or 'Unnamed file'}", body), P(str(len(fr)), center), P(ind(inv, 0), right), P(ind(wd, 0), right), P(ind(val, 0), right),
+                out.append([P(f"MF: {str((data.get('mf_labels') or {}).get(f) or f or 'Unnamed file')[:120]}", body), P(str(len(fr)), center), P(ind(inv, 0), right), P(ind(wd, 0), right), P(ind(val, 0), right),
                             P(ind(gain, 0), right), P(f"{gain / inv * 100:.2f}%" if inv else "-", right), P("-", right)])
         out.append([P("Total", bold), P(str(len(data["rows"])), center), P(ind(t["invested"], 0), right_b), P(ind(sum(g["wd"] for g in grp.values()), 0), right_b), P(ind(t["value"], 0), right_b),
                     P(ind(t["gain"], 0), right_b), P(f"{t['abs_ret']:.2f}%", right_b), P("NA" if data.get("xirr") is None else f"{data['xirr']:.2f}%", right_b)])

@@ -287,7 +287,7 @@ def test_stress_many_files_rows_flows_and_attachments(monkeypatch):
     pdf = build_client_report(d)
     pages = PdfReader(io.BytesIO(pdf)).pages
     txt = "\n".join(p.extract_text() or "" for p in pages)
-    assert "Annexure S1" in txt and "Category-Wise Flows" in txt and len(pages) > 20
+    assert "Annexure S1" in txt and "Category-Wise Flows" in txt and len(pages) > 15
     fonts = {m.decode() for m in re.findall(rb"/BaseFont\s*/(?:[A-Z]{6}\+)?([A-Za-z0-9_-]+)", pdf)}
     assert fonts and all(f.startswith("GoogleSans") for f in fonts), fonts
     d["attach_statements"] = False

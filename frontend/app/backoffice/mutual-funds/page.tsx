@@ -25,13 +25,23 @@ import InfoTip from "@/components/InfoTip";
 import MfPortfolioScreen from "@/components/backoffice/MfPortfolioScreen";
 import DropdownClose from "@/components/DropdownClose";
 import ViewNav from "@/components/backoffice/ViewNav";
-import SectionLauncher, { useFullScreen } from "@/components/backoffice/SectionLauncher";
+import { useFullScreen } from "@/components/backoffice/SectionLauncher";
+import ScreenerHome from "@/components/backoffice/ScreenerHome";
 import { getMfMissingReason } from "@/lib/backoffice-display";
 import { DEFAULT_PAGE_SIZE } from "@/lib/pagination";
 import { useUrlPage } from "@/lib/useUrlState";
 
 const SECTIONS = ["Summary", "Checklist", "Returns", "Risk Vs Reward", "Capture Ratio", "One-Pager", "Quartile Rankings"] as const;
 type Section = (typeof SECTIONS)[number];
+const SECTION_TAG: Record<Section, string> = {
+  Summary: "FH score · Category context · Return signals",
+  Checklist: "Quality & consistency",
+  Returns: "Performance",
+  "Risk Vs Reward": "Risk-adjusted returns",
+  "Capture Ratio": "Market participation",
+  "One-Pager": "Fund snapshot",
+  "Quartile Rankings": "Category position",
+};
 const PAGE_SIZES = [5, 8, 10, 20, 25, 50, 100];
 const DEFAULT_CATEGORIES = ["flexi_cap", "multi_cap"];
 const PLANS = ["Regular", "Direct"];
@@ -294,6 +304,19 @@ function MutualFunds() {
     return `/backoffice/mutual-funds?${p.toString()}`;
   };
 
+  function resetAll() {
+    setQuery("");
+    setRecommended(false);
+    setCustom(false);
+    setNextWave(false);
+    setRanges({});
+    setDraft({});
+    setSort("fh_score");
+    setOrder("desc");
+    setShowFilter(false);
+    setUrl({ plan: ["Regular"] });
+  }
+
   const toggle = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
   const group = groups.find((g) => g.group === activeGroup);
   const groupKeys = group?.categories.map((c) => c.key) ?? [];
@@ -333,6 +356,23 @@ function MutualFunds() {
   if (viewMode === "portfolio") {
     return <MfPortfolioScreen onBackToScreener={() => setViewMode("screener")} />;
   }
+
+  if (home)
+    return (
+      <ScreenerHome
+        views={SECTIONS.map((x) => ({ key: x, title: x.replace("Vs", "vs"), text: SECTION_TEXT[x][1], tag: SECTION_TAG[x], href: sectionHref(x) }))}
+        total={total} loading={loading} asOf={asOf} groups={groups}
+        category={category} setCategory={(c) => setUrl({ category: c })}
+        planValue={planValue} setPlan={(x) => setUrl({ plan: x })}
+        recCount={Object.keys(rec.mfMap).length} recommended={recommended} toggleRec={() => setRecommended((v) => !v)}
+        nextWave={nextWave} toggleNextWave={() => { setNextWave((v) => !v); setSort(nextWave ? "fh_score" : "nw_score"); setOrder("desc"); }}
+        custom={custom} toggleCustom={() => setCustom((v) => !v)}
+        query={query} setQuery={setQuery} onSearch={() => query.trim() && router.push(`?q=${encodeURIComponent(query.trim())}`)}
+        onUpload={() => setViewMode("portfolio")}
+        onAllFilters={() => { setShowFilter(true); setUrl({ section: "Summary" }); }}
+        onReset={resetAll}
+      />
+    );
 
   return (
     <div className={`fh-console space-y-5 ${compare.selectedIds.length ? "pb-[88px]" : ""}`}>
@@ -506,18 +546,7 @@ function MutualFunds() {
         <button
           type="button"
           className="fh-tall px-3 text-[14px] font-medium text-[#dde4d2] hover:text-[#d2f86a] transition-colors"
-          onClick={() => {
-            setQuery("");
-            setRecommended(false);
-            setCustom(false);
-            setNextWave(false);
-            setRanges({});
-            setDraft({});
-            setSort("fh_score");
-            setOrder("desc");
-            setShowFilter(false);
-            setUrl({ plan: ["Regular"] });
-          }}
+          onClick={resetAll}
         >
           Reset
         </button>
@@ -601,8 +630,6 @@ function MutualFunds() {
         </div>
         </>
       )}
-
-      {home && <SectionLauncher title="Choose a view" items={SECTIONS.map((s) => ({ key: s, title: s.replace("Vs", "vs"), icon: SECTION_TEXT[s][0], text: SECTION_TEXT[s][1], href: sectionHref(s) }))} />}
 
       <div className={`flex flex-wrap items-center justify-between gap-4 border-t border-[#344029] pt-6 ${home ? "hidden" : ""}`}>
         <div className="flex items-center gap-3">

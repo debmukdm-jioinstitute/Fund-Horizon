@@ -1019,3 +1019,109 @@ def test_detailed_allocation_sums_to_100_and_renders_both_tables(monkeypatch):
     assert "Asset Allocation Movement" in txt and "Allocation by Category" in txt
     for s in ("GOLD & SILVER", "INTERNATIONAL", "HYBRID", "Equity · Flexi Cap", "Debt · Liquid", "Hybrid · Arbitrage"):
         assert s in txt, s
+
+
+# ---------- date-aware carry-forward: lots from the running balance, reversals, missing NAV history ----------
+
+MF_TXN = "\n".join([
+    "Proaffluence Associates Private Limited",
+    "From:01-Jan-2015 To:02-Dec-2026",
+    "A B Test (ABCDE1234F)",
+    "MF Transaction Report - Sub Category wise",
+    "Sr no.  Transaction type  Transaction/Nav date  Transaction amount  Transaction NAV  Transaction units  Balance units  Days",
+    "HDFC Small Cap Fund - Regular Plan - Growth | INF179KA1RZ8    Avg NAV: 45.1790 | Curt NAV: 135.8900 | NAV as on 01-12-2026",
+    "Amt inv: ₹12,500 | Curt val: ₹37,597.64",
+    "A B Test(PAN:ABCDE1234F)|14306776/38",
+    "   Opening balance   01-01-2015   ₹0   0   0",
+    " 1   SIP            04-06-2018   ₹12,500   45.179   276.677   276.677   3103",
+    " 2   SIP            26-07-2018   ₹12,500   44.147   283.145   559.822   3051",
+    " 3   SIP Reversal   26-07-2018   ₹12,500   44.147   283.145   276.677   3051",
+])
+
+
+def test_mf_transaction_report_gives_exact_lots_and_nets_a_reversal(monkeypatch):
+    """The real ProAffluence per-transaction report: units come from the running Balance units, and a SIP Reversal
+    takes the money and the units back out instead of counting as a second SIP."""
+    from app.api import portfolio_review as pr
+
+    h = pr._parse_mf_txn_report([MF_TXN])["holdings"][0]
+    assert h["invested"] == 12500.0 and h["units"] == 276.677 and h["folio"] == "14306776/38"
+    assert h["flows"] == [("2018-06-04", 12500.0), ("2018-07-26", 12500.0), ("2018-07-26", -12500.0)]
+    assert sum(a for _, a in h["flows"]) == h["invested"]              # flows must tie to the provider's Amt inv
+    assert h["lots"] == [("2018-06-04", 276.677), ("2018-07-26", 283.145), ("2018-07-26", -283.145)]
+    assert sum(u for _, u in h["lots"]) == h["units"]                  # lots must tie to the closing balance
+
+    _mock_fh(monkeypatch)
+    nav, _ = _nav_series("2018-01-31")
+    monkeypatch.setattr(pr, "_nav", lambda c: nav)
+    d = parse_files([("txn.txt", MF_TXN.encode())])
+    r = d["rows"][0]
+    assert len(r["lots"]) == 3                                         # lots must survive into the row, or every FY value is blank
+    fy = d["matrices"]["fy"]
+    assert fy["years"][0]["fy"] == "FY 2018-19" and fy["years"][0]["new"] == 12500
+    assert fy["years"][0]["value"] == round(276.677 * 121.0)           # units held x the 31 Mar 2019 NAV
+    assert all(y["value"] is not None for y in fy["years"])
+
+
+def test_rebuilt_units_keep_the_statements_closing_balance_through_a_redemption():
+    from app.report.fy_matrix import _lots
+
+    nav, _ = _nav_series("2019-01-31")
+    r = {"units": 500.0, "flows": [["2020-06-10", 100000.0], ["2021-08-10", -45000.0]]}
+    lots, exact = _lots(r, nav)
+    assert exact is False and abs(sum(u for _, u in lots) - 500.0) < 1e-6   # redemption priced at its own NAV, purchases calibrated
+    assert lots[1][1] < 0 and lots[0][1] > 0
+
+
+def test_a_scheme_with_no_nav_history_is_named_with_the_command_that_fixes_it():
+    from app.report.fy_matrix import fy_matrix
+
+    nav, _ = _nav_series("2019-01-31")
+    load = lambda c: (_ for _ in ()).throw(FileNotFoundError(c)) if c == "151133" else nav  # noqa: E731
+    row = {"name": "HSBC Small Cap Fund", "folio": "1", "asset_class": "Mutual Fund", "category": "Small Cap", "code": "151133",
+           "invested": 50000.0, "units": 500.0, "value": 90000.0, "flows": [["2020-06-10", 50000.0]], "lots": [["2020-06-10", 500.0]]}
+    data = {"client": {"date": "31 Mar 2023"}, "xirr": None, "rows": [row]}
+    fy = fy_matrix(data, load)
+    assert fy["years"][0]["value"] is None and fy["years"][0]["gaps"]
+    assert any("add it with" in w and "151133" in w for w in data["warnings"]), data["warnings"]
+    import pandas as pd
+    assert fy_matrix({**data, "warnings": []}, lambda c: pd.Series([1.0], index=["a"]))["years"][0]["value"] is None  # unusable index, no crash
+
+
+def test_a_fully_exited_holding_still_counts_in_the_earlier_years():
+    from app.report.fy_matrix import fy_matrix
+
+    nav, _ = _nav_series("2019-01-31")
+    live = {"name": "Live", "folio": "1", "asset_class": "Mutual Fund", "category": "Flexi Cap", "code": "1", "invested": 100000.0,
+            "units": 800.0, "value": 800 * 175.0, "flows": [["2020-06-10", 100000.0]], "lots": [["2020-06-10", 800.0]]}
+    gone = {"name": "Exited", "folio": "2", "asset_class": "Mutual Fund", "category": "Flexi Cap", "code": "1", "invested": 0.0,
+            "units": 0.0, "value": 0.0, "flows": [["2020-06-10", 60000.0], ["2021-09-10", -80000.0]],
+            "lots": [["2020-06-10", 500.0], ["2021-09-10", -500.0]]}
+    fy = fy_matrix({"client": {"date": "31 Mar 2023"}, "xirr": None, "rows": [live, gone]}, lambda c: nav)
+    assert fy["years"][0]["value"] == round(1300 * 139.0)              # 2021 holds both; was the live one only
+    assert fy["years"][1]["value"] == round(800 * 157.0)
+
+
+def test_statements_as_on_different_dates_are_reported_not_pooled_silently(monkeypatch):
+    _mock_fh(monkeypatch)
+    mf = "\n".join(["Portfolio Valuation Report - Folio Wise   Fund Horizon", "A B Test   ARN: 345439  |  Phone: 9920406408",
+                    "23 Oct 2026", "1   " + ROWS,
+                    "Grand Total   3,52,103.35   3,52,103.35   0.00   0.00   7,97,440.90   100.00%   126.48%   14.31%"])
+    pms = "\n".join(["Stallion Asset Private Limited", "As of 30/11/2026", "Account: 100381 - A B TEST",
+                     "Strategy: Stallion Core Fund", "Inception Date: 15/04/2021", "Contribution 25,00,000",
+                     "Withdrawals 0", "Profit/Loss 12,50,000", "Portfolio Value(30/11/2026) 37,50,000"])
+    d = parse_files([("mf.txt", mf.encode()), ("pms.txt", pms.encode())])
+    assert any("different dates" in w and "23 Oct 2026" in w and "30 Nov 2026" in w for w in d["warnings"]), d["warnings"]
+
+
+def test_an_ambiguous_scheme_match_and_an_unstated_plan_reach_the_report(monkeypatch):
+    _mock_fh(monkeypatch)
+    rows = [{"name": "Bandhan Nifty 50 Index Fund", "folio": "1", "asset_class": "Mutual Fund", "invested": 100000.0,
+             "units": 100.0, "nav": 200.0, "value": 200000.0, "flows": [["2024-06-10", 100000.0]]},
+            {"name": "Totally Unlisted Scheme Growth", "folio": "2", "asset_class": "Mutual Fund", "invested": 5000.0,
+             "units": 10.0, "nav": 500.0, "value": 5000.0, "flows": []}]
+    d = {"client": {"name": "T", "date": "11 Nov 2026"}, "xirr": None, "rows": rows, "factsheets": []}
+    enrich_and_compute_matrices(d)
+    assert rows[0]["code"] == "108466"
+    assert any("Regular plan's NAV history" in w for w in d["warnings"]), d["warnings"]
+    assert any("could not be matched" in w for w in d["warnings"]), d["warnings"]

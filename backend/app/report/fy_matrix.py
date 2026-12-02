@@ -70,6 +70,8 @@ def _cls(r: dict[str, Any]) -> str:
 def _nav_at(nav, d: str) -> float | None:
     import pandas as pd
 
+    if nav is None or len(nav) == 0 or not isinstance(nav.index, pd.DatetimeIndex):
+        return None  # an empty or unparsed NAV file must make the holding unavailable, not raise and drop the whole FY section
     s = nav[nav.index <= pd.Timestamp(d)]
     return float(s.iloc[-1]) if len(s) else None
 
@@ -85,16 +87,26 @@ def _lots(r: dict[str, Any], nav) -> tuple[list[tuple[str, float]], bool] | None
     for d, a in fl:
         n = _nav_at(nav, d) or float(nav.iloc[0])
         out.append((d, a / n))
-    tot, want = sum(u for _, u in out), float(r.get("units") or 0)
-    if want > 0 and tot > 0:
-        out = [(d, u * want / tot) for d, u in out]  # calibrate to the statement's closing units
+    want = float(r.get("units") or 0)
+    buys = sum(u for _, u in out if u > 0)
+    sells = -sum(u for _, u in out if u < 0)
+    if want > 0 and buys > 0:
+        # calibrate the PURCHASE lots to the statement's closing units; a redemption's units are fixed by its own amount / NAV
+        out = [(d, u * (want + sells) / buys if u > 0 else u) for d, u in out]
     return out, False
 
 
 def _compute(data: dict[str, Any], nav_loader) -> dict[str, Any] | None:
-    rows = [r for r in (data.get("rows") or []) if float(r.get("value") or 0) > 0 or float(r.get("invested") or 0) > 0]
+    # a holding redeemed in full before the report date reports value 0 and invested 0, but its units WERE in the portfolio
+    # in earlier years: keep it whenever the statement gives its history, or every earlier 31 Mar total is understated
+    rows = [r for r in (data.get("rows") or [])
+            if float(r.get("value") or 0) > 0 or float(r.get("invested") or 0) > 0 or r.get("lots") or r.get("flows")]
     cl = data.get("client") or {}
     from app.report.client_report import _iso_date  # local: avoid an import cycle
+
+    def warn(msg: str) -> None:
+        if msg not in data.setdefault("warnings", []):
+            data["warnings"].append(msg)
 
     val_iso = _iso_date(cl.get("date")) or date.today().isoformat()
     pos = []
@@ -105,6 +117,11 @@ def _compute(data: dict[str, Any], nav_loader) -> dict[str, Any] | None:
                 nav = nav_loader(str(r["code"]))
             except Exception:
                 nav = None
+            # a taken-over or renamed scheme can be matched to a real code the shipped dataset has no NAV file for; without
+            # this the holding is simply blank at every 31 Mar and one such holding blanks the whole portfolio row
+            if (nav is None or not len(nav)) and str(r["code"]).isdigit() and int(r["code"]) < 990000:
+                warn(f"{r.get('name')}: no NAV history in the dataset for AMFI code {r['code']}, so its value at each 31 March "
+                     f"cannot be computed; add it with `python backend/scripts/add_nav_history.py {r['code']}`.")
         fl = [(str(d), float(a)) for d, a in (r.get("flows") or []) if re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(d)) and str(d) <= val_iso]
         est = False
         f0 = str(r.get("from_date") or "")[:10]
@@ -114,8 +131,22 @@ def _compute(data: dict[str, Any], nav_loader) -> dict[str, Any] | None:
         lots = _lots({**r, "flows": fl} if est else r, nav)
         start = min([d for d, _ in fl] + ([str(r["from_date"])[:10]] if re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(r.get("from_date") or "")[:10]) else []), default=None)
         rate = float(r.get("ann_ret") or 0) / 100
-        pos.append({"est": est, "rate": rate if est and rate > -0.99 else None, "name": str(r.get("name") or "holding"), "cls": _cls(r), "bkt": _bucket(r), "sub": _subcat(r), "fl": fl, "lots": lots, "nav": nav, "val": float(r.get("value") or 0), "start": start,
+        pos.append({"est": est, "rate": rate if est and rate > -0.99 else None, "name": str(r.get("name") or "holding"), "folio": str(r.get("folio") or ""), "cls": _cls(r), "bkt": _bucket(r), "sub": _subcat(r), "fl": fl, "lots": lots, "nav": nav, "val": float(r.get("value") or 0), "start": start,
                     "fyv": {str(d)[:10]: float(v) for d, v in (r.get("fy_values") or {}).items() if v is not None}})
+        # reconcile the lots against the statement's own balance units: a gap means a missing or double-counted transaction,
+        # so the 31 Mar values rebuilt from these lots are reported WITH the discrepancy, never silently corrected
+        rep_u = float(r.get("units") or 0)
+        if lots and rep_u > 0 and not est:
+            lot_u = sum(u for _, u in lots[0])
+            if abs(lot_u - rep_u) > max(0.01, rep_u * 0.005):
+                warn(f"{pos[-1]['name']} (folio {pos[-1]['folio'] or '-'}): transactions add up to {lot_u:,.3f} units but the statement's balance is "
+                     f"{rep_u:,.3f} (difference {lot_u - rep_u:+,.3f}); 31 Mar values for this holding are computed from the transactions, so check the source.")
+        if lots is None and not float(r.get("value") or 0) and not float(r.get("invested") or 0):
+            # an exited holding with no lot units and no NAV cannot be valued at any 31 Mar; keeping it would blank
+            # every year instead of understating them, so drop it and say so
+            warn(f"{pos[-1]['name']} (folio {pos[-1]['folio'] or '-'}): fully exited and the statement gives no lot units or NAV history, "
+                 f"so it is left out of the earlier-year totals, which are understated by whatever it was worth then.")
+            pos.pop()
     starts = [p["start"] for p in pos if p["start"]]
     if not pos or not starts:
         return None
@@ -253,7 +284,10 @@ def fy_matrix(data: dict[str, Any], nav_loader) -> dict[str, Any] | None:
             val = d["value"]; rep.append("value")
         if new is None and d.get("new") is not None:
             new = d["new"]; rep.append("new")
-        gaps = [g for g in (c or {}).get("gaps", []) if not (("value at" in g and val is not None) or ("XIRR" in g and xr.get("PORTFOLIO") is not None))]  # a provider-reported cell closes its gap
+        # a provider-reported cell closes its own gap; match the message's leading label, not any substring of it
+        # ("XIRR: no value at the previous 31 Mar" was being closed by a reported value, leaving a blank XIRR unexplained)
+        filled = {"value at": val is not None, "new investments": new is not None and xr.get("PORTFOLIO") is not None, "XIRR": xr.get("PORTFOLIO") is not None}
+        gaps = [g for g in (c or {}).get("gaps", []) if not any(g.startswith(k) and f for k, f in filled.items())]
         years.append({"fy": f"FY {k}", "end": end, "value": val, "new": new, "bought": (c or {}).get("bought"), "sold": (c or {}).get("sold"), "xirr": xr, "alloc": al, "alloc_sub": (c or {}).get("alloc_sub"), "rep": rep, "gaps": gaps,
                       "work": (c or {}).get("work", {}), "new_n": (c or {}).get("new_n")})
     since_d = dash.get("since") or {}

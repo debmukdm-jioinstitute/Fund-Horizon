@@ -763,6 +763,7 @@ _TX_VAL = re.compile(r"Amt inv:\s*₹?\s*(?P<inv>[\d,.]+)\s*\|\s*Curt val:\s*₹
 _TX_FOLIO = re.compile(r"^\s*(?P<holder>[^(\n]+?)\s*\(PAN:[^)]*\)\s*\|\s*(?P<folio>[A-Za-z0-9/\-]+)\s*$")
 _TX_ROW = re.compile(r"^\s*\d+\s+(?P<type>[A-Za-z][A-Za-z ./-]*?)\s+(?P<date>\d{1,2}-\d{1,2}-\d{4})\s+₹\s*(?P<amt>[\d,]+(?:\.\d+)?)"
                      r"\s+(?P<nav>[\d,]+\.?\d*)\s+(?P<units>[\d,]+\.?\d*)\s+(?P<bal>[\d,]+\.?\d*)\s+\d+")
+_TX_REVERSAL = re.compile(r"revers|reject|dishonou?r|bounce|cancel", re.I)
 
 
 def _parse_mf_txn_report(pages: list[str]) -> dict[str, Any] | None:
@@ -779,7 +780,7 @@ def _parse_mf_txn_report(pages: list[str]) -> dict[str, Any] | None:
                 if m.group("ndate") and not val_date:
                     val_date = ing.parse_date(m.group("ndate")) or ""
                 cur = {"raw_name": m["name"].strip(), "isin": m["isin"], "amfi_code": None, "folio": None, "nav_date": ing.parse_date(m["ndate"]) if m["ndate"] else "",
-                       "nav": ing.to_num(m["nav"]), "units": None, "invested": None, "value": None, "flows": []}
+                       "nav": ing.to_num(m["nav"]), "units": None, "invested": None, "value": None, "flows": [], "lots": [], "_bal": 0.0}
                 holdings.append(cur)
             elif cur is None:
                 continue
@@ -790,10 +791,20 @@ def _parse_mf_txn_report(pages: list[str]) -> dict[str, Any] | None:
                 if not client_name and m["holder"].strip():
                     client_name = m["holder"].strip().title()
             elif m := _TX_ROW.match(line):
-                cur["units"] = ing.to_num(m["bal"])
+                bal = ing.to_num(m["bal"])
+                cur["units"] = bal
                 kind, amt, dt = ing.classify_flow(m["type"]), ing.to_num(m["amt"]), ing.parse_date(m["date"])
+                # "SIP Reversal" / a rejected instalment undoes the row before it: the money comes back and the units go,
+                # so it is an outflow, not another SIP (classify_flow only sees the word SIP)
+                rev = bool(_TX_REVERSAL.search(m["type"]))
                 if dt and amt and kind in ("deposit", "transfer_in", "withdrawal", "transfer_out"):
-                    cur["flows"].append((dt, round(amt if kind in ("deposit", "transfer_in") else -amt, 2)))
+                    sign = -1 if (kind in ("withdrawal", "transfer_out")) != rev else 1
+                    cur["flows"].append((dt, round(sign * amt, 2)))
+                # units lot-by-lot from the running "Balance units": exact, needs no NAV, and nets out reversals on its own
+                if dt and bal is not None:
+                    if abs(bal - cur["_bal"]) > 1e-9:
+                        cur["lots"].append((dt, round(bal - cur["_bal"], 4)))
+                    cur["_bal"] = bal
     holdings = [h for h in holdings if (h.get("value") or 0) > 0 or (h.get("units") or 0) > 0]
     return {"client_name": client_name, "val_date": val_date, "portfolio_xirr": None, "holdings": holdings, "kind": "mf_txn"} if holdings else None
 

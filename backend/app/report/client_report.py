@@ -843,6 +843,7 @@ def enrich_and_compute_matrices(data: dict[str, Any]) -> dict[str, Any]:
     """Match rows against AMFI/FH universe, calculate exact XIRR from dated cash flows (or implied dates),
     and compute all investment matrices (4-index Nifty matrix, SEBI benchmark matrix, capture/drawdown, asset/category allocation, stress tests)."""
     from app.api import portfolio_review as pr_api
+    from app.backoffice import portfolio_screen
     from app.backoffice.analytics.pms_math import calculate_xirr
     from app.engine import cas
 
@@ -900,14 +901,22 @@ def enrich_and_compute_matrices(data: dict[str, Any]) -> dict[str, Any]:
             if msg not in data.setdefault("warnings", []):
                 data["warnings"].append(msg)
         if is_mf and lookups[0]:
-            matched, _m_type, _m_warn = pr_api._match_scheme(
+            matched, m_type, m_warn = pr_api._match_scheme(
                 r.get("name") or "", r.get("isin"), r.get("code"), lookups, idx
             )
+            # the scheme a row is matched to decides its whole NAV history, so an ambiguous or failed match must be said out
+            # loud: it was being discarded here, and a wrong match prints another fund's 31 Mar values with no mark
+            if m_warn:
+                data.setdefault("warnings", []).append(m_warn)
             if matched:
                 if not r.get("code") and matched.get("code"):
                     r["code"] = str(matched["code"])
                 if not r.get("category") and matched.get("cat_label"):
                     r["category"] = str(matched["cat_label"])
+                if m_type == "matched_name" and matched.get("plan") and portfolio_screen.detect_plan(r.get("name") or "") == "Unknown":
+                    data.setdefault("warnings", []).append(
+                        f"{r.get('name')} ({r.get('folio')}): the statement does not say Direct or Regular, so it is valued on the "
+                        f"{matched['plan']} plan's NAV history ({matched.get('code')}); a Direct holding would show a higher return.")
         if not r.get("category"):
             r["category"] = (
                 "PMS Strategy" if r.get("asset_class") == "PMS"
@@ -1362,8 +1371,11 @@ def enrich_and_compute_matrices(data: dict[str, Any]) -> dict[str, Any]:
         from app.report.fy_matrix import fy_matrix
 
         data["matrices"]["fy"] = fy_matrix(data, pr_api._nav)
-    except Exception:
+    except Exception as e:
         data["matrices"]["fy"] = None
+        w = f"Financial-year summary not computed ({type(e).__name__}: {e}); the FY section is omitted."
+        if w not in data.setdefault("warnings", []):
+            data["warnings"].append(w)
     return data
 
 
@@ -1561,7 +1573,7 @@ def _extract_universal_file(name: str, data: bytes, password: str = "", from_bun
                 from_date=pos_dates[0] if pos_dates else "",
                 to_date=(pos_dates[0] if len(pos_dates) == 1 else pos_dates[-1]) if pos_dates else "",
                 inst=str(len(pos_dates)) if pos_dates else "",
-                flows=fls, nav_date=h.get("nav_date") or "",
+                flows=fls, lots=h.get("lots"), nav_date=h.get("nav_date") or "",
             ))
         res["kind"] = "mf_txn"
         blocks = len(re.findall(r"Avg NAV:", "\n".join(pages_layout or [text])))
@@ -1800,6 +1812,7 @@ def parse_files(files: list[tuple[str, bytes]], password: str = "") -> dict[str,
         "dashboard": None,
     }
     names_by_file: dict[str, str] = {}
+    dates_by_file: dict[str, str] = {}
     expanded: list[tuple[str, bytes, bool, str]] = []
     for name, data in files:
         orig_fid = store_statement_blob(name, data, password)
@@ -1845,6 +1858,7 @@ def parse_files(files: list[tuple[str, bytes]], password: str = "") -> dict[str,
 
         out["warnings"].extend(r.get("warnings") or [])
         names_by_file[name] = (r.get("client") or {}).get("name") or ""
+        dates_by_file[name] = (r.get("client") or {}).get("date") or ""
         for k, v in (r.get("client") or {}).items():
             if v and not out["client"].get(k):
                 out["client"][k] = v
@@ -1907,6 +1921,12 @@ def parse_files(files: list[tuple[str, bytes]], password: str = "") -> dict[str,
         if fid and not from_bundle and not any(sf.get("id") == fid for sf in out["source_files"]):
             out["source_files"].append({"id": fid, "name": name, "kind": rec_meta["kind"], "size": len(data), "holder": (r.get("client") or {}).get("name") or ""})
 
+    # every row's value is as on its own statement's date, but the report values the portfolio as on one date: say so rather
+    # than add an October PMS value to a November mutual-fund value in silence
+    as_on = {d for d in (_iso_date(v) for v in dates_by_file.values()) if d}
+    if len(as_on) > 1:
+        out["warnings"].append("The statements are as on different dates (" + ", ".join(_fmt_date(d) for d in sorted(as_on))
+                               + f"); every total is reported as on {_fmt_date(_iso_date(out['client']['date'])) or '?'} and mixes those dates.")
     names = {n for n in names_by_file.values() if n}
     if len(names) > 1:
         out["warnings"].append(f"Statements belong to different investors ({', '.join(sorted(names))}); the report is titled with the first and holds all of them.")

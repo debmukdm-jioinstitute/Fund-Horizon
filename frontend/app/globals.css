@@ -494,3 +494,34 @@ table[data-fh-resized] th, table[data-fh-resized] td { overflow: hidden; text-ov
   @keyframes fh-pop { from { opacity: 0; transform: translateY(-6px) scale(0.94); } to { opacity: 1; transform: none; } }
   .fh-pop { transform-origin: top center; animation: fh-pop 0.22s cubic-bezier(0.22, 1, 0.36, 1) both; }
 }
+
+/* ---------- Screener research console (Figma "Screener / Research console"): near-black olive, lime accent. ---------- */
+html.fh-console-on {
+  --terminal-bg: #0c0d0b; --terminal-surface: #11140f; --terminal-text-primary: #dde4d2; --terminal-text-secondary: #9ea590;
+  --terminal-border: #30352a; --terminal-accent: #d2f86a; --terminal-accent-bg: #222d16;
+  --glass: #0f120d; --glass-strong: #151a11; --glass-border: #30352a; --glass-line: #38412f; --glass-hover: rgba(210, 248, 106, 0.06);
+  --glass-tint: rgba(210, 248, 106, 0.06); --table-head: #151a11; --glass-shadow: none; --page-bg: #0c0d0b;
+}
+html.fh-console-on body, html.fh-console-on .sf { background: #0c0d0b !important; }
+html.fh-console-on [class~="dark:text-[#1B96FF]"], html.fh-console-on [class~="dark:text-[#8AB8FF]"] { color: #d2f86a; }
+html.fh-console-on [class~="dark:bg-[#1B3A5C]"], html.fh-console-on [class~="dark:bg-[#11304F]"] { background-color: #222d16; }
+html.fh-console-on [class~="dark:border-[#1B96FF]"] { border-color: #4a5d33; }
+.fh-console .terminal-panel { border-radius: 2px; border-color: #30352a; background: #0f120d; box-shadow: none; }
+.fh-console .terminal-btn, .fh-console .terminal-btn-accent {
+  height: 40px; padding: 0 1rem; border-radius: 2px; font-size: 14px; font-weight: 500;
+  color: #dde4d2; background: #151a11; border: 1px solid #38412f; box-shadow: none;
+  transition: border-color 0.2s, background-color 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+.fh-console .terminal-btn:where(:hover) { background: #1b2315; border-color: #d2f86a; transform: translateY(-1px); box-shadow: 0 8px 20px -10px rgba(210, 248, 106, 0.45); }
+.fh-console .terminal-btn.fh-on, .fh-console .terminal-btn[aria-pressed="true"] { background: #222d16; border-color: #d2f86a; }
+.fh-console .terminal-btn.fh-custom { background: transparent; border-color: #556b34; }
+.fh-console .terminal-btn-accent { background: #d2f86a; color: #14190a; border-color: #d2f86a; font-weight: 600; }
+.fh-console .terminal-btn-accent:disabled { background: #22281b; color: #879378; border-color: #303a26; opacity: 1; cursor: not-allowed; }
+.fh-console .terminal-btn-accent:where(:hover):not(:disabled) { filter: none; box-shadow: 0 10px 26px -10px rgba(210, 248, 106, 0.7); transform: translateY(-1px); }
+.fh-console .fh-tall { height: 54px; }
+.fh-console .terminal-input { border-radius: 2px; background: #171d12; border: 1px solid #4b573c; color: #dde4d2; }
+.fh-console .terminal-input::placeholder { color: #a6b094; }
+.fh-console .terminal-input:focus { border-color: #d2f86a; box-shadow: 0 0 0 3px rgba(210, 248, 106, 0.16); }
+.fh-console .fh-chip { background: #222d16; border: 1px solid #4a5d33; color: #dde4d2; }
+.fh-console .fh-chip button:hover { color: #d2f86a; }
+.fh-console input[type="checkbox"] { accent-color: #d2f86a; }

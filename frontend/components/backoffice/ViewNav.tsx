@@ -21,10 +21,10 @@ export default function ViewNav({ items, active, onSelect }: { items: NavItem[];
 
   const hovered = hot ? items.find((i) => i.key === hot) : null;
   return (
-    <div className="relative" onMouseLeave={() => setHot(null)}>
-      <div role="tablist" aria-label="Research views" className="relative flex items-center gap-1 overflow-x-auto rounded-xl bg-[#0c1321] p-1.5 shadow-[0_14px_34px_-18px_rgba(12,19,33,0.8)] [scrollbar-width:none]">
+    <div className="relative z-30" onMouseLeave={() => setHot(null)}>
+      <div role="tablist" aria-label="Research views" className="relative flex items-center gap-1 overflow-x-auto border border-[#30352a] bg-[#11140f] [scrollbar-width:none]">
         {box && (
-          <span aria-hidden className="pointer-events-none absolute top-1.5 bottom-1.5 left-0 rounded-lg bg-[#bdf9f2] shadow-[0_0_24px_-4px_rgba(126,232,234,0.7)] transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]" style={{ width: box.w, transform: `translateX(${box.x}px)`, opacity: hot && hot !== active ? 0.5 : 1 }} />
+          <span aria-hidden className="pointer-events-none absolute inset-y-0 left-0 bg-[#d2f86a] shadow-[0_0_28px_-6px_rgba(210,248,106,0.8)] transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]" style={{ width: box.w, transform: `translateX(${box.x}px)`, opacity: hot && hot !== active ? 0.28 : 1 }} />
         )}
         {items.map((it, i) => {
           const on = target === it.key;
@@ -39,11 +39,10 @@ export default function ViewNav({ items, active, onSelect }: { items: NavItem[];
               onMouseEnter={() => setHot(it.key)}
               onFocus={() => setHot(it.key)}
               onBlur={() => setHot(null)}
-              className={`relative z-10 flex shrink-0 items-center gap-2 rounded-lg px-3.5 py-2.5 text-[13px] font-medium whitespace-nowrap transition-[color,transform] duration-200 ${on ? "text-[#0c1321] -translate-y-px" : "text-[#8199b4]"}`}
+              className={`relative z-10 flex shrink-0 items-center gap-2 h-12 px-5 text-[14px] whitespace-nowrap transition-[color,transform] duration-200 ${active === it.key ? "bg-[#d2f86a] font-bold text-[#14190a]" : on ? "text-[#f0f2e8] -translate-y-px" : "text-[#aeb5a1]"}`}
             >
-              <span className={`text-[10px] tabular-nums transition-opacity ${on ? "opacity-70" : "opacity-50"}`}>{String(i + 1).padStart(2, "0")}</span>
+              {active === it.key && <span className="text-[10px] tabular-nums text-[#394023]">{String(i + 1).padStart(2, "0")}</span>}
               {it.label}
-              {active === it.key && <span aria-hidden className="text-[11px]">✓</span>}
             </button>
           );
         })}
@@ -52,11 +51,11 @@ export default function ViewNav({ items, active, onSelect }: { items: NavItem[];
         <div
           key={hovered.key}
           role="tooltip"
-          className="fh-pop pointer-events-none absolute top-full z-30 mt-2 w-64 rounded-xl border border-[#47748a] bg-[#10243b] p-3.5 shadow-[0_24px_50px_-18px_rgba(16,36,59,0.9)] max-[640px]:hidden"
+          className="fh-pop pointer-events-none absolute top-full z-30 mt-2 w-64 border border-[#4a5d33] bg-[#151a11] p-3.5 shadow-[0_24px_50px_-18px_rgba(0,0,0,0.9)] max-[640px]:hidden"
           style={{ left: Math.max(0, Math.min(box.x + box.w / 2 - 128, (refs.current[hovered.key]?.parentElement?.clientWidth ?? 9999) - 256)) }}
         >
-          <div className="flex items-center gap-2 text-[13px] font-medium text-[#d8e9f6]"><span aria-hidden className="text-[18px]">{hovered.icon}</span>{hovered.label}</div>
-          <p className="mt-1.5 text-[12px] leading-5 text-[#a0b3cf]">{hovered.text}</p>
+          <div className="flex items-center gap-2 text-[13px] font-medium text-[#dde4d2]"><span aria-hidden className="text-[18px]">{hovered.icon}</span>{hovered.label}</div>
+          <p className="mt-1.5 text-[12px] leading-5 text-[#9ea98e]">{hovered.text}</p>
         </div>
       )}
     </div>

@@ -159,6 +159,12 @@ function MutualFunds() {
   // No section in the URL = the screener home: filters plus one card per view. A card opens that view in a new tab, full screen.
   const home = !params.has("section") && !params.has("q");  // a search link (?q=) goes straight to results
   useFullScreen(params.get("full") === "1");
+  // The screener is always the dark console: flip the page to dark while it is open, then put the theme back.
+  useEffect(() => {
+    const h = document.documentElement, wasDark = h.classList.contains("dark");
+    h.classList.add("dark", "fh-console-on");
+    return () => { h.classList.remove("fh-console-on"); if (!wasDark) h.classList.remove("dark"); };
+  }, []);
 
   const [sort, setSort] = useState("fh_score");
   const [order, setOrder] = useState<"asc" | "desc">("desc");
@@ -167,6 +173,12 @@ function MutualFunds() {
   const offset = pg * pageSize; // 'pg' in the URL keeps the page on refresh and share
   const setOffset = (o: number) => setPg(Math.floor(o / pageSize));
   const offsetInit = React.useRef(true);
+  const searchRef = React.useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => { if (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement).tagName)) { e.preventDefault(); searchRef.current?.focus(); } };
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  }, []);
   const [query, setQuery] = useState(params.get("q") ?? "");
   const [search, setSearch] = useState((params.get("q") ?? "").trim());
   const [recommended, setRecommended] = useState(params.get("rec") === "1");
@@ -323,38 +335,46 @@ function MutualFunds() {
   }
 
   return (
-    <div className={`space-y-4 ${compare.selectedIds.length ? "pb-[88px]" : ""}`}>
-      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-3.5 border-b border-[#E5E5E5] dark:border-[#2B3644]">
-        <div>
-          {params.get("full") === "1" && (
-            <a
-              href="/backoffice/mutual-funds"
-              className="mb-1.5 inline-flex items-center gap-1 text-[13px] font-medium text-[#1A73E8] dark:text-[#8AB8FF] hover:underline"
-            >
-              <span aria-hidden>←</span> All views
-            </a>
-          )}
-          <h1 className="text-[24px] font-semibold text-[#181818] dark:text-[#EDF2F7] tracking-tight leading-snug">Mutual fund screener{!home ? ` · ${section.replace("Vs", "vs")}` : ""}</h1>
-          <p className="text-[14px] text-[#706E6B] dark:text-[#A8B4C4] mt-1 leading-normal">
-            {selectedLabels.length ? selectedLabels.join(" & ") : "All categories"} · Growth option
-          </p>
+    <div className={`fh-console space-y-5 ${compare.selectedIds.length ? "pb-[88px]" : ""}`}>
+      <header className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+        <div className="min-w-0">
+          <a href="/backoffice/mutual-funds" className="group mb-3.5 inline-flex items-center gap-2 text-[13px] text-[#a6ab9c] hover:text-[#d2f86a] transition-colors">
+            <span aria-hidden className="transition-transform group-hover:-translate-x-1">←</span> All views
+            <span className="text-[12px] text-[#626859]">/</span>
+            <span className="text-[11px] uppercase text-[#d2f86a]">FH Research</span>
+          </a>
+          <h1 className="text-[28px] sm:text-[36px] font-medium text-[#f0f2e8] tracking-[-0.03em] leading-[1.1]">Mutual fund screener</h1>
         </div>
-        <div className="flex flex-col sm:items-end gap-2 text-[12px] text-[#706E6B] dark:text-[#A8B4C4]">
+        <div className="flex flex-col sm:items-end gap-3">
           <button
             type="button"
             onClick={() => setViewMode("portfolio")}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#0176D3] text-[#0176D3] dark:border-[#1B96FF] dark:text-[#1B96FF] font-medium text-[13px] bg-[#0176D3]/5 hover:bg-[#0176D3]/10 transition-colors shadow-sm cursor-pointer"
+            className="group inline-flex h-[46px] items-center gap-2.5 border border-[#525a42] px-5 text-[14px] font-medium text-[#e4e9da] transition-all duration-200 hover:border-[#d2f86a] hover:bg-[#d2f86a]/10 hover:-translate-y-0.5 cursor-pointer"
           >
-            <span>📄</span> Upload portfolio PDF
+            <span aria-hidden className="text-[#d2f86a]">▤</span> Upload portfolio PDF
           </button>
-          <div className="sm:text-right">
-            <div>NAV as of {asOf ? formatISTDate(asOf) : "-"}</div>
-            <div>Source: AMFI + mfapi.in</div>
-          </div>
+          <div className="text-[11px] uppercase text-[#9ea590] sm:text-right">NAV {asOf ? formatISTDate(asOf) : "-"} &nbsp;/&nbsp; AMFI + mfapi.in</div>
         </div>
-      </div>
+      </header>
 
-      <div className="relative flex flex-wrap items-center gap-2">
+      {home ? null : (
+      <ViewNav
+        items={SECTIONS.map((s) => ({ key: s, label: s.replace("Vs", "vs"), icon: SECTION_TEXT[s][0], text: SECTION_TEXT[s][1] }))}
+        active={section}
+        onSelect={(s) => {
+          setUrl({ section: s as Section });
+          setShowFilter(false);
+          setRecDropdownOpen(false);
+          setPlanSelectOpen(false);
+          setColsOpen(false);
+          setSort(s === "Risk Vs Reward" ? "sharpe_3y" : s === "Capture Ratio" ? "cap_ratio_3y" : s === "Returns" ? "cagr_3y" : "fh_score");
+          setOrder("desc");
+        }}
+      />
+      )}
+
+      <div className="relative flex flex-wrap items-center gap-3">
+        <span className="text-[10px] uppercase tracking-[0.1em] text-[#8d997c]">Universe</span>
         <div className="contents">
           <button
             type="button"
@@ -420,49 +440,40 @@ function MutualFunds() {
           )}
         </div>
         {selectedCats.map((c) => (
-          <span key={c.key} className="inline-flex items-center gap-2 rounded-md bg-[#D8E9FB] text-[#0176D3] dark:bg-[#1B3A5C] dark:text-[#1B96FF] text-[13px] py-1.5 px-3">
+          <span key={c.key} className="fh-chip inline-flex items-center gap-2.5 h-9 px-3.5 text-[14px] font-medium animate-[fh-pop_0.25s_ease-out_both]">
             {c.label}
             <button type="button" aria-label={`Remove ${c.label}`} onClick={() => setUrl({ category: toggle(category, c.key) })} className="cursor-pointer leading-none">
               ✕
             </button>
           </span>
         ))}
+        <span className="ml-auto text-[13px] text-[#9ea98e]">Growth option</span>
       </div>
 
-      {home ? null : (
-      <ViewNav
-        items={SECTIONS.map((s) => ({ key: s, label: s.replace("Vs", "vs"), icon: SECTION_TEXT[s][0], text: SECTION_TEXT[s][1] }))}
-        active={section}
-        onSelect={(s) => {
-          setUrl({ section: s as Section });
-          setShowFilter(false);
-          setRecDropdownOpen(false);
-          setPlanSelectOpen(false);
-          setColsOpen(false);
-          setSort(s === "Risk Vs Reward" ? "sharpe_3y" : s === "Capture Ratio" ? "cap_ratio_3y" : s === "Returns" ? "cagr_3y" : "fh_score");
-          setOrder("desc");
-        }}
-      />
-      )}
 
-      <div className="flex flex-wrap items-center gap-2.5">
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="relative flex-1 min-w-[220px]">
+          <span aria-hidden className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[22px] leading-none text-[#d2f86a]">⌕</span>
         <input
+          ref={searchRef}
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search fund, AMC or scheme code"
           aria-label="Search fund, AMC or scheme code"
-          className="terminal-input flex-1 min-w-[220px] text-[14px] py-2 px-3 !h-[42px] !rounded-lg !border-[#47748a] !bg-[#10243b] !text-[#d8e9f6] placeholder:text-[#7f97b5] focus:!border-[#9fefe5] focus:!shadow-[0_0_0_3px_rgba(159,239,229,0.22)]"
+          className="terminal-input fh-tall w-full pl-12 pr-10 text-[16px]"
         />
+          <kbd aria-hidden className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[12px] text-[#a6b094]">/</kbd>
+        </div>
         <div className="relative">
           <button
             type="button"
             aria-haspopup="true"
             aria-expanded={planSelectOpen}
             onClick={() => { setPlanSelectOpen((v) => !v); setCatOpen(false); setColsOpen(false); }}
-            className="terminal-btn text-[13px] py-2 px-3 flex items-center gap-2"
+            className="terminal-btn fh-tall text-[14px] flex items-center gap-2"
           >
-            <span className="text-[#706E6B] dark:text-[#A8B4C4]">Plan:</span> {planButtonLabel}
+            <span>Plan:</span> {planButtonLabel}
             <span className="text-[10px]">▾</span>
           </button>
           {planSelectOpen && (
@@ -489,43 +500,12 @@ function MutualFunds() {
             </>
           )}
         </div>
-        <button
-          type="button"
-          aria-pressed={recommended}
-          onClick={() => setRecommended((v) => !v)}
-          className={`${recommended ? "terminal-btn-accent" : "terminal-btn"} text-[13px] py-2 px-3`}
-        >
-          ☆ FH Recommended ({Object.keys(rec.mfMap).length})
+        <button type="button" aria-expanded={showFilter} onClick={() => setShowFilter((v) => !v)} className="terminal-btn fh-tall text-[14px]">
+          <span aria-hidden>☰</span> Filters{activeFilters ? ` (${activeFilters})` : ""}
         </button>
         <button
           type="button"
-          aria-pressed={nextWave}
-          onClick={() => {
-            setNextWave((v) => !v);
-            setSort(nextWave ? "fh_score" : "nw_score");
-            setOrder("desc");
-            setOffset(0);
-          }}
-          title="FH Next Wave: funds whose leadership is recent, widening and steady (quartile level and trend, acceleration, consistency, momentum, risk skill, fund size, cost), ranked within category and plan. Needs 3+ years of history, no 5-year gate. A screen, not a forecast. The FH score and FH Recommended are unchanged."
-          className={`${nextWave ? "terminal-btn-accent" : "terminal-btn"} text-[13px] py-2 px-3`}
-        >
-          ◈ FH Next Wave
-        </button>
-        <button
-          type="button"
-          aria-pressed={custom}
-          onClick={() => setCustom((v) => !v)}
-          title="Custom FH score: a fund manager with 3 or more years gets full credit on the manager filter; below 3 years it scales by tenure/3. Fund age is not scored. All other filters are unchanged."
-          className={`${custom ? "terminal-btn-accent" : "terminal-btn"} text-[13px] py-2 px-3`}
-        >
-          Custom: Manager 3y+ = 100%
-        </button>
-        <button type="button" aria-expanded={showFilter} onClick={() => setShowFilter((v) => !v)} className="terminal-btn text-[13px] py-2 px-3">
-          Filters{activeFilters ? ` (${activeFilters})` : ""} <span className="text-[10px]">▾</span>
-        </button>
-        <button
-          type="button"
-          className="text-[13px] font-medium text-[#0176D3] dark:text-[#1B96FF] px-2 hover:underline"
+          className="fh-tall px-3 text-[14px] font-medium text-[#dde4d2] hover:text-[#d2f86a] transition-colors"
           onClick={() => {
             setQuery("");
             setRecommended(false);
@@ -540,6 +520,41 @@ function MutualFunds() {
           }}
         >
           Reset
+        </button>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-3">
+        <span className="text-[10px] uppercase tracking-[0.1em] text-[#8d997c]">Quick screens</span>
+        <button
+          type="button"
+          aria-pressed={recommended}
+          onClick={() => setRecommended((v) => !v)}
+          className={`terminal-btn ${recommended ? "fh-on" : ""} text-[14px]`}
+        >
+          <span aria-hidden>☆</span> FH Recommended ({Object.keys(rec.mfMap).length})
+        </button>
+        <button
+          type="button"
+          aria-pressed={nextWave}
+          onClick={() => {
+            setNextWave((v) => !v);
+            setSort(nextWave ? "fh_score" : "nw_score");
+            setOrder("desc");
+            setOffset(0);
+          }}
+          title="FH Next Wave: funds whose leadership is recent, widening and steady (quartile level and trend, acceleration, consistency, momentum, risk skill, fund size, cost), ranked within category and plan. Needs 3+ years of history, no 5-year gate. A screen, not a forecast. The FH score and FH Recommended are unchanged."
+          className={`terminal-btn ${nextWave ? "fh-on" : ""} text-[14px]`}
+        >
+          <span aria-hidden>↗</span> FH Next Wave
+        </button>
+        <button
+          type="button"
+          aria-pressed={custom}
+          onClick={() => setCustom((v) => !v)}
+          title="Custom FH score: a fund manager with 3 or more years gets full credit on the manager filter; below 3 years it scales by tenure/3. Fund age is not scored. All other filters are unchanged."
+          className={`terminal-btn fh-custom ${custom ? "fh-on" : ""} text-[14px]`}
+        >
+          <span className="text-[9px] uppercase text-[#d2f86a]">Custom</span> Manager 3y+ = 100%
         </button>
       </div>
 
@@ -589,8 +604,14 @@ function MutualFunds() {
 
       {home && <SectionLauncher title="Choose a view" items={SECTIONS.map((s) => ({ key: s, title: s.replace("Vs", "vs"), icon: SECTION_TEXT[s][0], text: SECTION_TEXT[s][1], href: sectionHref(s) }))} />}
 
-      <div className={`flex flex-wrap items-start justify-between gap-2.5 ${home ? "hidden" : ""}`}>
-        <div className="text-[14px] text-[#706E6B] dark:text-[#A8B4C4] pt-2">{loading ? "Loading\u2026" : `${total.toLocaleString("en-IN")} funds`}</div>
+      <div className={`flex flex-wrap items-center justify-between gap-4 border-t border-[#344029] pt-6 ${home ? "hidden" : ""}`}>
+        <div className="flex items-center gap-3">
+          <span className="text-[42px] leading-none tabular-nums text-[#d2f86a]">{loading ? "…" : total.toLocaleString("en-IN")}</span>
+          <span>
+            <span className="block text-[16px] font-medium text-[#ebf0e1]">funds in your universe</span>
+            <span className="block text-[12px] text-[#93a080]">{selectedLabels.length ? selectedLabels.join(" & ") : "All categories"} · Growth option</span>
+          </span>
+        </div>
         <div className="flex flex-wrap items-start justify-end gap-2">
           <div className="relative">
             <button

@@ -8,7 +8,7 @@ import type { Ctx } from "@/lib/report-methods";
 // Keys match SECTION_KEYS in backend/app/report/client_report.py; the PDF prints the ticked ones in the order shown here.
 const SECTIONS: [string, string][] = [
   ["kpi", "Headline KPI banner"],
-  ["summary", "Portfolio summary (asset-class totals, XIRR, data gaps)"],
+  ["summary", "PMS summary and Mutual fund summary, each separate (totals, XIRR, data gaps)"],
   ["pms", "PMS accounts (provider, contribution, withdrawal, value as on)"],
   ["holdings", "1. Folio & holding-wise valuation table"],
   ["fy", "Financial-year summary (value, new investments, XIRR, allocation)"],

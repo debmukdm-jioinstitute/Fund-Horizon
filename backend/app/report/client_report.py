@@ -2129,33 +2129,76 @@ def build_client_report(data: dict[str, Any]) -> bytes:
             g["n"] += 1; g["inv"] += float(r.get("invested") or 0); g["wd"] += float(r.get("div_payout") or 0); g["val"] += float(r.get("value") or 0)  # noqa: E702
         if len(grp) == 1:  # one class: its line is the total, including the provider-headline adjustment
             g1 = next(iter(grp.values())); g1["inv"], g1["val"] = t["invested"], t["value"]
-        hdr = ["Asset class", "Holdings", "Invested (₹)", "Withdrawn (₹)", "Current value (₹)", "Gain / (loss) (₹)", "Absolute return", "XIRR since inception"]
-        out = [[P(h, head_l if i == 0 else head) for i, h in enumerate(hdr)]]
-        lbl = {"MF": "Mutual funds", "PMS": "PMS", "STOCK": "Direct equity"}
-        for k, g in grp.items():
+        dmy = lambda iso: f"{iso[8:10]}-{iso[5:7]}-{iso[:4]}" if re.fullmatch(r"\d{4}-\d{2}-\d{2}", iso or "") else (iso or "-")  # noqa: E731
+        sty = lambda total: TableStyle([("GRID", (0, 0), (-1, -1), 0.35, grey), ("BACKGROUND", (0, 0), (-1, 0), navy), *([("BACKGROUND", (0, -1), (-1, -1), blue)] if total else []),  # noqa: E731
+                                        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"), ("TOPPADDING", (0, 0), (-1, -1), 3), ("BOTTOMPADDING", (0, 0), (-1, -1), 3)])
+        pct_ = lambda v: "-" if v is None else f"{v:.2f}%"  # noqa: E731
+        items: list[Any] = []
+
+        def class_table(k: str, title: str, total_lbl: str) -> None:
+            """Mutual-fund / direct-equity summary: one table per asset class, never mixed with PMS."""
+            g = grp[k]
+            hdr = ["Scheme group", "Holdings", "Invested (₹)", "Withdrawn (₹)", "Current value (₹)", "Gain / (loss) (₹)", "Absolute return", "XIRR since inception"]
+            out = [[P(h, head_l if i == 0 else head) for i, h in enumerate(hdr)]]
+            if k == "MF" and data.get("mf_split"):  # one line per uploaded statement file, above the class total
+                files = list(dict.fromkeys(r.get("source_file") or "" for r in data["rows"] if _cls(r) == "MF"))
+                for f in files if len(files) > 1 else []:
+                    fr = [r for r in data["rows"] if _cls(r) == "MF" and (r.get("source_file") or "") == f]
+                    inv, wd, val = (sum(float(r.get(c) or 0) for r in fr) for c in ("invested", "div_payout", "value"))
+                    gain = val + wd - inv
+                    out.append([P(str((data.get("mf_labels") or {}).get(f) or f or "Unnamed file")[:120], body), P(str(len(fr)), center), P(ind(inv, 0), right), P(ind(wd, 0), right),
+                                P(ind(val, 0), right), P(ind(gain, 0), right), P(f"{gain / inv * 100:.2f}%" if inv else "-", right), P("-", right)])
             gain = g["val"] + g["wd"] - g["inv"]  # a withdrawal is returned money, so it counts as gain, not as a smaller investment
-            x = (fy_.get("since") or {}).get(k)
-            out.append([P(lbl[k], bold), P(str(int(g["n"])), center), P(ind(g["inv"], 0), right), P(ind(g["wd"], 0), right), P(ind(g["val"], 0), right),
-                        P(ind(gain, 0), right), P(f"{gain / g['inv'] * 100:.2f}%" if g["inv"] else "-", right), P("-" if x is None else f"{x:.2f}%", right_b)])
-        # mf_split: one MF line per uploaded statement file, shown above the overall Total
-        mf_files = list(dict.fromkeys(r.get("source_file") or "" for r in data["rows"] if _cls(r) == "MF"))
-        if data.get("mf_split") and len(mf_files) > 1:
-            for f in mf_files:
-                fr = [r for r in data["rows"] if _cls(r) == "MF" and (r.get("source_file") or "") == f]
-                inv, wd, val = (sum(float(r.get(k) or 0) for r in fr) for k in ("invested", "div_payout", "value"))
-                gain = val + wd - inv
-                out.append([P(f"MF: {str((data.get('mf_labels') or {}).get(f) or f or 'Unnamed file')[:120]}", body), P(str(len(fr)), center), P(ind(inv, 0), right), P(ind(wd, 0), right), P(ind(val, 0), right),
-                            P(ind(gain, 0), right), P(f"{gain / inv * 100:.2f}%" if inv else "-", right), P("-", right)])
-        out.append([P("Total", bold), P(str(len(data["rows"])), center), P(ind(t["invested"], 0), right_b), P(ind(sum(g["wd"] for g in grp.values()), 0), right_b), P(ind(t["value"], 0), right_b),
-                    P(ind(t["gain"], 0), right_b), P(f"{t['abs_ret']:.2f}%", right_b), P("NA" if data.get("xirr") is None else f"{data['xirr']:.2f}%", right_b)])
-        tb = Table(out, colWidths=[w * mm for w in (50, 20, 34, 30, 38, 34, 32, 39)], repeatRows=1)
-        tb.setStyle(TableStyle([("GRID", (0, 0), (-1, -1), 0.35, grey), ("BACKGROUND", (0, 0), (-1, 0), navy), ("BACKGROUND", (0, -1), (-1, -1), blue),
-                                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"), ("TOPPADDING", (0, 0), (-1, -1), 3), ("BOTTOMPADDING", (0, 0), (-1, -1), 3)]))
+            out.append([P(total_lbl, bold), P(str(int(g["n"])), center), P(ind(g["inv"], 0), right_b), P(ind(g["wd"], 0), right_b), P(ind(g["val"], 0), right_b), P(ind(gain, 0), right_b),
+                        P(f"{gain / g['inv'] * 100:.2f}%" if g["inv"] else "-", right_b), P(pct_((fy_.get("since") or {}).get(k)), right_b)])
+            tb = Table(out, colWidths=[w * mm for w in (50, 20, 34, 30, 38, 34, 32, 39)], repeatRows=1)
+            tb.setStyle(sty(True))
+            dts = sorted({r["nav_date"] for r in data["rows"] if _cls(r) == k and r.get("nav_date")})
+            on = f" — NAV as on {dmy(dts[-1])}" if dts else (f" — as on {dmy(_iso_date(data['client'].get('date')) or '')}" if _iso_date(data["client"].get("date")) else "")
+            items.append(KeepTogether([P(title + on, sec_h), tb]))
+
+        def pms_table() -> None:
+            """PMS summary: as-on date up front; every return carries its source and date; fact sheet and statement are never blended."""
+            pr = [r for r in data["rows"] if r.get("asset_class") == "PMS"]
+            fsrc = {str(f.get("source", "")).strip(" -"): f for f in data.get("factsheets") or []}
+
+            def since(r: dict[str, Any]) -> tuple[float | None, str]:
+                for it in (fsrc.get(str(r["name"])[:120].strip(" -")) or {}).get("items", []):
+                    m = re.findall(r"Since(?: \d{2}/\d{2}/\d{2,4})? (-?\d+(?:\.\d+)?)%", it.get("value", "")) if str(it.get("label", "")).endswith("returns (IRR)") else []
+                    if m:
+                        return float(m[-1]), f"Fact sheet · as on {dmy(r.get('to_date') or '')}"
+                return (float(r["ann_ret"]), f"Statement · as on {dmy(r.get('to_date') or '')}") if r.get("ann_ret") else (None, "Not available")
+
+            hdr = ["Provider / strategy", "As on", "Contribution (₹)", "Withdrawal (₹)", "Value as on date (₹)", "Profit / (loss) (₹)", "XIRR as on date", "Source · date", "XIRR since inception", "Source · date"]
+            out = [[P(h, head_l if i == 0 else head) for i, h in enumerate(hdr)]]
+            for r in pr:
+                inv, wd, val = float(r.get("invested") or 0), float(r.get("div_payout") or 0), float(r.get("value") or 0)
+                sv, ss = since(r)
+                on = r.get("to_date") or ""
+                xa = float(r["ann_ret"]) if r.get("ann_ret") else None  # the statement's own headline IRR, struck on its as-on date
+                out.append([P(f"{r.get('provider') or r['name'].split(' - ')[0]} · {r['name'].split(' - ', 1)[-1]}", bold), P(dmy(on), center_b), P(ind(inv, 0), right), P(ind(wd, 0), right),
+                            P(ind(val, 0), right_b), P(ind(val + wd - inv, 0), right), P(pct_(xa), right_b), P(f"Statement · as on {dmy(on)}" if xa is not None else "Not available", small),
+                            P(pct_(sv), right_b), P(ss, small)])
+            tc, tw, tv = (sum(float(r.get(c) or 0) for r in pr) for c in ("invested", "div_payout", "value"))
+            px = fy_.get("since", {}).get("PMS") if len(pr) > 1 else since(pr[0])[0]
+            out.append([P("Total PMS", bold), P(""), P(ind(tc, 0), right_b), P(ind(tw, 0), right_b), P(ind(tv, 0), right_b), P(ind(tv + tw - tc, 0), right_b), P(""), P(""),
+                        P(pct_(px), right_b), P(("Portfolio XIRR, dated contributions" if len(pr) > 1 else since(pr[0])[1]) if px is not None else "", small)])
+            tb = Table(out, colWidths=[w * mm for w in (46, 20, 26, 22, 28, 26, 20, 31, 22, 31)], repeatRows=1)
+            tb.setStyle(sty(True))
+            ons = sorted({r["to_date"] for r in pr if r.get("to_date")})
+            items.append(KeepTogether([P("PMS Summary" + (f" — as on {dmy(ons[-1])}" if ons else ""), sec_h), tb,
+                                       P("Each PMS is valued on the as-on date shown; fact sheet and statement figures keep their own source and date. A return missing from the uploads is flagged, never estimated." + pms_dates(pr), small)]))
+
         by_reason: dict[str, list[str]] = {}
         for y in fy_.get("years", []):
             for g in y.get("gaps", []):
                 by_reason.setdefault(g, []).append(y["fy"])
-        items = [KeepTogether([P("Portfolio Summary", sec_h), tb])]
+        if "PMS" in grp:
+            pms_table()
+        if "MF" in grp:
+            class_table("MF", "Mutual Fund Summary", "Total mutual funds")
+        if "STOCK" in grp:
+            class_table("STOCK", "Direct Equity Summary", "Total direct equity")
         if note := nav_note():
             items.append(P(note, small))
         if est := fy_.get("est"):

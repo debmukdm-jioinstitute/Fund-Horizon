@@ -594,8 +594,8 @@ def test_sections_render_in_the_chosen_order_and_only_those(monkeypatch):
     d = _pms_report(monkeypatch)
     pos = lambda secs, s: "\n".join(_pdf_text(build_client_report({**d, "sections": secs}))).find(s)  # noqa: E731
     a = "\n".join(_pdf_text(build_client_report({**d, "sections": ["notes", "holdings", "summary"]})))
-    assert 0 <= a.find("Portfolio Summary") and a.find("Notes & Regulatory") < a.find("1. Consolidated") < a.find("Portfolio Summary")
-    assert pos(["holdings"], "Notes & Regulatory") == -1 and pos(["holdings"], "Portfolio Summary") == -1 and pos(["summary"], "1. Consolidated") == -1
+    assert 0 <= a.find("PMS Summary") and a.find("Notes & Regulatory") < a.find("1. Consolidated") < a.find("PMS Summary")
+    assert pos(["holdings"], "Notes & Regulatory") == -1 and pos(["holdings"], "PMS Summary") == -1 and pos(["summary"], "1. Consolidated") == -1
     assert pos(["holdings"], "PMS Accounts") == -1
 
 
@@ -841,11 +841,10 @@ def test_mf_split_lists_each_uploaded_file_above_total(monkeypatch):
     def txt(split):
         d["mf_split"] = split
         return "\n".join(p.extract_text() or "" for p in PdfReader(io.BytesIO(build_client_report(d))).pages)
-    assert "MF: one.pdf" in txt(True) and "MF: two.pdf" in txt(True)
-    assert "MF: one.pdf" not in txt(False)
     d["mf_labels"] = {"one.pdf": "Asha Rao", "two.pdf": "Ravi Rao"}
     t = txt(True)
-    assert "MF: Asha Rao" in t and "MF: Ravi Rao" in t and "MF: one.pdf" not in t
+    assert "Asha Rao" in t and "Ravi Rao" in t and "Mutual Fund Summary" in t and "PMS Summary" not in t
+    assert "Asha Rao" not in txt(False)
 
 
 def test_mf_split_stress_odd_labels_many_files_blank_names(monkeypatch):
@@ -866,6 +865,31 @@ def test_mf_split_stress_odd_labels_many_files_blank_names(monkeypatch):
     d["mf_labels"] = {"f1.pdf": "A & B <Rao> \"x\" 'y'", "f2.pdf": "L" * 5000, "f3.pdf": ""}
     from pypdf import PdfReader
     txt = "\n".join(p.extract_text() or "" for p in PdfReader(io.BytesIO(build_client_report(d))).pages)
-    assert "MF: A & B <Rao>" in txt and "MF: Unnamed file" in txt and "MF: f3.pdf" in txt and "L" * 200 not in txt
+    assert "A & B <Rao>" in txt and "Unnamed file" in txt and "L" * 200 not in txt
     d["rows"] = [dict(base, source_file="only.pdf")]  # a single file: no split lines
-    assert "MF: only.pdf" not in "\n".join(p.extract_text() or "" for p in PdfReader(io.BytesIO(build_client_report(d))).pages)
+    d["mf_labels"] = {"only.pdf": "Solo Holder"}
+    assert "Solo Holder" not in "\n".join(p.extract_text() or "" for p in PdfReader(io.BytesIO(build_client_report(d))).pages)
+
+
+def test_pms_and_mf_summaries_are_separate_with_dated_sources(monkeypatch):
+    _mock_fh(monkeypatch)
+    nav, _ = _nav_series("2024-01-31")
+    monkeypatch.setattr(pr_api, "_nav", lambda c: nav)
+    from pypdf import PdfReader
+    d = parse_files([("a.txt", PMS_TXT.encode())])
+    txt = "\n".join(p.extract_text() or "" for p in PdfReader(io.BytesIO(build_client_report(d, ) if False else build_client_report(d))).pages)
+    assert "PMS Summary" in txt and "as on 15-11-2026" in txt and "Mutual Fund Summary" not in txt
+    assert "Fact sheet" in txt and "XIRR since inception" in txt and "12.29%" in txt and "Not available" not in txt.split("PMS Summary")[1][:600]
+
+
+def test_pms_summary_survives_missing_dates_returns_and_factsheet(monkeypatch):
+    _mock_fh(monkeypatch)
+    nav, _ = _nav_series("2024-01-31")
+    monkeypatch.setattr(pr_api, "_nav", lambda c: nav)
+    from pypdf import PdfReader
+    other = PMS_TXT.replace("Stallion Asset Private Limited", "Buoyant Capital Private Limited").replace("1 - NITHYA", "2 - NITHYA")
+    d = parse_files([("a.txt", PMS_TXT.encode()), ("b.txt", other.encode())])
+    d["factsheets"] = []  # no fact sheet: the statement's own figure is used and labelled as such
+    d["rows"][1].update(ann_ret=0, to_date="")  # no return, no as-on date
+    txt = "\n".join(p.extract_text() or "" for p in PdfReader(io.BytesIO(build_client_report({**d, "sections": ["summary"]}))).pages)
+    assert "PMS Summary" in txt and "Not available" in txt and "Statement" in txt and "Total PMS" in txt

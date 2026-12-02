@@ -871,25 +871,53 @@ def test_mf_split_stress_odd_labels_many_files_blank_names(monkeypatch):
     assert "Solo Holder" not in "\n".join(p.extract_text() or "" for p in PdfReader(io.BytesIO(build_client_report(d))).pages)
 
 
-def test_pms_and_mf_summaries_are_separate_with_dated_sources(monkeypatch):
+def _summary_text(d):
+    from pypdf import PdfReader
+    return "\n".join(p.extract_text() or "" for p in PdfReader(io.BytesIO(build_client_report({**d, "sections": ["summary"]}))).pages)
+
+
+MF_TXT = "\n".join([
+    "Portfolio Valuation Report - Transaction Wise", "Test Holder", "11 Nov 2026", "Fund Horizon",
+    "PPFAS Flexi Cap Fund-Reg(G) Unrealised Gain / (Loss): ₹1  |  Absolute Return: 15.77%  |  Annualised Return (XIRR): 6.19%",
+    "1 F1 1,00,000.00 10-06-2024 0.00 100.00 1000.000 889 170.00 1,70,000.00 15.77% 6.19%",
+    "Sub Total 1,00,000.00 1,000.00 1,70,000.00 70.00% 6.19%",
+])
+
+
+def test_pms_and_mf_summaries_are_separate_and_dated(monkeypatch):
     _mock_fh(monkeypatch)
     nav, _ = _nav_series("2024-01-31")
     monkeypatch.setattr(pr_api, "_nav", lambda c: nav)
-    from pypdf import PdfReader
-    d = parse_files([("a.txt", PMS_TXT.encode())])
-    txt = "\n".join(p.extract_text() or "" for p in PdfReader(io.BytesIO(build_client_report(d, ) if False else build_client_report(d))).pages)
-    assert "PMS Summary" in txt and "as on 15-11-2026" in txt and "Mutual Fund Summary" not in txt
-    assert "Fact sheet" in txt and "XIRR since inception" in txt and "12.29%" in txt and "Not available" not in txt.split("PMS Summary")[1][:600]
+    monkeypatch.setattr("app.report.client_report.extract_text", lambda n, b: PMS_TXT if n.startswith("p") else MF_TXT)
+    d = parse_files([("p.txt", PMS_TXT.encode()), ("m.pdf", b"")])
+    txt = _summary_text(d)
+    pms, mf = txt.split("Mutual Fund Summary")[0], txt.split("Mutual Fund Summary")[1]
+    assert "PMS Summary" in pms and "PMS Summary" not in mf
+    assert "1,88,51,630" in pms and "1,88,51,630" not in mf  # PMS contribution only in the PMS table
+    assert "1,00,000" in mf and "Total PMS" in pms and "Total mutual funds" in mf
+    assert "15-11-2026" in pms and "Statement · since 01-07-2026 · as on 15-11-2026" in pms.replace("\n", " ")  # value date and IRR provenance kept
+    assert "Fact sheet" not in pms and "XIRR as on date" not in pms  # unapproved field mapping is not shown
+    assert "never relabelled as current or as 31 March" in pms.replace("\n", " ")
 
 
-def test_pms_summary_survives_missing_dates_returns_and_factsheet(monkeypatch):
+def test_pms_missing_date_and_return_are_flagged_and_mixed_dates_not_totalled_as_one(monkeypatch):
     _mock_fh(monkeypatch)
     nav, _ = _nav_series("2024-01-31")
     monkeypatch.setattr(pr_api, "_nav", lambda c: nav)
-    from pypdf import PdfReader
     other = PMS_TXT.replace("Stallion Asset Private Limited", "Buoyant Capital Private Limited").replace("1 - NITHYA", "2 - NITHYA")
     d = parse_files([("a.txt", PMS_TXT.encode()), ("b.txt", other.encode())])
-    d["factsheets"] = []  # no fact sheet: the statement's own figure is used and labelled as such
-    d["rows"][1].update(ann_ret=0, to_date="")  # no return, no as-on date
-    txt = "\n".join(p.extract_text() or "" for p in PdfReader(io.BytesIO(build_client_report({**d, "sections": ["summary"]}))).pages)
-    assert "PMS Summary" in txt and "Not available" in txt and "Statement" in txt and "Total PMS" in txt
+    d["rows"][1].update(ann_ret=0, to_date="")  # no return, no value date
+    txt = _summary_text(d).replace("\n", " ")
+    assert "Date not stated" in txt and "Not available" in txt and "accounts have different value dates" in txt
+    assert "PMS Summary — as on" not in txt  # no single as-on date claimed
+    d["rows"][1]["to_date"] = "2026-03-31"  # a 31 March value keeps its own date, never shown as the 15 Nov one
+    t2 = _summary_text(d).replace("\n", " ")
+    assert "31-03-2026" in t2 and "accounts have different value dates" in t2
+
+
+def test_conflicting_pms_statements_for_one_account_warn_instead_of_silently_choosing(monkeypatch):
+    _mock_fh(monkeypatch)
+    older = PMS_TXT.replace("As of 15/11/2026", "As of 31/03/2026").replace("20,208,508", "19,000,000").replace("Portfolio Value(15/11/2026)", "Portfolio Value(31/03/2026)")
+    d = parse_files([("a.txt", PMS_TXT.encode()), ("b.txt", older.encode())])
+    assert len([r for r in d["rows"] if r["asset_class"] == "PMS"]) == 1  # first kept, as before
+    assert any("differs from" in w and "Only the first file is used" in w for w in d["warnings"])

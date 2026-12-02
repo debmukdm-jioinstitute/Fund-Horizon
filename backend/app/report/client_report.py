@@ -1869,10 +1869,17 @@ def parse_files(files: list[tuple[str, bytes]], password: str = "") -> dict[str,
                 if dup is not None:
                     if new_row.get("asset_class") == "PMS" and dup.get("asset_class") == "PMS" and (
                             _iso_date(dup.get("to_date")) != _iso_date(new_row.get("to_date")) or abs(float(dup.get("value") or 0) - float(new_row.get("value") or 0)) > 0.5):
-                        # two statements for one PMS account that disagree: keep the first as before, but say so (no silent choice)
-                        out["warnings"].append(f"PMS account {new_row.get('folio')}: {name} (value {new_row.get('value')}, as on {new_row.get('to_date') or 'date not stated'}) differs from "
-                                               f"{dup.get('source_file') or 'an earlier file'} (value {dup.get('value')}, as on {dup.get('to_date') or 'date not stated'}). "
-                                               "Only the first file is used; remove one file or confirm which statement applies.")
+                        # two statements for one PMS account that disagree: the later as-on date wins (confirmed rule); equal or unknown dates keep the first, and the warning says so
+                        d_old, d_new = _iso_date(dup.get("to_date")), _iso_date(new_row.get("to_date"))
+                        msg = (f"PMS account {new_row.get('folio')}: {dup.get('source_file') or 'an earlier file'} (value {dup.get('value')}, as on {dup.get('to_date') or 'date not stated'}) and "
+                               f"{name} (value {new_row.get('value')}, as on {new_row.get('to_date') or 'date not stated'}) disagree. ")
+                        if d_old and d_new and d_new > d_old:
+                            out["warnings"].append(msg + f"The later statement ({name}, as on {new_row.get('to_date')}) is used; the earlier one is superseded.")
+                            out["factsheets"] = [f for f in out["factsheets"] if f.get("source") != str(new_row.get("name", ""))[:120]]  # its performance table goes with it
+                            dup.clear()
+                            dup.update(new_row)
+                            continue
+                        out["warnings"].append(msg + ("The earlier statement is kept because it is not older." if d_old and d_new else "The first file is kept because the as-on dates cannot be compared; remove one file or fix its date."))
                     if new_row.get("flows") and not dup.get("flows"):
                         dup["flows"] = new_row["flows"]
                         dup["lots"] = new_row.get("lots") or []
@@ -2167,26 +2174,41 @@ def build_client_report(data: dict[str, Any]) -> bytes:
             """PMS summary. Only figures the statement itself carries, each with its own date. Fact-sheet XIRR fields are not shown here:
             their mapping (as-on-date vs since-inception, source precedence) is not yet approved. Nothing is summed across different dates silently."""
             pr = [r for r in data["rows"] if r.get("asset_class") == "PMS"]
-            hdr = ["Provider / strategy", "Account", "Inception", "As on (value date)", "Contribution (₹)", "Withdrawal (₹)", "Value on that date (₹)", "Profit / (loss) (₹)", "Provider IRR (statement)", "IRR source · period"]
+            fsrc = {str(f.get("source", "")).strip(" -"): f for f in data.get("factsheets") or []}
+
+            def perf(r: dict[str, Any]) -> list[tuple[str, float]]:
+                """The provider's 'Performance (IRR)' columns for this account, in printed order: [('1m', 4.31), ('Since 01/07/26', 12.29)]. Read as printed, never recalculated."""
+                for it in (fsrc.get(str(r["name"])[:120].strip(" -")) or {}).get("items", []):
+                    if str(it.get("label", "")).endswith("returns (IRR)"):
+                        return [(m[2], float(m[3])) for seg in str(it.get("value", "")).split(" | ") if (m := re.match(r"^(\s*)(.*?) (-?\d+(?:\.\d+)?)%$", seg))]
+                return []
+
+            hdr = ["Provider / strategy", "Account", "Inception", "As on (value date)", "Contribution (₹)", "Withdrawal (₹)", "Value on that date (₹)", "Profit / (loss) (₹)",
+                   "XIRR as on date (latest period)", "XIRR since inception", "Source · period"]
             out = [[P(h, head_l if i < 2 else head) for i, h in enumerate(hdr)]]
             for r in pr:
                 inv, wd, val = float(r.get("invested") or 0), float(r.get("div_payout") or 0), float(r.get("value") or 0)
                 on = _iso_date(r.get("to_date")) or ""
-                irr = float(r["ann_ret"]) if r.get("ann_ret") else None
-                src = f"Statement · since {dmy(r.get('from_date') or '')} · as on {dmy(on)}" if irr is not None and on else ("Statement · date not stated" if irr is not None else "Not available")
+                cols = perf(r)
+                latest = next(((k, v) for k, v in cols if not k.lower().startswith("since")), None)  # first printed non-inception period (confirmed: as-on-date XIRR)
+                incep = next(((k, v) for k, v in cols if k.lower().startswith("since")), None)
+                if incep is None and r.get("ann_ret"):
+                    incep = ("Since inception", float(r["ann_ret"]))  # statement's own headline figure when no performance table is attached
+                when = f"as on {dmy(on)}" if on else "date not stated"
+                src = " · ".join([f"As-on-date: {latest[0]} · {when}" if latest else "As-on-date: not available", f"Since inception: {incep[0]} · {when}" if incep else "Since inception: not available"])
                 out.append([P(f"{r.get('provider') or r['name'].split(' - ')[0]} · {r['name'].split(' - ', 1)[-1]}", bold), P(r.get("folio") or "-"), P(dmy(r.get("from_date") or ""), center),
                             P(dmy(on) if on else "Date not stated", center_b), P(ind(inv, 0), right), P(ind(wd, 0), right), P(ind(val, 0), right_b), P(ind(val + wd - inv, 0), right),
-                            P(pct_(irr), right_b), P(src, small)])
+                            P(pct_(latest[1] if latest else None), right_b), P(pct_(incep[1] if incep else None), right_b), P(src, small)])
             ons = sorted({_iso_date(r.get("to_date")) for r in pr if _iso_date(r.get("to_date"))})
             mixed = len(ons) > 1 or any(not _iso_date(r.get("to_date")) for r in pr)
             tc, tw, tv = (sum(float(r.get(c) or 0) for r in pr) for c in ("invested", "div_payout", "value"))
             # a total over accounts valued on different (or unknown) dates would blend dates: show it only when every account shares one as-on date
             out.append([P("Total PMS" if not mixed else "Total PMS (accounts have different value dates)", bold), P(f"{len(pr)} account(s)"), P(""), P(dmy(ons[0]) if not mixed and ons else "", center_b),
-                        P(ind(tc, 0), right_b), P(ind(tw, 0), right_b), P(ind(tv, 0), right_b), P(ind(tv + tw - tc, 0), right_b), P(""), P("")])
-            tb = Table(out, colWidths=[w * mm for w in (44, 24, 18, 22, 26, 22, 28, 26, 20, 47)], repeatRows=1)
+                        P(ind(tc, 0), right_b), P(ind(tw, 0), right_b), P(ind(tv, 0), right_b), P(ind(tv + tw - tc, 0), right_b), P(""), P(""), P("")])
+            tb = Table(out, colWidths=[w * mm for w in (36, 20, 20, 20, 24, 20, 25, 23, 20, 20, 49)], repeatRows=1)
             tb.setStyle(sty(True))
             items.append(KeepTogether([P("PMS Summary" + (f" — as on {dmy(ons[0])}" if len(ons) == 1 and not mixed else " — see each account's own as-on date" if pr else ""), sec_h), tb,
-                                       P("Each value is stated on its own as-on date; a value is never relabelled as current or as 31 March. The provider IRR is the figure printed in the statement, not recalculated." + pms_dates(pr), small)]))
+                                       P("Each value is stated on its own as-on date; a value is never relabelled as current or as 31 March. XIRR figures are the provider\'s printed performance columns, not recalculated; the as-on-date figure is the first printed period (e.g. 1 month)." + pms_dates(pr), small)]))
 
         by_reason: dict[str, list[str]] = {}
         for y in fy_.get("years", []):

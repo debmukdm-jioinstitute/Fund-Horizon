@@ -815,3 +815,24 @@ def test_audit_trail_stores_inputs_results_review_and_replay(tmp_path, monkeypat
     assert audit.get_file(run["files"][0]["sha256"])[1] == csv
     assert audit.review(rid, "correct", "checked against provider", {"id": "u1"}) and audit.get_run(rid)["verdict"] == "correct"
     assert audit.replay(rid)["same_result"] is True
+def test_mf_split_lists_each_uploaded_file_above_total(monkeypatch):
+    _mock_fh(monkeypatch)
+    nav, _ = _nav_series("2024-01-31")
+    monkeypatch.setattr(pr_api, "_nav", lambda c: nav)
+    text = "\n".join([
+        "Portfolio Valuation Report - Transaction Wise", "Nithya Karthik", "11 Nov 2026", "Fund Horizon",
+        "PPFAS Flexi Cap Fund-Reg(G) Unrealised Gain / (Loss): ₹1  |  Absolute Return: 15.77%  |  Annualised Return (XIRR): 6.19%",
+        "1 F1 1,00,000.00 10-06-2024 0.00 100.00 1000.000 889 170.00 1,70,000.00 15.77% 6.19%",
+        "Sub Total 1,00,000.00 1,000.00 1,70,000.00 70.00% 6.19%",
+    ])
+    monkeypatch.setattr("app.report.client_report.extract_text", lambda n, b: text)
+    d = parse_files([("one.pdf", b"")])
+    r2 = dict(d["rows"][0], source_file="two.pdf")
+    d["rows"][0]["source_file"] = "one.pdf"
+    d["rows"].append(r2)
+    from pypdf import PdfReader
+    def txt(split):
+        d["mf_split"] = split
+        return "\n".join(p.extract_text() or "" for p in PdfReader(io.BytesIO(build_client_report(d))).pages)
+    assert "MF: one.pdf" in txt(True) and "MF: two.pdf" in txt(True)
+    assert "MF: one.pdf" not in txt(False)

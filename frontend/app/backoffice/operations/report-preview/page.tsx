@@ -37,6 +37,7 @@ export default function ReportPreview() {
   const [report, setReport] = useState<Rep | null | undefined>(undefined); // undefined = still reading storage
   const [order, setOrder] = useState<string[]>(SECTIONS.map(([k]) => k));
   const [picked, setPicked] = useState<Set<string>>(new Set(SECTIONS.map(([k]) => k).filter((k) => k !== "transactions"))); // the transaction report is long: opt-in
+  const [mfSplit, setMfSplit] = useState(false); // Portfolio Summary: mutual funds listed per uploaded file
   const [years, setYears] = useState<Set<string> | null>(null); // FYs shown in the transaction report; null = all
   const [drag, setDrag] = useState<string | null>(null);
   const [url, setUrl] = useState<string | null>(null);
@@ -85,7 +86,7 @@ export default function ReportPreview() {
       try {
         const blob = await call<Blob>("/pdf", {
           method: "POST", headers: { "Content-Type": "application/json" }, signal: ctl.signal,
-          body: JSON.stringify({ ...report, sections: chosen, attach_statements: picked.has("annex"), txn_years: years && years.size < allYears.length ? Array.from(years) : null,
+          body: JSON.stringify({ ...report, sections: chosen, attach_statements: picked.has("annex"), mf_split: mfSplit, txn_years: years && years.size < allYears.length ? Array.from(years) : null,
             layout: { margins_mm: fmt.margins, font_scale: fmt.font_scale, indent_mm: fmt.indent_mm, hide_empty: fmt.hide_empty, hidden_rows: fmt.hidden, edits: Object.fromEntries(fmt.edits.filter(([a]) => a.trim())) } }),
         }, true);
         if (ctl.signal.aborted) return;
@@ -98,7 +99,7 @@ export default function ReportPreview() {
       } finally { if (!ctl.signal.aborted) setBusy(false); }
     }, 300);
     return () => { clearTimeout(t); ctl.abort(); };
-  }, [report, picked, chosen, years, allYears.length, fmt]);
+  }, [report, picked, chosen, years, allYears.length, fmt, mfSplit]);
 
   useEffect(() => () => { if (blobUrl.current) URL.revokeObjectURL(blobUrl.current); }, []);
 
@@ -151,6 +152,11 @@ export default function ReportPreview() {
               </li>
             ))}
           </ul>
+          {picked.has("summary") && (
+            <label className="mt-3 flex cursor-pointer items-start gap-2 border-t border-[#E4E9EF] dark:border-[#2B3644] pt-2 text-[12.5px]">
+              <input type="checkbox" className="mt-0.5" checked={mfSplit} onChange={(e) => setMfSplit(e.target.checked)} /> Summary: show mutual funds separately for each uploaded file (plus the overall total)
+            </label>
+          )}
           {picked.has("transactions") && allYears.length > 0 && (
             <div className="mt-3 border-t border-[#E4E9EF] dark:border-[#2B3644] pt-2">
               <p className="mb-1 text-[12.5px] font-semibold">Years in the transaction report</p>

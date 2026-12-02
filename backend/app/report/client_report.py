@@ -2137,6 +2137,15 @@ def build_client_report(data: dict[str, Any]) -> bytes:
             x = (fy_.get("since") or {}).get(k)
             out.append([P(lbl[k], bold), P(str(int(g["n"])), center), P(ind(g["inv"], 0), right), P(ind(g["wd"], 0), right), P(ind(g["val"], 0), right),
                         P(ind(gain, 0), right), P(f"{gain / g['inv'] * 100:.2f}%" if g["inv"] else "-", right), P("-" if x is None else f"{x:.2f}%", right_b)])
+        # mf_split: one MF line per uploaded statement file, shown above the overall Total
+        mf_files = list(dict.fromkeys(r.get("source_file") or "" for r in data["rows"] if _cls(r) == "MF"))
+        if data.get("mf_split") and len(mf_files) > 1:
+            for f in mf_files:
+                fr = [r for r in data["rows"] if _cls(r) == "MF" and (r.get("source_file") or "") == f]
+                inv, wd, val = (sum(float(r.get(k) or 0) for r in fr) for k in ("invested", "div_payout", "value"))
+                gain = val + wd - inv
+                out.append([P(f"MF: {f or 'Unnamed file'}", body), P(str(len(fr)), center), P(ind(inv, 0), right), P(ind(wd, 0), right), P(ind(val, 0), right),
+                            P(ind(gain, 0), right), P(f"{gain / inv * 100:.2f}%" if inv else "-", right), P("-", right)])
         out.append([P("Total", bold), P(str(len(data["rows"])), center), P(ind(t["invested"], 0), right_b), P(ind(sum(g["wd"] for g in grp.values()), 0), right_b), P(ind(t["value"], 0), right_b),
                     P(ind(t["gain"], 0), right_b), P(f"{t['abs_ret']:.2f}%", right_b), P("NA" if data.get("xirr") is None else f"{data['xirr']:.2f}%", right_b)])
         tb = Table(out, colWidths=[w * mm for w in (50, 20, 34, 30, 38, 34, 32, 39)], repeatRows=1)

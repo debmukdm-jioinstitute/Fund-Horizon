@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -34,11 +35,23 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app.data.loader import HMF_PATH, HMF_URL, data_dir, fetch_nav_monthly, hmf_db, load_nav  # noqa: E402
 
 
+def _unzstd(src: Path, dst: Path) -> None:
+    """compression.zstd is stdlib from 3.14 only, and the refresh workflow runs 3.12: fall back to the zstd command,
+    which the GitHub runner image ships. No new dependency either way."""
+    try:
+        from compression.zstd import ZstdFile
+    except ImportError:
+        if not (exe := shutil.which("unzstd") or shutil.which("zstd")):
+            raise SystemExit("unpacking needs Python 3.14+ (compression.zstd) or the zstd command; install zstd") from None
+        subprocess.run([exe, "-dqf", str(src), "-o", str(dst)], check=True)  # noqa: S603 - fixed args, resolved path
+        return
+    with ZstdFile(src, "rb") as f, dst.open("wb") as o:
+        shutil.copyfileobj(f, o, length=8 << 20)
+
+
 def install_hmf() -> None:
     """Download and unpack the historical-mf-data archive next to the dataset. One file, read-only from then on."""
     import urllib.request
-
-    from compression.zstd import ZstdFile  # stdlib 3.14: no new dependency for one download
     dst = Path(data_dir()) / HMF_PATH
     dst.parent.mkdir(parents=True, exist_ok=True)
     tmp = dst.with_suffix(".db.zst.part")
@@ -47,8 +60,7 @@ def install_hmf() -> None:
     with urllib.request.urlopen(req, timeout=1800) as r, tmp.open("wb") as o:  # noqa: S310 - fixed https host
         shutil.copyfileobj(r, o, length=8 << 20)
     print(f"  {tmp.stat().st_size / 1e6:.0f} MB, unpacking")
-    with ZstdFile(tmp, "rb") as f, dst.open("wb") as o:
-        shutil.copyfileobj(f, o, length=8 << 20)
+    _unzstd(tmp, dst)
     tmp.unlink()
     print(f"  wrote {dst} ({dst.stat().st_size / 1e6:.0f} MB)")
 

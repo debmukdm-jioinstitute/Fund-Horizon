@@ -78,3 +78,35 @@ def test_no_archive_installed_leaves_the_old_behaviour(tmp_path, monkeypatch):
     monkeypatch.setattr(loader, "fetch_nav_monthly_mfapi", lambda c: (_ for _ in ()).throw(ValueError("mfapi down")))
     with pytest.raises(ValueError, match="mfapi down"):           # the mfapi error, not a fallback error
         loader.fetch_nav_monthly("129223")
+
+
+def _script():
+    """add_nav_history lives in scripts/, not a package: load it by path."""
+    import importlib.util
+    from pathlib import Path
+    p = Path(__file__).resolve().parents[1] / "scripts" / "add_nav_history.py"
+    spec = importlib.util.spec_from_file_location("add_nav_history", p)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_fill_gaps_writes_every_scheme_with_no_nav_file(tmp_path, monkeypatch):
+    """What the daily refresh runs: a scheme in the metrics file with no NAV history file gets one, from the
+    archive when mfapi has nothing. The archive is only installed if gaps remain, so a clean run downloads nothing."""
+    (tmp_path / "nav_monthly").mkdir()
+    (tmp_path / "all_schemes_metrics.csv").write_text("scheme_code,name\n129223,L&T Emerging Businesses\n")
+    monkeypatch.setenv("FH_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("FH_HMF_DB", _db(tmp_path / "funds.db", ROWS))
+    monkeypatch.setattr(loader, "fetch_nav_monthly_mfapi", lambda c: (_ for _ in ()).throw(ValueError("mfapi: no NAV history")))
+    loader.load_nav.cache_clear()
+
+    mod = _script()
+    mod.install_hmf = lambda: pytest.fail("the archive is already installed: must not download")
+    mod.fill_gaps()
+
+    out = tmp_path / "nav_monthly" / "129223.csv"
+    assert out.exists(), "the gap was not filled"
+    s = loader._read_nav(out)
+    assert [f"{d:%Y-%m-%d}" for d in s.index] == ["2018-06-30", "2021-11-30"] and s.iloc[-1] == 45.567
+    mod.fill_gaps()  # second run: no gaps left, nothing to do and still no download

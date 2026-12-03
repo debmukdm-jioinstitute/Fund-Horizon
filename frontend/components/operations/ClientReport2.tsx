@@ -38,11 +38,39 @@ const Table = ({ head, children }: { head: string[]; children: React.ReactNode }
   </div>
 );
 
+const icon = (d: string) => function Icon({ className }: { className?: string }) {
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d={d} /></svg>;
+};
+const IconBook = icon("M4 5.5 11 4v16l-7 1.5zM13 4l7 1.5v16L13 20z");
+const IconFile = icon("M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6");
+const IconFiles = icon("M9 7h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zM5 15V5a2 2 0 0 1 2-2h8");
+const IconUp = icon("M12 16V4M7 9l5-5 5 5M5 20h14");
+
+// Upload card: any file type, by click or by dropping files on it.
+function DropCard({ tone, icon: ic, badge, title, files, onFiles, button, primary }: { tone: "indigo" | "green"; icon: React.ReactNode; badge: string; title: string; files: File[]; onFiles: (f: File[]) => void; button: string; primary?: boolean }) {
+  const t = tone === "indigo" ? "border-[#DAD7F2] bg-[#F1EFFD] dark:border-[#2E3158] dark:bg-[#22244A]" : "border-[#D9E6DF] bg-[#EEF4F0] dark:border-[#24382F] dark:bg-[#17241E]";
+  return (
+    <div className={`rounded-2xl border p-5 ${t}`} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); onFiles(Array.from(e.dataTransfer.files)); }}>
+      <div className="flex items-start justify-between gap-3">
+        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#2B2F52] dark:bg-[#161826] dark:text-white" aria-hidden>{ic}</span>
+        <span className="text-[12.5px] text-[#4B4F6E] dark:text-[#B8BBDD]">{badge}</span>
+      </div>
+      <h3 className="mt-5 text-[16px] font-semibold text-[#1F2340] dark:text-white">{title}</h3>
+      <label className={`mt-4 inline-flex cursor-pointer items-center gap-2 rounded-xl px-5 py-3 text-[14.5px] font-semibold ${primary ? "bg-[#4F46E5] text-white hover:bg-[#4338CA]" : "border border-[#D5D8DD] bg-white text-[#1F2340] hover:border-[#4F46E5] dark:border-[#2E3158] dark:bg-[#161826] dark:text-white"}`}>
+        <IconUp className="h-4 w-4" />{button}
+        <input type="file" multiple className="hidden" onChange={(e) => { onFiles(Array.from(e.target.files ?? [])); e.target.value = ""; }} />
+      </label>
+      {!!files.length && <p className="mt-3 break-words text-[12.5px] text-[#4B4F6E] dark:text-[#B8BBDD]">✔ {files.map((f) => f.name).join(", ")}</p>}
+    </div>
+  );
+}
+
 export default function ClientReport2({ customerId }: { customerId?: string }) {
   const [report, setReport] = useState<Report | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [files, setFiles] = useState<File[]>([]);
+  const [extra, setExtra] = useState<File[]>([]);
   const [password, setPassword] = useState("");
 
   const build = async () => {
@@ -50,7 +78,7 @@ export default function ClientReport2({ customerId }: { customerId?: string }) {
     setBusy(true); setMsg(null);
     try {
       const fd = new FormData();
-      files.forEach((f) => fd.append("files", f));
+      [...files, ...extra].forEach((f) => fd.append("files", f));
       if (password.trim()) fd.append("password", password.trim());
       const d = await call<Report>("/v2/parse", { method: "POST", body: fd });
       setReport(d);
@@ -60,7 +88,6 @@ export default function ClientReport2({ customerId }: { customerId?: string }) {
 
   // The 1.0 payload without the workbook view; the preview tab has the section ticks, hover details and the PDF download.
   const payload = () => { const { wb, ...r } = report!; void wb; return r; };
-  const keepFiles = (l: FileList | File[] | null) => l && setFiles(Array.from(l));
 
   const preview = () => {
     try { localStorage.setItem(PREVIEW_KEY, JSON.stringify(payload())); } catch { setMsg({ ok: false, text: "Browser storage is full or blocked." }); return; }
@@ -92,22 +119,36 @@ export default function ClientReport2({ customerId }: { customerId?: string }) {
   ];
 
   return (
-    <div className="space-y-4">
-      <div className={`${card} p-5`}>
-        <h2 className="text-lg font-bold">Client report 2.0</h2>
-        <p className="mt-1 text-[13.5px] text-[#667085] dark:text-[#9AA3B2]">
-          Upload any files: the Summary Report workbook, PDF, Word, Excel, PowerPoint, Markdown, CSV, HTML, text or scanned images. A Summary Report workbook is used as it is; every other file is read, or attached to the report.
-        </p>
-        <div className="mt-3 flex flex-wrap items-center gap-2.5" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); keepFiles(e.dataTransfer.files); }}>
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border-[1.5px] border-dashed border-[#006F64] bg-[#F4FBF9] px-3.5 py-2 text-[13.5px] font-bold text-[#006F64] dark:bg-[#112220] dark:text-[#75E1CE]">
-            {files.length ? `✔ ${files.length} file(s): ${files.map((f) => f.name).join(", ").slice(0, 80)}` : "⬆ Upload or drop files"}
-            <input type="file" multiple className="hidden" onChange={(e) => keepFiles(e.target.files)} />
-          </label>
-          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="PDF password (if any)" aria-label="PDF password" className="w-44 rounded-lg border border-[#E4E9EF] bg-white px-2.5 py-2 text-[13px] dark:border-[#2B3644] dark:bg-[#171E2A]" />
-          <button className={btnPrimary} disabled={!files.length || busy} onClick={build}>{busy ? "Working…" : "Build report"}</button>
+    <div className="space-y-4 rounded-2xl bg-[#F5F4FE] p-3 dark:bg-[#161826] sm:p-6">
+      <section className="rounded-3xl bg-[#EAE8FB] p-5 dark:bg-[#22244A] sm:p-8">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#4F46E5] text-white" aria-hidden><IconBook className="h-7 w-7" /></span>
+            <h2 className="text-[28px] font-semibold leading-none text-[#1F2340] dark:text-white sm:text-[34px]">Client report <span className="ml-1 rounded-xl bg-white px-3 py-1 text-[#4F46E5] dark:bg-[#161826] dark:text-[#A5A0FF]">2.0</span></h2>
+          </div>
+          <span className="rounded-lg bg-[#4F46E5] px-3 py-1.5 text-[12px] font-semibold uppercase tracking-wide text-white">New version</span>
         </div>
-        {msg && <p role="status" className={`mt-3 text-[13px] ${msg.ok ? "text-[#147A3D]" : "text-[#B42318]"}`}>{msg.text}</p>}
-      </div>
+        <p className="mt-3 text-[15px] text-[#4F46E5] dark:text-[#A5A0FF]">— from the Summary Report workbook</p>
+        <p className="mt-3 max-w-4xl text-[14.5px] leading-relaxed text-[#2B2F52] dark:text-[#D5D7F0]">
+          Upload the Summary Report .xlsx (Dashboard, Holdings, Transactions, Year End, PMS, Checks) and the report uses its figures as they are. Any other file works too: PDF, Word, PowerPoint, Markdown, CSV, HTML, text or scanned images.
+        </p>
+      </section>
+
+      <section className="rounded-3xl border border-[#E4E2F5] bg-white p-4 dark:border-[#2E3158] dark:bg-[#1B1E36] sm:p-6">
+        <div className="grid gap-4 md:grid-cols-2">
+          <DropCard tone="indigo" icon={<IconFile className="h-5 w-5" />} badge="Required workbook" title="Summary Report workbook (.xlsx) or any statement" files={files} onFiles={setFiles} button="Choose files" primary />
+          <DropCard tone="green" icon={<IconFiles className="h-5 w-5" />} badge="Optional attachments" title="Supporting statements (optional)" files={extra} onFiles={setExtra} button="Add statements" />
+        </div>
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#ECEAF8] pt-4 dark:border-[#2E3158]">
+          <p role="status" className={`text-[13px] ${msg ? (msg.ok ? "text-[#147A3D] dark:text-[#6EE7A0]" : "text-[#B42318] dark:text-[#FF7D86]") : "text-[#4B4F6E] dark:text-[#B8BBDD]"}`}>
+            {msg ? msg.text : files.length ? `${files.length + extra.length} file(s) ready to build.` : "Upload a workbook to build your report."}
+          </p>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="PDF password (if any)" aria-label="PDF password" className="w-44 rounded-lg border border-[#DAD7F2] bg-white px-2.5 py-2 text-[13px] dark:border-[#2E3158] dark:bg-[#161826]" />
+            <button className="rounded-xl bg-[#4F46E5] px-5 py-2.5 text-[14.5px] font-semibold text-white hover:bg-[#4338CA] disabled:bg-[#ECEAF8] disabled:text-[#8A8DA8] dark:disabled:bg-[#2E3158]" disabled={!files.length || busy} onClick={build}>{busy ? "Working…" : "Build report"}</button>
+          </div>
+        </div>
+      </section>
 
       {report && !wb && (
         <div className={`${card} p-5`}>

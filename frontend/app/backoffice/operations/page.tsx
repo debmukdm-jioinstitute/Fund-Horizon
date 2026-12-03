@@ -127,8 +127,9 @@ function FormFilling({ initialTab = "updates" }: { initialTab?: Tab }) {
         <nav className="flex gap-0.5 overflow-x-auto border-t border-[#E4E9EF] dark:border-[#2B3644]" role="tablist" aria-label="Operations sections">
           {([["updates", "Updates", null], ["tasks", "Start a task", null], ["library", "Forms library", forms.length || null], ["register", "Filings register", openCount ? `${openCount} open` : null], ["report", "Client report", null], ["report2", "Client report 2.0", null], ["review", "Portfolio review", null], ["history", "History", null]] as [Tab, string, string | number | null][]).map(([t, label, cnt]) => (
             <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
-              className={`whitespace-nowrap border-b-[3px] px-4 py-3 text-[14.5px] font-semibold ${tab === t ? "border-[#006F64] text-[#006F64] dark:text-[#75E1CE]" : `border-transparent ${muted}`}`}>
-              {label}{cnt !== null && <span className={`ml-1.5 rounded-full border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-px text-[11.5px] ${soft}`}>{cnt}</span>}
+              className={`whitespace-nowrap border-b-[3px] px-4 py-3 text-[14.5px] font-semibold ${tab === t ? (t === "report2" ? "border-[#4F46E5] bg-[#EAE8FB] text-[#4F46E5] dark:bg-[#22244A] dark:text-[#A5A0FF]" : "border-[#006F64] text-[#006F64] dark:text-[#75E1CE]") : `border-transparent ${muted}`}`}>
+              {t === "report2" && <svg viewBox="0 0 24 24" aria-hidden className="mr-2 inline-block h-[18px] w-[18px] -translate-y-px rounded bg-[#4F46E5] p-[3px] text-white" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round"><path d="M4 5.5 11 4v16l-7 1.5zM13 4l7 1.5v16L13 20z" /></svg>}
+              {label}{t === "report2" && <span className="ml-2 rounded-md bg-[#4F46E5] px-1.5 py-0.5 text-[10.5px] font-bold uppercase tracking-wide text-white">New</span>}{cnt !== null && <span className={`ml-1.5 rounded-full border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-px text-[11.5px] ${soft}`}>{cnt}</span>}
             </button>
           ))}
         </nav>

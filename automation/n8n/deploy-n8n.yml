@@ -1,0 +1,60 @@
+name: Deploy n8n (AWS)
+
+# Starts or updates the free self-hosted n8n on the same EC2 as the API.
+# On every push to main that touches automation/n8n/**, deploy/n8n-deploy.sh
+# or this file: pull n8nio/n8n:latest on the instance and restart the n8n
+# container with deploy/n8n-deploy.sh over AWS SSM (no SSH). Nothing is
+# built on the server. Needs repo secrets AWS_ACCESS_KEY_ID and
+# AWS_SECRET_ACCESS_KEY (same IAM user as deploy-api.yml). The server also
+# needs /home/ubuntu/n8n.env, created once by the owner; without it the
+# script exits with instructions and the API is not touched.
+
+on:
+  push:
+    branches: [main]
+    paths: ["automation/n8n/**", "deploy/n8n-deploy.sh", ".github/workflows/deploy-n8n.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-n8n
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: ${{ vars.AWS_REGION || 'ap-south-1' }}
+    steps:
+      - name: Skip when AWS secrets are not set
+        if: env.AWS_ACCESS_KEY_ID == ''
+        run: echo "AWS secrets missing, so Actions did not deploy n8n."
+      - name: Start or update n8n on the API instance
+        if: env.AWS_ACCESS_KEY_ID != ''
+        run: |
+          set -euo pipefail
+          id=$(aws ec2 describe-instances --filters "Name=tag:Name,Values=fund-horizon-api" "Name=instance-state-name,Values=running" --query 'Reservations[0].Instances[0].InstanceId' --output text)
+          cmd_line="curl -sL https://raw.githubusercontent.com/debmukdm-jioinstitute/Fund-Horizon/${GITHUB_SHA}/deploy/n8n-deploy.sh | sudo -iu ubuntu bash"
+          params=$(python3 -c 'import json,sys; print(json.dumps({"commands":[sys.argv[1]]}))' "$cmd_line")
+          cmd=$(aws ssm send-command --instance-ids "$id" --document-name AWS-RunShellScript --timeout-seconds 600 \
+            --parameters "$params" --query Command.CommandId --output text)
+          for _ in $(seq 1 60); do
+            st=$(aws ssm get-command-invocation --command-id "$cmd" --instance-id "$id" --query Status --output text 2>/dev/null || echo Pending)
+            case "$st" in Success) break ;; Failed|Cancelled|TimedOut) aws ssm get-command-invocation --command-id "$cmd" --instance-id "$id" --query '[StandardOutputContent,StandardErrorContent]' --output text | tail -40; exit 1 ;; esac
+            sleep 10
+          done
+          [ "$st" = Success ] || { echo "n8n deploy still '$st' after 10 min; check the instance."; exit 1; }
+      - name: Check n8n health on the instance
+        if: env.AWS_ACCESS_KEY_ID != ''
+        run: |
+          set -euo pipefail
+          id=$(aws ec2 describe-instances --filters "Name=tag:Name,Values=fund-horizon-api" "Name=instance-state-name,Values=running" --query 'Reservations[0].Instances[0].InstanceId' --output text)
+          params=$(python3 -c 'import json; print(json.dumps({"commands":["curl -sf http://127.0.0.1:5678/healthz && sudo docker ps --filter name=^n8n$ --format {{.Names}} {{.Status}}"]}))')
+          cmd=$(aws ssm send-command --instance-ids "$id" --document-name AWS-RunShellScript --timeout-seconds 120 \
+            --parameters "$params" --query Command.CommandId --output text)
+          sleep 15
+          aws ssm get-command-invocation --command-id "$cmd" --instance-id "$id" --query '[Status,StandardOutputContent]' --output text

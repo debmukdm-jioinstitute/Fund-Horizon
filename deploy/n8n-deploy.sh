@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# n8n (Community Edition, free) on the same EC2 as the Fund Horizon API.
+# Plain `docker run`, same pattern as deploy/redeploy.sh: no compose, no build
+# on the server. Started by .github/workflows/deploy-n8n.yml over AWS SSM.
+# Needs /home/ubuntu/n8n.env on the server (owner creates it once, never in
+# the repo): N8N_BASIC_AUTH_USER, N8N_BASIC_AUTH_PASSWORD, FH_API_URL,
+# FH_API_TOKEN (staff Bearer token), FH_OWNER_EMAIL, FH_DRIVE_FOLDER_ID,
+# FH_RUN_LOG_SHEET_ID. See automation/n8n/README.md.
+# n8n listens only on 127.0.0.1:5678. It is not published to the internet.
+set -euo pipefail
+H=/home/ubuntu
+exec 8>$H/.n8n-deploy.lock; flock 8
+D="sudo docker"
+[ -f $H/n8n.env ] || { echo "Missing $H/n8n.env. Create it first (see automation/n8n/README.md), then re-run." >&2; exit 1; }
+$D network create fhnet >/dev/null 2>&1 || true
+mkdir -p $H/n8n-data
+$D image prune -f >/dev/null 2>&1 || true
+$D pull -q n8nio/n8n:latest
+$D rm -f n8n >/dev/null 2>&1 || true
+$D run -d --name n8n --restart unless-stopped --network fhnet \
+  -p 127.0.0.1:5678:5678 \
+  -v $H/n8n-data:/home/node/.n8n \
+  --env-file $H/n8n.env \
+  -e N8N_PORT=5678 -e N8N_HOST=localhost -e N8N_PROTOCOL=http \
+  -e GENERIC_TIMEZONE=Asia/Kolkata \
+  -e N8N_BASIC_AUTH_ACTIVE=true \
+  -e EXECUTIONS_DATA_PRUNE=true -e EXECUTIONS_DATA_MAX_AGE=168 \
+  n8nio/n8n:latest >/dev/null
+for _ in $(seq 1 24); do
+  sleep 5
+  curl -sf http://127.0.0.1:5678/healthz >/dev/null 2>&1 && { echo "n8n up on 127.0.0.1:5678"; exit 0; }
+done
+echo "n8n did not become healthy; check: sudo docker logs n8n" >&2
+exit 1

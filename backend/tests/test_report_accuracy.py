@@ -342,3 +342,22 @@ def test_fully_redeemed_scheme_table():
             {"name": "Undated", "folio": "3", "value": 0, "flows": []}]
     ex = exited_rows(rows, "2026-12-01")
     assert [e["name"] for e in ex] == ["Old Fund"] and ex[0]["gain"] == 210.0 and abs(ex[0]["xirr"] - 0.21) < 0.001
+
+
+def test_pms_strategy_factsheet_is_not_a_holding(monkeypatch):
+    """A manager's TWRR factsheet has no client account: it must become a factsheet, never a junk mutual-fund row."""
+    from app.report.client_report import parse_files
+
+    text = "\n".join([
+        "Sample Growth Approach (PMS Strategy)   Details as of October 31, 2026",
+        "Benchmark   BSE 500 TRI",
+        "Strategy Performance",
+        "Period  1 Month 3 Months 6 Months 1 Year 2 Years 3 Years 4 Years 5 Years SI",
+        "Sample Growth    -8.62%   -7.47%   -4.00%   -6.61%   -4.62%   9.31%   17.04%   11.98%   23.43%",
+        "BSE 500 TRI    -0.87%   -6.49%   -2.95%   -7.15%   -1.11%   9.94%   9.87%   8.65%   15.50%",
+        "The performance is based on TWRR as on October 31, 2026. Inception Date is August 26, 2020.",
+    ])
+    monkeypatch.setattr("app.report.client_report.extract_text", lambda n, b: text)
+    d = parse_files([("f.pdf", b"")])
+    items = {i["label"]: i["value"] for i in d["factsheets"][0]["items"]}
+    assert d["rows"] == [] and "Since inception 23.43%" in items["Strategy returns (TWRR)"] and items["Benchmark"] == "BSE 500 TRI"

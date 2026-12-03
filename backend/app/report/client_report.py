@@ -1656,6 +1656,13 @@ def _extract_universal_file(name: str, data: bytes, password: str = "", from_bun
         res["kind"] = "direct_equity"
         return res
 
+    # 4b. PMS manager's strategy factsheet (TWRR table, no client account): a factsheet page, never a holding row
+    if fs := statements.parse_pms_strategy_factsheet(text):
+        res["factsheets"].append(fs["factsheet"])
+        res["warnings"].append(f"{name}: strategy-level factsheet (returns are TWRR of the strategy, not this client's XIRR). It has no contribution, holdings value or client account, so it is shown as a factsheet only.")
+        res["kind"] = "pms_factsheet"
+        return res
+
     # 5. PMS Statement / Factsheet
     pms_st = statements.parse_pms(text)
     if pms_st:

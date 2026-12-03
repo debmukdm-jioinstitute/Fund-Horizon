@@ -13,6 +13,7 @@ flagged, and every portfolio is reconciled against its own Total row.
 
 import io
 import re
+from datetime import datetime
 from typing import Any
 
 from app.report.client_report import _ocr_boxes, ind, is_pdf, render_pages
@@ -260,6 +261,31 @@ def parse_pms(text: str) -> dict[str, Any] | None:
         "pms": {"strategy": strategy[1].strip() if strategy else "", "account": number, "inception": _dmy(inception[1]) if inception else "",
                 "contribution": contribution, "withdrawal": withdrawal, "profit": profit, "value": value, "returns": returns},
     }
+
+
+_PERIODS = ("1 Month", "3 Months", "6 Months", "1 Year", "2 Years", "3 Years", "4 Years", "5 Years", "Since inception")
+_PERF_ROW = re.compile(r"(?m)^[ \t]*(.+?)[ \t]+((?:-?\d+\.\d+%[ \t]+){8}-?\d+\.\d+%)")
+
+
+def parse_pms_strategy_factsheet(text: str) -> dict[str, Any] | None:
+    """A PMS manager's monthly strategy factsheet (no client account, contribution or value): returns are the strategy's TWRR.
+    Shown as a factsheet only, never as a holding. Needs the 9 standard period columns; anything else is not guessed."""
+    t = re.sub(r"[ \t]+", " ", text)
+    if not (re.search(r"(?i)\(PMS Strategy\)", t) and re.search(r"(?i)strategy performance", t) and re.search(r"TWRR", t)):
+        return None
+    rows = _PERF_ROW.findall(text)
+    if len(rows) < 2:
+        return None
+    title = re.search(r"([A-Z][\w&. -]+?)\s*\(PMS Strategy\)", re.sub(r"\s+", " ", text))
+    dates = re.findall(r"Details as of ([A-Za-z]+ \d{1,2}, \d{4})", t)
+    inc = re.search(r"Inception Date is ([A-Za-z]+ \d{1,2}, \d{4})", re.sub(r"\s+", " ", text))
+    bench = re.search(r"(?m)^\s*Benchmark\s+(\S.*?)(?:\s{2,}|$)", text)
+    fmt = lambda s: " | ".join(f"{k} {v}" for k, v in zip(_PERIODS, s.split()))  # noqa: E731
+    name = title[1].strip() if title else "PMS strategy"
+    items = [("Strategy", name), ("Inception Date", inc[1] if inc else ""), ("Benchmark", bench[1].strip() if bench else re.sub(r"\s+", " ", rows[1][0])),
+             ("Strategy returns (TWRR)", fmt(rows[0][1])), ("Benchmark returns", fmt(rows[1][1]))]
+    on = max(dates, key=lambda s: datetime.strptime(s, "%B %d, %Y"), default="")
+    return {"as_on": on, "factsheet": {"source": f"{name} - strategy factsheet{' as on ' + on if on else ''}"[:120], "items": [{"label": k, "value": v[:300]} for k, v in items if v]}}
 
 
 def pms_factsheet(st: dict[str, Any]) -> dict[str, Any]:

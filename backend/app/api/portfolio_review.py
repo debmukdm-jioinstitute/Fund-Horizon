@@ -799,7 +799,7 @@ def _parse_mf_txn_report(pages: list[str]) -> dict[str, Any] | None:
                 amt, dt = ing.to_num(m["amt"]), ing.parse_date(m["date"])
                 cash = cas.tx_cashflow(m["type"], amt or 0.0)  # unknown type raises: a row is never skipped silently
                 if dt and amt and cash:
-                    cur["flows"].append((dt, round(cash, 2)))
+                    cur["flows"].append((dt, round(-cash, 2)))  # report convention: money invested positive
                     # the printed Balance units must follow the row: buys add, money back removes (no-cash rows resync below)
                     if abs(cur["_bal"] + (ing.to_num(m["units"]) or 0.0) * (1 if cash < 0 else -1) - bal) > 0.002:
                         raise ValueError(f"Unit balance break: {cur['raw_name']} {m['date']}")

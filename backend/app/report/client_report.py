@@ -994,6 +994,7 @@ def enrich_and_compute_matrices(data: dict[str, Any]) -> dict[str, Any]:
             if not f_iso and r.get("days") and int(r["days"]) > 0:
                 f_iso = (val_d - timedelta(days=int(r["days"]))).isoformat()
                 r["from_date"] = f_iso
+            dated_start = bool(f_iso)  # a date the statement gave (or days it gave) is real; one solved from a return is a guess
             ann = float(r.get("ann_ret") or 0.0)
             abs_r = float(r.get("abs_ret") or 0.0)
             if not f_iso and inv > 0 and val > 0:
@@ -1036,11 +1037,11 @@ def enrich_and_compute_matrices(data: dict[str, Any]) -> dict[str, Any]:
                             r["ann_ret"] = r["abs_ret"]
                             r["flag"] = r.get("flag") or "†"
                     if inv > 0 and val > 0 and fd_obj < val_d:
-                        # shortcut: PMS contribution dates are unknown, so use the single day-one amount that reproduces the provider's own IRR
-                        # (a lump of the full contribution understates the portfolio XIRR); upgrade when a dated PMS ledger is uploaded
-                        eq = val / (1 + ann / 100) ** (span_d / DAY_COUNT) if r.get("asset_class") == "PMS" and span_d >= 365 and ann > -99 else inv
-                        all_dated_flows.append((fd_obj.isoformat(), -eq))
-                        all_dated_flows.append((val_iso, val))
+                        # an implied (solved) purchase date keeps its flagged display period but never enters the portfolio XIRR
+                        if dated_start:
+                            eq = val / (1 + ann / 100) ** (span_d / DAY_COUNT) if r.get("asset_class") == "PMS" and span_d >= 365 and ann > -99 else inv  # shortcut: PMS day-one amount reproducing the provider IRR; upgrade with a dated PMS ledger
+                            all_dated_flows.append((fd_obj.isoformat(), -eq))
+                            all_dated_flows.append((val_iso, val))
                         if earliest_date is None or fd_obj.isoformat() < earliest_date:
                             earliest_date = fd_obj.isoformat()
                 except ValueError:
@@ -1070,8 +1071,8 @@ def enrich_and_compute_matrices(data: dict[str, Any]) -> dict[str, Any]:
     # Calculate overall portfolio XIRR if not already printed or if computable from flows
     if data.get("xirr") is None and dated_rows and no_flow_rows:
         # real and modelled flows are mixed: still give the XIRR (a pooled money-weighted figure) but say plainly that it is approximate
-        msg = (f"Portfolio XIRR is approximate: {no_flow_rows} of {dated_rows + no_flow_rows} holdings have no dated transactions, so each is modelled as one purchase "
-               "on the date implied by its provider XIRR. Upload their transaction-wise statements for the exact figure.")
+        msg = (f"Portfolio XIRR covers only the {dated_rows} holdings with dated transactions; {no_flow_rows} holdings have none, so they are left out rather than "
+               "given a guessed purchase date. Upload their transaction-wise statements to include them.")
         if msg not in data.setdefault("warnings", []):
             data["warnings"].append(msg)
     if len(all_dated_flows) >= 2:

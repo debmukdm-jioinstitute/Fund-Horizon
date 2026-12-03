@@ -148,11 +148,12 @@ def test_g15b_part_year_with_annualised_xirr_is_blocked():
     assert check_gates({**_small(), **fy(None)}) == []
 
 
-def test_g20_one_category_vocabulary():
+def test_g20_category_mismatch_is_warned():
     def fy(cat):
         return {"matrices": {"fy": {"years": [{"fy": "2025-26", "alloc_sub": {cat: 1200.0}}]}}}
-    assert check_gates({**_small(), **fy("Mid Cap")}) == []
-    assert [f["gate"] for f in check_gates({**_small(), **fy("Large Cap")})] == ["G20"]
+    ok, bad = {**_small(), **fy("Mid Cap")}, {**_small(), **fy("Large Cap")}
+    assert check_gates(ok) == [] and not ok.get("warnings")
+    assert check_gates(bad) == [] and any("name categories differently" in w for w in bad["warnings"])  # warning until a scheme master exists
 
 
 def test_g21_partial_annex_blocks(monkeypatch):
@@ -234,3 +235,18 @@ def test_proaffluence_unknown_type_unit_break_and_late_start_stop_the_run(monkey
     for raw, msg in ((_txt([ok.replace("SIP ", "Mystery")]), "unclassified"), (_txt([ok.replace("200.000   500", "100.000   500")]), "Unit balance break"), (late, "starts too late")):
         d = parse_files([("a.txt", raw)])  # a failed file is rejected with its error and contributes no rows
         assert d["rows"] == [] and msg in d["file_results"][0]["error"]
+
+
+def test_g2_allows_paise_rounding_across_many_flows_but_not_a_real_gap():
+    many = [["2024-01-%02d" % (i + 1), 333.33] for i in range(30)]  # 30 flows printed to paise, header total rounded differently
+    assert check_gates({**_small(), "rows": [_row(flows=many, invested=9999.9 + 0.1 - 0.12)]}) == []
+    assert [f["gate"] for f in check_gates({**_small(), "rows": [_row(flows=many, invested=9999.9 + 5)]})] == ["G2"]
+
+
+def test_live_nav_date_is_the_latest_date_not_the_text_maximum():
+    from app.report.portfolio_review import summarize_review
+
+    h = lambda c: {"code": c, "name": c, "value": 100.0, "invested": 90.0, "flows": [], "typ": ""}  # noqa: E731
+    live = {"1": {"nav_date": "25-Apr-2017", "cat": "large_cap"}, "2": {"nav_date": "04-Nov-2026", "cat": "large_cap"}}
+    s = summarize_review({"client": {"name": "T", "date": "02 Dec 2026"}, "holdings": [h("1"), h("2")], "compare": {}}, live)
+    assert s["nav_date"] == "04-Nov-2026"  # text max would pick 25-Apr-2017

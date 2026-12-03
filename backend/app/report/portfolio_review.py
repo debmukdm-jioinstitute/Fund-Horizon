@@ -437,7 +437,7 @@ def summarize_review(d: dict, live: dict[str, dict]) -> dict:
         stress_rws.append(["Gold & silver falls a further 10% (parametric)", f"{share('Gold & silver')/val*100:.0f}%", rs(-share("Gold & silver") * 0.1), f"{MINUS}10.0%"])
     navd = [h["lv"]["nav_date"] for h in hold if h["lv"].get("nav_date")]
     return {"hold": hold, "inv": inv, "val": val, "gain": val - inv, "xirr": cmp_.get("portfolio_xirr"), "order": order,
-            "recs": recs[:5], "stress_rows": stress_rws, "nav_date": max(navd) if navd else None}
+            "recs": recs[:5], "stress_rows": stress_rws, "nav_date": max(navd, key=lambda d: pd.to_datetime(d, dayfirst=True, errors="coerce")) if navd else None}  # "25-Apr-2017" sorts after "04-Nov-2026" as text
 
 
 def build_portfolio_review(d: dict, live: dict[str, dict]) -> bytes:

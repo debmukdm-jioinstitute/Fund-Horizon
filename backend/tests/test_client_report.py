@@ -199,14 +199,14 @@ def test_proaffluence_scheme_line_with_two_isins_is_not_dropped():
     assert m and m["name"].startswith("Edelweiss") and m["ndate"] == "30-11-2026"
 
 
-def test_partial_dated_flows_give_approximate_xirr_with_warning(monkeypatch):
-    """One holding with dated purchases next to one without: XIRR is still computed, with an explicit 'approximate' warning."""
+def test_partial_dated_flows_leave_undated_holdings_out_of_portfolio_xirr(monkeypatch):
+    """One dated holding next to an undated one: XIRR covers the dated one only and the warning says so (no guessed purchase date)."""
     _mock_fh(monkeypatch)
     d = parse_files([("a.csv", b"Scheme Code,Folio,Invested Amount,Current Value\n108466,1/1,100000,130000\n122640,2/2,100000,120000\n")])
     d["rows"][0]["flows"] = [["2023-01-10", 50000.0], ["2024-01-10", 50000.0]]
     d["xirr"] = None
     summarize(d); enrich_and_compute_matrices(d)
-    assert d["xirr"] is not None and any("Portfolio XIRR is approximate" in w for w in d["warnings"])
+    assert d["xirr"] is not None and any("left out rather than" in w for w in d["warnings"])
 
 
 def test_pms_accounts_table_has_a_total_row(monkeypatch):
@@ -325,8 +325,8 @@ def test_fy_summary_from_transaction_wise_statement_is_exact(monkeypatch):
     assert [y["fy"] for y in fy["years"]] == ["FY 2024-25", "FY 2025-26", "FY 2026-27"]
     assert [y["value"] for y in fy["years"]] == [121000, 194600, 268600]  # 1000 x 121, 1400 x 139, closing = statement value
     assert [y["new"] for y in fy["years"]] == [100000, 50000, 25000] and fy["net_new"] == 175000
-    exp = ((121000 / 100000) ** (365 / (date(2025, 3, 31) - date(2024, 6, 10)).days) - 1) * 100
-    assert abs(fy["years"][0]["xirr"]["MF"] - exp) < 0.02 and fy["years"][0]["xirr"]["PMS"] is None
+    first = fy["years"][0]  # 294 days since the first purchase: a period return, never an annualised XIRR
+    assert first["xirr"]["MF"] is None and first["period"]["days"] == 294 and first["period"]["return"] == 21.0 and first["xirr"]["PMS"] is None
     assert fy["years"][2]["alloc"]["EQUITY"] == 100.0 and sum(fy["years"][2]["alloc"].values()) == 100.0 and fy["exact"] is True
     from pypdf import PdfReader
     txt = "\n".join(p.extract_text() or "" for p in PdfReader(io.BytesIO(build_client_report(d))).pages)
@@ -435,7 +435,7 @@ def test_dashboard_upload_fills_pms_and_stock_history_and_never_overrides_comput
     y = {x["fy"]: x for x in fy["years"]}
     assert "FY 2017-18" in y and y["FY 2017-18"]["value"] == 42855418 and "value" in y["FY 2017-18"]["rep"]  # provider-only year kept
     assert y["FY 2019-20"]["xirr"]["PMS"] is None and y["FY 2019-20"]["xirr"]["STOCK"] == -27.72 and "xirr.STOCK" in y["FY 2019-20"]["rep"]  # PMS 0.00 = not held
-    assert y["FY 2018-19"]["xirr"]["MF"] is not None and "xirr.MF" not in y["FY 2018-19"]["rep"]  # computed MF wins over the provider's
+    assert y["FY 2018-19"]["period"] and "xirr.MF" in y["FY 2018-19"]["rep"]  # part year: nothing is annualised, the provider's labelled figure is shown
     assert y["FY 2019-20"]["alloc"] == {"DEBT": 54.87, "EQUITY": 45.13, "OTHER": 0.0} or y["FY 2019-20"]["alloc"]["DEBT"] == 0.0
     assert fy["since"]["PMS"] == 15.03 and fy["since"]["STOCK"] == 17.77 and "PMS" in fy["since_rep"] and fy["reported"]
     txt = "\n".join(p.extract_text() or "" for p in PdfReader(io.BytesIO(build_client_report(d))).pages)
@@ -452,7 +452,7 @@ def test_pms_and_stock_rows_with_dated_history_are_computed_not_reported():
     fy = fy_matrix({"client": {"date": "11 Nov 2026"}, "xirr": 11.0, "rows": [pms, stock]}, lambda c: nav)
     y = {x["fy"]: x for x in fy["years"]}
     assert [x["fy"] for x in fy["years"]][0] == "FY 2023-24" and y["FY 2023-24"]["value"] == 1100 and y["FY 2024-25"]["value"] == 1900
-    assert abs(y["FY 2023-24"]["xirr"]["PMS"] - ((1100 / 1000) ** (365 / (date(2024, 3, 31) - date(2023, 4, 10)).days) - 1) * 100) < 0.02
+    assert y["FY 2023-24"]["xirr"]["PMS"] is None and y["FY 2023-24"]["period"]["return"] == 10.0  # 356 days: part year
     assert y["FY 2025-26"]["value"] is None and y["FY 2025-26"]["new"] == 0  # no 31 Mar 2026 value supplied: never guessed; the 2030 flow is ignored
     assert y["FY 2026-27"]["value"] == 2200 and y["FY 2024-25"]["xirr"]["STOCK"] is not None and not any(x["rep"] for x in fy["years"])
 

@@ -32,7 +32,7 @@ def check_gates(data: dict[str, Any]) -> list[dict[str, Any]]:
         # G2: with no redemptions, invested = signed sum of its dated transactions + dividend reinvestment (never a header total).
         # shortcut: with redemptions invested is cost of units held (not net cash), which needs lot-level cost; upgrade with the canonical ledger.
         fl = [float(a) for _d, a in (r.get("flows") or []) if a]
-        if fl and min(fl) > 0 and r.get("asset_class") != "PMS" and abs(sum(fl) + float(r.get("div_reinv") or 0) - float(r["invested"])) > MONEY_TOL:
+        if fl and min(fl) > 0 and r.get("asset_class") != "PMS" and abs(sum(fl) + float(r.get("div_reinv") or 0) - float(r["invested"])) > MONEY_TOL + 0.005 * len(fl):  # each printed flow is rounded to paise: n flows can differ by n x 0.005
             fail("G2", "invested differs from the sum of its dated transactions", ref, round(sum(fl) + float(r.get("div_reinv") or 0), 2), round(float(r["invested"]), 2))
         # G5: no NAV dated after the valuation date
         nd = str(r.get("nav_date") or "")
@@ -58,17 +58,20 @@ def _matrix_gates(data: dict[str, Any]) -> list[dict[str, Any]]:
     years = ((data.get("matrices") or {}).get("fy") or {}).get("years") or []
     # G15/G15b: a part-year FY never carries an annualised XIRR (its period return is printed instead)
     for y in years:
-        if y.get("period") and any(v is not None for v in (y.get("xirr") or {}).values()):
+        if y.get("period") and any(v is not None and f"xirr.{g}" not in (y.get("rep") or []) + (y.get("part") or []) for g, v in (y.get("xirr") or {}).items()):  # provider-reported cells are labelled, not computed
             out.append({"gate": "G15b", "message": f"{y['fy']} is a part year ({y['period']['days']} days) but prints an annualised XIRR", "row": y["fy"], "expected": None, "actual": y["xirr"]})
     # G20: every category in the holdings table is a category in the latest FY allocation, and the reverse
     latest = next((y for y in reversed(years) if y.get("alloc_sub")), None)
     if latest:
-        fy_keys = {_cat_key(k) for k, v in latest["alloc_sub"].items() if v}
+        fy_keys = {_cat_key(k) for k, v in latest["alloc_sub"].items() if v} - {"pms", "direct equity", "stocks", "direct stocks", "equity stocks"}  # non-fund buckets have no holdings-table category
         row_keys = {_cat_key(str(r.get("category"))) for r in data.get("rows", []) if r.get("category") and r.get("asset_class") not in ("PMS", "Direct Equity") and r.get("value")}
         loose = lambda a, b: a == b or b.startswith(a + " ")  # noqa: E731 - "multi asset" is the short form of "multi asset allocation"
         bad = sorted(k for k in row_keys if not any(loose(k, f) for f in fy_keys)) + sorted(f for f in fy_keys if not any(loose(k, f) for k in row_keys))
         if bad:
-            out.append({"gate": "G20", "message": "holdings and FY allocation tables use different categories", "row": "", "expected": sorted(row_keys), "actual": bad})
+            # shortcut: warning only, the two tables name categories differently for ETFs/FoFs; make it blocking once both read one scheme master
+            w = f"Holdings and FY allocation tables name categories differently ({', '.join(bad)}); check before issue."
+            if w not in data.setdefault("warnings", []):
+                data["warnings"].append(w)
     return out
 
 

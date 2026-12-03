@@ -1225,7 +1225,11 @@ def test_workbook_v2_endpoint(tmp_path):
         assert all(r["nav_date"] <= "2026-12-02" for r in d["rows"])  # G5: live NAV never dated after the workbook's valuation date
         assert d["net_investment"] == pytest.approx(85676766.74, abs=1)
         assert d["matrices"]["fy"]["years"][-1]["value"] == pytest.approx(81263214.66, abs=1)
-        assert c.post("/api/backoffice/client-report/pdf", json={k: v for k, v in d.items() if k not in ("wb", "summary")}).content.startswith(b"%PDF")
+        pdf = c.post("/api/backoffice/client-report/pdf", json={k: v for k, v in d.items() if k not in ("wb", "summary")}).content
+        assert pdf.startswith(b"%PDF")
+        import json, re
+        sp = json.loads(re.search(rb"/Keywords \((.*?)\)", pdf).group(1))  # section -> printed pages, drives the preview's tick/cross chips
+        assert sp["holdings"]["k"] == ["holdings"] and any(sp[a]["p"][1] == sp[b]["p"][0] for a, b in zip(sp, list(sp)[1:]))  # continuous flow: a section starts on the page the last one ended on
         mix = c.post("/api/backoffice/client-report/v2/parse", files=[("files", ("w.xlsx", f.read_bytes())), ("files", ("notes.md", b"# note\nsupporting text"))])
         assert mix.status_code == 200 and [x["name"] for x in mix.json()["source_files"]] == ["notes.md"]
         assert c.post("/api/backoffice/client-report/pdf", json={k: v for k, v in mix.json().items() if k not in ("wb", "summary")}).content.startswith(b"%PDF")

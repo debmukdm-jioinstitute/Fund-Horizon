@@ -49,6 +49,8 @@ export default function ReportPreview() {
   const [page, setPage] = useState(1);
   const [zoom, setZoom] = useState("100"); // pdf viewer zoom: percent, or "page-fit"
   const [pages, setPages] = useState<number | null>(null);
+  const [spans, setSpans] = useState<Record<string, { t: string; k: string[]; p: [number, number] }>>({}); // printed sections and their pages, read from the PDF
+  const [gone, setGone] = useState<{ id: string; t: string; k: string[] }[]>([]); // sections crossed out, kept here so Undo can bring them back
   const [menu, setMenu] = useState<"" | "sections" | "preview">("");
   const [layoutOpen, setLayoutOpen] = useState(true);
   const frame = useRef<HTMLIFrameElement>(null);
@@ -123,6 +125,8 @@ export default function ReportPreview() {
   const ZOOMS = ["50", "75", "100", "125", "150", "page-fit"];
   const zoomLabel = (z: string) => (z === "page-fit" ? "Fit page" : `${z}%`);
   const stepZoom = (d: number) => setZoom((z) => ZOOMS[Math.max(0, Math.min(ZOOMS.length - 2, (z === "page-fit" ? 2 : ZOOMS.indexOf(z)) + d))]);
+  const drop = (id: string, t: string, k: string[]) => { setGone((g) => [...g.filter((x) => x.id !== id), { id, t, k }]); setPicked((p) => { const n = new Set(p); k.forEach((x) => n.delete(x)); return n; }); };
+  const restore = (id: string, k: string[]) => { setGone((g) => g.filter((x) => x.id !== id)); setPicked((p) => { const n = new Set(p); k.forEach((x) => n.add(x)); return n; }); };
   const goPage = (n: number) => setPage(Math.max(1, Math.min(pages ?? 1, n || 1)));
   const print = () => { try { frame.current?.contentWindow?.print(); } catch { if (url) window.open(url, "_blank"); } };
   // page count of the built PDF (the browser viewer does not expose it)
@@ -134,7 +138,9 @@ export default function ReportPreview() {
         const pdfjs = await import("pdfjs-dist");
         pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
         const d = await pdfjs.getDocument({ data: new Uint8Array(await pdf.arrayBuffer()) }).promise;
-        if (!dead) { setPages(d.numPages); setPage((p) => Math.min(p, d.numPages)); }
+        let sp = {};
+        try { sp = JSON.parse(String(((await d.getMetadata()).info as { Keywords?: string }).Keywords || "{}")); } catch { /* no section map */ }
+        if (!dead) { setPages(d.numPages); setSpans(sp); setPage((p) => Math.min(p, d.numPages)); }
         void d.destroy();
       } catch { if (!dead) setPages(null); }
     })();
@@ -301,6 +307,24 @@ export default function ReportPreview() {
               {kebab("preview", [["Open in a new tab", () => url && window.open(url, "_blank")], ["Download PDF", () => { if (!url) return; const a = document.createElement("a"); a.href = url; a.download = fileName; a.click(); }]])}
             </div>
           </div>
+          {(Object.keys(spans).length > 0 || gone.length > 0) && (
+            <ul aria-label="Sections in the PDF" className={`flex flex-wrap gap-2 border-b ${line} px-4 py-2`}>
+              {Object.entries(spans).map(([id, s]) => (
+                <li key={id} className={`flex items-center overflow-hidden rounded-full border text-[13px] ${page >= s.p[0] && page <= s.p[1] ? "border-[#0B6FD1] bg-[#E6F0FB] dark:bg-[#1B2A3F]" : line} ${ink}`}>
+                  <button type="button" className="flex min-h-8 items-center gap-1.5 pl-3 pr-2" onClick={() => goPage(s.p[0])} title="Print this section (default). Go to its first page.">
+                    <span aria-hidden className="font-bold text-[#1A7F4B]">✓</span>{s.t}<span className={`tabular-nums ${mute}`}>p.{s.p[0]}{s.p[1] > s.p[0] ? `–${s.p[1]}` : ""}</span>
+                  </button>
+                  <button type="button" aria-label={`Do not print ${s.t}`} title="Do not print this section" className="min-h-8 min-w-8 px-2 font-bold text-[#B42318] hover:bg-[#FDECEB] dark:hover:bg-[#3A1F1F]" onClick={() => drop(id, s.t, s.k)}>✗</button>
+                </li>
+              ))}
+              {gone.map((g) => (
+                <li key={g.id} className={`flex items-center overflow-hidden rounded-full border border-dashed text-[13px] ${line} ${mute}`}>
+                  <span className="flex min-h-8 items-center gap-1.5 pl-3 pr-2"><span aria-hidden className="font-bold text-[#B42318]">✗</span><s>{g.t}</s></span>
+                  <button type="button" className={`min-h-8 px-3 font-medium ${link}`} onClick={() => restore(g.id, g.k)}>Undo</button>
+                </li>
+              ))}
+            </ul>
+          )}
           <div className="min-h-[60vh] bg-[#E7ECF3] dark:bg-[#0F151F] p-3 sm:p-6">
             {err && <p role="alert" className="mb-3 rounded-lg bg-[#FDECEB] px-3 py-2 text-[13px] text-[#B42318]">{err}</p>}
             {!picked.size ? <p className={`text-[13px] ${ink}`}>Tick at least one section.</p> : url ? (

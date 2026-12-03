@@ -4,6 +4,7 @@ Inter / Quicksand are replaced by BODY_FONT / BOLD_FONT, Medium weights use the 
 from __future__ import annotations
 
 import hashlib
+import json
 import io
 import re
 from datetime import date
@@ -209,6 +210,16 @@ class Pages:
     def nxt(self) -> str:
         self.sec += 1
         return f"{self.sec:02d}"
+
+    def section(self, num: str, title: str, tag: str) -> None:
+        """Continuous flow: a section starts under the previous one when enough page is left, else on a new page."""
+        if not self.n or self.bot - self.y < 280:
+            return self.new_page(num, title, tag)
+        self.y += 36
+        self.line(LEFT, self.y, RIGHT - LEFT)
+        self.txt(LEFT, self.y + 30, num, 16, True, GREEN, lh=1.4)
+        self.txt(LEFT + 36, self.y + 18, title, 30, False, NAVY, lh=1.4)
+        self.head, self.y = (num, title, tag), self.y + 84
 
     def room(self, h: float) -> None:
         """Make sure h px fit below y, else continue on a fresh page with the same heading (and repeat a table heading)."""
@@ -1296,6 +1307,7 @@ def _pass(data: dict[str, Any], order: list[str], total: int | None, ranges: dic
     p.ranges, p.new_ranges, nums = ranges, {}, {}
     p.covers(True)
     done: set[str] = set()
+    spans: dict[str, Any] = {}
     for k in order:
         g = next(((gk, t, ks) for gk, t, ks in GROUPS if k in ks), None)
         if not g or g[0] in done:
@@ -1304,8 +1316,9 @@ def _pass(data: dict[str, Any], order: list[str], total: int | None, ranges: dic
         done.add(gk)
         keys = [x for x in order if x in ks]
         missing = gk != "transactions" and not _has(data, gk)
-        p.new_page(p.nxt(), title, "CONSOLIDATED & FOLIO WISE" if gk == "overview" else "PORTFOLIO VALUATION REPORT")
+        p.section(p.nxt(), title, "CONSOLIDATED & FOLIO WISE" if gk == "overview" else "PORTFOLIO VALUATION REPORT")
         nums[gk] = f"{p.sec:02d}"
+        first = p.n
         if missing:  # G18: a section is never silently omitted; it is printed with the named missing input
             p.y = p.para(LEFT, p.y + 30, RIGHT - LEFT, f"{title}: not available. {MISSING_INPUT.get(gk, 'The data this section needs was not supplied.')}", 16, False, MUTED) + 8
             continue
@@ -1314,9 +1327,11 @@ def _pass(data: dict[str, Any], order: list[str], total: int | None, ranges: dic
          "benchmark": lambda: benchmark_page(p), "heatmap": lambda: heatmap_page(p), "cashflow": lambda: cashflow_pages(p, nums), "risk": lambda: risk_page(p), "stress": lambda: stress_page(p),
          "notes": lambda: notes_page(p, keys + (["annex"] if "annex" in order else [])), "transactions": lambda: transactions_pages(p)}[gk]()
         p.data["_spans"][gk][1] = p.n
+        spans[gk] = {"t": title, "k": keys, "p": [first + 1, p.n + 1]}
     if "annex" in order and data.get("attach_statements", True):
         annex_pages(p)
     p.covers(False)
+    p.cv.setKeywords(json.dumps(spans))  # section -> keys + physical pages; the preview draws its tick/cross chips from this
     p.cv.save()
     return p.buf.getvalue(), p.n, p.new_ranges, nums
 

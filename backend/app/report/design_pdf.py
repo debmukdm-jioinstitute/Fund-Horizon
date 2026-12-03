@@ -374,7 +374,7 @@ def overview(p: Pages, keys, nums) -> None:
         p.txt(1158, y + 126.5, f"{PCT(t['abs_ret'])} absolute return", 19, False, "#91dbb5")
         p.y = y + 190 + 23
         cards = [("INVESTED AMOUNT", "₹" + ind(t["invested"]), NAVY, 25, "Since inception"),
-                 ("ANNUALISED RETURN", DASH if d.get("xirr") is None else f"{d['xirr']:.2f}% p.a.", GREEN, 25, "Portfolio XIRR"),
+                 ("ANNUALISED RETURN", DASH if d.get("xirr") is None else f"{d['xirr']:.2f}% p.a.", GREEN, 25, "Mutual fund XIRR (PMS excluded)" if d.get("xirr_scope") else "Portfolio XIRR"),
                  ("RELATIONSHIP SINCE", c.get("inception") or DASH, NAVY, 25, ymd(inc, vd, False)),
                  ("REPORTING PERIOD", f"{c.get('inception') or DASH} – {c.get('date') or DASH}", NAVY, 19, f"{tf.get('span_days') or (vd - inc).days if vd and inc else ''} days · Since inception")]
         for i, (lb, v, col, sz, sub) in enumerate(cards):

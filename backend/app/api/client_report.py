@@ -110,6 +110,7 @@ class Layout(BaseModel):
 class Report(BaseModel):
     client: Client
     xirr: float | None = None
+    xirr_scope: str = ""
     rows: list[Row] = Field(min_length=1, max_length=400)
     factsheets: list[Factsheet] = Field(default_factory=list, max_length=30)
     matrices: dict[str, Any] | None = None

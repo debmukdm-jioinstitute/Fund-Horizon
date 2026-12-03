@@ -95,7 +95,7 @@ def test_universal_client_report_parses_mf_txn_spreadsheet_pms_and_direct_equity
     assert d["client"]["date"] == "04 Nov 2026"
     assert d["client"]["inception"] == "10 Jan 2019"
     assert "10 Jan 2019 to 04 Nov 2026" in d["client"]["timeframe"]
-    assert d["xirr"] is not None and d["xirr"] > 10.0
+    assert d["xirr"] is not None and d["xirr_scope"] == "excluding PMS"  # MF and PMS are never pooled in one XIRR
     assert len(d["rows"]) == 3
     classes = {r["asset_class"] for r in d["rows"]}
     assert classes == {"Mutual Fund", "PMS"}

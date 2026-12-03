@@ -983,14 +983,12 @@ def enrich_and_compute_matrices(data: dict[str, Any]) -> dict[str, Any]:
                 r["ann_ret"] = r["abs_ret"]
             # shortcut: PMS contribution dates are unknown; for the portfolio XIRR use the single day-one amount that reproduces the
             # provider's own IRR (a lump of the full contribution understates it). Upgrade when a dated PMS ledger is uploaded.
-            pms_eq = r.get("asset_class") == "PMS" and span_d >= 365 and val > 0 and float(r.get("ann_ret") or 0) > -99
             for d, a in raw_fl:
-                if pms_eq and d == dates_only[0]:
-                    a = val / (1 + float(r["ann_ret"]) / 100) ** (span_d / DAY_COUNT)
-                all_dated_flows.append((d, -a))
+                if r.get("asset_class") != "PMS":  # PMS is never pooled with mutual funds in one XIRR (it keeps its own provider figure)
+                    all_dated_flows.append((d, -a))
                 if earliest_date is None or d < earliest_date:
                     earliest_date = d
-            if val > 0:
+            if val > 0 and r.get("asset_class") != "PMS":
                 all_dated_flows.append((val_iso, val))  # one terminal date for every holding
         else:
             # Derive timeframe & synthetic flow from from_date, days, or XIRR / NAV history
@@ -1042,9 +1040,8 @@ def enrich_and_compute_matrices(data: dict[str, Any]) -> dict[str, Any]:
                             r["flag"] = r.get("flag") or "†"
                     if inv > 0 and val > 0 and fd_obj < val_d:
                         # an implied (solved) purchase date keeps its flagged display period but never enters the portfolio XIRR
-                        if dated_start:
-                            eq = val / (1 + ann / 100) ** (span_d / DAY_COUNT) if r.get("asset_class") == "PMS" and span_d >= 365 and ann > -99 else inv  # shortcut: PMS day-one amount reproducing the provider IRR; upgrade with a dated PMS ledger
-                            all_dated_flows.append((fd_obj.isoformat(), -eq))
+                        if dated_start and r.get("asset_class") != "PMS":
+                            all_dated_flows.append((fd_obj.isoformat(), -inv))
                             all_dated_flows.append((val_iso, val))
                         if earliest_date is None or fd_obj.isoformat() < earliest_date:
                             earliest_date = fd_obj.isoformat()
@@ -1079,6 +1076,9 @@ def enrich_and_compute_matrices(data: dict[str, Any]) -> dict[str, Any]:
                "given a guessed purchase date. Upload their transaction-wise statements to include them.")
         if msg not in data.setdefault("warnings", []):
             data["warnings"].append(msg)
+    if any(r.get("asset_class") == "PMS" for r in rows):
+        data["xirr_scope"] = "excluding PMS"  # boss rule: no XIRR for MF and PMS combined
+        data["xirr"] = None if len(all_dated_flows) < 2 else data.get("xirr")
     if len(all_dated_flows) >= 2:
         rx = calculate_xirr(all_dated_flows)
         if rx.get("xirr") is not None:

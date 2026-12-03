@@ -361,3 +361,9 @@ def test_pms_strategy_factsheet_is_not_a_holding(monkeypatch):
     d = parse_files([("f.pdf", b"")])
     items = {i["label"]: i["value"] for i in d["factsheets"][0]["items"]}
     assert d["rows"] == [] and "Since inception 23.43%" in items["Strategy returns (TWRR)"] and items["Benchmark"] == "BSE 500 TRI"
+
+
+def test_xirr_scope_survives_report_round_trip():
+    from app.api.client_report import Report
+
+    assert "xirr_scope" in Report.model_fields

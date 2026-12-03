@@ -93,6 +93,39 @@ const btn = "inline-flex items-center gap-1.5 rounded-lg border border-[#E4E9EF]
 const btnPrimary = "inline-flex items-center gap-1.5 rounded-lg bg-[#006F64] px-3 py-1.5 text-[12.5px] font-semibold text-white hover:bg-[#00554D] disabled:opacity-40";
 const hint = "text-[11.5px] font-normal text-[#667085] dark:text-[#9AA3B2]";
 
+// Hover / keyboard-focus / tap popover with the full arithmetic behind a figure. Fixed-position so table scroll areas never clip it.
+function Ex({ title, lines, children, className = "" }: { title: string; lines: string[]; children: React.ReactNode; className?: string }) {
+  const [pos, setPos] = useState<{ x: number; y: number; up: boolean } | null>(null);
+  const show = (el: HTMLElement) => {
+    const r = el.getBoundingClientRect();
+    const up = r.bottom > window.innerHeight * 0.55;
+    setPos({ x: Math.max(8, Math.min(r.left, window.innerWidth - 368)), y: up ? window.innerHeight - r.top + 6 : r.bottom + 6, up });
+  };
+  return (
+    <span
+      tabIndex={0}
+      className={`cursor-help underline decoration-dotted decoration-[#98A2B3] underline-offset-2 ${className}`}
+      onMouseEnter={(e) => show(e.currentTarget)}
+      onMouseLeave={() => setPos(null)}
+      onFocus={(e) => show(e.currentTarget)}
+      onBlur={() => setPos(null)}
+      onClick={(e) => (pos ? setPos(null) : show(e.currentTarget))}
+    >
+      {children}
+      {pos && (
+        <span
+          role="tooltip"
+          style={{ position: "fixed", left: pos.x, width: 360, maxWidth: "calc(100vw - 16px)", maxHeight: "60vh", ...(pos.up ? { bottom: pos.y } : { top: pos.y }) }}
+          className="z-50 block overflow-y-auto rounded-lg border border-[#C9D2E3] bg-white p-3 text-left text-[12px] font-normal normal-case leading-snug tracking-normal text-[#172033] shadow-xl no-underline dark:border-[#2B3644] dark:bg-[#171E2A] dark:text-[#EDF1F6]"
+        >
+          <span className="block text-[12.5px] font-bold text-[#006F64] dark:text-[#75E1CE]">{title}</span>
+          {lines.map((l, i) => <span key={i} className="mt-1 block whitespace-normal break-words tabular-nums">{l}</span>)}
+        </span>
+      )}
+    </span>
+  );
+}
+
 export async function call<T>(path: string, init: RequestInit = {}, blob = false): Promise<T> {
   const go = () => fetch(resolveApiUrl(`${API_URL}/api/backoffice/client-report${path}`), { credentials: "include", ...init });
   let res: Response;
@@ -322,6 +355,75 @@ export default function ClientReport({ customerId, customerName }: { customerId?
   const cmp = mat?.compare;
   const tf = mat?.timeframe;
 
+  // ---- Explain text: every line is built from the values currently on screen ----
+  const rows = report?.rows ?? [];
+  const sumOf = (k: "invested" | "value") => {
+    const v = rows.map((r) => inr(r[k]));
+    return (v.length > 6 ? [...v.slice(0, 6), `… +${v.length - 6} more`] : v).join(" + ");
+  };
+  const perRow = (k: "invested" | "value") => rows.slice(0, 10).map((r, i) => `${i + 1}. ${r.name.slice(0, 40)} (${r.folio}): ₹${inr(r[k])}`).concat(rows.length > 10 ? [`… and ${rows.length - 10} more rows`] : []);
+  const ratio = (a: number, b: number) => (b ? (a / b).toFixed(6) : "n/a");
+  const nFlows = rows.reduce((s, r) => s + (r.flows?.length ?? 0), 0);
+  const tfDays = (() => {
+    const a = Date.parse(report?.client.inception ?? ""), b = Date.parse(report?.client.date ?? "");
+    return isNaN(a) || isNaN(b) ? null : Math.round((b - a) / 864e5);
+  })();
+  const IDX_LBL: Record<string, string> = { n50: "Nifty 50", n500: "Nifty 500 TRI", mid150: "Nifty Midcap 150 TRI", small250: "Nifty Smallcap 250 TRI" };
+  const exKpi: Record<string, string[]> = {
+    "Invested amount": ["Source: column “Total invested (A+B)” of the holdings table below, read from the uploaded statement(s).", ...perRow("invested"), `Total = ${sumOf("invested")}`, `= ₹${inr(totals.invested)}`],
+    "Current value": ["Source: column “Market value” of the holdings table (units × NAV on the statement date).", ...perRow("value"), `Total = ${sumOf("value")}`, `= ₹${inr(totals.value)}`],
+    "Unrealised gain / (loss)": ["Gain = Current value − Invested amount", `= ₹${inr(totals.value)} − ₹${inr(totals.invested)}`, `= ₹${inr(totals.gain)}`],
+    "Absolute return": ["Absolute return = (Current value ÷ Invested amount − 1) × 100", `= (${inr(totals.value)} ÷ ${inr(totals.invested)} − 1) × 100`, `= (${ratio(totals.value, totals.invested)} − 1) × 100`, `= ${inr(totals.abs)}%`, "Simple return: ignores when money went in. XIRR does not."],
+    "Annualised return (XIRR)": [
+      "XIRR = the rate r that solves: Σ cash flow ÷ (1 + r)^(days from first flow ÷ 365) = 0",
+      `Outflows: ${nFlows} dated purchase(s) from the transaction-wise statement / CAS; inflow: ₹${inr(totals.value)} on ${report?.client.date || "valuation date"}.`,
+      nFlows ? "Every purchase is discounted back to the first date; r is solved numerically until the sum is zero." : "No dated transactions were read, so each row uses an implied start date (flag † under 1 year, * estimated) and its own CAGR; PMS rows use the provider's IRR.",
+      `Result: ${report?.xirr != null ? `${inr(report.xirr)}% p.a.` : "not computed"}`,
+      "The field above is editable; “Recompute” re-solves it.",
+    ],
+    "Timeframe & Benchmark": [
+      "Timeframe = Valuation date − Inception date (earliest dated purchase across all statements).",
+      `= ${report?.client.date || "?"} − ${report?.client.inception || "?"}${tfDays != null ? ` = ${tfDays} days (${(tfDays / 365.25).toFixed(2)} years)` : ""}`,
+      ...(cmp?.index_totals ? Object.entries(cmp.index_totals).map(([k, v]) => `${IDX_LBL[k] ?? k}: portfolio XIRR ${(cmp.portfolio_xirr ?? report?.xirr ?? 0).toFixed(2)}% vs index ${v.idx.toFixed(2)}% → ${(cmp.portfolio_xirr ?? report?.xirr ?? 0) > v.idx ? "beaten" : "not beaten"}`) : []),
+      `Beat ${cmp?.indices_beaten ?? "—"} of 4 (portfolio XIRR above the index return on the same instalments).`,
+    ],
+  };
+  const exWeight = (v: number, label: string) => [`Weight = ${label} market value ÷ Total market value × 100`, `= ${inr(v)} ÷ ${inr(totals.value)} × 100`, `= ${totals.value ? inr((v / totals.value) * 100) : "-"}%`];
+  const exAbs = (v: number, i: number) => ["Absolute return = (Market value ÷ Total invested − 1) × 100", `= (${inr(v)} ÷ ${inr(i)} − 1) × 100`, `= (${ratio(v, i)} − 1) × 100`, `= ${i ? inr((v / i - 1) * 100) : "-"}%`, "Total invested is as read from the statement."];
+  const exAlloc = (a: AllocItem, k: "gain" | "weight" | "abs_ret") => {
+    const wd = a.gain - a.value + a.invested; // withdrawals are not sent separately; recovered from gain = value + withdrawals − invested
+    if (k === "gain") return [`Gain = Current value + Withdrawals − Invested`, `= ${inr(a.value)} + ${inr(wd)} − ${inr(a.invested)}`, `= ₹${inr(a.gain)}`, "Withdrawals / dividend payouts are money already returned, so they count as gain.", `Group: ${a.count} holding(s) summed from the holdings table.`];
+    if (k === "weight") return exWeight(a.value, a.name);
+    return ["Absolute return = ((Value + Withdrawals) ÷ Invested − 1) × 100", `= ((${inr(a.value)} + ${inr(wd)}) ÷ ${inr(a.invested)} − 1) × 100`, `= (${ratio(a.value + wd, a.invested)} − 1) × 100`, `= ${a.invested ? inr(((a.value + wd) / a.invested - 1) * 100) : "-"}%`];
+  };
+  const exCmp = (who: string, ret: number, value: number | undefined, c: MatrixCell, k: string) => [
+    `Your return (${who}) = ${ret.toFixed(2)}% (XIRR on the actual instalment dates)`,
+    `Same instalments, same dates, put into ${IDX_LBL[k]}: each amount × (index level on valuation date ÷ index level on instalment date), then added up.`,
+    `→ ${IDX_LBL[k]} value = ₹${inr(c.val ?? 0, 0)}${value != null ? ` (your value ₹${inr(value, 0)})` : ""}`,
+    `${IDX_LBL[k]} return on those flows = ${c.idx.toFixed(2)}%`,
+    `Lead = ${ret.toFixed(2)} − ${c.idx.toFixed(2)} = ${pctSigned(c.lead)} points`,
+    value != null ? `₹ ahead = ${inr(value, 0)} − ${inr(c.val ?? 0, 0)} = ${rsSigned(value - (c.val ?? 0))}` : "",
+    `Beaten? ${ret > c.idx ? "Yes" : "No"} (your return ${ret > c.idx ? "above" : "not above"} the index).`,
+  ].filter(Boolean);
+  const exRisk = (rm: RiskRow, col: string): string[] => {
+    const src = `Fund: ${rm.name}${rm.nav_date ? ` · NAV as on ${rm.nav_date}` : ""}${rm.history_years != null ? ` · ${rm.history_years.toFixed(1)} yrs of history` : ""}`;
+    switch (col) {
+      case "value": { const m = rows.filter((x) => String(x.code ?? "") === rm.code); return ["Value = sum of this scheme's holdings (same AMFI code)", ...m.map((x) => `${x.folio}: ₹${inr(x.value)}`), `= ${m.map((x) => inr(x.value)).join(" + ")} = ₹${inr(rm.value)}`]; }
+      case "cagr": return [src, "3Y CAGR = (NAV today ÷ NAV 3 years ago)^(1 ÷ 3) − 1", `Result: ${rm.cagr_3y?.toFixed(2) ?? "n/a"}%`, "NAV history: AMFI + mfapi.in."];
+      case "up": return [src, "Up capture = fund's return in months the benchmark rose ÷ benchmark's return in those months × 100", `Result: ${rm.cap_up_3y?.toFixed(0) ?? "n/a"}%`, "Source: Advisorkhoj, 3-year window."];
+      case "down": return [src, "Down capture = fund's return in months the benchmark fell ÷ benchmark's return in those months × 100", `Result: ${rm.cap_down_3y?.toFixed(0) ?? "n/a"}%`, "Lower is better. Source: Advisorkhoj, 3-year window."];
+      case "ratio": return [src, "Capture ratio = Up capture ÷ Down capture", `= ${rm.cap_up_3y?.toFixed(0) ?? "n/a"} ÷ ${rm.cap_down_3y?.toFixed(0) ?? "n/a"}`, `= ${rm.cap_ratio_3y?.toFixed(2) ?? "n/a"}`, "Above 1.0 means the fund gains more in rallies than it loses in falls."];
+      case "dd3": case "dda": return [src, `Max fall = lowest of (NAV_t − highest NAV so far) ÷ highest NAV so far, over ${col === "dd3" ? "the last 3 years" : "the fund's whole history"}`, `Result: ${(col === "dd3" ? rm.max_dd_3y : rm.max_dd_all)?.toFixed(1) ?? "n/a"}%`];
+      default: return [src, "Fund Horizon score: category-relative scoring of returns, risk-adjusted ratios (capture ratio, Sortino, Sharpe over 1, 3 and 5 years; capture weighs most), drawdown and consistency.", `Score ${rm.fh_score?.toFixed(1) ?? "n/a"} → signal ${rm.fh_signal ?? rm.reason ?? "n/a"}${rm.recommended ? " · on the FH recommended list" : ""}`];
+    }
+  };
+  const exStress = (st: { scenario: string; covered: string; change_inr: string; change_pct: string }, col: "inr" | "pct") => {
+    const n = st.scenario.match(/fall(?:s)?(?: a further)? (\d+)%/)?.[1];
+    return n
+      ? [st.scenario, `Parametric: the stated fall is applied to every covered fund, nothing else moves.`, `Est. change = −(covered value × ${n} ÷ 100) = ${st.change_inr}`, `On covered = −${n}.0% by construction.`, `Covered = ${st.covered} of the mutual-fund value.`]
+      : [st.scenario, `For each covered fund: fund value × its own fall in that window ÷ 100; then added up.`, `Est. change = Σ(value × own fall ÷ 100) = ${st.change_inr}`, `On covered = Est. change ÷ value of covered funds × 100 = ${st.change_pct}`, `Covered = ${st.covered} of the mutual-fund value (funds with history in that window).`, col === "inr" ? "Fund falls come from the NAV history of each scheme." : ""].filter(Boolean);
+  };
+
   return (
     <div className="space-y-4">
       <div
@@ -514,7 +616,7 @@ export default function ClientReport({ customerId, customerName }: { customerId?
             ] as const).map(([k, v, sub]) => (
               <div key={k} className="rounded-xl bg-[#E8EEFB] dark:bg-[#1B2740] px-3.5 py-2.5">
                 <div className="text-[11px] uppercase tracking-wide text-[#5B6577] dark:text-[#9AA3B2]">{k}</div>
-                <div className="mt-0.5 text-[15.5px] font-bold tabular-nums leading-snug">{v}</div>
+                <div className="mt-0.5 text-[15.5px] font-bold tabular-nums leading-snug"><Ex title={`${k}: how it is calculated`} lines={exKpi[k]}>{v}</Ex></div>
                 <div className="mt-0.5 text-[11px] text-[#5B6577] dark:text-[#9AA3B2] truncate" title={sub}>{sub}</div>
               </div>
             ))}
@@ -566,10 +668,10 @@ export default function ClientReport({ customerId, customerName }: { customerId?
                         </td>
                       ))}
                       <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-1.5 text-right tabular-nums">
-                        {totals.value ? inr((r.value / totals.value) * 100) : "-"}
+                        <Ex title="Weight %" lines={exWeight(r.value, "this row's")}>{totals.value ? inr((r.value / totals.value) * 100) : "-"}</Ex>
                       </td>
                       <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-1.5 text-right tabular-nums">
-                        {r.invested ? inr((r.value / r.invested - 1) * 100) : "-"}
+                        <Ex title="Absolute return %" lines={exAbs(r.value, r.invested)}>{r.invested ? inr((r.value / r.invested - 1) * 100) : "-"}</Ex>
                       </td>
                       <td className="border border-[#E4E9EF] dark:border-[#2B3644] p-0.5 w-24">
                         <input
@@ -608,15 +710,15 @@ export default function ClientReport({ customerId, customerName }: { customerId?
                 <tr className="bg-[#E8EEFB] dark:bg-[#1B2740] font-bold">
                   <td className="border border-[#C9D2E3] dark:border-[#2B3644] px-1.5" colSpan={3}>Grand Total</td>
                   <td className="border border-[#C9D2E3] dark:border-[#2B3644] px-1.5 text-center text-[11.5px]">{report.client.timeframe || tf?.summary || "-"}</td>
-                  <td className="border border-[#C9D2E3] dark:border-[#2B3644] px-1.5 text-right tabular-nums">{inr(totals.invested)}</td>
+                  <td className="border border-[#C9D2E3] dark:border-[#2B3644] px-1.5 text-right tabular-nums"><Ex title="Grand total: Total invested" lines={exKpi["Invested amount"]}>{inr(totals.invested)}</Ex></td>
                   <td className="border border-[#C9D2E3] dark:border-[#2B3644] px-1.5 text-right tabular-nums">{inr(report.rows.reduce((s, r) => s + r.investments, 0))}</td>
                   <td className="border border-[#C9D2E3] dark:border-[#2B3644] px-1.5 text-right tabular-nums">{inr(report.rows.reduce((s, r) => s + r.div_reinv, 0))}</td>
                   <td className="border border-[#C9D2E3] dark:border-[#2B3644] px-1.5 text-right tabular-nums">{inr(report.rows.reduce((s, r) => s + r.div_payout, 0))}</td>
                   <td colSpan={2} className="border border-[#C9D2E3] dark:border-[#2B3644]" />
-                  <td className="border border-[#C9D2E3] dark:border-[#2B3644] px-1.5 text-right tabular-nums">{inr(totals.value)}</td>
+                  <td className="border border-[#C9D2E3] dark:border-[#2B3644] px-1.5 text-right tabular-nums"><Ex title="Grand total: Market value" lines={exKpi["Current value"]}>{inr(totals.value)}</Ex></td>
                   <td className="border border-[#C9D2E3] dark:border-[#2B3644] px-1.5 text-right">100.00</td>
-                  <td className="border border-[#C9D2E3] dark:border-[#2B3644] px-1.5 text-right tabular-nums">{inr(totals.abs)}</td>
-                  <td className="border border-[#C9D2E3] dark:border-[#2B3644] px-1.5 text-right tabular-nums">{report.xirr ?? "-"}</td>
+                  <td className="border border-[#C9D2E3] dark:border-[#2B3644] px-1.5 text-right tabular-nums"><Ex title="Grand total: Absolute return %" lines={exKpi["Absolute return"]}>{inr(totals.abs)}</Ex></td>
+                  <td className="border border-[#C9D2E3] dark:border-[#2B3644] px-1.5 text-right tabular-nums"><Ex title="Portfolio XIRR" lines={exKpi["Annualised return (XIRR)"]}>{report.xirr ?? "-"}</Ex></td>
                   <td colSpan={2} className="border border-[#C9D2E3] dark:border-[#2B3644]" />
                 </tr>
               </tbody>
@@ -655,10 +757,10 @@ export default function ClientReport({ customerId, customerName }: { customerId?
                                   <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-right">₹{inr(a.invested, 0)}</td>
                                   <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-right">₹{inr(a.value, 0)}</td>
                                   <td className={`border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-right font-semibold ${a.gain >= 0 ? "text-[#147A3D] dark:text-[#6EE7A0]" : "text-[#B42318] dark:text-[#FF7D86]"}`}>
-                                    {rsSigned(a.gain)}
+                                    <Ex title="Asset class: Gain / Loss" lines={exAlloc(a, "gain")}>{rsSigned(a.gain)}</Ex>
                                   </td>
-                                  <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-right">{a.weight.toFixed(2)}%</td>
-                                  <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-right">{a.abs_ret.toFixed(2)}%</td>
+                                  <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-right"><Ex title="Asset class: Weight %" lines={exAlloc(a, "weight")}>{a.weight.toFixed(2)}%</Ex></td>
+                                  <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-right"><Ex title="Asset class: Absolute return %" lines={exAlloc(a, "abs_ret")}>{a.abs_ret.toFixed(2)}%</Ex></td>
                                 </tr>
                               ))}
                             </tbody>
@@ -688,10 +790,10 @@ export default function ClientReport({ customerId, customerName }: { customerId?
                                   <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-right">₹{inr(c.invested, 0)}</td>
                                   <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-right">₹{inr(c.value, 0)}</td>
                                   <td className={`border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-right font-semibold ${c.gain >= 0 ? "text-[#147A3D] dark:text-[#6EE7A0]" : "text-[#B42318] dark:text-[#FF7D86]"}`}>
-                                    {rsSigned(c.gain)}
+                                    <Ex title="Category: Gain / Loss" lines={exAlloc(c, "gain")}>{rsSigned(c.gain)}</Ex>
                                   </td>
-                                  <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-right">{c.weight.toFixed(2)}%</td>
-                                  <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-right">{c.abs_ret.toFixed(2)}%</td>
+                                  <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-right"><Ex title="Category: Weight %" lines={exAlloc(c, "weight")}>{c.weight.toFixed(2)}%</Ex></td>
+                                  <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-right"><Ex title="Category: Absolute return %" lines={exAlloc(c, "abs_ret")}>{c.abs_ret.toFixed(2)}%</Ex></td>
                                 </tr>
                               ))}
                             </tbody>
@@ -744,23 +846,25 @@ export default function ClientReport({ customerId, customerName }: { customerId?
                                 {mr.bench_label && <div className={hint}>SEBI Benchmark: {mr.bench_label}</div>}
                               </td>
                               <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-center">{mr.period || "—"}</td>
-                              <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-center font-bold">{mr.ret.toFixed(2)}%</td>
+                              <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-center font-bold"><Ex title="Your return" lines={[`Fund: ${mr.name}`, `Return = XIRR of this fund's own dated instalments, ending at today's value ₹${inr(mr.value ?? 0, 0)} on the valuation date.`, `Invested ₹${inr(mr.invested ?? 0, 0)} → value ₹${inr(mr.value ?? 0, 0)}`, `= ${mr.ret.toFixed(2)}% p.a.`, "Source: Transaction report / CAS dates; implied start date if no dated transactions (†/*)."]}>{mr.ret.toFixed(2)}%</Ex></td>
                               {(["n50", "n500", "mid150", "small250"] as const).map((k) => {
                                 const c = mr.cells?.[k];
                                 return (
                                   <td key={k} className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-center">
                                     {c ? (
                                       <>
-                                        <div className="text-[11px] text-[#667085] dark:text-[#9AA3B2]">{pctSigned(c.idx)}</div>
-                                        <div className={`font-bold ${c.lead >= 0 ? "text-[#147A3D] dark:text-[#6EE7A0]" : "text-[#B42318] dark:text-[#FF7D86]"}`}>
-                                          You {pctSigned(c.lead)}
-                                        </div>
+                                        <Ex title={`${mr.name} vs ${IDX_LBL[k]}`} lines={exCmp("this fund", mr.ret, mr.value, c, k)}>
+                                          <div className="text-[11px] text-[#667085] dark:text-[#9AA3B2]">{pctSigned(c.idx)}</div>
+                                          <div className={`font-bold ${c.lead >= 0 ? "text-[#147A3D] dark:text-[#6EE7A0]" : "text-[#B42318] dark:text-[#FF7D86]"}`}>
+                                            You {pctSigned(c.lead)}
+                                          </div>
+                                        </Ex>
                                       </>
                                     ) : "—"}
                                   </td>
                                 );
                               })}
-                              <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-center font-bold">{mr.beaten} of 4</td>
+                              <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-center font-bold"><Ex title="Indices beaten" lines={(["n50", "n500", "mid150", "small250"] as const).map((k) => { const c = mr.cells?.[k]; return c ? `${IDX_LBL[k]}: ${mr.ret.toFixed(2)}% vs ${c.idx.toFixed(2)}% → ${mr.ret > c.idx ? "beaten" : "not beaten"}` : `${IDX_LBL[k]}: no data`; }).concat(`Count = ${mr.beaten} of 4`)}>{mr.beaten} of 4</Ex></td>
                             </tr>
                           ))}
                           {cmp.index_totals && (
@@ -774,16 +878,18 @@ export default function ClientReport({ customerId, customerName }: { customerId?
                                   <td key={k} className="border border-[#C9D2E3] dark:border-[#2B3644] px-2 py-1 text-center">
                                     {tc ? (
                                       <>
-                                        <div className="text-[11px] font-normal text-[#667085] dark:text-[#9AA3B2]">{pctSigned(tc.idx)}</div>
-                                        <div className={tc.lead >= 0 ? "text-[#147A3D] dark:text-[#6EE7A0]" : "text-[#B42318] dark:text-[#FF7D86]"}>
-                                          You {pctSigned(tc.lead)}
-                                        </div>
+                                        <Ex title={`Total portfolio vs ${IDX_LBL[k]}`} lines={exCmp("whole portfolio, all instalments", cmp.portfolio_xirr ?? report.xirr ?? 0, cmp.total_value ?? totals.value, tc, k)}>
+                                          <div className="text-[11px] font-normal text-[#667085] dark:text-[#9AA3B2]">{pctSigned(tc.idx)}</div>
+                                          <div className={tc.lead >= 0 ? "text-[#147A3D] dark:text-[#6EE7A0]" : "text-[#B42318] dark:text-[#FF7D86]"}>
+                                            You {pctSigned(tc.lead)}
+                                          </div>
+                                        </Ex>
                                       </>
                                     ) : "—"}
                                   </td>
                                 );
                               })}
-                              <td className="border border-[#C9D2E3] dark:border-[#2B3644] px-2 py-1.5 text-center">{cmp.indices_beaten ?? 0} of 4</td>
+                              <td className="border border-[#C9D2E3] dark:border-[#2B3644] px-2 py-1.5 text-center"><Ex title="Indices beaten" lines={exKpi["Timeframe & Benchmark"].slice(2)}>{cmp.indices_beaten ?? 0} of 4</Ex></td>
                             </tr>
                           )}
                         </tbody>
@@ -816,14 +922,14 @@ export default function ClientReport({ customerId, customerName }: { customerId?
                                   {rm.name}{rm.recommended ? " ★" : ""}
                                 </td>
                                 <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1">{rm.category || "—"}</td>
-                                <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-right">₹{inr(rm.value, 0)}</td>
-                                <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-right">{rm.cagr_3y != null ? `${rm.cagr_3y.toFixed(2)}%` : "—"}</td>
-                                <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-center">{rm.cap_up_3y != null ? `${rm.cap_up_3y.toFixed(0)}%` : "—"}</td>
-                                <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-center">{rm.cap_down_3y != null ? `${rm.cap_down_3y.toFixed(0)}%` : "—"}</td>
-                                <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-center font-bold">{rm.cap_ratio_3y != null ? rm.cap_ratio_3y.toFixed(2) : "—"}</td>
-                                <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-right text-[#B42318] dark:text-[#FF7D86]">{rm.max_dd_3y != null ? `${rm.max_dd_3y.toFixed(1)}%` : "—"}</td>
-                                <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-right text-[#B42318] dark:text-[#FF7D86]">{rm.max_dd_all != null ? `${rm.max_dd_all.toFixed(1)}%` : "—"}</td>
-                                <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-center font-bold">{rm.fh_score != null ? rm.fh_score.toFixed(1) : "—"}</td>
+                                <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-right"><Ex title="Value" lines={exRisk(rm, "value")}>₹{inr(rm.value, 0)}</Ex></td>
+                                <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-right"><Ex title="3Y CAGR" lines={exRisk(rm, "cagr")}>{rm.cagr_3y != null ? `${rm.cagr_3y.toFixed(2)}%` : "—"}</Ex></td>
+                                <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-center"><Ex title="Up capture" lines={exRisk(rm, "up")}>{rm.cap_up_3y != null ? `${rm.cap_up_3y.toFixed(0)}%` : "—"}</Ex></td>
+                                <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-center"><Ex title="Down capture" lines={exRisk(rm, "down")}>{rm.cap_down_3y != null ? `${rm.cap_down_3y.toFixed(0)}%` : "—"}</Ex></td>
+                                <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-center font-bold"><Ex title="Capture ratio" lines={exRisk(rm, "ratio")}>{rm.cap_ratio_3y != null ? rm.cap_ratio_3y.toFixed(2) : "—"}</Ex></td>
+                                <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-right text-[#B42318] dark:text-[#FF7D86]"><Ex title="Max fall (3Y)" lines={exRisk(rm, "dd3")}>{rm.max_dd_3y != null ? `${rm.max_dd_3y.toFixed(1)}%` : "—"}</Ex></td>
+                                <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-right text-[#B42318] dark:text-[#FF7D86]"><Ex title="Max fall (all)" lines={exRisk(rm, "dda")}>{rm.max_dd_all != null ? `${rm.max_dd_all.toFixed(1)}%` : "—"}</Ex></td>
+                                <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-center font-bold"><Ex title="FH score" lines={exRisk(rm, "score")}>{rm.fh_score != null ? rm.fh_score.toFixed(1) : "—"}</Ex></td>
                                 <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-center">
                                   <span className={`rounded px-1.5 py-0.5 text-[11px] font-semibold ${SIG_BADGE[sig] ?? SIG_BADGE["Needs review"]}`}>{sig}</span>
                                 </td>
@@ -859,8 +965,8 @@ export default function ClientReport({ customerId, customerName }: { customerId?
                                 <tr key={i}>
                                   <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1">{st.scenario}</td>
                                   <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-center">{st.covered}</td>
-                                  <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-right font-semibold text-[#B42318] dark:text-[#FF7D86]">{st.change_inr}</td>
-                                  <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-right font-semibold text-[#B42318] dark:text-[#FF7D86]">{st.change_pct}</td>
+                                  <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-right font-semibold text-[#B42318] dark:text-[#FF7D86]"><Ex title="Est. change" lines={exStress(st, "inr")}>{st.change_inr}</Ex></td>
+                                  <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-right font-semibold text-[#B42318] dark:text-[#FF7D86]"><Ex title="On covered" lines={exStress(st, "pct")}>{st.change_pct}</Ex></td>
                                 </tr>
                               ))}
                             </tbody>

@@ -444,7 +444,7 @@ def overview(p: Pages, keys, nums) -> None:
             mv = sum(r["value"] for r in grp)
             p.txt(RIGHT - 400, p.y + 4, f"{len(grp)} holdings · {mv / t['value'] * 100:.2f}% of portfolio" if t["value"] else "", 16, False, MUTED, "r", 400)
             p.y += 32
-            cols = [(64, 386.6, "l"), (386.6, 446.7, "r"), (446.7, 652.6, "r"), (652.6, 741.9, "r"), (741.9, 957.6, "r"), (957.6, 1173.3, "r"), (1173.3, 1320.9, "r"), (1320.9, 1458.8, "r")]
+            cols = [(64, 340, "l"), (340, 410, "r"), (410, 620, "r"), (620, 810, "r"), (810, 1000, "r"), (1000, 1190, "r"), (1190, 1320.9, "r"), (1320.9, 1458.8, "r")]  # Withdrawn is as wide as Invested: 8-digit crore values
             p.thead(cols, ["Scheme group", "Holdings", "Invested (₹)", "Withdrawn (₹)", "Current value (₹)", "Gain / (loss) (₹)", "Absolute return", "XIRR since inception"], 38)
 
             def sums(g):

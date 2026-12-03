@@ -33,7 +33,7 @@ _SCHEMA = """CREATE TABLE IF NOT EXISTS client_reports (
 class Row(BaseModel):
     name: str = Field(max_length=240)
     folio: str = Field(default="-", max_length=60)
-    invested: float = Field(ge=0, le=1e13, allow_inf_nan=False)
+    invested: float = Field(ge=-1e13, le=1e13, allow_inf_nan=False)
     investments: float = 0
     div_reinv: float = 0
     div_payout: float = 0

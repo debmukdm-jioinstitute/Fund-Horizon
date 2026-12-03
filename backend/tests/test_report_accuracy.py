@@ -263,4 +263,14 @@ def test_real_fundsindia_ledger_sample_if_present():
     if not f:
         pytest.skip("set XIRR_SAMPLES to a folder with the FundsIndia ledger sample")
     d = parse_files([(f.name, f.read_bytes())])
+    from app.api.client_report import Report
+
+    Report(**{k: d[k] for k in d if k in Report.model_fields})  # the preview/PDF API round-trip rejected net-negative invested rows
     assert d["file_results"][0]["flows"] == 846 and len(d["rows"]) == 78 and d["xirr"] == pytest.approx(8.11, abs=0.02) and check_gates(d) == []
+
+
+def test_api_accepts_negative_net_invested_for_a_redeemed_profit_row():
+    from app.api.client_report import Report
+
+    r = Report(client={"name": "A", "date": "1 Jan 2026"}, rows=[{"name": "X", "invested": -126737.25, "value": 0}]).model_dump()
+    assert r["rows"][0]["invested"] == -126737.25  # redemptions above cost make net investment negative

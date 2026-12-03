@@ -58,6 +58,7 @@ every number it writes is checked against the engine's output.
 | **5. Plan goals** | Future cost, SIP needed, funded or not, chance of success, and ways to close any gap. |
 | **6. Safety net** | Emergency-fund target and gap, term and health cover gaps. When there is a gap, an illustrative shortlist of researched cover plans appears (curated October 2026; not a recommendation). |
 | **7. PDF** | A branded report with the disclosures on every page. |
+| **8. Monthly client reports** | Free self-hosted n8n on the same EC2 reads new statements from Drive on the 3rd of the month, calls the report API, and emails the consolidated PDF only if every gate passes. See [`automation/n8n/README.md`](automation/n8n/README.md). |
 
 ## System architecture (end to end)
 
@@ -980,6 +981,8 @@ Validation errors return `422` with a readable message.
 
 The live site runs on **Cloudflare (web) and AWS EC2 (API)**; Railway is retired. The full, current procedure is in
 [System architecture, section 12](#12-deploying-and-operating).
+Free self-hosted n8n for the monthly client
+reports runs on the same EC2; see [`automation/n8n/README.md`](automation/n8n/README.md).
 
 ## Quality and compliance
 

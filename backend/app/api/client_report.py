@@ -21,7 +21,8 @@ from app.mailer import MailerError, send_email
 from app.repo_crm_core import get_crm_repository
 from app.report import audit
 from app.report.gates import GateFailure
-from app.report.client_report import build_client_report, enrich_and_compute_matrices, parse_files, summarize
+from app.report.client_report import build_client_report, enrich_and_compute_matrices, parse_files, store_statement_blob, summarize
+from app.report.workbook_report import apply_workbook_fy, parse_workbook
 
 router = APIRouter(prefix="/api/backoffice/client-report", tags=["client-report"])
 MAX_FILES, MAX_BYTES = 20, 15 * 1024 * 1024
@@ -149,6 +150,31 @@ async def parse(me: Me, request: Request, files: Annotated[list[UploadFile], Fil
     audit_id = await run_in_threadpool(audit.record_run, me, blobs, data, password, None,
                                       audit.describe_device(request.headers.get("user-agent", ""), (request.headers.get("x-forwarded-for") or (request.client.host if request.client else "")).split(",")[0].strip()))
     return {**data, "summary": summarize(data), "audit_id": audit_id}
+
+
+@router.post("/v2/parse")
+async def parse_v2(me: Me, workbook: Annotated[UploadFile, File()], statements: Annotated[list[UploadFile] | None, File()] = None):
+    """Client report 2.0: the Summary Report workbook is the truth; supporting statements are only attached (file viewer / annex)."""
+    b = await workbook.read()
+    if len(b) > MAX_BYTES or not b.startswith(b"PK"):
+        raise HTTPException(422, "Upload the Summary Report .xlsx (up to 15 MB).")
+    try:
+        parsed = parse_workbook(b)
+    except Exception as e:  # openpyxl raises many types on a corrupt/foreign file
+        raise HTTPException(422, f"Could not read the workbook: {e}") from e
+    report = parsed["report"]
+    files = []
+    for f in (statements or [])[:MAX_FILES]:
+        sb = await f.read()
+        if len(sb) > MAX_BYTES:
+            raise HTTPException(422, f"{f.filename}: larger than 15 MB.")
+        if fid := store_statement_blob(f.filename or "statement.pdf", sb):
+            files.append({"id": fid, "name": f.filename or "statement.pdf", "kind": "statement", "size": len(sb)})
+    report["source_files"], report["attach_statements"] = files, bool(files)
+    enrich_and_compute_matrices(report)
+    apply_workbook_fy(report, parsed["fy"])
+    report["warnings"] = []  # the engine's plan-guess notes do not apply: the workbook already fixed every holding
+    return {**report, "wb": parsed["wb"], "summary": summarize(report)}
 
 
 @router.post("/analyze")

@@ -1188,3 +1188,41 @@ def test_a_scheme_with_no_nav_history_gives_a_marked_subtotal_naming_what_is_mis
     enrich_and_compute_matrices(rep)
     txt = "\n".join(_pdf_text(build_client_report({**rep, "sections": ["fy"]})))
     assert "§" in txt and "Partial portfolio only" in txt and "Scheme Z No Nav" in txt
+
+
+def test_workbook_v2_ties_to_dashboard():
+    """Client report 2.0: totals built from the workbook rows equal its own Dashboard (skipped when the sample file is absent)."""
+    import pytest
+
+    from app.report.workbook_report import parse_workbook
+    f = Path("/Users/debabrata/Downloads/Project X/Nithya Karthik Summary Report as on 02-12-2026.xlsx")
+    if not f.exists():
+        pytest.skip("sample workbook not present")
+    p = parse_workbook(f.read_bytes())
+    rows = p["report"]["rows"]
+    tot = next(g for g in p["wb"]["glance"] if g["portfolio"] == "Total")
+    assert round(sum(r["value"] for r in rows), 0) == round(tot["value"], 0)
+    assert round(sum(r["invested"] - r["div_payout"] for r in rows), 0) == round(tot["net"], 0)
+    assert p["fy"]["years"][-1]["fy"].startswith("FY 2026-27")
+
+
+def test_workbook_v2_endpoint(tmp_path):
+    import pytest
+    from fastapi.testclient import TestClient
+
+    from app.api.crm_core import crm_user
+    from app.main import app
+    f = Path("/Users/debabrata/Downloads/Project X/Nithya Karthik Summary Report as on 02-12-2026.xlsx")
+    if not f.exists():
+        pytest.skip("sample workbook not present")
+    app.dependency_overrides[crm_user] = lambda: {"id": "t", "role": "admin"}
+    try:
+        c = TestClient(app)
+        r = c.post("/api/backoffice/client-report/v2/parse", files={"workbook": ("w.xlsx", f.read_bytes())})
+        assert r.status_code == 200, r.text
+        d = r.json()
+        assert d["matrices"]["fy"]["years"][-1]["value"] == pytest.approx(81263214.66, abs=1)
+        assert c.post("/api/backoffice/client-report/pdf", json={k: v for k, v in d.items() if k not in ("wb", "summary")}).content.startswith(b"%PDF")
+        assert c.post("/api/backoffice/client-report/v2/parse", files={"workbook": ("w.xlsx", b"not a workbook")}).status_code == 422
+    finally:
+        app.dependency_overrides.clear()

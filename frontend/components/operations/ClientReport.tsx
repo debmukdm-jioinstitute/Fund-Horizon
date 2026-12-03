@@ -94,7 +94,7 @@ const btnPrimary = "inline-flex items-center gap-1.5 rounded-lg bg-[#006F64] px-
 const hint = "text-[11.5px] font-normal text-[#667085] dark:text-[#9AA3B2]";
 
 // Hover / keyboard-focus / tap popover with the full arithmetic behind a figure. Fixed-position so table scroll areas never clip it.
-function Ex({ title, lines, children, className = "" }: { title: string; lines: string[]; children: React.ReactNode; className?: string }) {
+export function Ex({ title, lines, children, className = "" }: { title: string; lines: string[]; children: React.ReactNode; className?: string }) {
   const [pos, setPos] = useState<{ x: number; y: number; up: boolean } | null>(null);
   const show = (el: HTMLElement) => {
     const r = el.getBoundingClientRect();

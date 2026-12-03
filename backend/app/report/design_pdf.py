@@ -507,6 +507,14 @@ def _fmt(iso: str | None) -> str:
     return f"{x.day:02d} {MONTHS[x.month - 1][:3]} {x.year}" if x else (iso or DASH)
 
 
+PRUDENT_NOTE = ("Includes Prudent holdings calculated on units currently held. Prudent redemptions and switch-outs are not included in any year, "
+                "so these figures are not fully on an all-transactions basis.")
+
+
+def prudent_note(p: Pages) -> str:
+    return (" " + PRUDENT_NOTE) if any(r.get("basis") == "units_held" for r in p.data.get("rows") or []) else ""
+
+
 def holdings(p: Pages) -> None:
     d = p.data
     t, c = summarize(d), d["client"]
@@ -561,7 +569,7 @@ def holdings(p: Pages) -> None:
     p.y = y + 56 + 18
     p.again = None
     p.note(f"Invested = Investments (A) + Dividend reinvestment (B). For every holding: invested equals investments; dividend reinvestment and dividend payout are ₹{ind(t['div_reinv'] + t['div_payout'])} "
-           f"(portfolio totals ₹{ind(t['div_reinv'])} reinvested, ₹{ind(t['div_payout'])} paid out). † Return is absolute for holdings under one year; otherwise XIRR. Values retained from the supplied statements.")
+           f"(portfolio totals ₹{ind(t['div_reinv'])} reinvested, ₹{ind(t['div_payout'])} paid out). † Return is absolute for holdings under one year; otherwise XIRR. Values retained from the supplied statements." + prudent_note(p))
 
 
 def fy_page(p: Pages) -> None:
@@ -646,7 +654,7 @@ def fy_page(p: Pages) -> None:
     p.y = max(p.y, y1) + 20
     nt = (("§ Partial portfolio only: " + "; ".join(fy["partial"]) + " could not be valued at the relevant 31 March. ") if fy.get("partial") else "") + \
          ("† Figure reported by the provider FY dashboard, not recomputed. " if any(yy["rep"] for yy in yrs) or fy.get("since_rep") else "") + \
-         "The final financial-year row is valued as at the report date, not 31 March. “—” means data unavailable; no history is estimated."
+         "The final financial-year row is valued as at the report date, not 31 March. “—” means data unavailable; no history is estimated." + prudent_note(p)
     p.note(nt)
     # net investment vs invested amount: shown whenever redemptions or reinvested dividends make them differ
     t = summarize(d)

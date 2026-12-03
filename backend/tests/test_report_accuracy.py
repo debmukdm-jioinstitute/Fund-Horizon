@@ -274,3 +274,61 @@ def test_api_accepts_negative_net_invested_for_a_redeemed_profit_row():
 
     r = Report(client={"name": "A", "date": "1 Jan 2026"}, rows=[{"name": "X", "invested": -126737.25, "value": 0}]).model_dump()
     assert r["rows"][0]["invested"] == -126737.25  # redemptions above cost make net investment negative
+
+
+def test_fundsindia_ledger_checks_switch_legs_and_grand_total():
+    from app.report import fi_ledger
+
+    sw = _LEDGER.replace("Redemption - Online   -3,000.00", "Switch Out - Online   -3,000.00")
+    with pytest.raises(ValueError, match="Switch in"):
+        fi_ledger.parse(sw.replace("New Investment - Online", "Switch In - Online").replace("10,000.00", "9,000.00"))
+    with pytest.raises(ValueError, match="Grand Total"):
+        fi_ledger.parse(_LEDGER + "Grand Total : 9,500.00\n")
+    assert fi_ledger.parse(_LEDGER + "Grand Total : 9,000.50\n")
+
+
+def test_g17_two_files_disagreeing_on_one_scheme_block_the_report(monkeypatch):
+    from app.api import portfolio_review as pr_api
+    from app.report.client_report import parse_files
+
+    monkeypatch.setattr(pr_api, "build_analysis", lambda *a, **k: (None, None))
+    a = ("a.txt", _stmt("111", 200))
+    b = ("b.txt", _stmt("111", 200).replace(b"Curt val: \xe2\x82\xb912,000.00", b"Curt val: \xe2\x82\xb913,000.00"))
+    same, clash = parse_files([a, a]), parse_files([a, b])
+    assert check_gates(same) == [] and len(same["rows"]) == 1
+    assert [f["gate"] for f in check_gates(clash)] == ["G17"] and len(clash["rows"]) == 1
+
+
+def test_prudent_rows_are_units_held_and_the_footnote_prints_on_holdings():
+    d = {**_small(sections=["holdings"])}
+    d["rows"] = [dict(d["rows"][0], basis="units_held")]
+    txt = "\n".join(_pdf_pages(build_client_report(d))).replace("\n", " ")
+    assert "Includes Prudent holdings calculated on units currently held" in txt
+    assert "Includes Prudent" not in "\n".join(_pdf_pages(build_client_report(_small(sections=["holdings"]))))
+
+
+def test_share_isin_is_direct_equity_and_never_gets_a_scheme_code(monkeypatch):
+    stock = _row(name="Reliance Industries", isin="INE002A01018", code="122640", flows=[["2024-01-10", 1000.0]])
+    d = {"client": {"name": "T", "date": "02 Dec 2026"}, "rows": [stock]}
+    enrich_and_compute_matrices(d)
+    r = d["rows"][0]
+    assert r["asset_class"] == "Direct Equity" and not r.get("code") and r["category"] == "Direct Equity"
+
+
+@pytest.mark.parametrize("name, cat, label", [
+    ("Mirae Asset Large Cap Fund - Regular Plan - Growth", "large_cap", "Nifty 100 TRI"),
+    ("Aditya Birla Sun Life Banking and Financial Services Fund - Growth", "sectoral_thematic", "Nifty Financial Services TRI"),
+    ("ICICI Prudential Banking & Financial Services Fund - Growth", "sectoral_thematic", "Nifty Financial Services TRI"),
+    ("UTI Nifty 50 Index Fund - Growth", "index_equity", "Nifty 50"),
+])
+def test_official_benchmark_labels(name, cat, label):
+    from app.api.portfolio_review import _infer_benchmark
+
+    assert _infer_benchmark(cat, name)[1] == label
+
+
+@pytest.mark.parametrize("name", ["HDFC Liquid Fund - Growth", "Kotak Banking and PSU Debt Fund - Growth"])
+def test_debt_and_liquid_funds_have_no_equity_benchmark(name):
+    from app.api.portfolio_review import _infer_benchmark
+
+    assert _infer_benchmark("debt", name) is None  # shown as n/a, never "0 of 4"

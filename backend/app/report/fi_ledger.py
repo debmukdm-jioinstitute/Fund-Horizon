@@ -20,6 +20,7 @@ def parse(text: str) -> list[dict]:
     """One dict per holding: account, member, folio, scheme, nav_date, nav, units, value, flows [(iso, signed amount)], lots [(iso, units)]."""
     account = folio = key = None
     held: dict[tuple, dict] = {}
+    switch = {"IN": 0.0, "OUT": 0.0}
     for line in text.splitlines():
         if m := re.search(r"Account name\(s\)\s*:\s*(.+)", line):
             account = m[1].strip()
@@ -32,7 +33,10 @@ def parse(text: str) -> list[dict]:
             if key is None:
                 raise ValueError(f"Ledger row before any scheme header: {m[1]}")
             h = held[key]
-            cash = tx_cashflow(m[2].split(" - ")[0].strip(), _num(m[3]))  # unknown type raises
+            kind = m[2].split(" - ")[0].strip()
+            cash = tx_cashflow(kind, _num(m[3]))  # unknown type raises
+            if kind.upper() in ("SWITCH IN", "SWITCH OUT"):
+                switch[kind.upper().split()[1]] += abs(_num(m[3]))
             units, bal = _num(m[8]), _num(m[9])
             h["_run"] = round(h["_run"] + units, 6)
             if abs(h["_run"] - bal) > 0.002:
@@ -54,4 +58,10 @@ def parse(text: str) -> list[dict]:
             raise ValueError(f"Closing units or value missing: {k}")
         if abs(h["_run"] - h["units"]) > 0.002:
             raise ValueError(f"Closing units do not tie: {k}")
+    if abs(switch["IN"] - switch["OUT"]) > 1:  # reconciliation 4: both legs of a switch are in the statement
+        raise ValueError(f"Switch in {switch['IN']:,.2f} does not equal switch out {switch['OUT']:,.2f}")
+    if g := re.search(r"Grand Total\s*:\s*([\d,]+\.\d\d)", text):  # reconciliation 3: holding values add up to the printed grand total
+        total = sum(h["value"] for h in held.values())
+        if abs(total - _num(g[1])) > 1:
+            raise ValueError(f"Holding values add to {total:,.2f} but the statement's Grand Total is {g[1]}")
     return [{k: v for k, v in h.items() if not k.startswith("_")} for h in held.values()]

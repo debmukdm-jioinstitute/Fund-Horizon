@@ -45,7 +45,7 @@ FOUR_INDICES: tuple[tuple[str, str, str], ...] = (
     ("small250", "147623", "Nifty Smallcap 250 TRI"),
 )
 _CAT_INDEX: dict[str, tuple[str, str, str]] = {
-    "large_cap": ("120716", "Nifty 50", "n50"),
+    "large_cap": ("147666", "Nifty 100 TRI", "n50"),
     "index_equity": ("120716", "Nifty 50", "n50"),
     "etf_other": ("120716", "Nifty 50", "n50"),
     "mid_cap": ("147622", "Nifty Midcap 150 TRI", "mid150"),
@@ -69,8 +69,12 @@ def _infer_benchmark(cat: str, name: str, typ: str = "") -> tuple[str, str, str]
         return ("152156", "Nifty LargeMidcap 250 TRI", "n500")
     if re.search(r"\b(multi\s*cap|multicap)\b", hay):
         return ("152751", "Nifty 500 Multicap TRI", "n500")
-    if re.search(r"\b(large\s*cap|largecap|bluechip|top\s*100|nifty\s*50\b|sensex)\b", hay) and "500" not in hay:
+    if re.search(r"\b(banking|bank|financial\s*services|financials|bfsi)\b", hay) and not re.search(r"\bpsu\b", hay):
+        return ("152577", "Nifty Financial Services TRI", "n500")  # SEBI sectoral benchmark; proxy = Tata Nifty Financial Services Index Fund (history from 2023)
+    if re.search(r"\b(nifty\s*50\b|sensex)\b", hay) and "500" not in hay:
         return ("120716", "Nifty 50", "n50")
+    if re.search(r"\b(large\s*cap|largecap|bluechip|top\s*100)\b", hay) and "500" not in hay:
+        return ("147666", "Nifty 100 TRI", "n50")  # SEBI large-cap benchmark is Nifty 100 TRI; proxy = Axis Nifty 100 Index Fund
     if cat in _CAT_INDEX:
         return _CAT_INDEX[cat]
     return ("147625", "Nifty 500 TRI", "n500")

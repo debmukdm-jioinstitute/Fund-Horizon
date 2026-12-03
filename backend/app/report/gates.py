@@ -55,6 +55,9 @@ def _matrix_gates(data: dict[str, Any]) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
     if bad := data.get("live_nav_rejected"):  # G5b: the risk NAV date may not predate the first purchase
         out.append({"gate": "G5", "message": "live NAV date predates the first purchase", "row": "", "expected": f">= {bad['from']}", "actual": bad["date"]})
+    for w in data.get("warnings") or []:  # G17: two uploaded sources disagree on one scheme+folio+date (raised while merging files)
+        if str(w).startswith("G17:"):
+            out.append({"gate": "G17", "message": str(w)[5:], "row": "", "expected": None, "actual": None})
     years = ((data.get("matrices") or {}).get("fy") or {}).get("years") or []
     # G15/G15b: a part-year FY never carries an annualised XIRR (its period return is printed instead)
     for y in years:

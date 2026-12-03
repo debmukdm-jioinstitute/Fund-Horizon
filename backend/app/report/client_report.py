@@ -360,6 +360,8 @@ def parse_client_wise(text: str) -> dict[str, Any] | None:
             cur["tx"].append({"date": ing.parse_date(m.group(1)), "pur": v[0], "div_reinv": v[1], "units": v[3], "cnav": v[4], "val": v[5], "div_pay": v[6], "days": int(v[7])})
         elif cur is not None and (m := _CW_TOT.match(ln)):
             cur["cagr"] = _num(m.group(1).split()[-1])
+    if any(t["div_reinv"] or t["div_pay"] for r in rows for t in r["tx"]):  # methodology step 1: no agreed treatment yet, so stop
+        raise ValueError("A Prudent lot carries a dividend; the treatment of dividends on units-held lots has not been agreed, so the statement is not used.")
     out_rows = []
     for r in rows:
         tx = [t for t in r["tx"] if t["date"]]
@@ -895,6 +897,8 @@ def enrich_and_compute_matrices(data: dict[str, Any]) -> dict[str, Any]:
         r.setdefault("flag", "")
         r.setdefault("flows", [])
 
+        if str(r.get("isin") or "").upper().startswith("INE") and r.get("asset_class") != "PMS":  # INE = a company's shares; mutual funds are INF
+            r["asset_class"], r["category"], r["code"] = "Direct Equity", "Direct Equity", None  # never matched to an AMFI scheme code
         ac_low = str(r.get("asset_class") or "").lower()
         is_mf = "pms" not in ac_low and "equity" not in ac_low or "mutual" in ac_low or r.get("AssetClass") == "Mutual Fund"
         if r.get("asset_class") in ("Direct Equity", "PMS"):
@@ -1519,6 +1523,8 @@ def _extract_universal_file(name: str, data: bytes, password: str = "", from_bun
     if cw := parse_client_wise(full_plain):
         res["client"].update({k: (_fmt_date(v) if k == "date" else v) for k, v in cw["client"].items() if v})
         res["xirr"], res["rows"], res["kind"], res["method"] = cw["xirr"], cw["rows"], "client_wise", "text"
+        for r_ in res["rows"]:
+            r_["basis"] = "units_held"
         if (heads := full_plain.count(" # ISIN:")) > len(cw["rows"]):
             res["warnings"].append(f"{name}: {heads} scheme headers found but {len(cw['rows'])} read; check the statement before sending the report.")
         if cw["reported_invested"] is not None and cw["reported_value"] is not None:
@@ -1925,6 +1931,11 @@ def parse_files(files: list[tuple[str, bytes]], password: str = "") -> dict[str,
                             dup.update(new_row)
                             continue
                         out["warnings"].append(msg + ("The earlier statement is kept because it is not older." if d_old and d_new else "The first file is kept because the as-on dates cannot be compared; remove one file or fix its date."))
+                    nd_a, nd_b = _iso_date(dup.get("nav_date")), _iso_date(new_row.get("nav_date"))
+                    if (new_row.get("asset_class") != "PMS" and nd_a and nd_a == nd_b and dup.get("value") and new_row.get("value")
+                            and abs(float(dup["value"]) - float(new_row["value"])) > 1):  # same scheme, folio and NAV date, different value: two sources disagree
+                        out["warnings"].append(f"G17: {new_row.get('name')} ({new_row.get('folio')}) is in {dup.get('source_file') or 'an earlier file'} and {name} on {nd_a} with values "
+                                               f"{dup['value']:,.2f} and {new_row['value']:,.2f}; remove one file or correct the source.")
                     if new_row.get("flows") and not dup.get("flows"):
                         dup["flows"] = new_row["flows"]
                         dup["lots"] = new_row.get("lots") or []

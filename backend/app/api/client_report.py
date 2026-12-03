@@ -35,6 +35,7 @@ class Row(BaseModel):
     folio: str = Field(default="-", max_length=60)
     invested: float = Field(ge=-1e13, le=1e13, allow_inf_nan=False)
     investments: float = 0
+    basis: str = ""  # "units_held": Prudent rows come from the valuation report (redemptions not included)
     div_reinv: float = 0
     div_payout: float = 0
     units: float = 0

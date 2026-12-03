@@ -82,7 +82,7 @@ export default function ClientReport2({ customerId }: { customerId?: string }) {
       if (password.trim()) fd.append("password", password.trim());
       const d = await call<Report>("/v2/parse", { method: "POST", body: fd });
       setReport(d);
-      setMsg({ ok: true, text: `${d.wb ? `Read ${d.rows.length} holdings from the Summary Report workbook. Every figure below is the workbook's own.` : `Read ${d.rows.length} holding(s) from the uploaded files.`}` });
+      setMsg({ ok: true, text: `${d.rows.length} holdings read${d.wb ? " from the workbook." : "."}` });
     } catch (e) { setMsg({ ok: false, text: e instanceof Error ? e.message : "Something went wrong." }); } finally { setBusy(false); }
   };
 
@@ -90,8 +90,8 @@ export default function ClientReport2({ customerId }: { customerId?: string }) {
   const payload = () => { const { wb, ...r } = report!; void wb; return r; };
 
   const preview = () => {
-    try { localStorage.setItem(PREVIEW_KEY, JSON.stringify(payload())); } catch { setMsg({ ok: false, text: "Browser storage is full or blocked." }); return; }
-    if (!window.open("/backoffice/operations/report-preview", "_blank")) setMsg({ ok: false, text: "Pop-up blocked: allow pop-ups for this site, then click again." });
+    try { localStorage.setItem(PREVIEW_KEY, JSON.stringify(payload())); } catch { setMsg({ ok: false, text: "Browser storage full or blocked." }); return; }
+    if (!window.open("/backoffice/operations/report-preview", "_blank")) setMsg({ ok: false, text: "Pop-up blocked. Allow pop-ups and retry." });
   };
 
   const push = async () => {
@@ -99,7 +99,7 @@ export default function ClientReport2({ customerId }: { customerId?: string }) {
     setBusy(true);
     try {
       await call<{ emailed: boolean }>("/push", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ customer_id: customerId, report: payload(), send_email: false }) });
-      setMsg({ ok: true, text: "Saved to the client's CRM record." });
+      setMsg({ ok: true, text: "Saved to CRM." });
     } catch (e) { setMsg({ ok: false, text: e instanceof Error ? e.message : "Could not save." }); } finally { setBusy(false); }
   };
 
@@ -128,20 +128,20 @@ export default function ClientReport2({ customerId }: { customerId?: string }) {
           </div>
           <span className="rounded-lg bg-[#4F46E5] px-3 py-1.5 text-[12px] font-semibold uppercase tracking-wide text-white">New version</span>
         </div>
-        <p className="mt-3 text-[15px] text-[#4F46E5] dark:text-[#A5A0FF]">— from the Summary Report workbook</p>
+        <p className="mt-3 text-[15px] text-[#4F46E5] dark:text-[#A5A0FF]">Summary Report workbook</p>
         <p className="mt-3 max-w-4xl text-[14.5px] leading-relaxed text-[#2B2F52] dark:text-[#D5D7F0]">
-          Upload the Summary Report .xlsx (Dashboard, Holdings, Transactions, Year End, PMS, Checks) and the report uses its figures as they are. Any other file works too: PDF, Word, PowerPoint, Markdown, CSV, HTML, text or scanned images.
+          Upload the Summary Report .xlsx. Its figures are used unchanged. Also accepts PDF, Word, PowerPoint, Markdown, CSV, HTML, text and images.
         </p>
       </section>
 
       <section className="rounded-3xl border border-[#E4E2F5] bg-white p-4 dark:border-[#2E3158] dark:bg-[#1B1E36] sm:p-6">
         <div className="grid gap-4 md:grid-cols-2">
-          <DropCard tone="indigo" icon={<IconFile className="h-5 w-5" />} badge="Required workbook" title="Summary Report workbook (.xlsx) or any statement" files={files} onFiles={setFiles} button="Choose files" primary />
-          <DropCard tone="green" icon={<IconFiles className="h-5 w-5" />} badge="Optional attachments" title="Supporting statements (optional)" files={extra} onFiles={setExtra} button="Add statements" />
+          <DropCard tone="indigo" icon={<IconFile className="h-5 w-5" />} badge="Required workbook" title="Workbook (.xlsx) or any statement" files={files} onFiles={setFiles} button="Choose files" primary />
+          <DropCard tone="green" icon={<IconFiles className="h-5 w-5" />} badge="Optional attachments" title="Supporting statements" files={extra} onFiles={setExtra} button="Add statements" />
         </div>
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#ECEAF8] pt-4 dark:border-[#2E3158]">
           <p role="status" className={`text-[13px] ${msg ? (msg.ok ? "text-[#147A3D] dark:text-[#6EE7A0]" : "text-[#B42318] dark:text-[#FF7D86]") : "text-[#4B4F6E] dark:text-[#B8BBDD]"}`}>
-            {msg ? msg.text : files.length ? `${files.length + extra.length} file(s) ready to build.` : "Upload a workbook to build your report."}
+            {msg ? msg.text : files.length ? `${files.length + extra.length} file(s) ready.` : "Upload a file to build."}
           </p>
           <div className="flex flex-wrap items-center gap-2.5">
             <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="PDF password (if any)" aria-label="PDF password" className="w-44 rounded-lg border border-[#DAD7F2] bg-white px-2.5 py-2 text-[13px] dark:border-[#2E3158] dark:bg-[#161826]" />
@@ -159,7 +159,7 @@ export default function ClientReport2({ customerId }: { customerId?: string }) {
             </div>
             <div className="flex gap-2">
               <button className={btnPrimary} onClick={preview}>Preview &amp; download PDF</button>
-              <button className={btn} disabled={!customerId || busy} onClick={push} title={customerId ? "" : "Pick a client first"}>Save to CRM</button>
+              <button className={btn} disabled={!customerId || busy} onClick={push} title={customerId ? "" : "Pick a client"}>Save to CRM</button>
             </div>
           </div>
           {(report.warnings ?? []).slice(0, 8).map((w) => <p key={w} className="mt-2 text-[12.5px] text-[#9A6700]">{w}</p>)}
@@ -175,7 +175,7 @@ export default function ClientReport2({ customerId }: { customerId?: string }) {
             </div>
             <div className="flex gap-2">
               <button className={btnPrimary} onClick={preview}>Preview &amp; download PDF</button>
-              <button className={btn} disabled={!customerId || busy} onClick={push} title={customerId ? "" : "Pick a client first"}>Save to CRM</button>
+              <button className={btn} disabled={!customerId || busy} onClick={push} title={customerId ? "" : "Pick a client"}>Save to CRM</button>
             </div>
           </div>
           <dl className="mt-3 grid gap-x-6 gap-y-1 text-[13px] sm:grid-cols-[auto_1fr]">
@@ -213,7 +213,7 @@ export default function ClientReport2({ customerId }: { customerId?: string }) {
           <Table head={["Strategy", "Contribution", "Portfolio value", "Profit / Loss", "Withdrawal", "Absolute %", "1m / MTD", "3m / QTD", "Since inception", "Benchmark"]}>
             {wb.pms.map((p) => (
               <tr key={String(p["Account"])} className={line}>
-                <td className={`${td} !text-left`}><Ex title={String(p["Strategy"])} lines={[`Account ${p["Account"]}`, `Basis: ${p["Basis"]} (as printed by the manager, not recomputed)`, `Benchmark: ${p["Benchmark"]}`]}>{String(p["Strategy"])}</Ex></td>
+                <td className={`${td} !text-left`}><Ex title={String(p["Strategy"])} lines={[`Account ${p["Account"]}`, `Basis: ${p["Basis"]} (as printed, not recomputed)`, `Benchmark: ${p["Benchmark"]}`]}>{String(p["Strategy"])}</Ex></td>
                 {["Contribution", "Portfolio value", "Profit / Loss", "Withdrawal"].map((k) => <td key={k} className={td}>{inr(p[k] as number)}</td>)}
                 {["Absolute %", "1m / MTD", "3m / QTD", "Since inception (as printed)", "Benchmark since inception"].map((k) => <td key={k} className={td}>{pct(p[k] as number)}</td>)}
               </tr>
@@ -253,7 +253,7 @@ export default function ClientReport2({ customerId }: { customerId?: string }) {
 
           {!!report.source_files?.length && (
             <>
-              <H>Supporting statements attached</H>
+              <H>Attached statements</H>
               <ul className="space-y-1 text-[13px]">{report.source_files.map((f) => <li key={f.id}>{f.name} · {(f.size / 1024).toFixed(0)} KB</li>)}</ul>
             </>
           )}

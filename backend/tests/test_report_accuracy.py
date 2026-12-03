@@ -205,7 +205,7 @@ Scheme Name : Test Flexi Cap Fund - Growth        NAV as on 01/12/2026 : 60.00
 01/01/2024  New Investment - Online   10,000.00   0.00   0.00   0.00   50.00   200.000   200.000
 01/06/2024  Redemption - Online   -3,000.00   0.00   0.00   0.00   60.00   -50.000   150.000
 Current Unit Balance : 150.000
-Current Market Value as on 01/12/2026 Rs. 9,000.00   Gain/Loss: Rs. 2,000.00
+Current Market Value as on 01/12/2026 Rs. 9,000.00   Gain/Loss: Rs. 1,500.00
 """
 
 
@@ -367,3 +367,24 @@ def test_xirr_scope_survives_report_round_trip():
     from app.api.client_report import Report
 
     assert "xirr_scope" in Report.model_fields
+
+
+def test_fundsindia_ledger_fifo_cost_must_match_printed_gain():
+    from app.report import fi_ledger
+
+    with pytest.raises(ValueError, match="FIFO cost"):
+        fi_ledger.parse(_LEDGER.replace("Rs. 1,500.00", "Rs. 2,000.00"))  # 9,000 less FIFO cost 7,500 is 1,500
+    idcw = _LEDGER.replace("Growth", "IDCW").replace("Rs. 1,500.00", "Rs. 2,000.00")
+    assert fi_ledger.parse(idcw)  # an IDCW gain includes payouts: not tied by FIFO
+
+
+def test_scheme_master_gives_official_benchmark_by_amfi_code():
+    from app.backoffice import mf_reference
+
+    mf_reference.ensure_loaded()
+    conn = mf_reference._conn()
+    try:
+        code, bm = conn.execute(f'SELECT amfi_scheme_code, benchmark_index_tri FROM "{mf_reference._tname("scheme_master")}" WHERE benchmark_index_tri != \'\' LIMIT 1').fetchone()
+    finally:
+        conn.close()
+    assert mf_reference.scheme_master(code)["benchmark_index_tri"] == bm and mf_reference.scheme_master("0") is None

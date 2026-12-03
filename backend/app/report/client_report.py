@@ -977,7 +977,7 @@ def enrich_and_compute_matrices(data: dict[str, Any]) -> dict[str, Any]:
                 if res_x.get("xirr") is not None:
                     r["ann_ret"] = round(res_x["xirr"] * 100, 2)
                     pv = r.get("provider_xirr")
-                    if pv and abs(r["ann_ret"] - pv) > XIRR_WARN_PP:
+                    if pv and abs(r["ann_ret"] - pv) > (0.02 if r.get("basis") == "units_held" else XIRR_WARN_PP):  # Prudent lots reproduce the printed XIRR to 0.02pp
                         data.setdefault("warnings", []).append(f"{r.get('name')} ({r.get('folio')}): provider XIRR {pv:.2f}% differs from {r['ann_ret']:.2f}% recomputed from its dated cash flows; the recomputed figure is published.")
             if not r.get("ann_ret"):
                 r["ann_ret"] = r["abs_ret"]

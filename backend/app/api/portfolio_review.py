@@ -507,6 +507,12 @@ def compute_compare(holdings: list[dict[str, Any]], val_date_str: str, portfolio
         b_key, b_label = "", ""
         if bm is not None:
             p_code, idx_label, b_key = bm
+            try:  # the scheme master's official benchmark is the label; the proxy index fund only supplies the return series
+                from app.backoffice.mf_reference import scheme_master
+
+                idx_label = ((scheme_master(code) or {}).get("benchmark_index_tri") or idx_label).strip()
+            except Exception:
+                pass
             b_label = idx_label
             bench_val_by_key[b_key] = bench_val_by_key.get(b_key, 0.0) + val
             bench_funds_by_key.setdefault(b_key, []).append(fname_base)

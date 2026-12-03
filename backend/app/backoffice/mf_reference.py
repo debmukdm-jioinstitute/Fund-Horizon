@@ -162,6 +162,18 @@ def table_rows(
     return {"columns": cols, "rows": rows, "total": total, "limit": limit, "offset": offset}
 
 
+def scheme_master(code: str) -> dict[str, str] | None:
+    """Scheme master row (SEBI category, sub category, official benchmark) for an AMFI code; None when absent. Never guessed."""
+    conn = _conn()
+    try:
+        if "scheme_master" not in _tables(conn):
+            return None
+        r = conn.execute(f'SELECT sebi_category, sub_category, benchmark_index_tri FROM "{_tname("scheme_master")}" WHERE amfi_scheme_code = ?', (str(code),)).fetchone()
+        return dict(r) if r else None
+    finally:
+        conn.close()
+
+
 def scheme_reference(scheme_code: str) -> dict[str, Any] | None:
     """Full snapshot payload for one scheme: scheme, AMC, fund managers, benchmarks, SEBI category,
     manager changes and field provenance. None when the code is not in the snapshot.

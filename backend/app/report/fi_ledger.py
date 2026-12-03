@@ -2,6 +2,7 @@
 balance and the closing holding. Any break (unknown type, unit balance, closing units, unparsed dated line) raises: no report from a
 ledger that does not tie."""
 import re
+from collections import deque
 from datetime import datetime
 
 from app.engine.cas import tx_cashflow
@@ -28,7 +29,7 @@ def parse(text: str) -> list[dict]:
             folio = m[1]
         elif m := re.search(r"Scheme Name\s*:\s*(.+?)\s{2,}NAV as on\s*([\d/]+)\s*:\s*([\d,.]+)", line):
             key = (account, folio, m[1].strip())
-            held[key] = dict(account=account, member=(account or "").split("/")[0].strip(), folio=folio, scheme=key[2], nav_date=_iso(m[2]), nav=_num(m[3]), flows=[], lots=[], _run=0.0, _dated=0)
+            held[key] = dict(account=account, member=(account or "").split("/")[0].strip(), folio=folio, scheme=key[2], nav_date=_iso(m[2]), nav=_num(m[3]), flows=[], lots=[], _run=0.0, _dated=0, _fifo=deque())
         elif m := _ROW.match(line):
             if key is None:
                 raise ValueError(f"Ledger row before any scheme header: {m[1]}")
@@ -45,11 +46,23 @@ def parse(text: str) -> list[dict]:
                 h["flows"].append((_iso(m[1]), round(-cash, 2)))  # report convention: money invested positive, money back negative
             if units:
                 h["lots"].append((_iso(m[1]), units))
+                if units > 0:
+                    h["_fifo"].append([units, _num(m[7])])
+                else:  # a sale uses the oldest units first
+                    need = -units
+                    while need > 1e-9 and h["_fifo"]:
+                        take = min(need, h["_fifo"][0][0])
+                        h["_fifo"][0][0] -= take
+                        need -= take
+                        if h["_fifo"][0][0] <= 1e-9:
+                            h["_fifo"].popleft()
             h["_dated"] += 1
         elif key and (m := re.search(r"Current Unit Balance\s*:\s*([\d,.]+)", line)):
             held[key]["units"] = _num(m[1])
         elif key and (m := re.search(r"Current Market Value as on.*?Rs\.\s*([\d,.]+)", line)):
             held[key]["value"] = _num(m[1])
+            if g := re.search(r"Gain/Loss:\s*Rs\.\s*(-?[\d,.]+)", line):
+                held[key]["_gain"] = _num(g[1])
     dated = sum(bool(re.match(r"^\s*\d\d/\d\d/\d{4}\s", ln)) for ln in text.splitlines())
     if dated != sum(h["_dated"] for h in held.values()):
         raise ValueError(f"{dated - sum(h['_dated'] for h in held.values())} dated ledger lines were not parsed")
@@ -58,6 +71,12 @@ def parse(text: str) -> list[dict]:
             raise ValueError(f"Closing units or value missing: {k}")
         if abs(h["_run"] - h["units"]) > 0.002:
             raise ValueError(f"Closing units do not tie: {k}")
+        # reconciliation 5: value less first-in-first-out cost (units x purchase NAV) equals the printed gain; growth holdings only
+        # (an IDCW holding's printed gain includes payouts, so it cannot be tied this way)
+        if "_gain" in h and h["units"] > 0 and not re.search(r"(?i)idcw|dividend|payout|bonus", h["scheme"]):
+            cost = sum(u * p for u, p in h["_fifo"])
+            if abs(h["value"] - cost - h["_gain"]) > max(1.0, 0.0005 * cost):
+                raise ValueError(f"Value less FIFO cost {h['value'] - cost:,.2f} does not equal the printed gain {h['_gain']:,.2f}: {k}")
     if abs(switch["IN"] - switch["OUT"]) > 1:  # reconciliation 4: both legs of a switch are in the statement
         raise ValueError(f"Switch in {switch['IN']:,.2f} does not equal switch out {switch['OUT']:,.2f}")
     if g := re.search(r"Grand Total\s*:\s*([\d,]+\.\d\d)", text):  # reconciliation 3: holding values add up to the printed grand total

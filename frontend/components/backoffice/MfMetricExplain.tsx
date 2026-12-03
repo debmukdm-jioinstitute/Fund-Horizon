@@ -107,7 +107,7 @@ export default function MfMetricExplain({ metric, row, onClose, custom = false }
                 <p className="text-[13px] text-[#5B6B85] dark:text-[#A8B4C4]">FH Next Wave · {row.amc ? `${row.amc} · ` : ""}{row.plan} plan</p>
               </div>
             </div>
-            <button type="button" aria-label="Close" onClick={onClose} className="shrink-0 rounded-full border border-white/70 dark:border-white/10 bg-white/70 dark:bg-white/10 px-4 py-2 text-[13px] shadow-sm hover:bg-white">Close ✕</button>
+            <button type="button" aria-label="Close" onClick={onClose} className="shrink-0 rounded-lg border border-white/70 dark:border-white/10 bg-white/70 dark:bg-white/10 px-4 py-2 text-[13px] shadow-sm hover:bg-white">Close ✕</button>
           </div>
         </header>
         <main className="mx-auto max-w-[110rem] px-4 py-6 sm:px-8 lg:px-12 lg:py-8">
@@ -137,7 +137,7 @@ export default function MfMetricExplain({ metric, row, onClose, custom = false }
               <p className="text-[13px] text-[#5B6B85] dark:text-[#A8B4C4]">FH score · {row.amc ? `${row.amc} · ` : ""}{row.plan} plan</p>
               </div>
             </div>
-            <button type="button" aria-label="Close" onClick={onClose} className="shrink-0 rounded-full border border-white/70 dark:border-white/10 bg-white/70 dark:bg-white/10 px-4 py-2 text-[13px] shadow-sm backdrop-blur hover:bg-white">Close ✕</button>
+            <button type="button" aria-label="Close" onClick={onClose} className="shrink-0 rounded-lg border border-white/70 dark:border-white/10 bg-white/70 dark:bg-white/10 px-4 py-2 text-[13px] shadow-sm backdrop-blur hover:bg-white">Close ✕</button>
           </div>
         </header>
         <main className="relative mx-auto max-w-[110rem] px-6 py-10 sm:px-10">

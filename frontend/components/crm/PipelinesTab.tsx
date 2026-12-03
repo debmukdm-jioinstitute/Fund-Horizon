@@ -338,7 +338,7 @@ export default function PipelinesTab() {
               <button type="button" onClick={() => setLosing(null)} className="flex-1 px-3 py-2 text-xs font-semibold bg-[#F3F3F3] dark:bg-[#24303E] hover:bg-[#ECEBEA] text-[#444444] dark:text-[#EDF2F7] rounded-xl transition">
                 Cancel
               </button>
-              <button type="button" onClick={confirmLost} disabled={movingId === losing.id} className="flex-1 px-3 py-2 text-xs font-bold bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white rounded-xl transition">
+              <button type="button" onClick={confirmLost} disabled={movingId === losing.id} className="flex-1 px-3 py-2 text-xs font-bold bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white rounded-lg transition">
                 Mark lost
               </button>
             </div>

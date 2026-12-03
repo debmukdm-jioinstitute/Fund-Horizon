@@ -56,7 +56,7 @@ function DropCard({ tone, icon: ic, badge, title, files, onFiles, button, primar
         <span className="text-[12.5px] text-[#4B4F6E] dark:text-[#B8BBDD]">{badge}</span>
       </div>
       <h3 className="mt-5 text-[16px] font-semibold text-[#1F2340] dark:text-white">{title}</h3>
-      <label className={`mt-4 inline-flex cursor-pointer items-center gap-2 rounded-xl px-5 py-3 text-[14.5px] font-semibold ${primary ? "bg-[#4F46E5] text-white hover:bg-[#4338CA]" : "border border-[#D5D8DD] bg-white text-[#1F2340] hover:border-[#4F46E5] dark:border-[#2E3158] dark:bg-[#161826] dark:text-white"}`}>
+      <label className={`mt-4 inline-flex cursor-pointer items-center gap-2 rounded-lg px-5 py-3 text-[14.5px] font-semibold ${primary ? "bg-[#4F46E5] text-white hover:bg-[#4338CA]" : "border border-[#D5D8DD] bg-white text-[#1F2340] hover:border-[#4F46E5] dark:border-[#2E3158] dark:bg-[#161826] dark:text-white"}`}>
         <IconUp className="h-4 w-4" />{button}
         <input type="file" multiple className="hidden" onChange={(e) => { onFiles(Array.from(e.target.files ?? [])); e.target.value = ""; }} />
       </label>
@@ -145,7 +145,7 @@ export default function ClientReport2({ customerId }: { customerId?: string }) {
           </p>
           <div className="flex flex-wrap items-center gap-2.5">
             <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="PDF password (if any)" aria-label="PDF password" className="w-44 rounded-lg border border-[#DAD7F2] bg-white px-2.5 py-2 text-[13px] dark:border-[#2E3158] dark:bg-[#161826]" />
-            <button className="rounded-xl bg-[#4F46E5] px-5 py-2.5 text-[14.5px] font-semibold text-white hover:bg-[#4338CA] disabled:bg-[#ECEAF8] disabled:text-[#8A8DA8] dark:disabled:bg-[#2E3158]" disabled={!files.length || busy} onClick={build}>{busy ? "Working…" : "Build report"}</button>
+            <button className="rounded-lg bg-[#4F46E5] px-5 py-2.5 text-[14.5px] font-semibold text-white hover:bg-[#4338CA] disabled:bg-[#ECEAF8] disabled:text-[#8A8DA8] dark:disabled:bg-[#2E3158]" disabled={!files.length || busy} onClick={build}>{busy ? "Working…" : "Build report"}</button>
           </div>
         </div>
       </section>

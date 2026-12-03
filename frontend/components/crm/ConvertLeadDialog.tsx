@@ -64,7 +64,7 @@ export default function ConvertLeadDialog({
                 <div className="mt-2">{result.invited ? "Portal login created with the password you set." : "No portal login was created."}</div>
               )}
             </div>
-            <button type="button" onClick={onClose} className="w-full px-3 py-2 text-xs font-bold bg-[#181818] dark:bg-[#0176D3] hover:bg-[#444444] text-white rounded-xl transition">Done</button>
+            <button type="button" onClick={onClose} className="w-full px-3 py-2 text-xs font-bold bg-[#181818] dark:bg-[#0176D3] hover:bg-[#444444] text-white rounded-lg transition">Done</button>
           </div>
         ) : (
           <div className="space-y-3">
@@ -106,8 +106,8 @@ export default function ConvertLeadDialog({
             )}
             {error && <div role="alert" className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 text-xs font-medium text-rose-700 dark:text-rose-300">{error}</div>}
             <div className="flex gap-2">
-              <button type="button" onClick={onClose} className="flex-1 px-3 py-2 text-xs font-semibold bg-[#F3F3F3] dark:bg-[#24303E] hover:bg-[#ECEBEA] rounded-xl transition">Cancel</button>
-              <button type="button" onClick={submit} disabled={busy} className="flex-1 px-3 py-2 text-xs font-bold bg-[#0176D3] hover:bg-[#014486] disabled:opacity-50 text-white rounded-xl transition">
+              <button type="button" onClick={onClose} className="flex-1 px-3 py-2 text-xs font-semibold bg-[#F3F3F3] dark:bg-[#24303E] hover:bg-[#ECEBEA] rounded-lg transition">Cancel</button>
+              <button type="button" onClick={submit} disabled={busy} className="flex-1 px-3 py-2 text-xs font-bold bg-[#0176D3] hover:bg-[#014486] disabled:opacity-50 text-white rounded-lg transition">
                 {busy ? "Converting…" : "Convert lead"}
               </button>
             </div>

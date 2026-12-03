@@ -143,9 +143,9 @@ export default function ReportPreview() {
 
   const ink = "text-[#16294F] dark:text-[#E6EDF7]", mute = "text-[#6B7686] dark:text-[#9AA3B2]", line = "border-[#D8E0EA] dark:border-[#2B3644]", link = "text-[#0B6FD1] dark:text-[#6CB4FF]";
   const panel = `flex flex-col rounded-lg border ${line} bg-white dark:bg-[#171E2A]`;
-  const btn = `inline-flex h-9 items-center justify-center gap-1.5 rounded-md border ${line} bg-white dark:bg-[#171E2A] px-3 text-[13px] font-semibold ${link} hover:bg-[#F3F7FC] dark:hover:bg-[#1E2735] disabled:opacity-40`;
-  const btnPrimary = "inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-[#0B6FD1] px-4 text-[13px] font-semibold text-white hover:bg-[#095CB0] disabled:opacity-40";
-  const field = `h-8 w-full rounded-md border ${line} bg-white dark:bg-[#0F151F] px-2.5 text-[14px] ${ink}`;
+  const btn = `inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border ${line} bg-white dark:bg-[#171E2A] px-3 text-[13px] font-semibold ${link} hover:bg-[#F3F7FC] dark:hover:bg-[#1E2735] disabled:opacity-40`;
+  const btnPrimary = "inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[#0B6FD1] px-4 text-[13px] font-semibold text-white hover:bg-[#095CB0] disabled:opacity-40";
+  const field = `h-8 w-full rounded-lg border ${line} bg-white dark:bg-[#0F151F] px-2.5 text-[14px] ${ink}`;
   const label = `mb-1.5 block text-[13px] ${mute}`;
   const eyebrow = `text-[11px] font-semibold uppercase tracking-[0.06em] ${mute}`;
   const box = "h-4 w-4 shrink-0 rounded-[3px] accent-[#0B6FD1]";

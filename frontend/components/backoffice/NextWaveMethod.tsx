@@ -50,7 +50,7 @@ export default function NextWaveMethod({ onClose }: { onClose: () => void }) {
       <header className="sticky top-0 z-10 border-b border-white/60 bg-white/60 backdrop-blur-xl dark:border-white/10 dark:bg-[#0E1B2E]/70">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3 sm:px-8">
           <h2 className="text-[20px] font-medium text-[#1B2B45] dark:text-[#EDF2F7]">How the FH Next Wave score works</h2>
-          <button type="button" aria-label="Close" onClick={onClose} className="rounded-full border border-white/70 bg-white/80 px-4 py-2 text-[14px] shadow-sm hover:bg-white dark:border-white/10 dark:bg-white/10">Close ✕</button>
+          <button type="button" aria-label="Close" onClick={onClose} className="rounded-lg border border-white/70 bg-white/80 px-4 py-2 text-[14px] shadow-sm hover:bg-white dark:border-white/10 dark:bg-white/10">Close ✕</button>
         </div>
       </header>
       <main className="mx-auto max-w-4xl space-y-5 px-4 py-6 text-[15px] leading-relaxed text-[#1B2B45] dark:text-[#EDF2F7] sm:space-y-6 sm:px-8">

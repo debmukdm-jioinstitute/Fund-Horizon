@@ -233,7 +233,7 @@ export default function NextWaveDetail({ code, input, label, unit, fundName, ini
                 <button key={k} type="button" role="tab" aria-selected={kind === k} onClick={() => setKind(k)} className={`rounded-full px-4 py-1.5 text-[14px] transition-colors ${kind === k ? "bg-[#0176D3] text-white" : MUTED + " hover:bg-white dark:hover:bg-white/10"}`}>{l}</button>
               ))}
             </div>
-            <button type="button" aria-label="Close" onClick={onClose} className="rounded-full border border-white/70 bg-white/80 px-4 py-2 text-[14px] shadow-sm hover:bg-white dark:border-white/10 dark:bg-white/10">Close ✕</button>
+            <button type="button" aria-label="Close" onClick={onClose} className="rounded-lg border border-white/70 bg-white/80 px-4 py-2 text-[14px] shadow-sm hover:bg-white dark:border-white/10 dark:bg-white/10">Close ✕</button>
           </div>
         </div>
       </header>

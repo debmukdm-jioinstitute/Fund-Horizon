@@ -283,7 +283,7 @@ export default function EmailDialog({ recipients: fixed, filing, onClose, onSent
                   </ul>
                 )}
               </div>
-              <button type="button" onClick={insertFirstName} className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E5E5] dark:border-[#2B3644] bg-white dark:bg-[#171E27] px-3 py-1.5 text-xs text-[#181818] dark:text-[#EDF2F7] hover:bg-[#F0F4F8] dark:hover:bg-[#1D2733]">
+              <button type="button" onClick={insertFirstName} className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E5E5] dark:border-[#2B3644] bg-white dark:bg-[#171E27] px-3 py-1.5 text-xs text-[#181818] dark:text-[#EDF2F7] hover:bg-[#F0F4F8] dark:hover:bg-[#1D2733]">
                 <span aria-hidden>{"{ }"}</span> Insert first name
               </button>
             </div>

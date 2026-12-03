@@ -237,7 +237,7 @@ function OppRecord({ id }: { id: string }) {
             {reasonError && <p className="text-xs font-medium text-rose-700 dark:text-rose-300">{reasonError}</p>}
             <div className="flex gap-2">
               <button type="button" onClick={() => setLosing(false)} className="flex-1 px-3 py-2 text-xs font-semibold bg-[#ECEBEA] dark:bg-[#24303E] rounded-xl">Cancel</button>
-              <button type="button" onClick={confirmLost} className="flex-1 px-3 py-2 text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white rounded-xl">Mark lost</button>
+              <button type="button" onClick={confirmLost} className="flex-1 px-3 py-2 text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white rounded-lg">Mark lost</button>
             </div>
           </div>
         </div>

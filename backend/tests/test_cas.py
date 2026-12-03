@@ -344,7 +344,7 @@ def test_tabular_demat_row_token_extraction_and_resolution():
     assert res["total_value"] == 1541910.47
     assert res["total_invested"] == 1450000.0
     assert res["total_gain"] == 91910.47
-    assert res["overall_xirr"] == 0.0634
+    assert res["overall_xirr"] is None  # no dated cash flows: never a substituted return
 
     h0 = res["holdings"][0]
     assert h0["isin"] == "INF109K01ED5"
@@ -367,8 +367,8 @@ def test_tabular_demat_row_token_extraction_and_resolution():
     assert h1["nav"] == 60.0662
     assert h1["invested_value"] == 1450000.0
     assert h1["current_value"] == 1541910.47
-    assert h1["xirr"] == 0.0634
-    assert h1["cagr"] == 0.0634
+    assert h1["xirr"] is None  # no dated cash flows: no substituted return
+    assert h1["cagr"] is None
     assert h1["folio"] == "Demat-1"
 
 

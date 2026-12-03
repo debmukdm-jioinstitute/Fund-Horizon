@@ -47,8 +47,8 @@ def test_yield_curve_summary():
 
 
 def test_cagr_calculation():
-    # Double in 3 years (~365.25 * 3 days): 2^(1/3) - 1 ≈ 25.99%
-    cagr = calculate_cagr(100.0, 200.0, 365.25 * 3)
+    # Double in 3 years (ACT/365, 365 * 3 days): 2^(1/3) - 1 ≈ 25.99%
+    cagr = calculate_cagr(100.0, 200.0, 365 * 3)
     assert cagr is not None
     assert round(cagr * 100.0, 2) == 25.99
 

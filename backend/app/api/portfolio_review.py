@@ -763,7 +763,7 @@ _TX_VAL = re.compile(r"Amt inv:\s*₹?\s*(?P<inv>[\d,.]+)\s*\|\s*Curt val:\s*₹
 _TX_FOLIO = re.compile(r"^\s*(?P<holder>[^(\n]+?)\s*\(PAN:[^)]*\)\s*\|\s*(?P<folio>[A-Za-z0-9/\-]+)\s*$")
 _TX_ROW = re.compile(r"^\s*\d+\s+(?P<type>[A-Za-z][A-Za-z ./-]*?)\s+(?P<date>\d{1,2}-\d{1,2}-\d{4})\s+₹\s*(?P<amt>[\d,]+(?:\.\d+)?)"
                      r"\s+(?P<nav>[\d,]+\.?\d*)\s+(?P<units>[\d,]+\.?\d*)\s+(?P<bal>[\d,]+\.?\d*)\s+\d+")
-_TX_REVERSAL = re.compile(r"revers|reject|dishonou?r|bounce|cancel", re.I)
+_TX_OPEN = re.compile(r"^\s*Opening balance\s+\S+\s+₹\s*[\d,.]+\s+[\d,.]+\s+(?P<units>[\d,.]+)", re.I)
 
 
 def _parse_mf_txn_report(pages: list[str]) -> dict[str, Any] | None:
@@ -790,16 +790,19 @@ def _parse_mf_txn_report(pages: list[str]) -> dict[str, Any] | None:
                 cur["folio"] = m["folio"].strip()
                 if not client_name and m["holder"].strip():
                     client_name = m["holder"].strip().title()
+            elif m := _TX_OPEN.match(line):
+                if (ing.to_num(m["units"]) or 0.0) > 0:  # a statement that starts after the first purchase cannot give a true XIRR
+                    raise ValueError(f"Opening units are not zero, the statement starts too late: {cur['raw_name']}")
             elif m := _TX_ROW.match(line):
                 bal = ing.to_num(m["bal"])
                 cur["units"] = bal
-                kind, amt, dt = ing.classify_flow(m["type"]), ing.to_num(m["amt"]), ing.parse_date(m["date"])
-                # "SIP Reversal" / a rejected instalment undoes the row before it: the money comes back and the units go,
-                # so it is an outflow, not another SIP (classify_flow only sees the word SIP)
-                rev = bool(_TX_REVERSAL.search(m["type"]))
-                if dt and amt and kind in ("deposit", "transfer_in", "withdrawal", "transfer_out"):
-                    sign = -1 if (kind in ("withdrawal", "transfer_out")) != rev else 1
-                    cur["flows"].append((dt, round(sign * amt, 2)))
+                amt, dt = ing.to_num(m["amt"]), ing.parse_date(m["date"])
+                cash = cas.tx_cashflow(m["type"], amt or 0.0)  # unknown type raises: a row is never skipped silently
+                if dt and amt and cash:
+                    cur["flows"].append((dt, round(cash, 2)))
+                    # the printed Balance units must follow the row: buys add, money back removes (no-cash rows resync below)
+                    if abs(cur["_bal"] + (ing.to_num(m["units"]) or 0.0) * (1 if cash < 0 else -1) - bal) > 0.002:
+                        raise ValueError(f"Unit balance break: {cur['raw_name']} {m['date']}")
                 # units lot-by-lot from the running "Balance units": exact, needs no NAV, and nets out reversals on its own
                 if dt and bal is not None:
                     if abs(bal - cur["_bal"]) > 1e-9:

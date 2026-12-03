@@ -681,6 +681,24 @@ def infer_asset_class(cat: str | None, scheme_name: str) -> str:
     return "equity"
 
 
+def tx_cashflow(tx_type: str, amount: float) -> float:
+    """Signed investor cash flow (purchases negative, money back positive). Exact type match, reversals first: a
+    substring test let "SIP REVERSAL" match "SIP" and book the refund as another purchase. Unknown types raise."""
+    t = " ".join(tx_type.upper().replace("-", " ").replace("_", " ").split())
+    a = abs(amount)
+    base = t.removesuffix(" REVERSAL").removesuffix(" REJECTION").removesuffix(" BOUNCE")  # "SIP REVERSAL" undoes a SIP: the opposite sign
+    flip = base != t
+    if t in ("REVERSAL", "REVERSED", "BOUNCE", "REJECTION"):
+        return a
+    if base in ("REDEMPTION", "SWITCH OUT", "SWITCH OUT MERGER", "STP OUT", "DIVIDEND PAYOUT", "PAYOUT", "DIVIDEND", "SWP"):
+        return -a if flip else a
+    if base in ("PURCHASE", "SIP", "SYSTEMATIC INVESTMENT", "PURCHASE SIP", "SWITCH IN", "SWITCH IN MERGER", "STP IN", "NFO", "NEW FUND", "NEW INVESTMENT", "ADDITIONAL INVESTMENT", "ADDITIONAL PURCHASE"):
+        return a if flip else -a
+    if t in ("REINVEST", "DIVIDEND REINVEST", "DIVIDEND REINVESTMENT", "IDCW REINVEST", "BONUS", "SPLIT", "PLEDGE", "UNPLEDGE", "STAMP DUTY", "TDS", "STT TAX", "SEGREGATION", "MISC"):
+        return 0.0  # units move (or a charge already inside the amount) with no investor cash flow
+    raise ValueError(f"unclassified transaction type {tx_type!r}")
+
+
 def analyze_cas_data(
     cas_dict: dict[str, Any],
     metrics_df: pd.DataFrame,
@@ -801,14 +819,9 @@ def analyze_cas_data(
                     continue
 
                 tx_d = pd.to_datetime(tx_date_raw).date()
-                if any(k in tx_type for k in ["PURCHASE", "SIP", "SWITCH IN", "REINVEST"]):
-                    flow = -abs(tx_amt)
-                elif any(k in tx_type for k in ["REDEMPTION", "SWITCH OUT", "PAYOUT", "DIVIDEND"]):
-                    flow = abs(tx_amt)
-                else:
-                    flow = -abs(tx_amt) if tx_amt > 0 else abs(tx_amt)
-
-                scheme_cash_flows.append((tx_d, flow))
+                flow = tx_cashflow(tx_type, tx_amt)
+                if flow:
+                    scheme_cash_flows.append((tx_d, flow))
 
             if cur_val > 0 and val_date_str:
                 try:
@@ -819,12 +832,7 @@ def analyze_cas_data(
 
             scheme_xirr = an.xirr(scheme_cash_flows) if len(scheme_cash_flows) >= 2 else None
 
-            # If no transaction cash flows exist, use holding return from CAS or cost
-            if scheme_xirr is None:
-                if return_pct > 0:
-                    scheme_xirr = return_pct
-                elif cur_val > 0 and invested_val > 0:
-                    scheme_xirr = round((cur_val - invested_val) / invested_val, 4)
+            # no fallback: insufficient cash flows -> xirr stays None (never a substituted return)
 
             # Holding CAGR / benchmark returns
             scheme_cagr = scheme_xirr
@@ -871,12 +879,6 @@ def analyze_cas_data(
             folio_schemes.append(holding_item)
 
         folio_xirr = an.xirr(folio_cash_flows) if len(folio_cash_flows) >= 2 else None
-        if folio_xirr is None:
-            f_invested = sum(h.get("invested_value", 0.0) or 0.0 for h in folio_schemes)
-            if folio_value > 0 and f_invested > 0:
-                folio_xirr = round((folio_value - f_invested) / f_invested, 4)
-            elif folio_schemes and folio_schemes[0].get("xirr") is not None:
-                folio_xirr = folio_schemes[0]["xirr"]
 
         folios_summary.append({
             "folio": clean_folio_num,
@@ -890,14 +892,6 @@ def analyze_cas_data(
 
     # Portfolio-wide XIRR
     overall_xirr = an.xirr(portfolio_cash_flows) if len(portfolio_cash_flows) >= 2 else None
-    if overall_xirr is None:
-        if total_portfolio_value > 0 and total_invested_value > 0:
-            overall_xirr = round((total_portfolio_value - total_invested_value) / total_invested_value, 4)
-        else:
-            valid_xirrs = [h["xirr"] for h in parsed_holdings if h.get("xirr") is not None and h["current_value"] > 0]
-            if valid_xirrs and total_portfolio_value > 0:
-                weighted_xirr = sum(h["xirr"] * h["current_value"] for h in parsed_holdings if h.get("xirr") is not None) / total_portfolio_value
-                overall_xirr = round(weighted_xirr, 4)
 
     # Calculate weight percentages for each holding
     for h in parsed_holdings:

@@ -22,6 +22,7 @@ from zoneinfo import ZoneInfo
 
 from reportlab import rl_config
 
+from app.backoffice.analytics.pms_math import DAY_COUNT
 from app.config.disclosures import ARN, DISCLOSURE_LINES, FIRM
 from app.report.classify import classify_row
 from app.report.fmt import xml_escape
@@ -113,6 +114,9 @@ def load_statement_blob(fid: str) -> tuple[str, bytes, str] | None:
         return None
 
 
+ANNEX_MAX_PAGES = 60  # a source statement longer than this is cited by SHA-256, not embedded
+MONEY_TOL = 0.01  # rupees: a gate fails above this
+XIRR_WARN_PP = 0.05  # provider-vs-recomputed XIRR variance that is reported
 ROW_FIELDS = ("invested", "investments", "div_reinv", "div_payout", "units", "nav", "value", "weight", "abs_ret", "ann_ret")
 NOTES = [
     "Annualised Return is calculated on an Absolute basis for < 1 Year (marked †) and on an XIRR basis for >= 1 Year.",
@@ -960,30 +964,30 @@ def enrich_and_compute_matrices(data: dict[str, Any]) -> dict[str, Any]:
             r["days"] = r.get("days") or span_d
             if span_d < 365 and not r.get("flag"):
                 r["flag"] = "†"
+            # the published XIRR is always recomputed from dated cash flows (ACT/365, terminal +value on the valuation date);
+            # the provider's figure is kept only as provider_xirr for the variance warning
+            if r.get("ann_ret") and "provider_xirr" not in r:
+                r["provider_xirr"] = r["ann_ret"]
+            if (r.get("asset_class") != "PMS" or not r.get("ann_ret")) and span_d >= 365 and val > 0:  # PMS: the provider IRR stands only when no dated flows can reproduce one
+                res_x = calculate_xirr([(d, -a) for d, a in raw_fl if d < val_iso], terminal_value=val, terminal_date=val_iso)
+                if res_x.get("xirr") is not None:
+                    r["ann_ret"] = round(res_x["xirr"] * 100, 2)
+                    pv = r.get("provider_xirr")
+                    if pv and abs(r["ann_ret"] - pv) > XIRR_WARN_PP:
+                        data.setdefault("warnings", []).append(f"{r.get('name')} ({r.get('folio')}): provider XIRR {pv:.2f}% differs from {r['ann_ret']:.2f}% recomputed from its dated cash flows; the recomputed figure is published.")
             if not r.get("ann_ret"):
-                if span_d >= 365 and val > 0:
-                    cf_xirr = [(d, -a) for d, a in raw_fl if d < rend]
-                    if cf_xirr:
-                        res_x = calculate_xirr(cf_xirr, terminal_value=val, terminal_date=rend)
-                        if res_x.get("xirr") is not None:
-                            r["ann_ret"] = round(res_x["xirr"] * 100, 2)
-                if not r.get("ann_ret"):
-                    r["ann_ret"] = r["abs_ret"]
-            elif span_d >= 365 and val > 0 and r.get("asset_class") != "PMS":  # provider XIRR must agree with its own dated purchases
-                res_c = calculate_xirr([(d, -a) for d, a in raw_fl if d < rend], terminal_value=val, terminal_date=rend)
-                if res_c.get("xirr") is not None and abs(res_c["xirr"] * 100 - r["ann_ret"]) > 1.0:
-                    data.setdefault("warnings", []).append(f"{r.get('name')} ({r.get('folio')}): provider XIRR {r['ann_ret']:.2f}% differs from {res_c['xirr'] * 100:.2f}% recomputed from its dated purchases; check the statement.")
+                r["ann_ret"] = r["abs_ret"]
             # shortcut: PMS contribution dates are unknown; for the portfolio XIRR use the single day-one amount that reproduces the
             # provider's own IRR (a lump of the full contribution understates it). Upgrade when a dated PMS ledger is uploaded.
             pms_eq = r.get("asset_class") == "PMS" and span_d >= 365 and val > 0 and float(r.get("ann_ret") or 0) > -99
             for d, a in raw_fl:
                 if pms_eq and d == dates_only[0]:
-                    a = val / (1 + float(r["ann_ret"]) / 100) ** (span_d / 365.25)
+                    a = val / (1 + float(r["ann_ret"]) / 100) ** (span_d / DAY_COUNT)
                 all_dated_flows.append((d, -a))
                 if earliest_date is None or d < earliest_date:
                     earliest_date = d
             if val > 0:
-                all_dated_flows.append((rend, val))
+                all_dated_flows.append((val_iso, val))  # one terminal date for every holding
         else:
             # Derive timeframe & synthetic flow from from_date, days, or XIRR / NAV history
             f_iso = _iso_date(r.get("from_date"))
@@ -1006,7 +1010,7 @@ def enrich_and_compute_matrices(data: dict[str, Any]) -> dict[str, Any]:
                     except (ValueError, ZeroDivisionError):
                         yrs = 0.0
                     if 0.1 <= yrs <= 35:
-                        span_days = max(30, round(yrs * 365.25))
+                        span_days = max(30, round(yrs * DAY_COUNT))
                         imp_d = val_d - timedelta(days=span_days)
                         f_iso = imp_d.isoformat()
                         r["from_date"] = f_iso
@@ -1026,7 +1030,7 @@ def enrich_and_compute_matrices(data: dict[str, Any]) -> dict[str, Any]:
                     r["days"] = r.get("days") or span_d
                     if not r.get("ann_ret") and inv > 0 and val > 0:
                         if span_d >= 365:
-                            cagr_v = (math.pow(val / inv, 365.25 / span_d) - 1.0) * 100
+                            cagr_v = (math.pow(val / inv, DAY_COUNT / span_d) - 1.0) * 100
                             r["ann_ret"] = round(cagr_v, 2)
                         else:
                             r["ann_ret"] = r["abs_ret"]
@@ -1034,7 +1038,7 @@ def enrich_and_compute_matrices(data: dict[str, Any]) -> dict[str, Any]:
                     if inv > 0 and val > 0 and fd_obj < val_d:
                         # shortcut: PMS contribution dates are unknown, so use the single day-one amount that reproduces the provider's own IRR
                         # (a lump of the full contribution understates the portfolio XIRR); upgrade when a dated PMS ledger is uploaded
-                        eq = val / (1 + ann / 100) ** (span_d / 365.25) if r.get("asset_class") == "PMS" and span_d >= 365 and ann > -99 else inv
+                        eq = val / (1 + ann / 100) ** (span_d / DAY_COUNT) if r.get("asset_class") == "PMS" and span_d >= 365 and ann > -99 else inv
                         all_dated_flows.append((fd_obj.isoformat(), -eq))
                         all_dated_flows.append((val_iso, val))
                         if earliest_date is None or fd_obj.isoformat() < earliest_date:
@@ -1070,15 +1074,13 @@ def enrich_and_compute_matrices(data: dict[str, Any]) -> dict[str, Any]:
                "on the date implied by its provider XIRR. Upload their transaction-wise statements for the exact figure.")
         if msg not in data.setdefault("warnings", []):
             data["warnings"].append(msg)
-    if data.get("xirr") is None and len(all_dated_flows) >= 2:
+    if len(all_dated_flows) >= 2:
         rx = calculate_xirr(all_dated_flows)
         if rx.get("xirr") is not None:
+            if data.get("xirr") is not None:
+                data["provider_xirr"] = data["xirr"]
             data["xirr"] = round(rx["xirr"] * 100, 2)
-    if data.get("xirr") is None:
-        weighted = [(float(r.get("value") or 0.0), float(r.get("ann_ret") or 0.0)) for r in rows if (r.get("value") or 0) > 0 and r.get("ann_ret")]
-        tot_w = sum(w for w, _ in weighted)
-        if tot_w > 0:
-            data["xirr"] = round(sum(w * x for w, x in weighted) / tot_w, 2)
+    # no value-weighted average of holding XIRRs: it is not a portfolio XIRR (xirr stays None, shown as a dash)
 
     # Aggregate MF holdings by code for benchmark comparison & FH live analysis
     by_code: dict[str, dict[str, Any]] = {}
@@ -1345,6 +1347,12 @@ def enrich_and_compute_matrices(data: dict[str, Any]) -> dict[str, Any]:
         "grand_total": round(sum(hm_col_totals.values()), 2) or tot_inv_all,
     }
 
+    live_nav = _iso_date((fh_analysis or {}).get("nav_date"))
+    if live_nav and live_nav < (earliest_date or ""):  # predates the relationship = wrong field (25-Apr-2017): G5 blocks the PDF
+        data["live_nav_rejected"] = {"date": live_nav, "from": earliest_date}
+        live_nav = None
+    elif live_nav and live_nav > val_iso:  # live metrics newer than the statement are normal; printed with their own date beside the valuation date
+        data.setdefault("warnings", []).append(f"Risk metrics use live NAV dated {_fmt_date(live_nav)}, after the valuation date {_fmt_date(val_iso)}.")
     data["matrices"] = {
         "timeframe": {
             "inception_date": client.get("inception") or (_fmt_date(earliest_date) if earliest_date else ""),
@@ -1353,7 +1361,7 @@ def enrich_and_compute_matrices(data: dict[str, Any]) -> dict[str, Any]:
             "span_days": timeframe_days,
             "span_short": _dur(date.fromisoformat(earliest_date), val_d, True) if timeframe_days else "",
             "summary": client.get("timeframe") or "",
-            "live_nav_date": (fh_analysis or {}).get("nav_date"),
+            "live_nav_date": live_nav,
         },
         "asset_allocation": asset_allocation,
         "category_allocation": category_allocation,
@@ -1514,6 +1522,23 @@ def _extract_universal_file(name: str, data: bytes, password: str = "", from_bun
             res["warnings"].append(f"{name}: {heads} scheme headers found but {len(cw['rows'])} read; check the statement before sending the report.")
         if cw["reported_invested"] is not None and cw["reported_value"] is not None:
             res["reported_invested"], res["reported_value"] = cw["reported_invested"], cw["reported_value"]
+        return res
+
+    # 0b. FundsIndia full transaction ledger (every investor, every dated row; redeemed schemes included)
+    from app.report import fi_ledger
+
+    if fi_ledger.is_ledger(full_plain):
+        hs = fi_ledger.parse(full_plain)
+        res["kind"] = "fundsindia_ledger"
+        res["client"]["date"] = _fmt_date(max((h["nav_date"] for h in hs), default=""))
+        for h in hs:
+            inv = round(-sum(a for _d, a in h["flows"]), 2)  # net investment: money in less money out (methodology step 10)
+            res["rows"].append(_make_row(
+                name=h["scheme"], folio=h["folio"] or "-", invested=inv, units=h["units"], nav=h["nav"], value=h["value"],
+                flows=h["flows"], lots=h["lots"], nav_date=h["nav_date"], source_file=name,
+                from_date=min((d for d, a in h["flows"] if a < 0), default=""), to_date=max((d for d, a in h["flows"] if a < 0), default=""),
+                inst=str(sum(a < 0 for _d, a in h["flows"])),
+            ) | {"investor": h["member"]})
         return res
 
     # 1. Folio-wise / Transaction-wise / ProAffluence MF Summary via parse_statement + layouts.folio_wise_mf
@@ -1864,8 +1889,11 @@ def parse_files(files: list[tuple[str, bytes]], password: str = "") -> dict[str,
                 out["client"][k] = v
         if r.get("xirr") is not None and out["xirr"] is None:
             out["xirr"] = float(r["xirr"])
-        if r.get("reported_invested") is not None and out.get("reported_invested") is None:
-            out["reported_invested"], out["reported_value"] = float(r["reported_invested"]), float(r["reported_value"])
+        if r.get("reported_invested") is not None:  # banner vs its own rows, per source file, so one wrong banner cannot hide behind another
+            d_inv = round(float(r["reported_invested"]) - sum(x["invested"] for x in r.get("rows") or []), 2)
+            d_val = round(float(r["reported_value"]) - sum(x["value"] for x in r.get("rows") or []), 2)
+            if abs(d_inv) > MONEY_TOL or abs(d_val) > MONEY_TOL:
+                out["warnings"].append(f"{name}: the provider's headline differs from the sum of its own rows by invested ₹{d_inv:,.2f} and value ₹{d_val:,.2f}; the report uses the rows.")
         if r.get("dashboard") and (not out["dashboard"] or not out["dashboard"].get("table")):
             out["dashboard"] = r["dashboard"]
             if r["dashboard"].get("since", {}).get("portfolio") is not None and out["xirr"] is None:
@@ -1933,13 +1961,6 @@ def parse_files(files: list[tuple[str, bytes]], password: str = "") -> dict[str,
         out["warnings"].append(f"Statements belong to different investors ({', '.join(sorted(names))}); the report is titled with the first and holds all of them.")
     if len({r.get("source_file") for r in out["rows"]}) > 1:
         out["xirr"] = None  # a statement's own XIRR covers only its holdings: recompute across every uploaded file
-        out["reported_invested"] = None
-    if out.get("reported_invested") is not None:
-        # The provider's own headline is the source of truth; keep its difference from the row sums so later row edits still flow through.
-        out["total_adj"] = {"invested": round(out["reported_invested"] - sum(r["invested"] for r in out["rows"]), 2),
-                            "value": round(out["reported_value"] - sum(r["value"] for r in out["rows"]), 2)}
-        if abs(out["total_adj"]["invested"]) > 1 or abs(out["total_adj"]["value"]) > 1:
-            out["warnings"].append(f"The provider's headline differs from the sum of its own rows by invested ₹{out['total_adj']['invested']:,.2f} and value ₹{out['total_adj']['value']:,.2f}; the report follows the headline.")
     summarize(out)
     enrich_and_compute_matrices(out)
     out["warnings"] = list(dict.fromkeys(out["warnings"]))
@@ -1952,9 +1973,7 @@ def summarize(data: dict[str, Any]) -> dict[str, Any]:
     """Recompute gain, weights and absolute returns from the (possibly edited) rows."""
     rows = data.get("rows", [])
     inv, val = sum(r["invested"] for r in rows), sum(r["value"] for r in rows)
-    adj = data.get("total_adj") or {}
     inv_rows_val = val
-    inv, val = inv + adj.get("invested", 0.0), val + adj.get("value", 0.0)
     wd = sum(r.get("div_payout", 0.0) for r in rows)
     for r in rows:
         r["weight"] = r["value"] / inv_rows_val * 100 if inv_rows_val else 0.0
@@ -1971,11 +1990,13 @@ def _annex_jpegs(fid: str, name: str, data: bytes, pw: str) -> tuple:
     """Render + JPEG-encode a statement once; every preview rebuild reuses it (the slow part of a 20-page report)."""
     out = []
     pages = render_pages(data, scale=2.0, password=pw)
-    for pim in pages[:20]:
+    if len(pages) > ANNEX_MAX_PAGES:  # all pages or none: a partial embed fails provenance (the caller prints the file's full SHA-256 instead)
+        return (), len(pages)
+    for pim in pages:
         buf = io.BytesIO()
         pim.convert("RGB").save(buf, format="JPEG", quality=86)
         out.append((buf.getvalue(), *pim.size))
-    return tuple(out), len(pages)  # the annex carries at most 20 pages; the caller states how many were left out
+    return tuple(out), len(pages)
 
 
 SECTION_KEYS = ("kpi", "summary", "pms", "holdings", "fy", "alloc", "charts", "benchmark", "heatmap", "cashflow", "risk", "stress", "factsheets", "notes", "transactions", "annex")
@@ -1990,5 +2011,9 @@ def build_client_report(data: dict[str, Any]) -> bytes:
     if "matrices" not in data:
         enrich_and_compute_matrices(data)
     summarize(data)
+    from app.report.gates import GateFailure, check_gates
+
+    if failures := check_gates(data):  # a failed gate never becomes a footnote: no PDF
+        raise GateFailure(failures)
     order = [k for k in dict.fromkeys(data["sections"] if data.get("sections") is not None else DEFAULT_SECTIONS) if k in SECTION_KEYS]
     return build(data, order)

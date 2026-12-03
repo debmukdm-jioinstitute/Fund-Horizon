@@ -4,9 +4,11 @@ from datetime import date
 from pathlib import Path
 
 import pandas as pd
+import pytest
 
 from app.api import portfolio_review as pr_api
 from app.report.client_report import build_client_report, enrich_and_compute_matrices, ind, parse_files, summarize
+from app.report.gates import GateFailure
 
 ROWS = ("Bandhan Nifty 50 Index Fund-  2696308/03   3,52,103.35   3,52,103.35   0.00   0.00   16,250.46   49.07   7,97,440.90   1.94%   126.48%   14.31%\n"
         "  Reg(G)\n")
@@ -283,6 +285,7 @@ def test_stress_many_files_rows_flows_and_attachments(monkeypatch):
     d["rows"] = d["rows"][:150]
     for r in d["rows"]:  # 5 years of monthly SIPs per holding
         r["flows"] = [[f"{2021 + m // 12}-{m % 12 + 1:02d}-10", 5000.0] for m in range(60)]
+        r["invested"] = 300000.0  # invested must equal its dated flows (gate G2)
     summarize(d); enrich_and_compute_matrices(d)
     assert len(d["matrices"]["monthly_trend"]) <= 18 and d["matrices"]["charts"]
     pdf = build_client_report(d)
@@ -632,7 +635,8 @@ def test_transaction_report_flags_a_folio_that_does_not_reconcile(monkeypatch):
 
     d = Report(client={"name": "T", "date": "11 Nov 2026"}, rows=[row]).model_dump()
     enrich_and_compute_matrices(d)
-    assert "DOES NOT RECONCILE" in "\n".join(_pdf_text(build_client_report({**d, "sections": ["transactions"]})))
+    with pytest.raises(GateFailure, match="G2"):  # invested 99,999 vs dated flows 1,000: no PDF
+        build_client_report({**d, "sections": ["transactions"]})
 
 
 def test_withdrawals_are_in_row_xirr(monkeypatch):

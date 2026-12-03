@@ -12,15 +12,17 @@ import math
 from datetime import datetime
 from typing import Any
 
+DAY_COUNT = 365  # Actual/365 everywhere in return maths (no 365.25 / 360)
+
 
 def calculate_cagr(start_val: float, end_val: float, days: float) -> float | None:
-    """Calculate CAGR: (end_val / start_val) ** (365.25 / days) - 1.
+    """Calculate CAGR: (end_val / start_val) ** (DAY_COUNT / days) - 1.
 
     Returns None if start_val <= 0, end_val <= 0, or duration is invalid.
     """
     if start_val <= 0 or end_val <= 0 or days <= 0:
         return None
-    years = days / 365.25
+    years = days / DAY_COUNT
     if years < 0.05:  # Less than ~18 days has no meaningful annualized compounding
         return None
     try:
@@ -85,7 +87,7 @@ def calculate_xirr(
 
     parsed_flows.sort(key=lambda x: x[0])
     base_date = parsed_flows[0][0]
-    dates_in_years = [(dt - base_date).days / 365.25 for dt, _ in parsed_flows]
+    dates_in_years = [(dt - base_date).days / DAY_COUNT for dt, _ in parsed_flows]
     amounts = [amt for _, amt in parsed_flows]
 
     def npv(rate: float) -> float:

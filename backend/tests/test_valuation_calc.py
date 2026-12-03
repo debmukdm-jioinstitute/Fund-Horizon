@@ -120,7 +120,7 @@ def test_xirr_single_flow_closed_form():
     acc = [{"key": "a", "closing_value": 110_000.0, "valuation_date": "2026-10-31", "flows_complete": True}]
     fl = [{"account_key": "a", "kind": "deposit", "amount": 100_000.0, "flow_date": "2025-10-31", "external": 1}]
     r = performance.xirr(acc, fl)
-    assert r["value"] == pytest.approx(((1.1) ** (365.25 / 365) - 1) * 100, abs=1e-3)
+    assert r["value"] == pytest.approx((1.1 - 1) * 100, abs=1e-3)  # ACT/365: exactly one year
 
 
 def test_consolidated_xirr_uses_combined_flows_not_an_average():
@@ -129,7 +129,7 @@ def test_consolidated_xirr_uses_combined_flows_not_an_average():
     fl = [{"account_key": "a", "kind": "deposit", "amount": 100_000.0, "flow_date": "2025-01-01", "external": 1},
           {"account_key": "b", "kind": "deposit", "amount": 50_000.0, "flow_date": "2025-07-01", "external": 1}]
     got = performance.xirr(accs, fl)["value"]
-    t0, t1, t2 = 0.0, 181 / 365.25, 365 / 365.25                                        # 2025-07-01 is day 181
+    t0, t1, t2 = 0.0, 181 / 365, 365 / 365                                        # 2025-07-01 is day 181
     npv = lambda r: -100_000 / (1 + r) ** t0 - 50_000 / (1 + r) ** t1 + 182_000 / (1 + r) ** t2
     assert got == pytest.approx(brentq(npv, -0.5, 2) * 100, abs=1e-3)
     each = [performance.xirr([a], [f for f in fl if f["account_key"] == a["key"]])["value"] for a in accs]

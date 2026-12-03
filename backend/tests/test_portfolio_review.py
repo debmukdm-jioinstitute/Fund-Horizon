@@ -227,7 +227,7 @@ def test_transaction_wise_valuation_report_reconciles_100_percent(monkeypatch):
 
     # 3. Client Report extraction: 100% reconciliation
     cr = cr_mod.parse_files([("tx_wise.pdf", pdf_data)])
-    assert cr["client"]["name"] == "Nithya Karthik" and cr["xirr"] == 8.62 and len(cr["rows"]) == 2
+    assert cr["client"]["name"] == "Nithya Karthik" and cr["xirr"] == 2.48 and len(cr["rows"]) == 2  # recomputed from dated flows (independent ACT/365 solve 2.484%), not the 8.62% banner
     assert round(sum(r["invested"] for r in cr["rows"]), 2) == 2279584.21
     assert round(sum(r["value"] for r in cr["rows"]), 2) == 2309320.23
 

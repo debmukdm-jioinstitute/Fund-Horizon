@@ -3,6 +3,7 @@ Every coordinate below is a design px; the canvas works in points (1 px = 0.5 pt
 Inter / Quicksand are replaced by BODY_FONT / BOLD_FONT, Medium weights use the regular face, Semi Bold the bold one."""
 from __future__ import annotations
 
+import hashlib
 import io
 import re
 from datetime import date
@@ -54,17 +55,9 @@ def ymd(a: date | None, b: date | None, short: bool = True) -> str:
     """Elapsed time a -> b as '4y 4m 19d' (short) or '4 years, 4 months, 19 days'."""
     if not a or not b or b < a:
         return ""
-    y, m, d = b.year - a.year, b.month - a.month, b.day - a.day
-    if d < 0:
-        m -= 1
-        py, pm = (b.year, b.month - 1) if b.month > 1 else (b.year - 1, 12)
-        d += (date(py + (pm == 12), pm % 12 + 1, 1) - date(py, pm, 1)).days
-    if m < 0:
-        y, m = y - 1, m + 12
-    if short:
-        return f"{y}y {m}m {d}d" if y else f"{m}m {d}d" if m else f"{d}d"
-    pl = lambda n, w: f"{n} {w}{'' if n == 1 else 's'}"  # noqa: E731
-    return ", ".join(pl(n, w) for n, w in ((y, "year"), (m, "month"), (d, "day")) if n or w == "day")
+    from app.report.client_report import _dur  # the one calendar-duration formatter; always years, months and days
+
+    return _dur(a, b, short)
 
 
 @lru_cache(maxsize=4)
@@ -208,7 +201,7 @@ class Pages:
         self.txt(LEFT, 1139, "FUND HORIZON  /  ARN 345439", 13, True, NAVY, lh=1.4)
         gen = tf.get("generated_at") or ""
         self.txt(LEFT, 1139, f"Private & confidential · Generated {gen}", 13, False, MUTED, "c", RIGHT - LEFT, lh=1.4)
-        self.txt(RIGHT - 120, 1138, f"{self.n:02d} / {self.total or self.n:02d}", 14, True, NAVY, "r", 120, lh=1.4)
+        self.txt(RIGHT - 120, 1138, f"{self.n + 1:02d} / {(self.total or self.n) + 2:02d}", 14, True, NAVY, "r", 120, lh=1.4)  # physical pages: front and back covers count
         self.raw = False
         self.head = (num, title, tag)
         self.y = self.top
@@ -615,7 +608,8 @@ def fy_page(p: Pages) -> None:
     num = lambda v: DASH if v is None else ind(v, 0)  # noqa: E731
     xc = lambda v: (DASH, MUTED) if v is None else (f"{v:.2f}", GREEN if v >= 0 else RED, None if v >= 0 else PINK)  # noqa: E731
     cols = [(74, 524, "l"), (524, 924, "r"), (934, 1334, "r"), (1344, 1610, "r")]
-    body = [(yy["fy"], [num(yy["value"]) + mk(yy, "value"), num(yy["new"]) if yy["new"] is not None else DASH, xc(yy["xirr"]["PORTFOLIO"])]) for yy in yrs]
+    pc = lambda yy: (f"{yy['period']['return']:.2f}% · {yy['period']['days']}d period", GREEN if yy["period"]["return"] >= 0 else RED) if yy.get("period") else xc(yy["xirr"]["PORTFOLIO"])  # noqa: E731
+    body = [(yy["fy"], [num(yy["value"]) + mk(yy, "value"), num(yy["new"]) if yy["new"] is not None else DASH, pc(yy)]) for yy in yrs]
     # the share in the XIRR cell keeps its § marker
     for (lab, cells), yy in zip(body, yrs):
         if cells[2][0] != DASH:
@@ -1104,7 +1098,7 @@ def notes_page(p: Pages, keys) -> None:
         for i, sf in enumerate(d["source_files"], 1):
             rg = p.ranges.get(str(sf.get("id")))
             pp = f"  /  pp. {rg[0]}–{rg[1]}" if rg and rg[0] != rg[1] else f"  /  p. {rg[0]}" if rg else ""
-            p.txt(LEFT, p.y, f"S{i}{pp}  ·  {sf.get('name')}  ·  {_kb(int(sf.get('size') or 0))}  ·  SHA-256 {str(sf.get('id'))}…", 14, False, MUTED, w=RIGHT - LEFT)
+            p.txt(LEFT, p.y, f"S{i}{pp}  ·  {sf.get('name')}  ·  {_kb(int(sf.get('size') or 0))}  ·  SHA-256 {_sha(sf)}", 14, False, MUTED, w=RIGHT - LEFT)
             p.y += 26
 
 
@@ -1155,6 +1149,14 @@ def transactions_pages(p: Pages) -> None:
         p.note("No dated transactions in the uploaded statements for: " + "; ".join(none[:12]) + ("…" if len(none) > 12 else ""))
 
 
+def _sha(sf: dict) -> str:
+    """Full 64-character SHA-256 of the stored source file (the id is only its 24-character prefix)."""
+    from app.report import client_report as cr
+
+    loaded = cr.load_statement_blob(str(sf.get("id") or ""))
+    return hashlib.sha256(loaded[1]).hexdigest() if loaded else str(sf.get("id"))
+
+
 def annex_pages(p: Pages) -> None:
     from app.report import client_report as cr
 
@@ -1185,6 +1187,10 @@ def annex_pages(p: Pages) -> None:
                     jpegs, total = [(b.getvalue(), *rgb.size)], 1
             except Exception:  # noqa: BLE001
                 jpegs = []
+        if jpegs and len(jpegs) != total:  # G21: never a partial embed
+            from app.report.gates import GateFailure
+
+            raise GateFailure([{"gate": "G21", "message": f"{name}: {len(jpegs)} of {total} source pages embedded", "row": name, "expected": total, "actual": len(jpegs)}])
         title = ("Source statement", name)
         if jpegs:
             for k, (jpg, w, h) in enumerate(jpegs, 1):
@@ -1220,6 +1226,14 @@ def annex_pages(p: Pages) -> None:
         p.new_ranges[fid] = (first, p.n)
 
 
+MISSING_INPUT = {  # named reason printed when a section has no data (never an unexplained gap)
+    "fy": "Dated cash flows and 31 March NAV history were not available.", "alloc": "Scheme categories could not be resolved.",
+    "charts": "There are no holdings to chart.", "benchmark": "Index total-return history or fund NAV history was not supplied, so no same-instalment comparison is shown.",
+    "heatmap": "Dated cash flows by category were not available.", "cashflow": "Fewer than two months of dated cash flows were available.",
+    "risk": "Live fund risk metrics were not available for these schemes.", "stress": "Fund NAV history for the stress windows was not available, so no scenario is shown.",
+}
+
+
 def _has(d: dict, k: str) -> bool:
     m = d.get("matrices") or {}
     return {"fy": bool(m.get("fy")), "alloc": bool(m.get("asset_allocation") or m.get("category_allocation")), "charts": bool(d["rows"]),
@@ -1243,13 +1257,17 @@ def _pass(data: dict[str, Any], order: list[str], total: int | None, ranges: dic
         gk, title, ks = g
         done.add(gk)
         keys = [x for x in order if x in ks]
-        if gk != "transactions" and not _has(data, gk):
-            continue
+        missing = gk != "transactions" and not _has(data, gk)
         p.new_page(p.nxt(), title, "CONSOLIDATED & FOLIO WISE" if gk == "overview" else "PORTFOLIO VALUATION REPORT")
         nums[gk] = f"{p.sec:02d}"
+        if missing:  # G18: a section is never silently omitted; it is printed with the named missing input
+            p.y = p.para(LEFT, p.y + 30, RIGHT - LEFT, f"{title}: not available. {MISSING_INPUT.get(gk, 'The data this section needs was not supplied.')}", 16, False, MUTED) + 8
+            continue
+        p.data.setdefault("_spans", {})[gk] = [p.n, p.n]
         {"overview": lambda: overview(p, keys, nums), "holdings": lambda: holdings(p), "fy": lambda: fy_page(p), "alloc": lambda: alloc_page(p), "charts": lambda: charts_page(p),
          "benchmark": lambda: benchmark_page(p), "heatmap": lambda: heatmap_page(p), "cashflow": lambda: cashflow_pages(p, nums), "risk": lambda: risk_page(p), "stress": lambda: stress_page(p),
          "notes": lambda: notes_page(p, keys + (["annex"] if "annex" in order else [])), "transactions": lambda: transactions_pages(p)}[gk]()
+        p.data["_spans"][gk][1] = p.n
     if "annex" in order and data.get("attach_statements", True):
         annex_pages(p)
     p.covers(False)
@@ -1260,4 +1278,16 @@ def _pass(data: dict[str, Any], order: list[str], total: int | None, ranges: dic
 def build(data: dict[str, Any], order: list[str]) -> bytes:
     """Two passes: the first learns the page total and the annex page ranges, the second prints them."""
     _, n, ranges, _ = _pass(data, order, None, {})
-    return _pass(data, order, n, ranges)[0]
+    out, _n, _r, nums = _pass(data, order, n, ranges)
+    want = {gk for gk, _t, ks in GROUPS if any(k in ks for k in order)} - {"annex"}
+    if lost := sorted(want - set(nums) - {"transactions"}):  # G18: every requested section is present, with values or a named reason
+        from app.report.gates import GateFailure
+
+        raise GateFailure([{"gate": "G18", "message": f"section {g} is missing from the report", "row": "", "expected": "present", "actual": "absent"} for g in lost])
+    spans = data.pop("_spans", {}).get("holdings")
+    if spans:  # G13 structural: every holding row is complete in the rendered PDF
+        from app.report.gates import GateFailure, pdf_row_failures
+
+        if bad := pdf_row_failures(out, tuple(spans), data["rows"]):
+            raise GateFailure(bad)
+    return out

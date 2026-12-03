@@ -20,6 +20,7 @@ from app.db import sqlite
 from app.mailer import MailerError, send_email
 from app.repo_crm_core import get_crm_repository
 from app.report import audit
+from app.report.gates import GateFailure
 from app.report.client_report import build_client_report, enrich_and_compute_matrices, parse_files, summarize
 
 router = APIRouter(prefix="/api/backoffice/client-report", tags=["client-report"])
@@ -114,7 +115,6 @@ class Report(BaseModel):
     source_files: list[SourceFileRef] = Field(default_factory=list, max_length=40)
     attach_statements: bool = True
     audit_id: str | None = Field(default=None, max_length=40)  # the upload run this report came from (audit trail)
-    total_adj: dict[str, float] | None = None  # provider headline minus row sums (invested, value); applied to totals
     mf_labels: dict[str, str] = Field(default_factory=dict, max_length=80)  # uploaded file name -> label shown on its summary line
     mf_split: bool = False  # Portfolio Summary: also list mutual funds per uploaded statement file
     sections: list[str] | None = None  # None = default sections; else only these keys, rendered in this order (see build_client_report)
@@ -166,7 +166,10 @@ def render(report: Report, me: Me):
     key = hashlib.sha1(json.dumps(d, sort_keys=True, default=str).encode()).hexdigest()
     pdf = _PDF_CACHE.get(key)
     if pdf is None:  # preview re-ticks and the final download send the same body: build once
-        pdf = _PDF_CACHE[key] = build_client_report(d)
+        try:
+            pdf = _PDF_CACHE[key] = build_client_report(d)
+        except GateFailure as e:
+            raise HTTPException(422, {"gates": e.failures}) from e
         while len(_PDF_CACHE) > 24:
             _PDF_CACHE.pop(next(iter(_PDF_CACHE)))
     return Response(pdf, media_type="application/pdf", headers={"Content-Disposition": f'attachment; filename="{_filename(report)}"'})
@@ -178,7 +181,10 @@ def push(body: PushIn, me: Me):
     _visible_customer(body.customer_id, me)
     customer = sqlite.get_customer_by_id(body.customer_id)
     rep_dict = body.report.model_dump()
-    pdf = build_client_report(rep_dict)
+    try:
+        pdf = build_client_report(rep_dict)
+    except GateFailure as e:
+        raise HTTPException(422, {"gates": e.failures}) from e
     rid, now = uuid.uuid4().hex, datetime.now(UTC).isoformat()
     emailed = None
     if body.send_email:

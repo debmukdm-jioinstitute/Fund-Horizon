@@ -74,9 +74,7 @@ secondary and must never disturb them.
 
 ## Client report: accuracy rules (each one is a mistake that already happened)
 
-- **The provider's printed headline is the source of truth** (Invested, Current value, XIRR). Keep its difference from the row sums as `total_adj`
-  and warn; never silently recompute. UI, `/analyze` and PDF must all use `summarize()`. A new field must be added to the `Report` model or the
-  API round-trip drops it.
+- **Totals come from the rows, never from a provider headline** (the FundsIndia banner was short by ₹20,431.47). A headline that differs from the row sums by more than ₹0.01 is only reported as a warning. XIRR is always recomputed from dated cash flows, ACT/365 (`DAY_COUNT`), terminal value on the valuation date; the provider XIRR is kept as `provider_xirr` for the variance warning (> 0.05pp). `app/report/gates.py` runs before every PDF: a failed gate returns 422 with the gate list and no PDF. UI, `/analyze` and PDF all use `summarize()`. A new field must be added to the `Report` model or the API round-trip drops it.
 - **Every scheme block must become a row.** Each reader counts the blocks in the statement and warns when fewer rows were read (a two-ISIN line once
   dropped two Proaffluence funds and corrupted a third).
 - **A text PDF never goes to OCR** (OCR is not installed on every server). Try plain text before OCR; a new statement layout gets a parser, not an OCR path.

@@ -370,7 +370,7 @@ def test_xirr_appears_only_after_admin_attests_flows_and_matches_independent_sol
         assert client.post(f"{B}/accounts/{a['id']}/attest-flows", json={"reason": "Confirmed complete from inception ledger"}).status_code == 200
     assert client.post(f"{B}/batches/{bid}/validate").json()["summary"]["can_approve"]
     got = client.get(f"{B}/batches/{bid}/consolidated").json()["performance"]["consolidated"]["xirr"]["value"]
-    d = lambda s: (date.fromisoformat(s) - date(2026, 4, 2)).days / 365.25                    # noqa: E731
+    d = lambda s: (date.fromisoformat(s) - date(2026, 4, 2)).days / 365                    # noqa: E731
     flows = [(0.0, -600_000.0), (d("2026-10-15"), 20_000.0), (d("2026-10-15"), -100_000.0),
              (d("2026-10-31"), 445_000.0), (d("2026-10-29"), 315_000.0)]                # each account closes on its own date
     ref = brentq(lambda r: sum(c / (1 + r) ** t for t, c in flows), -0.9, 50) * 100
@@ -459,5 +459,5 @@ def test_manual_flows_drive_xirr_after_attestation_and_reject_bad_rows(client, a
     cf.append((date.fromisoformat(a["valuation_date"]), a["closing_value"]))
     t0 = min(d for d, _ in cf)
     assert {f["amount"] for f in cons["flows"]} >= {300000, 100000}                              # manual rows sit beside the statement's own
-    ref = brentq(lambda r: sum(c / (1 + r) ** ((d - t0).days / 365.25) for d, c in cf), -0.9, 50) * 100
+    ref = brentq(lambda r: sum(c / (1 + r) ** ((d - t0).days / 365) for d, c in cf), -0.9, 50) * 100
     assert got == pytest.approx(ref, abs=0.01)

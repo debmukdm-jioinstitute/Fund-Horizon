@@ -7,7 +7,7 @@ import re
 from datetime import date
 from typing import Any
 
-from app.backoffice.analytics.pms_math import calculate_xirr
+from app.backoffice.analytics.pms_math import DAY_COUNT, calculate_xirr
 
 CLASSES = ("MF", "PMS", "STOCK")
 # Asset classes for the allocation tables, in display order. A mutual fund is placed by the first match, most specific first
@@ -165,7 +165,7 @@ def _compute(data: dict[str, Any], nav_loader) -> dict[str, Any] | None:
         if n is not None:
             return sum(u for ld, u in p["lots"][0] if ld <= d) * n
         if p["est"] and p["rate"] is not None and p["start"]:  # no NAV on that date: walk today's value back at the provider's own XIRR (estimate)
-            return p["val"] / (1 + p["rate"]) ** ((date.fromisoformat(val_iso) - date.fromisoformat(d)).days / 365.25)
+            return p["val"] / (1 + p["rate"]) ** ((date.fromisoformat(val_iso) - date.fromisoformat(d)).days / DAY_COUNT)
         return None
 
     def agg(ps: list[dict[str, Any]], d: str, key=lambda p: True) -> float | None:
@@ -213,6 +213,19 @@ def _compute(data: dict[str, Any], nav_loader) -> dict[str, Any] | None:
             x_by[g] = xirr(ps, None if first else beg, end) if ps and covered(ps, end) and any(p["start"] and p["start"] <= end for p in ps) else None
             if x_by[g] is not None and info:
                 wk[g] = {**info, "xirr": x_by[g]}
+        period = None  # G15/G15b: a part-year FY shows its period return, never an annualised XIRR
+        if first:
+            fl_dates = [d for p in pos for d, _ in p["fl"]]
+            ps_d = min(fl_dates) if fl_dates else None
+        else:
+            ps_d = beg
+        if ps_d and ok and v is not None:
+            days = (date.fromisoformat(end) - date.fromisoformat(ps_d)).days
+            opening = 0.0 if first else (agg(pos, beg) or 0.0)
+            base = opening if opening > 0 else (new or 0.0)
+            if days < DAY_COUNT and base > 0:
+                period = {"days": days, "return": round((v - opening - (new or 0.0)) / base * 100, 2), "annualised": x_by.get("PORTFOLIO"), "from": ps_d}
+                x_by = {g: None for g in x_by}
         alloc = alloc_sub = None
         if v:
             tot = {b: agg(pos, end, lambda p, b=b: p["bkt"] == b) for b in CLASS_ORDER}
@@ -247,7 +260,7 @@ def _compute(data: dict[str, Any], nav_loader) -> dict[str, Any] | None:
             }
         cum_new = None if new is None or cum_new is None else round(cum_new + new, 2)
         years.append({"fy": f"FY {y}-{str(y + 1)[2:]}", "end": end, "value": None if v is None else round(v), "new": None if new is None else round(new), "cum_new": cum_new,
-                      "bought": bought, "sold": sold, "xirr": x_by, "alloc": alloc, "alloc_sub": alloc_sub, "gaps": gaps, "work": wk, "partial": partial,
+                      "bought": bought, "sold": sold, "xirr": x_by, "period": period, "alloc": alloc, "alloc_sub": alloc_sub, "gaps": gaps, "work": wk, "partial": partial,
                       "new_n": sum(1 for p in pos for d, _ in p["fl"] if (first or d > beg) and d <= end)})
     # scheme-wise ledger behind every portfolio total: units and cost carried forward, closing units x as-of NAV = closing value
     schemes = []
@@ -339,7 +352,7 @@ def fy_matrix(data: dict[str, Any], nav_loader) -> dict[str, Any] | None:
         filled = {"value at": val is not None and "value" not in part, "new investments": new is not None and full_x, "XIRR": full_x}
         gaps = [g for g in (c or {}).get("gaps", []) if not any(g.startswith(k) and f for k, f in filled.items())]
         years.append({"fy": f"FY {k}", "end": end, "value": val, "new": new, "cum_new": (c or {}).get("cum_new"), "bought": (c or {}).get("bought"), "sold": (c or {}).get("sold"),
-                      "xirr": xr, "alloc": al, "alloc_sub": (c or {}).get("alloc_sub"), "rep": rep, "part": part, "partial": pt if part else None, "gaps": gaps,
+                      "xirr": xr, "period": (c or {}).get("period"), "alloc": al, "alloc_sub": (c or {}).get("alloc_sub"), "rep": rep, "part": part, "partial": pt if part else None, "gaps": gaps,
                       "work": (c or {}).get("work", {}), "new_n": (c or {}).get("new_n")})
     since_d = dash.get("since") or {}
     since = {"PORTFOLIO": data.get("xirr") if data.get("xirr") is not None else since_d.get("portfolio")}

@@ -50,7 +50,7 @@ interface ClientInfo {
 }
 interface Report {
   client: ClientInfo; audit_id?: string | null; xirr: number | null; rows: Row[]; factsheets: Fact[]; matrices?: Matrices | null;
-  dashboard?: { table?: Record<string, unknown> } | null; total_adj?: { invested?: number; value?: number } | null; source_files?: { id: string; name: string; kind: string; size: number }[]; attach_statements?: boolean;
+  dashboard?: { table?: Record<string, unknown> } | null; source_files?: { id: string; name: string; kind: string; size: number }[]; attach_statements?: boolean;
 }
 interface HistoryItem { id: string; report_date: string; emailed_at: string | null; created_at: string }
 
@@ -230,8 +230,8 @@ export default function ClientReport({ customerId, customerName }: { customerId?
 
   const totals = (() => {
     const rows = report?.rows ?? [];
-    const invested = rows.reduce((s, r) => s + r.invested, 0) + (report?.total_adj?.invested ?? 0);
-    const value = rows.reduce((s, r) => s + r.value, 0) + (report?.total_adj?.value ?? 0);
+    const invested = rows.reduce((s, r) => s + r.invested, 0);
+    const value = rows.reduce((s, r) => s + r.value, 0);
     return { invested, value, gain: value - invested, abs: invested ? (value / invested - 1) * 100 : 0 };
   })();
 

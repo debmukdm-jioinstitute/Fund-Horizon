@@ -12,6 +12,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from app.backoffice.analytics.pms_math import DAY_COUNT
 from app.db.d1 import on_workers
 
 if not on_workers():
@@ -64,7 +65,7 @@ def cagr(s: pd.Series, years: float | None = None) -> float | None:
     if len(s) < 2:
         return None
     if years is None:
-        span_years = (s.index[-1] - s.index[0]).days / 365.25
+        span_years = (s.index[-1] - s.index[0]).days / DAY_COUNT
         if span_years < 1.0:
             return None
         v0, v1 = float(s.iloc[0]), float(s.iloc[-1])
@@ -291,7 +292,7 @@ def sip_xirr(
         if len(cash_flows) < 2:
             return None
         d0 = pd.Timestamp(cash_flows[0][0])
-        t_years = np.array([(pd.Timestamp(d) - d0).days / 365.25 for d, _ in cash_flows])
+        t_years = np.array([(pd.Timestamp(d) - d0).days / DAY_COUNT for d, _ in cash_flows])
         amounts = np.array([amt for _, amt in cash_flows])
 
         def npv_custom(r: float) -> float:
@@ -317,7 +318,7 @@ def sip_xirr(
     final_val = float(total_units * navs[-1])
 
     d0 = dates[0]
-    t_years = np.array([(d - d0).days / 365.25 for d in dates])
+    t_years = np.array([(d - d0).days / DAY_COUNT for d in dates])
 
     def npv_sip(r: float) -> float:
         df = (1.0 + r) ** (-t_years)

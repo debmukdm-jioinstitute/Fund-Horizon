@@ -38,7 +38,7 @@ def parse(text: str) -> list[dict]:
             if abs(h["_run"] - bal) > 0.002:
                 raise ValueError(f"Unit balance break: {key} {m[1]}")
             if cash:
-                h["flows"].append((_iso(m[1]), round(cash, 2)))
+                h["flows"].append((_iso(m[1]), round(-cash, 2)))  # report convention: money invested positive, money back negative
             if units:
                 h["lots"].append((_iso(m[1]), units))
             h["_dated"] += 1

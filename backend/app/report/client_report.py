@@ -1529,16 +1529,17 @@ def _extract_universal_file(name: str, data: bytes, password: str = "", from_bun
     from app.report import fi_ledger
 
     if fi_ledger.is_ledger(full_plain):
-        hs = fi_ledger.parse(full_plain)
+        hs = fi_ledger.parse("\n".join(pages_layout) or full_plain)  # the column layout, not the plain text: plain splits each row's cells apart
         res["kind"] = "fundsindia_ledger"
         res["client"]["date"] = _fmt_date(max((h["nav_date"] for h in hs), default=""))
+        res["client"]["name"] = hs[0]["member"] if hs else ""
         for h in hs:
-            inv = round(-sum(a for _d, a in h["flows"]), 2)  # net investment: money in less money out (methodology step 10)
+            inv = round(sum(a for _d, a in h["flows"]), 2)  # net investment: money in less money out (methodology step 10)
             res["rows"].append(_make_row(
                 name=h["scheme"], folio=h["folio"] or "-", invested=inv, units=h["units"], nav=h["nav"], value=h["value"],
                 flows=h["flows"], lots=h["lots"], nav_date=h["nav_date"], source_file=name,
-                from_date=min((d for d, a in h["flows"] if a < 0), default=""), to_date=max((d for d, a in h["flows"] if a < 0), default=""),
-                inst=str(sum(a < 0 for _d, a in h["flows"])),
+                from_date=min((d for d, a in h["flows"] if a > 0), default=""), to_date=max((d for d, a in h["flows"] if a > 0), default=""),
+                inst=str(sum(a > 0 for _d, a in h["flows"])),
             ) | {"investor": h["member"]})
         return res
 

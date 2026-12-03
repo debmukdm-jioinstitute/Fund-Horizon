@@ -213,7 +213,7 @@ def test_fundsindia_ledger_parses_signs_and_ties():
     from app.report import fi_ledger
 
     (h,) = fi_ledger.parse(_LEDGER)
-    assert h["flows"] == [("2024-01-01", -10000.0), ("2024-06-01", 3000.0)] and h["units"] == 150.0 and h["value"] == 9000.0
+    assert h["flows"] == [("2024-01-01", 10000.0), ("2024-06-01", -3000.0)] and h["units"] == 150.0 and h["value"] == 9000.0
 
 
 @pytest.mark.parametrize("bad, msg", [
@@ -250,3 +250,17 @@ def test_live_nav_date_is_the_latest_date_not_the_text_maximum():
     live = {"1": {"nav_date": "25-Apr-2017", "cat": "large_cap"}, "2": {"nav_date": "04-Nov-2026", "cat": "large_cap"}}
     s = summarize_review({"client": {"name": "T", "date": "02 Dec 2026"}, "holdings": [h("1"), h("2")], "compare": {}}, live)
     assert s["nav_date"] == "04-Nov-2026"  # text max would pick 25-Apr-2017
+
+
+def test_real_fundsindia_ledger_sample_if_present():
+    """Methodology test value: 846 rows, 78 holdings, since-inception XIRR 8.11%. Needs the real file in XIRR_SAMPLES (git-ignored)."""
+    import os
+    from pathlib import Path
+
+    from app.report.client_report import parse_files
+
+    f = next(iter(Path(os.environ.get("XIRR_SAMPLES", "/nonexistent")).glob("*All-Investors*.pdf")), None)
+    if not f:
+        pytest.skip("set XIRR_SAMPLES to a folder with the FundsIndia ledger sample")
+    d = parse_files([(f.name, f.read_bytes())])
+    assert d["file_results"][0]["flows"] == 846 and len(d["rows"]) == 78 and d["xirr"] == pytest.approx(8.11, abs=0.02) and check_gates(d) == []

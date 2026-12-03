@@ -10,6 +10,10 @@ and the EC2 is already running. It never touches the API container.
   `.github/workflows/deploy-n8n.yml` runs Deploy n8n (AWS). GitHub Actions
   tells the EC2 over AWS SSM to run `deploy/n8n-deploy.sh`, which pulls
   `n8nio/n8n:latest` and restarts the `n8n` container. No SSH, no manual step.
+- One-time: the workflow file lives here as `deploy-n8n.yml` because the
+  GitHub App cannot write under `.github/workflows/`. Move it there once
+  with the GitHub web UI (Add file > Upload files). After that, pushes
+  deploy n8n on their own.
 - n8n listens only on `127.0.0.1:5678` on the EC2. It is not on the internet.
   Open it with an SSH tunnel: `ssh -L 5678:127.0.0.1:5678 ubuntu@<EC2>`,
   then `http://localhost:5678`. Basic auth protects it.

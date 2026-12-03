@@ -102,6 +102,8 @@ function FormFilling({ initialTab = "updates" }: { initialTab?: Tab }) {
           <h1 className={`text-2xl font-bold tracking-tight ${ink}`}>Operations</h1>
         </div>
         <div className="mx-5 mt-4 flex flex-wrap items-center gap-3 rounded-t-xl border border-b-0 border-[#E4E9EF] dark:border-[#2B3644] bg-[#E6F2F0] dark:bg-[#0C2B28] px-3.5 py-3">
+          {/* client picker retired from the UI; state kept for forms/reports */}
+          <div className="hidden">
           <label htmlFor="clientSel" className={`text-[12px] font-bold uppercase tracking-wider ${teal}`}>Client / Household</label>
           <select
             id="clientSel" ref={clientSelect} value={hhId} onChange={(e) => { setHhId(e.target.value); say(e.target.value ? "Client selected — forms pre-fill automatically." : "Client cleared — forms will open blank."); }}
@@ -119,6 +121,7 @@ function FormFilling({ initialTab = "updates" }: { initialTab?: Tab }) {
             value={folio} onChange={(e) => setFolio(e.target.value)} placeholder="Folio no. (optional)" aria-label="Folio number"
             className="w-40 rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-2.5 py-2 text-[13px]"
           />
+          </div>
           <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border-[1.5px] border-dashed border-[#006F64] bg-white dark:bg-[#171E2A] px-3.5 py-2 text-[13.5px] font-bold text-[#006F64] dark:text-[#75E1CE] hover:bg-[#E6F2F0] dark:hover:bg-[#0C2B28]">
             ⬆ Upload your own PDF — Fill &amp; Sign
             <input type="file" accept="application/pdf" className="hidden" onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ""; if (file) startFill({ kind: "file", file, title: file.name.replace(/\.pdf$/i, "") }); }} />

@@ -135,7 +135,7 @@ export async function call<T>(path: string, init: RequestInit = {}, blob = false
   }
   if (!res.ok) {
     let msg = `Request failed (${res.status})`;
-    try { const j = await res.json(); if (typeof j.detail === "string") msg = j.detail; else if (Array.isArray(j.detail)) msg = j.detail.slice(0, 3).map((d: { loc?: unknown[]; msg?: string }) => `${(d.loc ?? []).slice(1).join(".")}: ${d.msg}`).join("; "); } catch { /* keep default */ }
+    try { const j = await res.json(); if (typeof j.detail === "string") msg = j.detail; else if (Array.isArray(j.detail?.gates)) msg = j.detail.gates.slice(0, 3).map((g: { gate?: string; message?: string; row?: string }) => `${g.gate}: ${g.message}${g.row ? ` (${g.row})` : ""}`).join("; "); else if (Array.isArray(j.detail)) msg = j.detail.slice(0, 3).map((d: { loc?: unknown[]; msg?: string }) => `${(d.loc ?? []).slice(1).join(".")}: ${d.msg}`).join("; "); } catch { /* keep default */ }
     throw new ApiError(msg, res.status);
   }
   return (blob ? res.blob() : res.json()) as Promise<T>;

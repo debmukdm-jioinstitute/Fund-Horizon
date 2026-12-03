@@ -907,8 +907,8 @@ def test_pms_and_mf_summaries_are_separate_and_dated(monkeypatch):
     assert "1,88,51,630" in pms and "1,88,51,630" not in mf  # PMS contribution only in the PMS table
     assert "1,00,000" in mf and "Total PMS" in pms and "Total mutual funds" in mf
     flat = pms.replace("\n", " ")
-    assert "15-11-2026" in pms and "As-on-date: 1m · as on 15-11-2026" in flat and "Since inception: Since 01/07/26 · as on 15-11-2026" in flat  # period + date kept
-    assert "4.31%" in pms and "12.29%" in pms  # printed 1m and Since columns, not recalculated
+    assert "15-11-2026" in pms and "As-on-date" not in flat and "Since inception: Since 01/07/26 · as on 15-11-2026" in flat  # period + date kept
+    assert "12.29%" in pms and "4.31%" not in pms  # only the printed Since column, not recalculated
     assert "Fact sheet" not in pms
     assert "never relabelled as current or as 31 March" in pms.replace("\n", " ")
 
@@ -922,7 +922,7 @@ def test_pms_missing_date_and_return_are_flagged_and_mixed_dates_not_totalled_as
     d["factsheets"] = []
     d["rows"][1].update(ann_ret=0, to_date="")  # no return, no value date
     txt = _summary_text(d).replace("\n", " ")
-    assert "Date not stated" in txt and "As-on-date: not available" in txt and "Since inception: not available" in txt and "accounts have different value dates" in txt
+    assert "Date not stated" in txt and "As-on-date" not in txt and "Since inception: not available" in txt and "accounts have different value dates" in txt
     assert "PMS Summary — as on" not in txt  # no single as-on date claimed
     d["rows"][1]["to_date"] = "2026-03-31"  # a 31 March value keeps its own date, never shown as the 15 Nov one
     t2 = _summary_text(d).replace("\n", " ")

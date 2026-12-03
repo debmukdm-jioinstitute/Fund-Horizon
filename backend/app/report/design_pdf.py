@@ -403,28 +403,27 @@ def overview(p: Pages, keys, nums) -> None:
                         return [(m[2], float(m[3])) for seg in str(it.get("value", "")).split(" | ") if (m := re.match(r"^(\s*)(.*?) (-?\d+(?:\.\d+)?)%$", seg))]
                 return []
 
-            cols = [(64, 452, "l"), (452, 552, "l"), (552, 650, "r"), (650, 750, "r"), (750, 860, "r"), (860, 940, "r"), (940, 1050, "r"), (1050, 1160, "r"), (1160, 1300, "r"), (1300, 1458.8, "r")]
-            p.thead(cols, ["Provider / strategy", "Account", "Inception", "As on (value date)", "Contribution (₹)", "Withdrawal (₹)", "Value (₹)", "Profit / (loss) (₹)", "XIRR as on date", "XIRR since inception"], 38, size=13)
+            cols = [(64, 452, "l"), (452, 552, "l"), (552, 650, "r"), (650, 750, "r"), (750, 860, "r"), (860, 940, "r"), (940, 1050, "r"), (1050, 1160, "r"), (1160, 1458.8, "r")]
+            p.thead(cols, ["Provider / strategy", "Account", "Inception", "As on (value date)", "Contribution (₹)", "Withdrawal (₹)", "Value (₹)", "Profit / (loss) (₹)", "XIRR since inception"], 38, size=13)
             srcs = []
             for r in pr:
                 inv, wd, val = float(r.get("invested") or 0), float(r.get("div_payout") or 0), float(r.get("value") or 0)
                 pf = perf(r)
-                latest = next(((k, v) for k, v in pf if not k.lower().startswith("since")), None)
                 incep = next(((k, v) for k, v in pf if k.lower().startswith("since")), None)
                 if incep is None and r.get("ann_ret"):
                     incep = ("Since inception", float(r["ann_ret"]))
                 when = f"as on {dmy(r['to_date'])}" if r.get("to_date") else "date not stated"
-                srcs.append(f"{r['name'].split(' - ', 1)[-1]} — " + " · ".join([f"As-on-date: {latest[0]} · {when}" if latest else "As-on-date: not available", f"Since inception: {incep[0]} · {when}" if incep else "Since inception: not available"]))
+                srcs.append(f"{r['name'].split(' - ', 1)[-1]} — " + (f"Since inception: {incep[0]} · {when}" if incep else "Since inception: not available"))
                 p.row(cols, [f"{r.get('provider') or r['name'].split(' - ')[0]} · {r['name'].split(' - ', 1)[-1]}", r.get("folio") or DASH, dmy(r.get("from_date")),
                              dmy(r.get("to_date")) if r.get("to_date") else "Date not stated", ind(inv, 0), ind(wd, 0), ind(val, 0), (ind(val + wd - inv, 0), TONE(val + wd - inv)),
-                             PCT(latest[1]) if latest else DASH, PCT(incep[1]) if incep else DASH], 49, size=15)
+                             PCT(incep[1]) if incep else DASH], 49, size=15)
             # a total over accounts valued on different (or unknown) dates would blend dates, so its date cell stays blank then
             p.row(cols, ["Total PMS" if not mixed else "Total PMS (accounts have different value dates)", f"{len(pr)} account(s)", "", dmy(ons[0]) if ons and not mixed else "",
-                         ind(tc, 0), ind(tw, 0), ind(tv, 0), (ind(tv + tw - tc, 0), TONE(tv + tw - tc)), "", ""], 49, fill="#edf4ee", size=15, bold=True)
+                         ind(tc, 0), ind(tw, 0), ind(tv, 0), (ind(tv + tw - tc, 0), TONE(tv + tw - tc)), ""], 49, fill="#edf4ee", size=15, bold=True)
             p.gap(6)
             rep = ymd_iso(c.get("date"))
             off = "".join(f" {r['name'].split(' - ', 1)[-1]} is valued on {_fmt(r['to_date'])}, not on the report date {_fmt(rep)}." for r in pr if r.get("to_date") and rep and r["to_date"] < rep)
-            p.note("Each value is stated on its own as-on date; a value is never relabelled as current or as 31 March. XIRR figures are the provider's printed performance columns, not recalculated; the as-on-date figure is the first printed period (e.g. 1 month). " + " | ".join(srcs) + "." + off)
+            p.note("Each value is stated on its own as-on date; a value is never relabelled as current or as 31 March. XIRR figures are the provider's printed performance columns, not recalculated. " + " | ".join(srcs) + "." + off)
             p.gap()
         files = list(dict.fromkeys(r.get("source_file") or "" for r in rows if _cls(r) == "MF"))
         for cls, title, tot in (("MF", "Mutual Fund Summary", "Total mutual funds"), ("STOCK", "Direct Equity Summary", "Total direct equity")):

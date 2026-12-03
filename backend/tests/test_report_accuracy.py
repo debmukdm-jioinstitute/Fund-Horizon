@@ -332,3 +332,13 @@ def test_debt_and_liquid_funds_have_no_equity_benchmark(name):
     from app.api.portfolio_review import _infer_benchmark
 
     assert _infer_benchmark("debt", name) is None  # shown as n/a, never "0 of 4"
+
+
+def test_fully_redeemed_scheme_table():
+    from app.report.design_pdf import exited_rows
+
+    rows = [{"name": "Old Fund", "folio": "1", "value": 0, "flows": [("2022-01-01", 1000.0), ("2023-01-01", -1210.0)]},
+            {"name": "Held Fund", "folio": "2", "value": 500, "flows": [("2022-01-01", 400.0)]},
+            {"name": "Undated", "folio": "3", "value": 0, "flows": []}]
+    ex = exited_rows(rows, "2026-12-01")
+    assert [e["name"] for e in ex] == ["Old Fund"] and ex[0]["gain"] == 210.0 and abs(ex[0]["xirr"] - 0.21) < 0.001

@@ -328,6 +328,9 @@ def test_fy_summary_from_transaction_wise_statement_is_exact(monkeypatch):
     first = fy["years"][0]  # 294 days since the first purchase: a period return, never an annualised XIRR
     assert first["xirr"]["MF"] is None and first["period"]["days"] == 294 and first["period"]["return"] == 21.0 and first["xirr"]["PMS"] is None
     assert fy["years"][2]["alloc"]["EQUITY"] == 100.0 and sum(fy["years"][2]["alloc"].values()) == 100.0 and fy["exact"] is True
+    last = fy["years"][2]["period"]  # Modified Dietz: the 25,000 bought on day 40 counts only for the rest of the period
+    n = last["days"]
+    assert last["method"] == "Modified Dietz" and last["return"] == round((268600 - 194600 - 25000) / (194600 + 25000 * (n - 40) / n) * 100, 2)
     from pypdf import PdfReader
     txt = "\n".join(p.extract_text() or "" for p in PdfReader(io.BytesIO(build_client_report(d))).pages)
     for s in ("GROUP HEAD", "FAMILY / CATEGORY", "Financial-year valuation", "Value as on 31/03", "Net investment", "Annualised returns", "Asset Allocation Movement", "FY 2025-26", "1,94,600"):

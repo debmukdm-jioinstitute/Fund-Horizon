@@ -222,9 +222,11 @@ def _compute(data: dict[str, Any], nav_loader) -> dict[str, Any] | None:
         if ps_d and ok and v is not None:
             days = (date.fromisoformat(end) - date.fromisoformat(ps_d)).days
             opening = 0.0 if first else (agg(pos, beg) or 0.0)
-            base = opening if opening > 0 else (new or 0.0)
+            t0 = date.fromisoformat(ps_d)
+            # Modified Dietz: gain / (opening + each flow weighted by the share of the period it was invested)
+            base = opening + sum(x * (days - (date.fromisoformat(d) - t0).days) / days for p in pos for d, x in p["fl"] if (first or d > beg) and d <= end and days > 0)
             if days < DAY_COUNT and base > 0:
-                period = {"days": days, "return": round((v - opening - (new or 0.0)) / base * 100, 2), "annualised": x_by.get("PORTFOLIO"), "from": ps_d}
+                period = {"days": days, "return": round((v - opening - (new or 0.0)) / base * 100, 2), "annualised": x_by.get("PORTFOLIO"), "from": ps_d, "method": "Modified Dietz"}
                 x_by = {g: None for g in x_by}
         alloc = alloc_sub = None
         if v:

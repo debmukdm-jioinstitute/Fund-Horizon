@@ -570,6 +570,43 @@ def holdings(p: Pages) -> None:
     p.again = None
     p.note(f"Invested = Investments (A) + Dividend reinvestment (B). For every holding: invested equals investments; dividend reinvestment and dividend payout are ₹{ind(t['div_reinv'] + t['div_payout'])} "
            f"(portfolio totals ₹{ind(t['div_reinv'])} reinvested, ₹{ind(t['div_payout'])} paid out). † Return is absolute for holdings under one year; otherwise XIRR. Values retained from the supplied statements." + prudent_note(p))
+    exited_table(p)
+
+
+def exited_rows(rows: list[dict[str, Any]], val_iso: str) -> list[dict[str, Any]]:
+    """Schemes fully redeemed or switched out (value 0, dated flows): bought, received, gain and the scheme's own XIRR."""
+    from app.backoffice.analytics.pms_math import calculate_xirr
+
+    out = []
+    for r in rows:
+        fl = sorted((str(x)[:10], float(a)) for x, a in (r.get("flows") or []) if re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(x)[:10]))
+        if not fl or float(r.get("value") or 0) > 0.5 or r.get("asset_class") == "PMS":
+            continue
+        bought, got = sum(a for _, a in fl if a > 0), -sum(a for _, a in fl if a < 0)
+        x = calculate_xirr([(d, -a) for d, a in fl], 0.0, val_iso).get("xirr") if bought > 0 and got > 0 else None
+        out.append({"name": r["name"], "folio": r.get("folio") or "", "first": fl[0][0], "last": fl[-1][0], "bought": bought, "got": got, "gain": got - bought, "xirr": x})
+    return out
+
+
+def exited_table(p: Pages) -> None:
+    vd = _d(p.data["client"].get("date"))
+    ex = exited_rows(p.data["rows"], vd.isoformat()) if vd else []
+    if not ex:
+        return
+    dmy = lambda x: f"{x[8:10]}-{x[5:7]}-{x[:4]}"  # noqa: E731
+    cols = [(74, 700, "l"), (700, 830, "r"), (830, 960, "r"), (960, 1170, "r"), (1170, 1380, "r"), (1380, 1520, "r"), (1520, 1621, "r")]
+    p.room(120)
+    p.txt(LEFT, p.y, "Schemes fully redeemed or switched out", 23, False, NAVY)
+    p.y += 43
+    head = lambda: p.thead(cols, ["Scheme / folio", "First", "Last", "Bought (₹)", "Received (₹)", "Gain (₹)", "XIRR"], 32, "#f0f3f6", size=13)  # noqa: E731
+    head()
+    p.again = head
+    for i, e in enumerate(ex):
+        p.room(40 + 40)
+        p.row(cols, [f"{e['name'][:60]} · {e['folio']}", dmy(e["first"]), dmy(e["last"]), ind(e["bought"], 0), ind(e["got"], 0), ind(e["gain"], 0), PCT(None if e["xirr"] is None else e["xirr"] * 100)], 40, fill=BAND if i % 2 else None, size=14)
+    p.row(cols, ["Total", "", "", ind(sum(e["bought"] for e in ex), 0), ind(sum(e["got"] for e in ex), 0), ind(sum(e["gain"] for e in ex), 0), ""], 40, fill=TOTAL, size=14, bold=True)
+    p.again = None
+    p.note("Redeemed and switched-out units are in the transaction ledgers only. A switch-out is counted as money received here and as money bought in the scheme it went into.")
 
 
 def fy_page(p: Pages) -> None:

@@ -1218,11 +1218,16 @@ def test_workbook_v2_endpoint(tmp_path):
     app.dependency_overrides[crm_user] = lambda: {"id": "t", "role": "admin"}
     try:
         c = TestClient(app)
-        r = c.post("/api/backoffice/client-report/v2/parse", files={"workbook": ("w.xlsx", f.read_bytes())})
+        r = c.post("/api/backoffice/client-report/v2/parse", files={"files": ("w.xlsx", f.read_bytes())})
         assert r.status_code == 200, r.text
         d = r.json()
+        assert [y["abs"] for y in d["matrices"]["fy"]["years"]] == [True, False, False, False, False, False, True]  # the sheet's ^ cells
+        assert d["net_investment"] == pytest.approx(85676766.74, abs=1)
         assert d["matrices"]["fy"]["years"][-1]["value"] == pytest.approx(81263214.66, abs=1)
         assert c.post("/api/backoffice/client-report/pdf", json={k: v for k, v in d.items() if k not in ("wb", "summary")}).content.startswith(b"%PDF")
-        assert c.post("/api/backoffice/client-report/v2/parse", files={"workbook": ("w.xlsx", b"not a workbook")}).status_code == 422
+        mix = c.post("/api/backoffice/client-report/v2/parse", files=[("files", ("w.xlsx", f.read_bytes())), ("files", ("notes.md", b"# note\nsupporting text"))])
+        assert mix.status_code == 200 and [x["name"] for x in mix.json()["source_files"]] == ["notes.md"]
+        assert c.post("/api/backoffice/client-report/pdf", json={k: v for k, v in mix.json().items() if k not in ("wb", "summary")}).content.startswith(b"%PDF")
+        assert c.post("/api/backoffice/client-report/v2/parse", files={"files": ("w.md", b"# just notes, no holdings")}).status_code == 422
     finally:
         app.dependency_overrides.clear()

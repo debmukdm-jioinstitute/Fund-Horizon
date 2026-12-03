@@ -373,7 +373,8 @@ def overview(p: Pages, keys, nums) -> None:
         p.txt(1158, y + 68.5, ("+" if t["gain"] >= 0 else "-") + "₹" + ind(abs(t["gain"])), 34, False, "#91dbb5", w=440)
         p.txt(1158, y + 126.5, f"{PCT(t['abs_ret'])} absolute return", 19, False, "#91dbb5")
         p.y = y + 190 + 23
-        cards = [("INVESTED AMOUNT", "₹" + ind(t["invested"]), NAVY, 25, "Since inception"),
+        net = d.get("net_investment")
+        cards = [("NET INVESTMENT", "₹" + ind(net), NAVY, 25, "Purchases less withdrawals") if net is not None else ("INVESTED AMOUNT", "₹" + ind(t["invested"]), NAVY, 25, "Since inception"),
                  ("ANNUALISED RETURN", DASH if d.get("xirr") is None else f"{d['xirr']:.2f}% p.a.", GREEN, 25, "Mutual fund XIRR (PMS excluded)" if d.get("xirr_scope") else "Portfolio XIRR"),
                  ("RELATIONSHIP SINCE", c.get("inception") or DASH, NAVY, 25, ymd(inc, vd, False)),
                  ("REPORTING PERIOD", f"{c.get('inception') or DASH} – {c.get('date') or DASH}", NAVY, 19, f"{tf.get('span_days') or (vd - inc).days if vd and inc else ''} days · Since inception")]
@@ -623,7 +624,7 @@ def fy_page(p: Pages) -> None:
         p.txt(84 + 382 * i, y + 16, lb, 13, False, MUTED, w=360)
         p.txt(84 + 382 * i, y + 38, v, 18, False, NAVY, w=360)
     p.y = y + 79 + 24
-    mk = lambda yy, key: " §" if key in yy.get("part", []) else (" †" if key in yy["rep"] else "")  # noqa: E731
+    mk = lambda yy, key: (" §" if key in yy.get("part", []) else (" †" if key in yy["rep"] else "")) + (" ^" if yy.get("abs") and key == "xirr.PORTFOLIO" else "")  # noqa: E731
     gone = lambda lab, cells: lab.strip() in p.hidden or (lay.get("hide_empty") and all(x in ("", DASH) for x in cells))  # noqa: E731
 
     def table(title, labels, cols, body, since=None, total=None, w=RIGHT - LEFT, x=LEFT, h=38, size=18):
@@ -690,6 +691,7 @@ def fy_page(p: Pages) -> None:
     p.y = max(p.y, y1) + 20
     nt = (("§ Partial portfolio only: " + "; ".join(fy["partial"]) + " could not be valued at the relevant 31 March. ") if fy.get("partial") else "") + \
          ("† Figure reported by the provider FY dashboard, not recomputed. " if any(yy["rep"] for yy in yrs) or fy.get("since_rep") else "") + \
+         ("^ Absolute return (period under one year; part years by Modified Dietz). " if any(yy.get("abs") for yy in yrs) else "") + \
          "The final financial-year row is valued as at the report date, not 31 March. “—” means data unavailable; no history is estimated." + prudent_note(p)
     p.note(nt)
     # net investment vs invested amount: shown whenever redemptions or reinvested dividends make them differ

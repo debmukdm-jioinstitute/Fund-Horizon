@@ -4,9 +4,9 @@ import React, { useState } from "react";
 import { Ex, PREVIEW_KEY, call } from "./ClientReport";
 
 interface Glance { portfolio: string; net: number | null; value: number | null; gain: number | null; xirr: number | null }
-interface FyRow { fy: string; value: number | null; new: number | null; out: number | null; xirr: number | null }
+interface FyRow { fy: string; value: number | null; new: number | null; out: number | null; xirr: number | null; abs?: boolean }
 type Pms = Record<string, string | number | null>;
-interface Member { member: string; net: number; value: number; gain: number; ret: number | null }
+interface Member { member: string; net: number; value: number; gain: number; ret: number | null; abs?: boolean }
 interface Check { check: string; statement: number | null; ours: number | null; diff: number | null }
 interface Wb {
   title: string; group_head: string; family: string; category: string; inception: string; report_date: string;
@@ -15,7 +15,8 @@ interface Wb {
 }
 interface Report {
   rows: { name: string; value: number; invested: number; div_payout: number; asset_class?: string }[];
-  source_files?: { id: string; name: string; size: number }[]; wb: Wb;
+  source_files?: { id: string; name: string; size: number }[]; wb: Wb | null; xirr?: number | null; client?: { name: string; date: string };
+  warnings?: string[];
 }
 
 const inr = (v: number | null | undefined, d = 0) => (v == null ? "–" : v.toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d }));
@@ -41,24 +42,25 @@ export default function ClientReport2({ customerId }: { customerId?: string }) {
   const [report, setReport] = useState<Report | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const [wbFile, setWbFile] = useState<File | null>(null);
-  const [stmts, setStmts] = useState<File[]>([]);
+  const [files, setFiles] = useState<File[]>([]);
+  const [password, setPassword] = useState("");
 
   const build = async () => {
-    if (!wbFile) return;
+    if (!files.length) return;
     setBusy(true); setMsg(null);
     try {
       const fd = new FormData();
-      fd.append("workbook", wbFile);
-      stmts.forEach((f) => fd.append("statements", f));
+      files.forEach((f) => fd.append("files", f));
+      if (password.trim()) fd.append("password", password.trim());
       const d = await call<Report>("/v2/parse", { method: "POST", body: fd });
       setReport(d);
-      setMsg({ ok: true, text: `Read ${d.rows.length} holdings from the workbook. Every figure below is the workbook's own.` });
+      setMsg({ ok: true, text: `${d.wb ? `Read ${d.rows.length} holdings from the Summary Report workbook. Every figure below is the workbook's own.` : `Read ${d.rows.length} holding(s) from the uploaded files.`}` });
     } catch (e) { setMsg({ ok: false, text: e instanceof Error ? e.message : "Something went wrong." }); } finally { setBusy(false); }
   };
 
   // The 1.0 payload without the workbook view; the preview tab has the section ticks, hover details and the PDF download.
   const payload = () => { const { wb, ...r } = report!; void wb; return r; };
+  const keepFiles = (l: FileList | File[] | null) => l && setFiles(Array.from(l));
 
   const preview = () => {
     try { localStorage.setItem(PREVIEW_KEY, JSON.stringify(payload())); } catch { setMsg({ ok: false, text: "Browser storage is full or blocked." }); return; }
@@ -92,23 +94,36 @@ export default function ClientReport2({ customerId }: { customerId?: string }) {
   return (
     <div className="space-y-4">
       <div className={`${card} p-5`}>
-        <h2 className="text-lg font-bold">Client report 2.0 — from the Summary Report workbook</h2>
+        <h2 className="text-lg font-bold">Client report 2.0</h2>
         <p className="mt-1 text-[13.5px] text-[#667085] dark:text-[#9AA3B2]">
-          Upload the Summary Report .xlsx (Dashboard, Holdings, Transactions, Year End, PMS, Checks). The report uses its figures as they are. Add the supporting statements to attach them to the report.
+          Upload any files: the Summary Report workbook, PDF, Word, Excel, PowerPoint, Markdown, CSV, HTML, text or scanned images. A Summary Report workbook is used as it is; every other file is read, or attached to the report.
         </p>
-        <div className="mt-3 flex flex-wrap items-center gap-2.5">
+        <div className="mt-3 flex flex-wrap items-center gap-2.5" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); keepFiles(e.dataTransfer.files); }}>
           <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border-[1.5px] border-dashed border-[#006F64] bg-[#F4FBF9] px-3.5 py-2 text-[13.5px] font-bold text-[#006F64] dark:bg-[#112220] dark:text-[#75E1CE]">
-            {wbFile ? `✔ ${wbFile.name}` : "⬆ Summary Report workbook (.xlsx)"}
-            <input type="file" accept=".xlsx" className="hidden" onChange={(e) => setWbFile(e.target.files?.[0] ?? null)} />
+            {files.length ? `✔ ${files.length} file(s): ${files.map((f) => f.name).join(", ").slice(0, 80)}` : "⬆ Upload or drop files"}
+            <input type="file" multiple className="hidden" onChange={(e) => keepFiles(e.target.files)} />
           </label>
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#E4E9EF] px-3.5 py-2 text-[13.5px] font-semibold dark:border-[#2B3644]">
-            {stmts.length ? `${stmts.length} supporting statement(s)` : "⬆ Supporting statements (optional)"}
-            <input type="file" multiple accept=".pdf,.xlsx,.csv,image/*" className="hidden" onChange={(e) => setStmts(Array.from(e.target.files ?? []))} />
-          </label>
-          <button className={btnPrimary} disabled={!wbFile || busy} onClick={build}>{busy ? "Working…" : "Build report"}</button>
+          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="PDF password (if any)" aria-label="PDF password" className="w-44 rounded-lg border border-[#E4E9EF] bg-white px-2.5 py-2 text-[13px] dark:border-[#2B3644] dark:bg-[#171E2A]" />
+          <button className={btnPrimary} disabled={!files.length || busy} onClick={build}>{busy ? "Working…" : "Build report"}</button>
         </div>
         {msg && <p role="status" className={`mt-3 text-[13px] ${msg.ok ? "text-[#147A3D]" : "text-[#B42318]"}`}>{msg.text}</p>}
       </div>
+
+      {report && !wb && (
+        <div className={`${card} p-5`}>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-bold">{report.client?.name || "Client"} · {report.client?.date}</h2>
+              <p className="text-[13px] text-[#667085] dark:text-[#9AA3B2]">{report.rows.length} holding(s) · total value ₹{inr(report.rows.reduce((s, r) => s + r.value, 0))}{report.xirr != null ? ` · XIRR ${report.xirr.toFixed(2)}%` : ""}</p>
+            </div>
+            <div className="flex gap-2">
+              <button className={btnPrimary} onClick={preview}>Preview &amp; download PDF</button>
+              <button className={btn} disabled={!customerId || busy} onClick={push} title={customerId ? "" : "Pick a client first"}>Save to CRM</button>
+            </div>
+          </div>
+          {(report.warnings ?? []).slice(0, 8).map((w) => <p key={w} className="mt-2 text-[12.5px] text-[#9A6700]">{w}</p>)}
+        </div>
+      )}
 
       {wb && report && (
         <div className={`${card} p-5`}>
@@ -147,7 +162,7 @@ export default function ClientReport2({ customerId }: { customerId?: string }) {
             {wb.fy.map((y) => (
               <tr key={y.fy} className={line}>
                 <td className={`${td} !text-left`}><Ex title={y.fy} lines={exFy(y)}>{y.fy}</Ex></td>
-                <td className={td}>{inr(y.value)}</td><td className={td}>{inr(y.new)}</td><td className={td}>{inr(y.out)}</td><td className={td}>{pct(y.xirr)}</td>
+                <td className={td}>{inr(y.value)}</td><td className={td}>{inr(y.new)}</td><td className={td}>{inr(y.out)}</td><td className={td}>{pct(y.xirr)}{y.abs ? " ^" : ""}</td>
               </tr>
             ))}
             <tr className={hl}><td className={`${td} !text-left`}>Net investment (new less redemptions)</td><td className={td} /><td className={td}>{inr(wb.glance[0]?.net)}</td><td className={td} /><td className={td} /></tr>
@@ -180,7 +195,7 @@ export default function ClientReport2({ customerId }: { customerId?: string }) {
               <tr key={m.member} className={line}>
                 <td className={`${td} !text-left`}>{m.member}</td><td className={td}>{inr(m.net)}</td><td className={td}>{inr(m.value)}</td>
                 <td className={td}><Ex title={`${m.member} · Gain`} lines={[`Gain = ₹${inr(m.value)} − ₹${inr(m.net)}`, `= ₹${inr(m.gain)}`]}>{inr(m.gain)}</Ex></td>
-                <td className={td}>{pct(m.ret)}</td>
+                <td className={td}>{pct(m.ret)}{m.abs ? " ^" : ""}</td>
               </tr>
             ))}
           </Table>

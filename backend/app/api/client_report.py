@@ -22,7 +22,7 @@ from app.repo_crm_core import get_crm_repository
 from app.report import audit
 from app.report.gates import GateFailure
 from app.report.client_report import build_client_report, enrich_and_compute_matrices, parse_files, store_statement_blob, summarize
-from app.report.workbook_report import apply_workbook_fy, parse_workbook
+from app.report.workbook_report import apply_workbook_fy, is_summary_workbook, parse_workbook
 
 router = APIRouter(prefix="/api/backoffice/client-report", tags=["client-report"])
 MAX_FILES, MAX_BYTES = 20, 15 * 1024 * 1024
@@ -123,6 +123,7 @@ class Report(BaseModel):
     sections: list[str] | None = None  # None = default sections; else only these keys, rendered in this order (see build_client_report)
     txn_years: list[str] | None = Field(default=None, max_length=80)  # FY labels ("2024-25") shown in the transaction report; None = all years
     layout: Layout | None = None
+    net_investment: float | None = None  # purchases less withdrawals, when the source states it (Client report 2.0 workbook)
     dashboard: dict[str, Any] | None = None  # provider FY dashboard read from an upload (PMS / stock / whole-portfolio history)
 
 
@@ -153,24 +154,31 @@ async def parse(me: Me, request: Request, files: Annotated[list[UploadFile], Fil
 
 
 @router.post("/v2/parse")
-async def parse_v2(me: Me, workbook: Annotated[UploadFile, File()], statements: Annotated[list[UploadFile] | None, File()] = None):
-    """Client report 2.0: the Summary Report workbook is the truth; supporting statements are only attached (file viewer / annex)."""
-    b = await workbook.read()
-    if len(b) > MAX_BYTES or not b.startswith(b"PK"):
-        raise HTTPException(422, "Upload the Summary Report .xlsx (up to 15 MB).")
+async def parse_v2(me: Me, files: Annotated[list[UploadFile], File()], password: Annotated[str, Form()] = ""):
+    """Client report 2.0: any mix of files (PDF, Word, Excel, PowerPoint, Markdown, CSV, HTML, text, images).
+    A Summary Report workbook among them is the truth and the rest are attached; otherwise the 1.0 universal reader builds the report."""
+    if not files or len(files) > MAX_FILES:
+        raise HTTPException(422, f"Upload 1 to {MAX_FILES} files.")
+    blobs = []
+    for f in files:
+        b = await f.read()
+        if len(b) > MAX_BYTES:
+            raise HTTPException(422, f"{f.filename}: larger than 15 MB.")
+        blobs.append((f.filename or "file", b))
+    wb_i = next((i for i, (_, b) in enumerate(blobs) if is_summary_workbook(b)), None)
+    if wb_i is None:
+        data = parse_files(blobs, password=password)
+        if not data.get("rows"):
+            raise HTTPException(422, "No holdings found. Upload a Summary Report workbook, a CAS, a valuation or PMS statement, or a spreadsheet.")
+        return {**data, "wb": None, "summary": summarize(data)}
     try:
-        parsed = parse_workbook(b)
-    except Exception as e:  # openpyxl raises many types on a corrupt/foreign file
+        parsed = parse_workbook(blobs[wb_i][1])
+    except Exception as e:  # openpyxl raises many types on a corrupt file
         raise HTTPException(422, f"Could not read the workbook: {e}") from e
     report = parsed["report"]
-    files = []
-    for f in (statements or [])[:MAX_FILES]:
-        sb = await f.read()
-        if len(sb) > MAX_BYTES:
-            raise HTTPException(422, f"{f.filename}: larger than 15 MB.")
-        if fid := store_statement_blob(f.filename or "statement.pdf", sb):
-            files.append({"id": fid, "name": f.filename or "statement.pdf", "kind": "statement", "size": len(sb)})
-    report["source_files"], report["attach_statements"] = files, bool(files)
+    report["source_files"] = [{"id": fid, "name": n, "kind": "statement", "size": len(b)}
+                              for i, (n, b) in enumerate(blobs) if i != wb_i and (fid := store_statement_blob(n, b, password))]
+    report["attach_statements"] = bool(report["source_files"])
     enrich_and_compute_matrices(report)
     apply_workbook_fy(report, parsed["fy"])
     report["warnings"] = []  # the engine's plan-guess notes do not apply: the workbook already fixed every holding

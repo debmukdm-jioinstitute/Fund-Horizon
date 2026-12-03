@@ -52,6 +52,15 @@ def _block(ws, title: str) -> int:
     raise ValueError(f"Dashboard block not found: {title}")
 
 
+def is_summary_workbook(data: bytes) -> bool:
+    if not data.startswith(b"PK"):
+        return False
+    try:
+        return set(SHEETS) <= set(load_workbook(io.BytesIO(data), read_only=True).sheetnames)
+    except Exception:  # a docx/pptx/other zip is simply not one
+        return False
+
+
 def parse_workbook(data: bytes) -> dict[str, Any]:
     wb = load_workbook(io.BytesIO(data), data_only=True, read_only=False)
     missing = [s for s in SHEETS if s not in wb.sheetnames]
@@ -67,16 +76,17 @@ def parse_workbook(data: bytes) -> dict[str, Any]:
     r0 = _block(d, "MUTUAL FUNDS - YEAR WISE")
     since_xirr = _f(d.cell(r0 + 2, 5).value)
     fy = []
-    for r in d.iter_rows(min_row=r0 + 3, max_row=r0 + 9, max_col=5, values_only=True):
+    for i, r in enumerate(d.iter_rows(min_row=r0 + 3, max_row=r0 + 9, max_col=5, values_only=True)):
         if not str(r[0]).startswith("FY "):
             break
-        fy.append({"fy": r[0], "value": _f(r[1]), "new": _f(r[2]), "out": _f(r[3]), "xirr": _f(r[4])})
+        # the sheet marks an absolute (under one year) return with a ^ in the cell's number format
+        fy.append({"fy": r[0], "value": _f(r[1]), "new": _f(r[2]), "out": _f(r[3]), "xirr": _f(r[4]), "abs": "^" in d.cell(r0 + 3 + i, 5).number_format})
     alloc_r = _block(d, "ASSET ALLOCATION")
     alloc = {r[0]: {"debt": r[1], "equity": r[2], "hybrid": r[3], "pms": r[4]}
              for r in d.iter_rows(min_row=alloc_r + 2, max_row=alloc_r + 8, max_col=5, values_only=True) if str(r[0]).startswith("FY ")}
     m_r = _block(d, "MUTUAL FUNDS - MEMBER WISE")
-    members = [{"member": r[0], "net": _f(r[1]), "value": _f(r[2]), "gain": _f(r[3]), "ret": _f(r[4])}
-               for r in d.iter_rows(min_row=m_r + 2, max_col=5, values_only=True) if r[0] and _f(r[1]) is not None]
+    members = [{"member": r[0], "net": _f(r[1]), "value": _f(r[2]), "gain": _f(r[3]), "ret": _f(r[4]), "abs": "^" in d.cell(m_r + 2 + i, 5).number_format}
+               for i, r in enumerate(d.iter_rows(min_row=m_r + 2, max_col=5, values_only=True)) if r[0] and _f(r[1]) is not None]
     notes = [r[0] for r in d.iter_rows(min_row=m_r + 2 + len(members), max_col=1, values_only=True) if r[0]]
     pms = _table(pms_ws, 1, 15)
 
@@ -120,7 +130,7 @@ def parse_workbook(data: bytes) -> dict[str, Any]:
             "xirr": {"PORTFOLIO": None if y["xirr"] is None else round(y["xirr"] * 100, 2)},
             "alloc": {"DEBT": round((a.get("debt") or 0) * 100 + (a.get("hybrid") or 0) * 100, 4),
                       "EQUITY": round((a.get("equity") or 0) * 100 + (a.get("pms") or 0) * 100, 4), "OTHER": 0.0} if a else None,
-            "rep": [], "part": [], "partial": None, "gaps": [],
+            "rep": [], "part": [], "partial": None, "gaps": [], "abs": y["abs"],
         })
     fy_block = {
         "inception": inception, "from": inception, "to": valuation, "years": years, "exact": True,
@@ -135,6 +145,7 @@ def parse_workbook(data: bytes) -> dict[str, Any]:
         "report": {
             "client": {"name": g("B3"), "date": _long(valuation), "arn": "345439", "phone": "", "inception": _long(inception), "timeframe": ""},
             "xirr": None if since_xirr is None else round(since_xirr * 100, 2), "rows": rows, "factsheets": [], "dashboard": None,
+            "net_investment": next((g_["net"] for g_ in glance if g_["portfolio"] == "Total"), None),
         },
         "fy": fy_block,
         "wb": {

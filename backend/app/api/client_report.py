@@ -181,6 +181,8 @@ async def parse_v2(me: Me, files: Annotated[list[UploadFile], File()], password:
     report["attach_statements"] = bool(report["source_files"])
     enrich_and_compute_matrices(report)
     apply_workbook_fy(report, parsed["fy"])
+    for r in report["rows"]:  # the workbook's NAV date is the truth: the live NAV can be newer than the valuation date, which gate G5 blocks
+        r["nav_date"] = r["to_date"]
     report["warnings"] = []  # the engine's plan-guess notes do not apply: the workbook already fixed every holding
     return {**report, "wb": parsed["wb"], "summary": summarize(report)}
 

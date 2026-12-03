@@ -1222,6 +1222,7 @@ def test_workbook_v2_endpoint(tmp_path):
         assert r.status_code == 200, r.text
         d = r.json()
         assert [y["abs"] for y in d["matrices"]["fy"]["years"]] == [True, False, False, False, False, False, True]  # the sheet's ^ cells
+        assert all(r["nav_date"] <= "2026-12-02" for r in d["rows"])  # G5: live NAV never dated after the workbook's valuation date
         assert d["net_investment"] == pytest.approx(85676766.74, abs=1)
         assert d["matrices"]["fy"]["years"][-1]["value"] == pytest.approx(81263214.66, abs=1)
         assert c.post("/api/backoffice/client-report/pdf", json={k: v for k, v in d.items() if k not in ("wb", "summary")}).content.startswith(b"%PDF")

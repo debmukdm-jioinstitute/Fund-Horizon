@@ -14,9 +14,9 @@ type Kind = "Record" | "Form" | "Risk profile" | "Calculation";
 interface Item { id: string; kind: Kind; at: string; title: string; detail: string; href?: string }
 interface Due { id: string; date: Date; name: string; scheme: string; amount: number }
 
-const card = "rounded-[10px] border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A]";
-const muted = "text-[#667085] dark:text-[#9AA6B8]";
-const ink = "text-[#172033] dark:text-[#EDF1F6]";
+const card = " border border-terminal-border  bg-terminal-surface ";
+const muted = "text-terminal-secondary ";
+const ink = "text-terminal-primary ";
 const TONE: Record<Kind, string> = {
   Record: "text-[#175CD3] bg-[#EAF1FE] dark:bg-[#16294D]", Form: "text-[#9A6700] bg-[#FFF6E0] dark:bg-[#332A10]",
   "Risk profile": "text-[#147A3D] bg-[#E7F5EB] dark:bg-[#12301D]", Calculation: "text-[#6941C6] bg-[#F4EBFF] dark:bg-[#2A1B4D]",
@@ -86,7 +86,7 @@ export default function UpdatesFeed() {
         {week.map(([label, n], k) => (
           <div key={label} className={`${card} px-4 py-3`}>
             <div className={`text-[12px] font-bold uppercase tracking-wider ${muted}`}>{label}</div>
-            <div className="text-2xl font-bold tabular-nums text-[#006F64] dark:text-[#75E1CE]">{loading ? "…" : n}</div>
+            <div className="text-2xl font-bold tabular-nums text-terminal-accent ">{loading ? "…" : n}</div>
             <div className={`text-[11.5px] ${muted}`}>{k < 3 ? "last 7 days" : monthly ? inr(monthly) : ""}</div>
           </div>
         ))}
@@ -98,13 +98,13 @@ export default function UpdatesFeed() {
             <h2 id="upd-h" className={`mr-auto text-[15px] font-bold ${ink}`}>Recent updates</h2>
             {(["All", "Record", "Form", "Risk profile", "Calculation"] as const).map((k) => (
               <button key={k} type="button" aria-pressed={filter === k} onClick={() => setFilter(k)}
-                className={`rounded-full border px-2.5 py-0.5 text-[12px] font-semibold ${filter === k ? "border-[#006F64] bg-[#E6F2F0] dark:bg-[#0C2B28] text-[#006F64] dark:text-[#75E1CE]" : `border-[#E4E9EF] dark:border-[#2B3644] ${muted}`}`}>{k}</button>
+                className={`rounded-full border px-2.5 py-0.5 text-[12px] font-semibold ${filter === k ? "border-terminal-accent bg-terminal-accentBg  text-terminal-accent " : `border-terminal-border  ${muted}`}`}>{k}</button>
             ))}
           </div>
           {loading ? <p className={`text-[13px] ${muted}`}>Loading…</p> : shown.length === 0 ? <p className={`text-[13px] ${muted}`}>Nothing yet.</p> : (
             <ul className="space-y-1.5">
               {shown.map((i) => (
-                <li key={i.id} className="flex items-start gap-2.5 rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] px-3 py-2">
+                <li key={i.id} className="flex items-start gap-2.5  border border-terminal-border  px-3 py-2">
                   <span className={`mt-0.5 flex-none rounded-full px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide ${TONE[i.kind]}`}>{i.kind}</span>
                   <div className="min-w-0 flex-1">
                     <div className={`truncate text-[13.5px] font-semibold ${ink}`}>{i.href ? <Link href={i.href} className="hover:underline">{i.title}</Link> : i.title}</div>
@@ -121,8 +121,8 @@ export default function UpdatesFeed() {
           {loading ? <p className={`text-[13px] ${muted}`}>Loading…</p> : dues.length === 0 ? <p className={`text-[13px] ${muted}`}>No SIPs due.</p> : (
             <ul className="space-y-1.5">
               {dues.slice(0, 40).map((d) => (
-                <li key={d.id} className="flex items-center gap-2.5 rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] px-3 py-2">
-                  <div className="w-12 flex-none rounded-md bg-[#E6F2F0] dark:bg-[#0C2B28] py-1 text-center text-[#006F64] dark:text-[#75E1CE]">
+                <li key={d.id} className="flex items-center gap-2.5  border border-terminal-border  px-3 py-2">
+                  <div className="w-12 flex-none  bg-terminal-accentBg  py-1 text-center text-terminal-accent ">
                     <div className="text-[15px] font-bold leading-none">{d.date.getDate()}</div>
                     <div className="text-[10.5px] font-bold uppercase">{d.date.toLocaleString("en-GB", { month: "short" })}</div>
                   </div>

@@ -22,13 +22,13 @@ import PerspectiveHome, { ResearchFrame, box, inkBtn, label, limeBtn, limeStyle 
 interface Filling { source: PdfSource; prefill?: Partial<ClientDetails>; context?: FillContext }
 interface Filters { q: string; sources: Set<string>; amc: string; cat: string; amcQ: string }
 
-const card = "rounded-[10px] border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A]";
-const soft = "bg-[#F8FAFB] dark:bg-[#1B2432]";
-const muted = "text-[#667085] dark:text-[#9AA6B8]";
-const ink = "text-[#172033] dark:text-[#EDF1F6]";
-const teal = "text-[#006F64] dark:text-[#75E1CE]";
-const btn = "inline-flex items-center gap-1.5 rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-3 py-1.5 text-[12.5px] font-semibold text-[#172033] dark:text-[#EDF1F6] hover:border-[#006F64] hover:text-[#006F64] disabled:opacity-40";
-const btnPrimary = "inline-flex items-center gap-1.5 rounded-lg bg-[#006F64] px-3 py-1.5 text-[12.5px] font-semibold text-white hover:bg-[#00554D]";
+const card = " border border-terminal-border  bg-terminal-surface ";
+const soft = "bg-terminal-surface ";
+const muted = "text-terminal-secondary ";
+const ink = "text-terminal-primary ";
+const teal = "text-terminal-accent ";
+const btn = "inline-flex items-center gap-1.5  border border-terminal-border  bg-terminal-surface  px-3 py-1.5 text-[12.5px] font-semibold text-terminal-primary  hover:border-terminal-accent hover:text-terminal-accent disabled:opacity-40";
+const btnPrimary = "inline-flex items-center gap-1.5  bg-terminal-accent px-3 py-1.5 text-[12.5px] font-semibold text-white hover:opacity-90";
 const STATUS_TONE = ["text-[#175CD3] bg-[#EAF1FE] dark:bg-[#16294D]", "text-[#9A6700] bg-[#FFF6E0] dark:bg-[#332A10]", "text-[#147A3D] bg-[#E7F5EB] dark:bg-[#12301D]"];
 const FALLBACK_QUICK = ["Bank mandate & payments", "Nomination", "KYC & compliance", "Transactions", "Contact & folio updates"];
 
@@ -98,16 +98,13 @@ function FormFilling({ initialTab = "updates" }: { initialTab?: Tab }) {
     <div className="space-y-5 pb-12">
       {/* header + client bar + tabs */}
       <div className={`${card} overflow-hidden`}>
-        <div className="px-5 pt-4">
-          <h1 className={`text-2xl font-bold tracking-tight ${ink}`}>Operations</h1>
-        </div>
-        <div className="mx-5 mt-4 flex flex-wrap items-center gap-3 rounded-t-xl border border-b-0 border-[#E4E9EF] dark:border-[#2B3644] bg-[#E6F2F0] dark:bg-[#0C2B28] px-3.5 py-3">
+        <div className="mx-5 mt-4 flex flex-wrap items-center gap-3  border border-b-0 border-terminal-border  bg-terminal-accentBg  px-3.5 py-3">
           {/* client picker retired from the UI; state kept for forms/reports */}
           <div className="hidden">
           <label htmlFor="clientSel" className={`text-[12px] font-bold uppercase tracking-wider ${teal}`}>Client / Household</label>
           <select
             id="clientSel" ref={clientSelect} value={hhId} onChange={(e) => { setHhId(e.target.value); say(e.target.value ? "Client selected — forms pre-fill automatically." : "Client cleared — forms will open blank."); }}
-            className="min-w-[220px] flex-1 rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-2.5 py-2 text-[14px] font-semibold text-[#172033] dark:text-[#EDF1F6]"
+            className="min-w-[220px] flex-1  border border-terminal-border  bg-terminal-surface  px-2.5 py-2 text-[14px] font-semibold text-terminal-primary "
           >
             <option value="">No client selected — browse forms only</option>
             {households.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}
@@ -119,20 +116,20 @@ function FormFilling({ initialTab = "updates" }: { initialTab?: Tab }) {
           </div>
           <input
             value={folio} onChange={(e) => setFolio(e.target.value)} placeholder="Folio no. (optional)" aria-label="Folio number"
-            className="w-40 rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-2.5 py-2 text-[13px]"
+            className="w-40  border border-terminal-border  bg-terminal-surface  px-2.5 py-2 text-[13px]"
           />
           </div>
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border-[1.5px] border-dashed border-[#006F64] bg-white dark:bg-[#171E2A] px-3.5 py-2 text-[13.5px] font-bold text-[#006F64] dark:text-[#75E1CE] hover:bg-[#E6F2F0] dark:hover:bg-[#0C2B28]">
+          <label className="inline-flex cursor-pointer items-center gap-2  border-[1.5px] border-dashed border-terminal-accent bg-terminal-surface  px-3.5 py-2 text-[13.5px] font-bold text-terminal-accent  hover:bg-terminal-accentBg ">
             ⬆ Upload your own PDF — Fill &amp; Sign
             <input type="file" accept="application/pdf" className="hidden" onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ""; if (file) startFill({ kind: "file", file, title: file.name.replace(/\.pdf$/i, "") }); }} />
           </label>
         </div>
-        <nav className="flex gap-0.5 overflow-x-auto border-t border-[#E4E9EF] dark:border-[#2B3644]" role="tablist" aria-label="Operations sections">
+        <nav className="flex gap-0.5 overflow-x-auto border-t border-terminal-border " role="tablist" aria-label="Operations sections">
           {([["updates", "Updates", null], ["tasks", "Start a task", null], ["library", "Forms library", forms.length || null], ["register", "Filings register", openCount ? `${openCount} open` : null], ["report", "Client report", null], ["report2", "Client report 2.0", null], ["review", "Portfolio review", null], ["history", "History", null]] as [Tab, string, string | number | null][]).map(([t, label, cnt]) => (
             <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
-              className={`whitespace-nowrap border-b-[3px] px-4 py-3 text-[14.5px] font-semibold ${tab === t ? (t === "report2" ? "border-[#4F46E5] bg-[#EAE8FB] text-[#4F46E5] dark:bg-[#22244A] dark:text-[#A5A0FF]" : "border-[#006F64] text-[#006F64] dark:text-[#75E1CE]") : `border-transparent ${muted}`}`}>
-              {t === "report2" && <svg viewBox="0 0 24 24" aria-hidden className="mr-2 inline-block h-[18px] w-[18px] -translate-y-px rounded bg-[#4F46E5] p-[3px] text-white" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round"><path d="M4 5.5 11 4v16l-7 1.5zM13 4l7 1.5v16L13 20z" /></svg>}
-              {label}{t === "report2" && <span className="ml-2 rounded-md bg-[#4F46E5] px-1.5 py-0.5 text-[10.5px] font-bold uppercase tracking-wide text-white">New</span>}{cnt !== null && <span className={`ml-1.5 rounded-full border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-px text-[11.5px] ${soft}`}>{cnt}</span>}
+              className={`whitespace-nowrap border-b-[3px] px-4 py-3 text-[14.5px] font-semibold ${tab === t ? (t === "report2" ? "border-terminal-accent bg-terminal-accentBg text-terminal-accent  " : "border-terminal-accent text-terminal-accent ") : `border-transparent ${muted}`}`}>
+              {t === "report2" && <svg viewBox="0 0 24 24" aria-hidden className="mr-2 inline-block h-[18px] w-[18px] -translate-y-px rounded bg-terminal-accent p-[3px] text-white" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round"><path d="M4 5.5 11 4v16l-7 1.5zM13 4l7 1.5v16L13 20z" /></svg>}
+              {label}{t === "report2" && <span className="ml-2  bg-terminal-accent px-1.5 py-0.5 text-[10.5px] font-bold uppercase tracking-wide text-white">New</span>}{cnt !== null && <span className={`ml-1.5 rounded-full border border-terminal-border  px-2 py-px text-[11.5px] ${soft}`}>{cnt}</span>}
             </button>
           ))}
         </nav>
@@ -159,7 +156,7 @@ function FormFilling({ initialTab = "updates" }: { initialTab?: Tab }) {
         }} />
       )}
 
-      {toast && <div role="status" className="fixed bottom-5 left-1/2 z-[99] max-w-[92vw] -translate-x-1/2 rounded-lg bg-[#172033] px-4 py-2.5 text-center text-[14px] font-semibold text-white shadow-lg">{toast}</div>}
+      {toast && <div role="status" className="fixed bottom-5 left-1/2 z-[99] max-w-[92vw] -translate-x-1/2  bg-[#172033] px-4 py-2.5 text-center text-[14px] font-semibold text-white shadow-lg">{toast}</div>}
 
       {filling && (
         <PdfFormFiller
@@ -174,11 +171,11 @@ function FormFilling({ initialTab = "updates" }: { initialTab?: Tab }) {
 /* ------------------------------------------------------------------ rows */
 function FormRow({ f, pick, label, onFill }: { f: OfficialForm; pick?: boolean; label: string; onFill: (f: OfficialForm) => void }) {
   return (
-    <div className={`mb-2 flex flex-wrap items-start gap-3 rounded-[9px] border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-3.5 py-3`}>
+    <div className={`mb-2 flex flex-wrap items-start gap-3 rounded-[9px] border border-terminal-border  bg-terminal-surface  px-3.5 py-3`}>
       <div className="min-w-[220px] flex-1 basis-[300px]">
         <h4 className={`text-[14.5px] font-semibold leading-snug ${ink}`}>
-          <span className={`mr-1.5 inline-block rounded-full border px-2 py-0.5 align-[2px] text-[11px] font-extrabold uppercase tracking-wide ${f.source === "CAMS" ? "border-[#006F64] text-[#006F64] dark:text-[#75E1CE]" : `border-[#E4E9EF] dark:border-[#2B3644] ${muted}`} ${soft}`}>{f.amc ?? f.source}</span>
-          {pick && <span className="mr-1.5 inline-block rounded-full bg-[#006F64] px-2 py-0.5 align-[2px] text-[11px] font-extrabold uppercase tracking-wide text-white">Marked pick</span>}
+          <span className={`mr-1.5 inline-block rounded-full border px-2 py-0.5 align-[2px] text-[11px] font-extrabold uppercase tracking-wide ${f.source === "CAMS" ? "border-terminal-accent text-terminal-accent " : `border-terminal-border  ${muted}`} ${soft}`}>{f.amc ?? f.source}</span>
+          {pick && <span className="mr-1.5 inline-block rounded-full bg-terminal-accent px-2 py-0.5 align-[2px] text-[11px] font-extrabold uppercase tracking-wide text-white">Marked pick</span>}
           {f.title}
         </h4>
         <div className={`text-[12.5px] ${muted}`}>{f.kind === "PDF" ? "PDF" : "Web page"} · {f.category} · {domain(f.url)}</div>
@@ -218,7 +215,7 @@ function TasksTab({ forms, filings, jobId, setJobId, hhName, member, pan4, fillL
           <h3 className={`mb-2.5 text-[13px] font-bold uppercase tracking-wider ${muted}`}>★ Most used by your team</h3>
           <ul className="grid gap-1.5">
             {quick.map((f) => (
-              <li key={f.url} className={`flex items-center gap-2.5 rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] ${soft} px-2.5 py-1.5 text-[14px]`}>
+              <li key={f.url} className={`flex items-center gap-2.5  border border-terminal-border  ${soft} px-2.5 py-1.5 text-[14px]`}>
                 <span className="min-w-0 flex-1"><b className={`block font-semibold leading-snug ${ink}`}>{f.title}</b><span className={`text-[12px] ${muted}`}>{f.source} · {f.category}</span></span>
                 <button type="button" className={btn} onClick={() => fillForm(f)}>Fill &amp; Sign</button>
               </li>
@@ -232,7 +229,7 @@ function TasksTab({ forms, filings, jobId, setJobId, hhName, member, pan4, fillL
             {recent.map((r) => {
               const f = r.form_url ? forms.find((x) => x.url === r.form_url) ?? byTitle.get(r.form_title) : byTitle.get(r.form_title);
               return (
-                <li key={r.id} className={`flex items-center gap-2.5 rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] ${soft} px-2.5 py-1.5 text-[14px]`}>
+                <li key={r.id} className={`flex items-center gap-2.5  border border-terminal-border  ${soft} px-2.5 py-1.5 text-[14px]`}>
                   <span className="min-w-0 flex-1"><b className={`block font-semibold leading-snug ${ink}`}>{r.form_title}</b><span className={`text-[12px] ${muted}`}>{r.client_name ?? "No client"} · {fmtDate(r.created_at)}</span></span>
                   {f && <button type="button" className={btn} onClick={() => fillForm(f)}>Fill &amp; Sign</button>}
                 </li>
@@ -251,8 +248,8 @@ function TasksTab({ forms, filings, jobId, setJobId, hhName, member, pan4, fillL
         <div className="grid grid-cols-1 gap-3 min-[520px]:grid-cols-2 lg:grid-cols-4">
           {JOBS.map((j) => (
             <button key={j.id} type="button" onClick={() => setJobId(j.id)}
-              className={`flex flex-col gap-1.5 rounded-[10px] border bg-white dark:bg-[#171E2A] p-4 text-left hover:border-[#006F64] ${jobId === j.id ? "border-[#006F64] ring-2 ring-[#E6F2F0] dark:ring-[#0C2B28]" : "border-[#E4E9EF] dark:border-[#2B3644]"}`}>
-              <span className="flex h-10 w-10 items-center justify-center rounded-[9px] bg-[#E6F2F0] dark:bg-[#0C2B28] text-[#006F64] dark:text-[#75E1CE]">
+              className={`flex flex-col gap-1.5  border bg-terminal-surface  p-4 text-left hover:border-terminal-accent ${jobId === j.id ? "border-terminal-accent ring-2 ring-[#E6F2F0] " : "border-terminal-border "}`}>
+              <span className="flex h-10 w-10 items-center justify-center rounded-[9px] bg-terminal-accentBg  text-terminal-accent ">
                 <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d={j.icon} /></svg>
               </span>
               <h3 className={`text-[15.5px] font-bold leading-tight ${ink}`}>{j.title}</h3>
@@ -273,7 +270,7 @@ function TasksTab({ forms, filings, jobId, setJobId, hhName, member, pan4, fillL
             <div><b>Step 1 — Client:</b> {hhName ? `${hhName}${member ? ` — ${member.name}` : ""}${pan4 ? ` · PAN ••••${pan4}` : ""}` : "No client selected — pick a household in the bar above to pre-fill."} <button type="button" className={`ml-1 text-[12.5px] font-semibold ${teal} hover:underline`} onClick={changeClient}>Change</button></div>
             <div><b>Step 2 — RTA / AMC:</b> CAMS and KFintech common forms lead; fund-house forms follow only where an AMC insists on its own.</div>
           </div>
-          {jf.length > 0 && <div className="mb-3 rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-[#E6F2F0] dark:bg-[#0C2B28] px-3.5 py-2.5 text-[13.5px]">★ <b className={teal}>Marked pick:</b> {job.pick}</div>}
+          {jf.length > 0 && <div className="mb-3  border border-terminal-border  bg-terminal-accentBg  px-3.5 py-2.5 text-[13.5px]">★ <b className={teal}>Marked pick:</b> {job.pick}</div>}
           <b className={`text-[14px] ${ink}`}>Step 3 — Forms for this job</b>
           <div className="mt-2.5">
             {jf.slice(0, 4).map((f, i) => <FormRow key={f.url} f={f} pick={i === 0 && job.id !== "dist"} label={fillLabel} onFill={fillForm} />)}
@@ -316,7 +313,7 @@ function LibraryTab({ forms, filters, setFilters, fillLabel, fillForm }: {
     const g = new Map<string, OfficialForm[]>();
     list.forEach((x) => g.set(x.category, [...(g.get(x.category) ?? []), x]));
     return Array.from(g.entries()).map(([cat, items]) => (
-      <details key={cat} open={filtering} className="mb-2.5 overflow-hidden rounded-[10px] border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A]">
+      <details key={cat} open={filtering} className="mb-2.5 overflow-hidden  border border-terminal-border  bg-terminal-surface ">
         <summary className={`flex cursor-pointer list-none items-center gap-2.5 px-4 py-3.5 text-[15px] font-bold ${ink}`}>
           <span className={teal}>▸</span> {cat} <span className={`ml-auto text-[12.5px] font-semibold ${muted}`}>{items.length} form{items.length > 1 ? "s" : ""}</span>
         </summary>
@@ -324,8 +321,8 @@ function LibraryTab({ forms, filters, setFilters, fillLabel, fillForm }: {
       </details>
     ));
   };
-  const fitem = (on: boolean) => `flex w-full items-center gap-2 rounded-md px-1.5 py-1.5 text-left text-[14px] ${on ? "bg-[#E6F2F0] dark:bg-[#0C2B28] font-bold text-[#006F64] dark:text-[#75E1CE]" : `${ink} hover:bg-[#F8FAFB] dark:hover:bg-[#1B2432]`}`;
-  const input = "w-full rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-2.5 py-2 text-[14px]";
+  const fitem = (on: boolean) => `flex w-full items-center gap-2  px-1.5 py-1.5 text-left text-[14px] ${on ? "bg-terminal-accentBg  font-bold text-terminal-accent " : `${ink} hover:bg-terminal-surface `}`;
+  const input = "w-full  border border-terminal-border  bg-terminal-surface  px-2.5 py-2 text-[14px]";
   const h3 = `mb-2 mt-4 text-[12.5px] font-bold uppercase tracking-wider ${muted}`;
 
   return (
@@ -334,8 +331,8 @@ function LibraryTab({ forms, filters, setFilters, fillLabel, fillForm }: {
         <input type="search" value={f.q} onChange={(e) => set({ q: e.target.value })} placeholder={`Search ${forms.length} forms…`} aria-label="Search forms" className={input} />
         <h3 className={h3}>Source</h3>
         {["CAMS", "KFintech", "AMC", "Stallion"].map((s) => (
-          <label key={s} className="flex cursor-pointer items-center gap-2 rounded-md px-1.5 py-1.5 text-[14px] hover:bg-[#F8FAFB] dark:hover:bg-[#1B2432]">
-            <input type="checkbox" className="h-4 w-4 accent-[#006F64]" checked={f.sources.has(s)} onChange={(e) => { const n = new Set(f.sources); if (e.target.checked) n.add(s); else n.delete(s); set({ sources: n }); }} />
+          <label key={s} className="flex cursor-pointer items-center gap-2  px-1.5 py-1.5 text-[14px] hover:bg-terminal-surface ">
+            <input type="checkbox" className="h-4 w-4 accent-terminal-accent" checked={f.sources.has(s)} onChange={(e) => { const n = new Set(f.sources); if (e.target.checked) n.add(s); else n.delete(s); set({ sources: n }); }} />
             <span className={ink}>{s}</span><span className={`ml-auto text-[12px] ${muted}`}>{counts.src[s] ?? 0}</span>
           </label>
         ))}
@@ -381,7 +378,7 @@ function RegisterTab({ filings, error, onMove, onDelete }: { filings: Filing[]; 
   };
   return (
     <section>
-      <div className="mb-4 rounded-[9px] border border-[#E4E9EF] dark:border-[#2B3644] bg-[#E6F2F0] dark:bg-[#0C2B28] px-4 py-3 text-[14px]">
+      <div className="mb-4 rounded-[9px] border border-terminal-border  bg-terminal-accentBg  px-4 py-3 text-[14px]">
         📋 <b className={teal}>Auto-logged, always.</b> Every Fill &amp; Sign is recorded here <b className={teal}>and</b> in the household&apos;s CRM activity, so any team member can pick a filing up where it was left.
       </div>
       {(error || mailErr) && <p role="alert" className="mb-3 text-[13px] text-[#B42318] dark:text-[#FF7D86]">{error ?? mailErr}</p>}
@@ -389,11 +386,11 @@ function RegisterTab({ filings, error, onMove, onDelete }: { filings: Filing[]; 
       <div className={`${card} overflow-x-auto`}>
         <table className="w-full border-collapse text-[14px]" aria-label="Filings register">
           <thead>
-            <tr>{["Date", "Form", "Client / Folio", "Filled by", "Status", "Actions"].map((h) => <th key={h} className={`border-b border-[#E4E9EF] dark:border-[#2B3644] ${soft} px-3.5 py-2.5 text-left text-[12px] font-bold uppercase tracking-wider ${muted}`}>{h}</th>)}</tr>
+            <tr>{["Date", "Form", "Client / Folio", "Filled by", "Status", "Actions"].map((h) => <th key={h} className={`border-b border-terminal-border  ${soft} px-3.5 py-2.5 text-left text-[12px] font-bold uppercase tracking-wider ${muted}`}>{h}</th>)}</tr>
           </thead>
           <tbody>
             {filings.map((r) => (
-              <tr key={r.id} className="border-b border-[#E4E9EF] last:border-0 dark:border-[#2B3644] align-top">
+              <tr key={r.id} className="border-b border-terminal-border last:border-0  align-top">
                 <td className="whitespace-nowrap px-3.5 py-3">{fmtDate(r.created_at)}</td>
                 <td className={`px-3.5 py-3 font-semibold ${ink}`}>{r.form_title}</td>
                 <td className="px-3.5 py-3">{r.client_name ?? "—"}{r.folio && <div className={`text-[13px] ${muted}`}>Folio {r.folio}</div>}</td>

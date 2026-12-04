@@ -222,22 +222,22 @@ export default function SignaturePad({
     <div className="space-y-2">
       <div className="flex items-center justify-between">
         <div>
-          <label className="text-[12px] font-semibold text-[#172033] dark:text-[#EDF2F7] flex items-center gap-1.5">
+          <label className="text-[12px] font-semibold text-terminal-primary  flex items-center gap-1.5">
             {label}
             {required && <span className="text-[#B42332]">*</span>}
           </label>
-          <p className="text-[11px] text-[#536176] dark:text-[#A8B4C4]">{subLabel}</p>
+          <p className="text-[11px] text-terminal-secondary ">{subLabel}</p>
         </div>
 
         {/* Mode selector */}
-        <div className="flex items-center gap-1 bg-[#F1F5F9] dark:bg-[#1A232E] p-0.5 rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] text-[11px]">
+        <div className="flex items-center gap-1 bg-[#F1F5F9] dark:bg-[#1A232E] p-0.5  border border-terminal-border  text-[11px]">
           <button
             type="button"
             onClick={() => setMode("draw")}
             className={`px-2 py-0.5 rounded font-medium transition-colors ${
               mode === "draw"
-                ? "bg-[#FFFFFF] dark:bg-[#10151C] text-[#006F64] dark:text-[#75E1CE] shadow-xs"
-                : "text-[#536176] dark:text-[#A8B4C4] hover:text-[#172033]"
+                ? "bg-[#FFFFFF]  text-terminal-accent  shadow-xs"
+                : "text-terminal-secondary  hover:text-terminal-primary"
             }`}
           >
             Draw
@@ -247,8 +247,8 @@ export default function SignaturePad({
             onClick={() => setMode("type")}
             className={`px-2 py-0.5 rounded font-medium transition-colors ${
               mode === "type"
-                ? "bg-[#FFFFFF] dark:bg-[#10151C] text-[#006F64] dark:text-[#75E1CE] shadow-xs"
-                : "text-[#536176] dark:text-[#A8B4C4] hover:text-[#172033]"
+                ? "bg-[#FFFFFF]  text-terminal-accent  shadow-xs"
+                : "text-terminal-secondary  hover:text-terminal-primary"
             }`}
           >
             Type
@@ -258,8 +258,8 @@ export default function SignaturePad({
             onClick={() => setMode("upload")}
             className={`px-2 py-0.5 rounded font-medium transition-colors ${
               mode === "upload"
-                ? "bg-[#FFFFFF] dark:bg-[#10151C] text-[#006F64] dark:text-[#75E1CE] shadow-xs"
-                : "text-[#536176] dark:text-[#A8B4C4] hover:text-[#172033]"
+                ? "bg-[#FFFFFF]  text-terminal-accent  shadow-xs"
+                : "text-terminal-secondary  hover:text-terminal-primary"
             }`}
           >
             Upload
@@ -274,14 +274,14 @@ export default function SignaturePad({
             placeholder="Type investor full name to sign..."
             value={typedName}
             onChange={(e) => renderTypedSignature(e.target.value)}
-            className="flex-1 h-8 px-2.5 text-[12px] bg-[#FFFFFF] dark:bg-[#10151C] border border-[#E4E9EF] dark:border-[#2B3644] rounded-lg focus:outline-none focus:border-[#006F64] dark:focus:border-[#75E1CE] text-[#172033] dark:text-[#EDF2F7]"
+            className="flex-1 h-8 px-2.5 text-[12px] bg-[#FFFFFF]  border border-terminal-border   focus:outline-none focus:border-terminal-accent  text-terminal-primary "
           />
         </div>
       )}
 
       {mode === "upload" && (
         <div className="flex gap-2 items-center">
-          <label className="cursor-pointer text-[11px] font-medium text-[#006F64] dark:text-[#75E1CE] bg-[#E7F5F2] dark:bg-[#1A3034] px-3 py-1.5 rounded-lg border border-transparent hover:border-[#006F64] transition">
+          <label className="cursor-pointer text-[11px] font-medium text-terminal-accent  bg-[#E7F5F2] dark:bg-[#1A3034] px-3 py-1.5  border border-transparent hover:border-terminal-accent transition">
             Choose Signature Image (PNG/JPEG)
             <input type="file" accept="image/*" onChange={handleImageUpload} className="hidden" />
           </label>
@@ -289,7 +289,7 @@ export default function SignaturePad({
       )}
 
       {/* Canvas Box */}
-      <div className="relative rounded-xl border border-dashed border-[#CBD5E1] dark:border-[#334155] bg-[#FFFFFF] dark:bg-[#0D1219] overflow-hidden shadow-inner">
+      <div className="relative  border border-dashed border-[#CBD5E1] dark:border-[#334155] bg-[#FFFFFF] dark:bg-[#0D1219] overflow-hidden shadow-inner">
         <canvas
           ref={canvasRef}
           onMouseDown={startDrawing}
@@ -315,7 +315,7 @@ export default function SignaturePad({
             onClick={handleUndo}
             disabled={!hasContent}
             title="Undo stroke"
-            className="p-1 rounded bg-[#F1F5F9]/90 dark:bg-[#1A232E]/90 text-[#536176] dark:text-[#A8B4C4] hover:text-[#172033] dark:hover:text-white disabled:opacity-30 text-[10px] font-medium border border-[#E4E9EF] dark:border-[#2B3644]"
+            className="p-1 rounded bg-[#F1F5F9]/90 dark:bg-[#1A232E]/90 text-terminal-secondary  hover:text-terminal-primary dark:hover:text-white disabled:opacity-30 text-[10px] font-medium border border-terminal-border "
           >
             Undo
           </button>
@@ -332,7 +332,7 @@ export default function SignaturePad({
 
         {/* Live applied indicator */}
         {hasContent && (
-          <div className="absolute bottom-2 left-2 flex items-center gap-1 text-[10px] font-medium text-[#006F64] dark:text-[#75E1CE] bg-[#E7F5F2]/90 dark:bg-[#1A3034]/90 px-2 py-0.5 rounded pointer-events-none">
+          <div className="absolute bottom-2 left-2 flex items-center gap-1 text-[10px] font-medium text-terminal-accent  bg-[#E7F5F2]/90 dark:bg-[#1A3034]/90 px-2 py-0.5 rounded pointer-events-none">
             <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
             </svg>

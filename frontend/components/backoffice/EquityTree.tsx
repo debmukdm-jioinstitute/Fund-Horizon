@@ -19,7 +19,7 @@ interface Props {
 const Icon = ({ folder, open }: { folder: boolean; open?: boolean }) => folder ? (
   <svg aria-hidden className="h-4 w-4 shrink-0 text-[#4A8BE8]" viewBox="0 0 24 24" fill="currentColor" opacity={open ? 1 : 0.8}><path d="M3 6.5A2.5 2.5 0 015.5 4h4l2 2h7A2.5 2.5 0 0121 8.5v9a2.5 2.5 0 01-2.5 2.5h-13A2.5 2.5 0 013 17.5z" /></svg>
 ) : (
-  <svg aria-hidden className="h-4 w-4 shrink-0 text-[#6B7064]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M6 3h9l4 4v14H6z" /><path d="M9 12h7M9 16h7" /></svg>
+  <svg aria-hidden className="h-4 w-4 shrink-0 text-terminal-secondary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M6 3h9l4 4v14H6z" /><path d="M9 12h7M9 16h7" /></svg>
 );
 
 /** Parent-child file view of baskets: folders nest folders and baskets; baskets hold the stocks. */
@@ -61,14 +61,14 @@ export default function EquityTree({ items, activeId, locked, onSelect, onCreate
     if (await onCreate(adding.kind, adding.parent, name.trim())) setAdding(null);
   };
 
-  const btn = "rounded-md px-2 py-1 text-xs font-medium text-[#6B8A12] hover:bg-[#EAF2FF] disabled:opacity-40";
+  const btn = "rounded-md px-2 py-1 text-xs font-medium text-terminal-accent hover:bg-[#EAF2FF] disabled:opacity-40";
   const addRow = (parent: string | null, depth: number) => adding && adding.parent === parent ? (
     <li key={`add-${parent}`}>
     <div className="flex items-center gap-1.5 py-1" style={{ paddingLeft: 8 + depth * 14 }}>
       <Icon folder={adding.kind === "folder"} />
       <input autoFocus value={name} maxLength={60} onChange={(e) => setName(e.target.value)} placeholder={adding.kind === "folder" ? "Folder name" : "Basket name"}
         onKeyDown={(e) => { if (e.key === "Enter") submitAdd(); if (e.key === "Escape") setAdding(null); }}
-        className="min-w-0 flex-1 rounded-md border border-[#D9DDD3] bg-white px-2 py-1 text-sm outline-none focus:border-[#6B8A12]" />
+        className="min-w-0 flex-1 rounded-md border border-terminal-border bg-white px-2 py-1 text-sm outline-none focus:border-terminal-accent" />
       <button className={btn} onClick={submitAdd} disabled={!name.trim()}>Add</button>
     </div>
     </li>
@@ -83,22 +83,22 @@ export default function EquityTree({ items, activeId, locked, onSelect, onCreate
     const targets = items.filter((x) => x.kind === "folder" && !blocked.has(x.id));
     return (
       <li key={b.id}>
-        <div className={`group flex items-center gap-1.5 rounded-lg py-1.5 pr-1 ${active ? "bg-[#D4F55A] font-medium text-[#0E110D]" : "hover:bg-[#EEF4FD]"}`} style={{ paddingLeft: 8 + depth * 14 }}>
+        <div className={`group flex items-center gap-1.5 rounded-lg py-1.5 pr-1 ${active ? "bg-terminal-accent font-medium text-white" : "hover:bg-[#EEF4FD]"}`} style={{ paddingLeft: 8 + depth * 14 }}>
           {renaming === b.id ? (
             <input autoFocus defaultValue={b.name} maxLength={60}
               onKeyDown={(e) => { if (e.key === "Enter") { onRename(b.id, e.currentTarget.value.trim()); setRenaming(null); } if (e.key === "Escape") setRenaming(null); }}
-              onBlur={() => setRenaming(null)} className="min-w-0 flex-1 rounded-md border border-[#6B8A12] bg-white px-2 py-0.5 text-sm outline-none" />
+              onBlur={() => setRenaming(null)} className="min-w-0 flex-1 rounded-md border border-terminal-accent bg-white px-2 py-0.5 text-sm outline-none" />
           ) : (
             <button type="button" disabled={locked && !folder} className="flex min-w-0 flex-1 items-center gap-1.5 text-left text-sm disabled:cursor-not-allowed disabled:opacity-60"
               onClick={() => (folder ? toggle(b.id) : onSelect(b.id))} aria-expanded={folder ? open : undefined}>
-              {folder && <span aria-hidden className={`inline-block w-3 text-[10px] text-[#6B7064] transition-transform ${open ? "rotate-90" : ""}`}>▶</span>}
+              {folder && <span aria-hidden className={`inline-block w-3 text-[10px] text-terminal-secondary transition-transform ${open ? "rotate-90" : ""}`}>▶</span>}
               <Icon folder={folder} open={open} />
               <span className="truncate">{b.name}</span>
-              <span className="ml-auto shrink-0 text-xs text-[#6B7064]">{folder ? children.length : b.symbols.length}</span>
+              <span className="ml-auto shrink-0 text-xs text-terminal-secondary">{folder ? children.length : b.symbols.length}</span>
             </button>
           )}
           <button type="button" aria-label={`Actions for ${b.name}`} aria-expanded={menu === b.id} onClick={() => setMenu(menu === b.id ? null : b.id)}
-            className="shrink-0 rounded-md px-1.5 text-[#6B7064] hover:bg-white hover:text-[#0E110D] lg:opacity-0 lg:group-hover:opacity-100 lg:focus:opacity-100">⋯</button>
+            className="shrink-0 rounded-md px-1.5 text-terminal-secondary hover:bg-white hover:text-terminal-primary lg:opacity-0 lg:group-hover:opacity-100 lg:focus:opacity-100">⋯</button>
         </div>
         {menu === b.id && (
           <div className="flex flex-wrap gap-0.5 pb-1" style={{ paddingLeft: 22 + depth * 14 }}>
@@ -111,7 +111,7 @@ export default function EquityTree({ items, activeId, locked, onSelect, onCreate
         )}
         {moving === b.id && (
           <div className="flex items-center gap-1.5 pb-1.5" style={{ paddingLeft: 22 + depth * 14 }}>
-            <select autoFocus defaultValue={b.parent_id ?? ""} className="min-w-0 flex-1 rounded-md border border-[#D9DDD3] bg-white px-2 py-1 text-xs"
+            <select autoFocus defaultValue={b.parent_id ?? ""} className="min-w-0 flex-1 rounded-md border border-terminal-border bg-white px-2 py-1 text-xs"
               onChange={(e) => { onMove(b.id, e.target.value || null); setMoving(null); }} onBlur={() => setMoving(null)}>
               <option value="">Top level</option>
               {targets.map((t) => <option key={t.id} value={t.id}>{folderPath(t.id)}</option>)}
@@ -122,7 +122,7 @@ export default function EquityTree({ items, activeId, locked, onSelect, onCreate
           <ul>
             {children.map((c) => renderNode(c, depth + 1))}
             {addRow(b.id, depth + 1)}
-            {children.length === 0 && adding?.parent !== b.id && <li className="py-1 text-xs text-[#6B7064]" style={{ paddingLeft: 30 + depth * 14 }}>Empty folder</li>}
+            {children.length === 0 && adding?.parent !== b.id && <li className="py-1 text-xs text-terminal-secondary" style={{ paddingLeft: 30 + depth * 14 }}>Empty folder</li>}
           </ul>
         )}
       </li>
@@ -133,19 +133,19 @@ export default function EquityTree({ items, activeId, locked, onSelect, onCreate
   return (
     <nav aria-label="Baskets and folders" className="rounded-2xl border border-white/80 bg-white/60 p-2.5 shadow-[0_18px_50px_-24px_rgba(26,115,232,0.35)] backdrop-blur lg:sticky lg:top-3 lg:self-start">
       <button type="button" onClick={() => onSelect(HOME_ID)} disabled={locked}
-        className={`mb-1 flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm disabled:opacity-60 ${activeId === HOME_ID ? "bg-[#D4F55A] font-medium text-[#0E110D]" : "hover:bg-[#EEF4FD]"}`}>
+        className={`mb-1 flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm disabled:opacity-60 ${activeId === HOME_ID ? "bg-terminal-accent font-medium text-white" : "hover:bg-[#EEF4FD]"}`}>
         <span aria-hidden>⌂</span> Home
       </button>
       <ul>
         {top.map((b) => renderNode(b, 0))}
         {addRow(null, 0)}
       </ul>
-      {top.length === 0 && !adding && <p className="px-2 py-3 text-xs text-[#6B7064]">No baskets yet. Add a folder or basket below.</p>}
+      {top.length === 0 && !adding && <p className="px-2 py-3 text-xs text-terminal-secondary">No baskets yet. Add a folder or basket below.</p>}
       <div className="mt-2 flex gap-1 border-t border-[#E3ECF8] pt-2">
         <button className={btn} disabled={locked} onClick={() => startAdd(null, "folder")}>+ Folder</button>
         <button className={btn} disabled={locked} onClick={() => startAdd(null, "basket")}>+ Basket</button>
       </div>
-      <p className="px-2 pt-1 text-[11px] text-[#6B7064]">{items.filter((b) => b.kind !== "folder").length} baskets · {items.reduce((n, b) => n + (b.kind === "folder" ? 0 : b.symbols.length), 0)} stocks</p>
+      <p className="px-2 pt-1 text-[11px] text-terminal-secondary">{items.filter((b) => b.kind !== "folder").length} baskets · {items.reduce((n, b) => n + (b.kind === "folder" ? 0 : b.symbols.length), 0)} stocks</p>
     </nav>
   );
 }

@@ -485,12 +485,12 @@ export default function OperationsPage() {
       rail={
         <>
           <div className={label}>Your workspace</div>
-          <div className="text-[64px] leading-none text-[#6B8A12]">{views.length}<span className="ml-3 text-[20px] text-[#9AA093]">tools</span></div>
+          <div className="text-[64px] leading-none text-terminal-accent">{views.length}<span className="ml-3 text-[20px] text-terminal-secondary">tools</span></div>
           <div className={label}>Archives</div>
-          <button type="button" aria-pressed={showArchives} onClick={() => setShowArchives(!showArchives)} className={`${box} ${showArchives ? "!border-[#D4F55A] !text-[#D4F55A]" : ""}`}>
+          <button type="button" aria-pressed={showArchives} onClick={() => setShowArchives(!showArchives)} className={`${box} ${showArchives ? "!border-terminal-accent !text-terminal-accent" : ""}`}>
             {showArchives ? "Hide archived tools" : "Show archived tools (2)"}
           </button>
-          <p className="text-[14px] leading-6 text-[#6B7064]">Discontinued or legacy operational tools kept for historical reference.</p>
+          <p className="text-[14px] leading-6 text-terminal-secondary">Discontinued or legacy operational tools kept for historical reference.</p>
         </>
       }
     />
@@ -504,7 +504,7 @@ function DownloadContent() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [res, setRes] = useState<DownloadResult | null>(null);
-  const field = "border border-[#1F2A1B] bg-[#0E110D] px-4 py-3 text-[16px] text-[#EDF2E6] placeholder:text-[#B7BCAF] outline-none";
+  const field = "border border-terminal-border bg-terminal-surface px-4 py-3 text-[16px] text-terminal-primary placeholder:text-terminal-secondary outline-none";
 
   async function go(e: React.FormEvent) {
     e.preventDefault();

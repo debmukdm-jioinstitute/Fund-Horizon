@@ -38,7 +38,7 @@ export default function SentEmailsPage() {
       actions={<button type="button" onClick={() => setComposing(true)} className={limeBtn} style={limeStyle}>Compose email</button>}>
       {composing && <EmailDialog onClose={() => setComposing(false)} onSent={() => load(0)} />}
       {error && <p role="alert" className="text-[13px] text-[#B42318] dark:text-[#FF7D86]">{error}</p>}
-      <div className="overflow-x-auto bg-[#0E110D] text-[#EDF2E6]">
+      <div className="overflow-x-auto bg-terminal-surface text-terminal-primary">
         <table className="w-full min-w-[560px] text-left text-[13.5px]" aria-label="Sent emails">
           <thead><tr>{["Sent", "Client", "Subject", "Details"].map((h) => <th key={h} className={`px-4 py-3 ${monoLabel}`}>{h}</th>)}</tr></thead>
           <tbody>
@@ -50,19 +50,19 @@ export default function SentEmailsPage() {
                 aria-label={`View email: ${r.subject}`}
                 onClick={() => setSelected(r)}
                 onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), setSelected(r))}
-                className="cursor-pointer border-t border-[#1F2A1B] align-top transition-colors hover:bg-[#141A10] focus:bg-[#141A10] focus:outline-none"
+                className="cursor-pointer border-t border-terminal-border align-top transition-colors hover:bg-terminal-surface focus:bg-terminal-surface focus:outline-none"
               >
                 <td className="whitespace-nowrap px-4 py-3">{new Date(r.created_at).toLocaleString("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" })}</td>
                 <td className="px-4 py-3">{r.customer_name ?? "—"}</td>
-                <td className="px-4 py-3 text-[#D4F55A]">{r.subject}</td>
-                <td className="px-4 py-3 text-[#B7BCAF]">{(r.body ?? "").split("\n\n").filter((p) => p.startsWith("Attachments:") || p.startsWith("Scheduled for")).join(" · ") || "—"}</td>
+                <td className="px-4 py-3 text-terminal-accent">{r.subject}</td>
+                <td className="px-4 py-3 text-terminal-secondary">{(r.body ?? "").split("\n\n").filter((p) => p.startsWith("Attachments:") || p.startsWith("Scheduled for")).join(" · ") || "—"}</td>
               </tr>
             ))}
-            {!loading && rows.length === 0 && <tr><td colSpan={4} className="px-4 py-8 text-center text-[#B7BCAF]">No emails sent yet.</td></tr>}
+            {!loading && rows.length === 0 && <tr><td colSpan={4} className="px-4 py-8 text-center text-terminal-secondary">No emails sent yet.</td></tr>}
           </tbody>
         </table>
       </div>
-      {rows.length < total && <button type="button" disabled={loading} onClick={() => load(rows.length)} className="bg-[#0E110D] px-5 py-3 text-[15px] text-white disabled:opacity-50">{loading ? "Loading…" : "Load more"}</button>}
+      {rows.length < total && <button type="button" disabled={loading} onClick={() => load(rows.length)} className="bg-terminal-accent px-5 py-3 text-[15px] text-white disabled:opacity-50">{loading ? "Loading…" : "Load more"}</button>}
 
       {selected && (
         <div

@@ -25,12 +25,12 @@ import {
 } from "@/lib/serviceDesk";
 import { ResearchFrame, label as monoLabel } from "@/components/backoffice/PerspectiveHome";
 
-const card = "border border-[#D9DDD3] bg-white";
-const muted = "text-[#6B7064]";
-const ink = "text-[#0E110D]";
-const input = "w-full border border-[#1F2A1B] bg-[#0E110D] px-3 py-2.5 text-[14px] text-[#EDF2E6] placeholder:text-[#B7BCAF] focus:outline-none focus:ring-1 focus:ring-[#D4F55A]";
-const btn = "inline-flex min-h-[38px] items-center justify-center gap-1.5 bg-[#0E110D] px-4 py-2 text-[14px] text-white hover:text-[#D4F55A] transition-colors disabled:opacity-50";
-const btnPrimary = "inline-flex min-h-[38px] items-center justify-center gap-1.5 bg-[#D4F55A] px-4 py-2 text-[14px] text-[#0E110D] hover:brightness-95 transition disabled:opacity-50";
+const card = "border border-terminal-border bg-terminal-surface";
+const muted = "text-terminal-secondary";
+const ink = "text-terminal-primary";
+const input = "w-full border border-terminal-border bg-terminal-surface px-3 py-2.5 text-[14px] text-terminal-primary placeholder:text-terminal-secondary focus:outline-none focus:ring-1 focus:ring-terminal-accent";
+const btn = "inline-flex min-h-[38px] items-center justify-center gap-1.5 border border-terminal-border bg-terminal-surface px-4 py-2 text-[14px] text-terminal-primary hover:text-terminal-accent transition-colors disabled:opacity-50";
+const btnPrimary = "inline-flex min-h-[38px] items-center justify-center gap-1.5 bg-terminal-accent px-4 py-2 text-[14px] text-white hover:brightness-95 transition disabled:opacity-50";
 
 const QUICK_LINKS = [
   ["PMS tracker", "/backoffice/pms"],
@@ -287,12 +287,12 @@ export default function ServiceDeskPage() {
       rail={
         <>
           <div className={monoLabel}>Your universe</div>
-          <div className="text-[64px] leading-none text-[#6B8A12]">{totalCount}<span className="ml-3 text-[20px] text-[#9AA093]">queries</span></div>
-          <p className="border-b border-[#D9DDD3] pb-6 text-[16px] leading-6 text-[#6B7064]">{data?.active_count ?? 0} active<br />{data?.urgent_count ?? 0} urgent</p>
+          <div className="text-[64px] leading-none text-terminal-accent">{totalCount}<span className="ml-3 text-[20px] text-terminal-secondary">queries</span></div>
+          <p className="border-b border-terminal-border pb-6 text-[16px] leading-6 text-terminal-secondary">{data?.active_count ?? 0} active<br />{data?.urgent_count ?? 0} urgent</p>
           <div className={monoLabel}>Status</div>
           {[["all", "All queries", totalCount] as const, ...STATUSES.map((x) => [x.id, x.label, counts[x.id] ?? 0] as const)].map(([id, name, n]) => (
             <button key={id} type="button" aria-pressed={statusFilter === id} onClick={() => setStatusFilter(id)}
-              className={`flex w-full justify-between border border-[#1F2A1B] bg-[#0E110D] px-4 py-3 text-left text-[16px] ${statusFilter === id ? "!border-[#D4F55A] text-[#D4F55A]" : "text-[#EDF2E6]"}`}><span>{name}</span><span>{n}</span></button>
+              className={`flex w-full justify-between border border-terminal-border bg-terminal-surface px-4 py-3 text-left text-[16px] ${statusFilter === id ? "!border-terminal-accent text-terminal-accent" : "text-terminal-primary"}`}><span>{name}</span><span>{n}</span></button>
           ))}
           <label htmlFor="sd-prio" className={monoLabel}>Priority</label>
           <select id="sd-prio" className={`${input} cursor-pointer !py-3 !text-[16px]`} value={priorityFilter} onChange={(e) => setPriorityFilter(e.target.value)}>
@@ -304,7 +304,7 @@ export default function ServiceDeskPage() {
             <option value="">All categories</option>
             {CATEGORIES.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
           </select>
-          <button type="button" onClick={() => { setStatusFilter("all"); setPriorityFilter(""); setCategoryFilter(""); setSearchQ(""); }} className="block w-full border-t border-[#D9DDD3] pt-6 text-center text-[16px] text-[#6B7064]">Reset filters</button>
+          <button type="button" onClick={() => { setStatusFilter("all"); setPriorityFilter(""); setCategoryFilter(""); setSearchQ(""); }} className="block w-full border-t border-terminal-border pt-6 text-center text-[16px] text-terminal-secondary">Reset filters</button>
         </>
       }
       actions={<>
@@ -331,30 +331,30 @@ export default function ServiceDeskPage() {
 
       {/* Metrics Strip */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-        <div className="border border-[#1F2A1B] bg-[#0E110D] p-4 text-[#EDF2E6]">
-          <span className="block font-mono text-[11px] uppercase tracking-[0.08em] text-[#9AA093]">Active Tickets</span>
+        <div className="border border-terminal-border bg-terminal-surface p-4 text-terminal-primary">
+          <span className="block font-mono text-[11px] uppercase tracking-[0.08em] text-terminal-secondary">Active Tickets</span>
           <span className={`text-2xl font-bold ${ink}`}>{data?.active_count ?? 0}</span>
         </div>
-        <div className="border border-[#1F2A1B] bg-[#0E110D] p-4 text-[#EDF2E6]">
-          <span className="block text-[11.5px] font-bold uppercase tracking-wider text-[#9CC4FF]">Incoming (New)</span>
-          <span className="text-2xl font-bold text-[#9CC4FF]">{counts.incoming ?? 0}</span>
+        <div className="border border-terminal-border bg-terminal-surface p-4 text-terminal-primary">
+          <span className="block text-[11.5px] font-bold uppercase tracking-wider text-[#1D5BD8] dark:text-[#60A5FA]">Incoming (New)</span>
+          <span className="text-2xl font-bold text-[#1D5BD8] dark:text-[#60A5FA]">{counts.incoming ?? 0}</span>
         </div>
-        <div className="border border-[#1F2A1B] bg-[#0E110D] p-4 text-[#EDF2E6]">
-          <span className="block text-[11.5px] font-bold uppercase tracking-wider text-[#FDB022]">In Progress</span>
-          <span className="text-2xl font-bold text-[#FDB022]">{(counts.in_progress ?? 0) + (counts.waiting_client ?? 0)}</span>
+        <div className="border border-terminal-border bg-terminal-surface p-4 text-terminal-primary">
+          <span className="block text-[11.5px] font-bold uppercase tracking-wider text-[#B54708] dark:text-[#FDB022]">In Progress</span>
+          <span className="text-2xl font-bold text-[#B54708] dark:text-[#FDB022]">{(counts.in_progress ?? 0) + (counts.waiting_client ?? 0)}</span>
         </div>
-        <div className="border border-[#1F2A1B] bg-[#0E110D] p-4 text-[#EDF2E6]">
-          <span className="block text-[11.5px] font-bold uppercase tracking-wider text-[#D4F55A]">Completed</span>
-          <span className="text-2xl font-bold text-[#D4F55A]">{counts.completed ?? 0}</span>
+        <div className="border border-terminal-border bg-terminal-surface p-4 text-terminal-primary">
+          <span className="block text-[11.5px] font-bold uppercase tracking-wider text-[#027A48] dark:text-[#6CE9A6]">Completed</span>
+          <span className="text-2xl font-bold text-[#027A48] dark:text-[#6CE9A6]">{counts.completed ?? 0}</span>
         </div>
-        <div className={`border bg-[#0E110D] p-4 text-[#EDF2E6] ${(data?.urgent_count ?? 0) > 0 ? "border-[#FDA29B]" : "border-[#1F2A1B]"}`}>
-          <span className="block text-[11.5px] font-bold uppercase tracking-wider text-[#FDA29B]">Urgent Tickets</span>
-          <span className="text-2xl font-bold text-[#FDA29B]">{data?.urgent_count ?? 0}</span>
+        <div className={`border bg-terminal-surface p-4 text-terminal-primary ${(data?.urgent_count ?? 0) > 0 ? "border-[#FDA29B]" : "border-terminal-border"}`}>
+          <span className="block text-[11.5px] font-bold uppercase tracking-wider text-[#B42318] dark:text-[#FDA29B]">Urgent Tickets</span>
+          <span className="text-2xl font-bold text-[#B42318] dark:text-[#FDA29B]">{data?.urgent_count ?? 0}</span>
         </div>
       </div>
 
       {error && (
-        <div className="flex items-center justify-between rounded-lg bg-[#FEF3F2] dark:bg-[#381412] px-4 py-2.5 text-[13px] text-[#B42318] dark:text-[#FDA29B] border border-[#FECDCA] dark:border-[#7A271A]">
+        <div className="flex items-center justify-between rounded-lg bg-[#FEF3F2] dark:bg-[#381412] px-4 py-2.5 text-[13px] text-[#B42318] dark:text-[#B42318] dark:text-[#FDA29B] border border-[#FECDCA] dark:border-[#7A271A]">
           <span>{error}</span>
           <button type="button" onClick={() => setError(null)} className="text-[12px] underline">Dismiss</button>
         </div>
@@ -362,7 +362,7 @@ export default function ServiceDeskPage() {
 
       {/* New Query Drawer / Form */}
       {formOpen && (
-        <form onSubmit={handleCreate} className={`${card} space-y-3.5 p-5 animate-in fade-in duration-200 border-2 border-[#6B8A12]/40`} aria-label="New service query">
+        <form onSubmit={handleCreate} className={`${card} space-y-3.5 p-5 animate-in fade-in duration-200 border-2 border-terminal-accent/40`} aria-label="New service query">
           <div className="flex items-center justify-between">
             <h2 className={`text-[16px] font-bold ${ink}`}>Log incoming client query</h2>
             <button type="button" onClick={() => setFormOpen(false)} className={`text-[12px] ${muted} hover:underline`}>Cancel</button>
@@ -422,15 +422,15 @@ export default function ServiceDeskPage() {
         </form>
       )}
 
-      <div role="search" className="flex items-center gap-4 bg-[#0E110D] px-5 py-4">
-        <span aria-hidden className="text-[#D4F55A]">⌕</span>
+      <div role="search" className="flex items-center gap-4 bg-terminal-surface px-5 py-4">
+        <span aria-hidden className="text-terminal-accent">⌕</span>
         <input type="text" value={searchQ} onChange={(e) => setSearchQ(e.target.value)} aria-label="Search service queries" placeholder="Search by ticket ID (e.g. SR-XXXXXX), client name, or keywords…"
-          className="min-w-0 flex-1 bg-transparent text-[18px] text-[#EDF2E6] outline-none placeholder:text-[#B7BCAF]" />
+          className="min-w-0 flex-1 bg-transparent text-[18px] text-terminal-primary outline-none placeholder:text-terminal-secondary" />
       </div>
 
       {/* Ticket List & Process Workflow */}
       <div className={`${card} overflow-hidden`}>
-        <div className="divide-y divide-[#D9DDD3] dark:divide-[#2B3644]">
+        <div className="divide-y divide-terminal-border dark:divide-[#2B3644]">
           {rows.length === 0 ? (
             <div className="py-12 text-center">
               <svg className="mx-auto h-10 w-10 text-[#9AA6B8]" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
@@ -483,7 +483,7 @@ export default function ServiceDeskPage() {
 
                         {/* Voice tag if dictated */}
                         {r.source === "voice" && (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#6B8A12] dark:text-[#6B8A12]">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-terminal-accent dark:text-terminal-accent">
                             <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
                             </svg>
@@ -497,7 +497,7 @@ export default function ServiceDeskPage() {
                         <h3 className={`text-[15.5px] font-bold ${ink}`}>{r.client_name}</h3>
                         <Link
                           href={`/backoffice/crm?q=${encodeURIComponent(r.client_name)}`}
-                          className="text-[12px] font-medium text-[#6B8A12] dark:text-[#6B8A12] hover:underline"
+                          className="text-[12px] font-medium text-terminal-accent dark:text-terminal-accent hover:underline"
                         >
                           Open in CRM ↗
                         </Link>
@@ -576,7 +576,7 @@ export default function ServiceDeskPage() {
                             <button
                               type="button"
                               onClick={() => handleMoveStatus(r.id, "in_progress")}
-                              className={`${btn} !bg-[#FFF4E5] !border-[#FEDF89] !text-[#B54708] dark:!bg-[#3D2506] dark:!text-[#FDB022]`}
+                              className={`${btn} !bg-[#FFF4E5] !border-[#FEDF89] !text-[#B54708] dark:!bg-[#3D2506] dark:!text-[#B54708] dark:text-[#FDB022]`}
                             >
                               Resume Progress
                             </button>
@@ -672,7 +672,7 @@ export default function ServiceDeskPage() {
                   {/* Delete Confirmation Dialog */}
                   {isDeleting && (
                     <div className="mt-3 rounded-lg border border-[#FDA29B] bg-[#FEF3F2] dark:bg-[#381412] p-3 space-y-2">
-                      <p className="text-[13px] font-semibold text-[#B42318] dark:text-[#FDA29B]">
+                      <p className="text-[13px] font-semibold text-[#B42318] dark:text-[#B42318] dark:text-[#FDA29B]">
                         Are you sure you want to permanently delete ticket {r.ticket_code}?
                       </p>
                       <div className="flex justify-end gap-2">
@@ -701,10 +701,10 @@ export default function ServiceDeskPage() {
       {editing && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className={`${card} w-full max-w-lg p-5 space-y-3.5 shadow-2xl animate-in zoom-in-95 duration-150`}>
-            <div className="flex items-center justify-between border-b border-[#D9DDD3] dark:border-[#2B3644] pb-2.5">
+            <div className="flex items-center justify-between border-b border-terminal-border dark:border-[#2B3644] pb-2.5">
               <div>
                 <h3 className={`text-[16px] font-bold ${ink}`}>Modify Service Query</h3>
-                <span className="font-mono text-[12px] font-semibold text-[#6B8A12] dark:text-[#6B8A12]">{editing.ticket_code}</span>
+                <span className="font-mono text-[12px] font-semibold text-terminal-accent dark:text-terminal-accent">{editing.ticket_code}</span>
               </div>
               <button type="button" onClick={() => setEditing(null)} className={`text-[13px] ${muted} hover:underline`}>Close</button>
             </div>
@@ -788,7 +788,7 @@ export default function ServiceDeskPage() {
                 />
               </label>
 
-              <div className="flex justify-end gap-2 pt-2 border-t border-[#D9DDD3] dark:border-[#2B3644]">
+              <div className="flex justify-end gap-2 pt-2 border-t border-terminal-border dark:border-[#2B3644]">
                 <button type="button" onClick={() => setEditing(null)} className={btn}>Cancel</button>
                 <button type="submit" disabled={busy} className={btnPrimary}>{busy ? "Saving…" : "Save Changes"}</button>
               </div>
@@ -801,7 +801,7 @@ export default function ServiceDeskPage() {
       <div className={`${card} px-4 py-4 sm:px-5`}>
         <div className="flex items-center justify-between">
           <h2 className={`text-[15px] font-bold ${ink}`}>Monthly portfolio review send tracker</h2>
-          <Link href="/backoffice/operations#report" className="text-[12.5px] font-semibold text-[#6B8A12] dark:text-[#6B8A12] hover:underline">
+          <Link href="/backoffice/operations#report" className="text-[12.5px] font-semibold text-terminal-accent dark:text-terminal-accent hover:underline">
             Open Report Builder →
           </Link>
         </div>

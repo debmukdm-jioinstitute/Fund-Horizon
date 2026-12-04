@@ -14,7 +14,7 @@ const loadRecent = (): EquitySuggestion[] => {
 function Hl({ text, q }: { text: string; q: string }) {
   const i = q ? text.toLowerCase().indexOf(q.toLowerCase()) : -1;
   if (i < 0) return <>{text}</>;
-  return <>{text.slice(0, i)}<mark className="rounded bg-[#D4F55A] px-0 text-inherit">{text.slice(i, i + q.length)}</mark>{text.slice(i + q.length)}</>;
+  return <>{text.slice(0, i)}<mark className="rounded bg-terminal-accent px-0 text-inherit">{text.slice(i, i + q.length)}</mark>{text.slice(i + q.length)}</>;
 }
 
 /**
@@ -75,20 +75,20 @@ export default function EquitySearch({ onPick, onResearch, pickLabel = "Open", i
 
   return (
     <div ref={box} className="relative">
-      <svg aria-hidden className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7064]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+      <svg aria-hidden className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-terminal-secondary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
       <input
         id={id} value={q} autoComplete="off" role="combobox" aria-expanded={open} aria-controls={`${id ?? "eqs"}-list`}
         onChange={(e) => { setQ(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)} onKeyDown={onKey}
         placeholder={placeholder}
-        className="w-full rounded-xl border border-[#D9DDD3] bg-white/80 py-2.5 pl-9 pr-9 text-sm outline-none backdrop-blur focus:border-[#6B8A12] focus:ring-2 focus:ring-[#6B8A12]/15"
+        className="w-full rounded-xl border border-terminal-border bg-white/80 py-2.5 pl-9 pr-9 text-sm outline-none backdrop-blur focus:border-terminal-accent focus:ring-2 focus:ring-terminal-accent/15"
       />
-      {busy && <span aria-label="Searching" className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin rounded-full border-2 border-[#D9DDD3] border-t-[#6B8A12]" />}
+      {busy && <span aria-label="Searching" className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin rounded-full border-2 border-terminal-border border-t-[#1A73E8]" />}
       {open && (
-        <ul id={`${id ?? "eqs"}-list`} role="listbox" className="absolute z-30 mt-1.5 max-h-96 w-full overflow-auto rounded-xl border border-[#D9DDD3] bg-white/95 p-1 shadow-[0_18px_40px_-18px_rgba(26,115,232,0.45)] backdrop-blur">
-          {term.length < MIN_CHARS && recent.length > 0 && <li className="px-3 pb-1 pt-2 text-[11px] font-medium uppercase tracking-wider text-[#6B7064]">Recent</li>}
-          {term.length < MIN_CHARS && recent.length === 0 && <li className="px-3 py-3 text-xs text-[#6B7064]">Type {MIN_CHARS}+ letters of a company name or ticker.</li>}
+        <ul id={`${id ?? "eqs"}-list`} role="listbox" className="absolute z-30 mt-1.5 max-h-96 w-full overflow-auto rounded-xl border border-terminal-border bg-white/95 p-1 shadow-[0_18px_40px_-18px_rgba(26,115,232,0.45)] backdrop-blur">
+          {term.length < MIN_CHARS && recent.length > 0 && <li className="px-3 pb-1 pt-2 text-[11px] font-medium uppercase tracking-wider text-terminal-secondary">Recent</li>}
+          {term.length < MIN_CHARS && recent.length === 0 && <li className="px-3 py-3 text-xs text-terminal-secondary">Type {MIN_CHARS}+ letters of a company name or ticker.</li>}
           {term.length >= MIN_CHARS && !busy && failed && <li className="px-3 py-3 text-xs text-[#B42332]">Search is unavailable right now. Try again in a moment.</li>}
-          {term.length >= MIN_CHARS && !busy && !failed && res.length === 0 && <li className="px-3 py-3 text-xs text-[#6B7064]">No NSE stock matches “{term}”.</li>}
+          {term.length >= MIN_CHARS && !busy && !failed && res.length === 0 && <li className="px-3 py-3 text-xs text-terminal-secondary">No NSE stock matches “{term}”.</li>}
           {list.map((x, i) => {
             const added = isAdded?.(x.symbol);
             const up = (x.change_pct ?? 0) >= 0;
@@ -96,9 +96,9 @@ export default function EquitySearch({ onPick, onResearch, pickLabel = "Open", i
               <li key={x.symbol} role="option" aria-selected={i === hi} onMouseEnter={() => setHi(i)}
                 className={`flex items-center gap-3 rounded-lg px-3 py-2 ${i === hi ? "bg-[#EAF2FF]" : ""}`}>
                 <button type="button" className="min-w-0 flex-1 text-left" onClick={() => pick(x)}>
-                  <div className="truncate text-sm font-medium text-[#0E110D]"><Hl text={x.name} q={term} /></div>
-                  <div className="flex flex-wrap items-center gap-x-2 text-xs text-[#6B7064]">
-                    <span className="font-mono text-[#4B5046]"><Hl text={x.symbol} q={term} /></span>
+                  <div className="truncate text-sm font-medium text-terminal-primary"><Hl text={x.name} q={term} /></div>
+                  <div className="flex flex-wrap items-center gap-x-2 text-xs text-terminal-secondary">
+                    <span className="font-mono text-terminal-secondary"><Hl text={x.symbol} q={term} /></span>
                     {x.sector && <span className="rounded bg-[#EEF4FD] px-1.5 text-[#4A6FA5]">{x.sector}</span>}
                     {x.low_52w != null && x.high_52w != null && <span>52w {x.low_52w.toFixed(0)}–{x.high_52w.toFixed(0)}</span>}
                   </div>
@@ -111,10 +111,10 @@ export default function EquitySearch({ onPick, onResearch, pickLabel = "Open", i
                 )}
                 <div className="flex shrink-0 flex-col items-end gap-1">
                   <button type="button" disabled={added} onClick={() => pick(x)}
-                    className="rounded-lg bg-[#6B8A12] px-2.5 py-1 text-xs font-medium text-white hover:bg-[#0E110D] disabled:bg-[#D9DDD3] disabled:text-[#6B7064]">
+                    className="rounded-lg bg-terminal-accent px-2.5 py-1 text-xs font-medium text-white hover:opacity-90 disabled:bg-terminal-border disabled:text-terminal-secondary">
                     {added ? "Added" : pickLabel}
                   </button>
-                  {onResearch && <button type="button" onClick={() => { onResearch(x); setOpen(false); }} className="text-xs text-[#6B8A12] hover:underline">Research ↗</button>}
+                  {onResearch && <button type="button" onClick={() => { onResearch(x); setOpen(false); }} className="text-xs text-terminal-accent hover:underline">Research ↗</button>}
                 </div>
               </li>
             );

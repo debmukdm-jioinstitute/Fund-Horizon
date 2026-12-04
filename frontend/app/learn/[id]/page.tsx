@@ -51,7 +51,6 @@ export default function InstrumentPage({ params }: { params: { id: string } }) {
       <Breadcrumb items={[{ label: "All options", href: "/learn" }, { label: item.name }]} />
       <header>
         <h1 className="text-3xl font-extrabold tracking-tight text-navy-950">{item.name}</h1>
-        <p className="mt-2 text-lg text-slate-700">{item.summary}</p>
       </header>
       <p className="rounded-2xl border border-amber-300 bg-amber-50/70 p-4 text-sm text-amber-900" role="note">{note}</p>
 

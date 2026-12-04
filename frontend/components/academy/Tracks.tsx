@@ -89,7 +89,6 @@ export function TrackPage({ id }: { id: string }) {
       </nav>
       <header className="space-y-2 max-w-3xl">
         <h2 className="text-2xl font-semibold">{track.title}</h2>
-        <p className={`text-[15px] ${muted}`}>{track.blurb}</p>
         <p className={`text-sm ${muted}`}>{done}/{total} lessons done across {ms.length} modules.{exam ? " Final quizzes here are practice for the NISM exam and do not count towards the certificate." : " Suggested order is top to bottom."}</p>
         <Bar value={total ? done / total : 0} label={`${track.title} progress`} />
       </header>

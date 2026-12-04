@@ -106,7 +106,6 @@ export default function AdminDashboardTab({ stats, onTabChange, onInspectPlan }:
           <div className="p-2.5  bg-teal-50 border border-teal-200/60 text-teal-800 font-bold text-xs mt-0.5">MATH</div>
           <div>
             <h3 className="text-sm font-bold text-navy-950">Deterministic Math Engine</h3>
-            <p className="text-xs text-slate-600 mt-0.5">100% Python analytics (Monte Carlo, XIRR, Glidepath)</p>
             <span className="inline-block mt-2.5 text-xs font-bold text-teal-800 bg-teal-50/80 border border-teal-200/50 px-2.5 py-0.5 rounded-full">
               Floor 85% coverage passing
             </span>
@@ -117,7 +116,6 @@ export default function AdminDashboardTab({ stats, onTabChange, onInspectPlan }:
           <div className="p-2.5  bg-navy-50 border border-navy-200/60 text-navy-800 font-bold text-xs mt-0.5">RAG</div>
           <div>
             <h3 className="text-sm font-bold text-navy-950">Vector Knowledge Base</h3>
-            <p className="text-xs text-slate-600 mt-0.5">ChromaDB + ONNX FastEmbed (bge-small-en-v1.5)</p>
             <span className="inline-block mt-2.5 text-xs font-bold text-navy-800 bg-navy-100/80 border border-navy-200/50 px-2.5 py-0.5 rounded-full">
               3,638 schemes indexed
             </span>
@@ -128,7 +126,6 @@ export default function AdminDashboardTab({ stats, onTabChange, onInspectPlan }:
           <div className="p-2.5  bg-teal-50 border border-teal-200/60 text-teal-800 font-bold text-xs mt-0.5">AI</div>
           <div>
             <h3 className="text-sm font-bold text-navy-950">Explanation & Guardrails</h3>
-            <p className="text-xs text-slate-600 mt-0.5">LiteLLM fallback (Groq → Gemini → OpenRouter → Ollama)</p>
             <span className="inline-block mt-2.5 text-xs font-bold text-teal-800 bg-teal-50/80 border border-teal-200/50 px-2.5 py-0.5 rounded-full">
               PII & compliance scanner active
             </span>

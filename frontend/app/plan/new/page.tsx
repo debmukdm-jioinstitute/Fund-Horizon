@@ -196,7 +196,6 @@ export default function NewPlan() {
         {step === 1 && (
           <>
             <h1 ref={headingRef} tabIndex={-1} className="mb-2 text-2xl font-bold tracking-tight text-navy-950">Income and finances</h1>
-            <p className="mb-5 text-sm text-slate-600">Approximate figures in rupees are fine. These amounts are not saved in this browser if you refresh.</p>
             <div className="grid gap-4 md:grid-cols-2">
               <NumberField id="monthly_income" label="Monthly take-home income" money value={draft.monthly_income}
                 onChange={(v) => set("monthly_income", v)} error={errors.monthly_income} />
@@ -222,7 +221,6 @@ export default function NewPlan() {
         {step === 2 && (
           <>
             <h1 ref={headingRef} tabIndex={-1} className="mb-2 text-2xl font-bold tracking-tight text-navy-950">Your goals</h1>
-            <p className="mb-5 text-sm text-slate-600">Add up to six goals. Priority 1 goals are funded first.</p>
             {errors.goals && <p className="err mb-3" role="alert">{errors.goals}</p>}
             {hugeTarget && (
               <p className="mb-4 rounded-xl border border-amber-300 bg-amber-50/80 p-3.5 text-sm text-amber-900 shadow-sm backdrop-blur-sm" role="status">

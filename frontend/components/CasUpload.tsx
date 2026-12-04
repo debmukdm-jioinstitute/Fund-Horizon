@@ -334,7 +334,6 @@ export default function CasUpload() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 className="text-lg font-bold text-navy-950">Folios &amp; Scheme Holdings</h3>
-                <p className="text-xs text-navy-600">Complete breakdown with verified AMFI scheme codes, NAVs, and annualized returns</p>
               </div>
               <span className="rounded-full bg-navy-100 px-3 py-1 text-xs font-medium text-navy-800">
                 {result.holdings.length} {result.holdings.length === 1 ? "Holding" : "Holdings"}

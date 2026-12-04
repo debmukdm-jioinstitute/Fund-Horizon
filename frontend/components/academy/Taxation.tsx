@@ -317,7 +317,6 @@ export function TaxationHub() {
 
       <section className={`${card} p-5 space-y-4`} aria-label="Decision map">
         <h3 className="text-lg font-semibold">Decision map — pick a product, follow its path</h3>
-        <p className={`text-[15px] ${muted}`}>Product → holding period or computation → tax head → rate. Tap a product to see its path.</p>
         <div className="flex flex-wrap gap-3" role="group" aria-label="Choose a product">
           {TAX_PRODUCTS.map((p) => (
             <button key={p.id} className={selected.id === p.id ? btnPrimary : btnGhost} aria-pressed={selected.id === p.id} onClick={() => setSelected(p)}>
@@ -416,7 +415,6 @@ export function TaxationPage({ productId }: { productId: string }) {
       {p.cross === "mf" && (
         <section className={`${card} p-5 space-y-3`} aria-label="Related Academy module">
           <h3 className="text-lg font-semibold">Related FH Academy module</h3>
-          <p className={`text-[15px] ${muted}`}>The MF Distributor module covers how funds work; this guide covers how their gains are taxed.</p>
           <button className={btnPrimary} onClick={() => go({ m: "mf" })}>Open MF Distributor module →</button>
         </section>
       )}

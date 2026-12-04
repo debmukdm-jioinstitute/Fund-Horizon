@@ -80,7 +80,6 @@ export default function LearnPage() {
           <Link key={i.id} href={`/learn/${i.id}`} className="card block transition hover:border-teal-500/60 hover:shadow-md" data-instrument={i.id}>
             <p className="text-xs font-bold uppercase tracking-wider text-teal-800">{data?.kinds[i.kind] ?? i.kind}</p>
             <h2 className="mt-1 text-lg font-bold text-navy-950">{i.name}</h2>
-            <p className="mt-2 text-sm text-slate-700">{i.summary}</p>
             <div className="mt-3 flex flex-wrap gap-3 text-xs">
               <span className="rounded-full bg-navy-50 px-2.5 py-1 font-semibold text-navy-800">Risk: {i.risk.split(" (")[0]}</span>
               <span className="rounded-full bg-amber-100 px-2.5 py-1 font-semibold text-amber-800">{i.lock_in.split(",")[0].split(";")[0]}</span>

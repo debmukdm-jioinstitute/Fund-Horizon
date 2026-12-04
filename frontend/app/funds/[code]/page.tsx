@@ -577,7 +577,6 @@ export default async function FundDetailPage({ params }: PageProps) {
       <section id="compare" className="card scroll-mt-28 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">Compare Funds</h2>
-          <p className="text-sm text-slate-600 dark:text-slate-400">Put this fund side by side with others on returns, risk and rolling consistency.</p>
         </div>
         <Link href={`/funds/compare?codes=${detail.scheme_code}`} className="rounded-lg bg-[#0176D3] hover:bg-[#015fb0] dark:bg-[#1B96FF] px-3.5 py-2 text-xs font-semibold text-white transition-colors">Compare →</Link>
       </section>

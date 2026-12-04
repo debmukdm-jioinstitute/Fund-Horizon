@@ -123,7 +123,6 @@ export default function TaxCalculator() {
 
           <div className="card overflow-x-auto">
             <h2 className="mb-1 text-xl font-bold">What tax does to returns</h2>
-            <p className="mb-2 text-sm text-slate-600">Planning return before tax and after tax at your rate, by how long you hold.</p>
             <table className="w-full min-w-[480px] text-left">
               <thead><tr><th className="th">Held for</th><th className="th">Equity</th><th className="th">Debt</th><th className="th">Gold</th><th className="th">Liquid</th></tr></thead>
               <tbody>

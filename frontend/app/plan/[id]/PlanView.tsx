@@ -147,7 +147,6 @@ export default function PlanView({ initialPlan, id }: { initialPlan: Plan; id: s
             </div>
             <div className="card overflow-x-auto">
               <h3 className="mb-2 font-semibold">Allocation by goal</h3>
-              <p className="mb-2 text-xs text-navy-700">Swipe sideways to see every column.</p>
               <table className="w-full min-w-[520px] text-left">
                 <thead><tr><th className="th">Goal</th><th className="th">Years</th><th className="th">Equity</th><th className="th">Debt</th><th className="th">Gold</th><th className="th">Liquid</th></tr></thead>
                 <tbody>

@@ -94,7 +94,6 @@ export default function AuthPortal() {
             <br />
             <span className="text-[#CDB991]">confidence.</span>
           </h1>
-          <p className="text-[20px] text-[#a8a49d] mt-7">Your future, in focus.</p>
           <div className="fh-sign w-14 h-0.5 bg-[#C4AB7C] mt-6" />
         </div>
 
@@ -118,7 +117,6 @@ export default function AuthPortal() {
             <br />
             Fund Horizon
           </h2>
-          <p className="text-[16px] text-[#96928b] mt-3">Staff terminal for advisors, operations and administrators</p>
 
 
           <form onSubmit={handleLogin} className="mt-7 space-y-5" noValidate>

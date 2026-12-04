@@ -27,7 +27,6 @@ export function FeatureStrip() {
           </span>
           <div>
             <p className="text-sm font-bold text-navy-950">{f.t}</p>
-            <p className="text-xs text-slate-600">{f.d}</p>
           </div>
         </StaggerItem>
       ))}
@@ -50,7 +49,6 @@ export function GoalCards() {
         <h2 id="goals" className="font-display text-3xl font-extrabold tracking-tight text-navy-950">
           Plan for <span className="text-emerald-600">What Matters Most</span>
         </h2>
-        <p className="mt-1 text-sm text-slate-600">Turn your goals into achievable monthly amounts with a structured, personalised illustration.</p>
       </Reveal>
       <Stagger className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {GOALS.map((g) => (
@@ -72,7 +70,6 @@ export function GoalCards() {
                 </svg>
               </span>
               <h3 className="relative mt-4 text-lg font-extrabold text-navy-950">{g.t}</h3>
-              <p className="relative mt-1 max-w-[9rem] text-xs leading-relaxed text-slate-700">{g.d}</p>
               <span aria-hidden className="absolute bottom-4 right-4 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-sm text-navy-900 shadow transition group-hover:translate-x-1 group-hover:bg-emerald-600 group-hover:text-white">→</span>
               
             </Link>
@@ -127,7 +124,6 @@ function Gauge() {
       </svg>
       <div className="-mt-1 text-center">
         <p className="text-lg font-extrabold text-navy-950">Your band</p>
-        <p className="text-xs text-slate-600">Capacity and comfort combine into one risk band.</p>
       </div>
     </div>
   );
@@ -139,7 +135,6 @@ export function RiskAndFunds({ funds, houses }: { funds: number | null; houses: 
     <div className="grid gap-6 lg:grid-cols-5">
       <Reveal className="rounded-3xl border border-white/80 bg-white/80 p-6 shadow-glass backdrop-blur-xl lg:col-span-2">
         <h2 className="font-display text-2xl font-extrabold text-navy-950">Know Your Risk Profile</h2>
-        <p className="mt-1 text-xs text-slate-600">We take the lower of what you can afford and what you are comfortable with.</p>
         <div className="mt-5">
           <Gauge />
         </div>
@@ -152,9 +147,6 @@ export function RiskAndFunds({ funds, houses }: { funds: number | null; houses: 
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 className="font-display text-2xl font-extrabold text-navy-950">Discover the Right Funds</h2>
-            <p className="mt-1 text-xs text-slate-600">
-              Regular plans from {houses} fund houses, screened on past data for a shortlist that fits each goal. Past performance may or may not be sustained.
-            </p>
           </div>
           <Link href="/funds/compare" className="shrink-0 text-xs font-bold text-emerald-700 hover:underline">Compare funds →</Link>
         </div>
@@ -244,7 +236,6 @@ export function DashboardPreview() {
     <section aria-labelledby="dash" className="space-y-5">
       <Reveal>
         <h2 id="dash" className="font-display text-3xl font-extrabold tracking-tight text-navy-950">Your Complete Financial Plan</h2>
-        <p className="mt-1 text-sm text-slate-600">See each goal, the monthly SIP and the asset mix in one place. The figures below are a sample illustration.</p>
       </Reveal>
       <Stagger className="grid gap-4 lg:grid-cols-3">
         <StaggerItem className="rounded-3xl border border-white/80 bg-white/85 p-5 shadow-glass">

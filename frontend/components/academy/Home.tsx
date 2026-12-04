@@ -200,7 +200,6 @@ export function Home() {
           {me.new_here ? (
             <>
               <h2 className="text-xl font-semibold">👋 New here? Start with {firstP?.title ?? "Module 1"} → Lesson 1</h2>
-              <p className={`text-[15px] ${muted}`}>Short lessons, flashcards and quizzes. Your first lesson takes about 5 minutes.</p>
             </>
           ) : nl ? (
             <>
@@ -229,7 +228,6 @@ export function Home() {
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-lg font-bold text-[#172033] dark:text-[#EDF2F7]">Choose your learning path</h2>
-            <p className={`text-sm ${muted}`}>Jump directly into what you need based on your role and daily goals.</p>
           </div>
         </div>
 

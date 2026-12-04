@@ -48,7 +48,6 @@ export function ModulePath({ content }: { content: ModuleContent }) {
           {" "}<span className={muted}>›</span> <span>{m.code}</span>
         </nav>
         <h2 className="text-xl font-semibold mt-2">{m.title}</h2>
-        <p className={`text-[15px] ${muted}`}>{m.blurb}</p>
       </div>
       {!!m.overview.outcomes?.length && (
         <div className={`${card} p-4 space-y-2`}>

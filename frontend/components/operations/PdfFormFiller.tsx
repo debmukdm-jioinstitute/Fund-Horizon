@@ -345,7 +345,6 @@ export default function PdfFormFiller({ source, onClose, onDownloaded, prefill, 
       <div className="flex-1 min-h-0 flex">
         <aside className="hidden lg:block w-64 shrink-0 overflow-y-auto border-r border-terminal-border  bg-terminal-surface  p-3 space-y-2">
           <h3 className="text-[11px] font-bold uppercase tracking-wider text-terminal-secondary ">Client details</h3>
-          <p className="text-[11px] text-terminal-secondary ">Type once, then Place to drop a value onto the form.</p>
           {details.map(([k, label]) => (
             <div key={k} className="space-y-0.5">
               <label className="text-[11px] text-terminal-secondary " htmlFor={`cd-${k}`}>{label}</label>

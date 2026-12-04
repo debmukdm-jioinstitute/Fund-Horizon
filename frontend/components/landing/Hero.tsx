@@ -117,16 +117,6 @@ export default function Hero({ funds, houses }: { funds: number | null; houses: 
           </h1>
 
           <motion.p
-            className="mt-5 max-w-xl text-base leading-relaxed text-slate-700 md:text-lg"
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.7, duration: 0.7, ease: EASE }}
-          >
-            Goal-based planning with the clarity you need to build a stronger financial future. Answer a few questions and get an
-            illustrative allocation, a past-performance fund shortlist, a stress test and a goal-by-goal SIP plan.
-          </motion.p>
-
-          <motion.p
             className="mt-3 max-w-xl text-xs leading-relaxed text-slate-600"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}

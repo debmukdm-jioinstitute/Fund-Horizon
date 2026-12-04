@@ -53,7 +53,7 @@ const tone = (v?: number | null) =>
 function RangeBar({ low, high, current, label }: { low?: number | null; high?: number | null; current?: number | null; label: string }) {
   if (low == null || high == null || current == null || high <= low) {
     return (
-      <div className="rounded border border-terminal-border bg-white p-3">
+      <div className=" border border-terminal-border bg-terminal-surface p-3">
         <div className="text-xs text-terminal-secondary">{label}</div>
         <div className="mt-1 text-sm font-medium">{inr(current)}</div>
       </div>
@@ -61,14 +61,14 @@ function RangeBar({ low, high, current, label }: { low?: number | null; high?: n
   }
   const pctPos = Math.max(0, Math.min(100, ((current - low) / (high - low)) * 100));
   return (
-    <div className="rounded border border-terminal-border bg-white p-3">
+    <div className=" border border-terminal-border bg-terminal-surface p-3">
       <div className="flex items-center justify-between text-xs text-terminal-secondary">
         <span>{label}</span>
         <span className="font-medium text-terminal-primary">{inr(current)}</span>
       </div>
-      <div className="relative mt-2.5 h-1.5 w-full rounded-full bg-[#D9DDD3]">
+      <div className="relative mt-2.5 h-1.5 w-full rounded-full bg-terminal-border">
         <div
-          className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-[#1A73E8] shadow"
+          className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-terminal-accent shadow"
           style={{ left: `${pctPos}%` }}
         />
       </div>
@@ -89,7 +89,7 @@ function MiniSvgChart({ data, range }: { data: EquityChartData; range: string })
 
   if (!validCandles.length) {
     return (
-      <div className="flex h-64 items-center justify-center rounded border border-dashed border-terminal-border text-sm text-terminal-secondary">
+      <div className="flex h-64 items-center justify-center  border border-dashed border-terminal-border text-sm text-terminal-secondary">
         Historical price chart unavailable for {data.symbol}
       </div>
     );
@@ -164,7 +164,7 @@ function MiniSvgChart({ data, range }: { data: EquityChartData; range: string })
       </div>
 
       <div
-        className="relative h-64 w-full touch-none select-none overflow-hidden rounded bg-terminal-surface cursor-crosshair border border-terminal-border"
+        className="relative h-64 w-full touch-none select-none overflow-hidden  bg-terminal-surface cursor-crosshair border border-terminal-border"
         onPointerMove={(e) => {
           const rect = e.currentTarget.getBoundingClientRect();
           const px = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
@@ -294,7 +294,7 @@ export default function EquityDetailView({
               <select
                 value={targetBasketId}
                 onChange={(e) => setTargetBasketId(e.target.value)}
-                className="rounded border border-terminal-border bg-white px-3 py-1.5 text-sm text-terminal-primary outline-none focus:border-terminal-accent"
+                className=" border border-terminal-border bg-terminal-surface px-3 py-1.5 text-sm text-terminal-primary outline-none focus:border-terminal-accent"
               >
                 {baskets.map((b) => (
                   <option key={b.id} value={b.id}>
@@ -304,7 +304,7 @@ export default function EquityDetailView({
               </select>
               <button
                 onClick={handleAdd}
-                className="rounded bg-terminal-accent px-3.5 py-1.5 text-sm font-medium text-white hover:opacity-90"
+                className=" bg-terminal-accent px-3.5 py-1.5 text-sm font-medium text-white hover:opacity-90"
               >
                 {isAlreadyInBasket ? "In basket ✓" : "+ Add to basket"}
               </button>
@@ -316,7 +316,7 @@ export default function EquityDetailView({
               loadDetail();
               loadChart(range);
             }}
-            className="rounded border border-terminal-border bg-white px-3 py-1.5 text-sm text-terminal-secondary hover:bg-terminal-accentBg"
+            className=" border border-terminal-border bg-terminal-surface px-3 py-1.5 text-sm text-terminal-secondary hover:bg-terminal-accentBg"
             title="Refresh prices"
           >
             ↻ Refresh
@@ -325,41 +325,41 @@ export default function EquityDetailView({
       </div>
 
       {addMsg && (
-        <div className="rounded border border-[#1EA672] bg-[#E8F8F1] px-4 py-2.5 text-sm font-medium text-[#0E6240]">
+        <div className=" border border-[#1EA672] bg-[#E8F8F1] px-4 py-2.5 text-sm font-medium text-[#0E6240]">
           {addMsg}
         </div>
       )}
 
       {err && (
-        <div className="rounded border border-[#FAD8D8] bg-[#FDF2F2] p-4 text-sm text-[#E5484D]">
+        <div className=" border border-[#FAD8D8] bg-[#FDF2F2] p-4 text-sm text-[#E5484D]">
           {err}
         </div>
       )}
 
       {loading && !detail ? (
         <div className="animate-pulse space-y-6">
-          <div className="h-8 w-64 rounded bg-[#D9DDD3]" />
-          <div className="h-4 w-96 rounded bg-[#D9DDD3]" />
-          <div className="h-64 rounded bg-[#D9DDD3]" />
+          <div className="h-8 w-64  bg-terminal-border" />
+          <div className="h-4 w-96  bg-terminal-border" />
+          <div className="h-64  bg-terminal-border" />
         </div>
       ) : detail ? (
         <div className="space-y-6">
           {/* Scrip Header */}
-          <div className="rounded border border-terminal-border bg-white p-5">
+          <div className=" border border-terminal-border bg-terminal-surface p-5">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <h2 className="text-2xl font-semibold tracking-tight text-terminal-primary">{detail.name}</h2>
-                  <span className="rounded bg-terminal-accentBg px-2.5 py-0.5 text-xs font-medium text-terminal-accent">
+                  <span className=" bg-terminal-accentBg px-2.5 py-0.5 text-xs font-medium text-terminal-accent">
                     NSE: {detail.symbol}
                   </span>
                   {detail.profile.sector && (
-                    <span className="rounded border border-terminal-border px-2 py-0.5 text-xs text-terminal-secondary">
+                    <span className=" border border-terminal-border px-2 py-0.5 text-xs text-terminal-secondary">
                       {detail.profile.sector}
                     </span>
                   )}
                   {detail.profile.industry && (
-                    <span className="rounded border border-terminal-border px-2 py-0.5 text-xs text-terminal-secondary">
+                    <span className=" border border-terminal-border px-2 py-0.5 text-xs text-terminal-secondary">
                       {detail.profile.industry}
                     </span>
                   )}
@@ -382,7 +382,7 @@ export default function EquityDetailView({
 
               {/* In-basket badge if holding exists */}
               {holding && holding.qty != null && (
-                <div className="rounded border border-terminal-accent/30 bg-terminal-accentBg p-3 text-right text-xs">
+                <div className=" border border-terminal-accent/30 bg-terminal-accentBg p-3 text-right text-xs">
                   <div className="font-medium text-terminal-accent">Holding in this basket</div>
                   <div className="mt-1 text-sm font-semibold text-terminal-primary">
                     {holding.qty} shares @ {inr(holding.buy_price)}
@@ -423,7 +423,7 @@ export default function EquityDetailView({
                   href={ext.screener}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded border border-terminal-border bg-terminal-surface px-2.5 py-1 text-terminal-accent hover:bg-terminal-accentBg"
+                  className=" border border-terminal-border bg-terminal-surface px-2.5 py-1 text-terminal-accent hover:bg-terminal-accentBg"
                 >
                   Screener.in ↗
                 </a>
@@ -433,7 +433,7 @@ export default function EquityDetailView({
                   href={ext.tradingview}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded border border-terminal-border bg-terminal-surface px-2.5 py-1 text-terminal-accent hover:bg-terminal-accentBg"
+                  className=" border border-terminal-border bg-terminal-surface px-2.5 py-1 text-terminal-accent hover:bg-terminal-accentBg"
                 >
                   TradingView ↗
                 </a>
@@ -443,7 +443,7 @@ export default function EquityDetailView({
                   href={ext.nse}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded border border-terminal-border bg-terminal-surface px-2.5 py-1 text-terminal-accent hover:bg-terminal-accentBg"
+                  className=" border border-terminal-border bg-terminal-surface px-2.5 py-1 text-terminal-accent hover:bg-terminal-accentBg"
                 >
                   NSE India ↗
                 </a>
@@ -453,7 +453,7 @@ export default function EquityDetailView({
                   href={ext.google}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded border border-terminal-border bg-terminal-surface px-2.5 py-1 text-terminal-accent hover:bg-terminal-accentBg"
+                  className=" border border-terminal-border bg-terminal-surface px-2.5 py-1 text-terminal-accent hover:bg-terminal-accentBg"
                 >
                   Google Finance ↗
                 </a>
@@ -463,7 +463,7 @@ export default function EquityDetailView({
                   href={ext.yahoo}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded border border-terminal-border bg-terminal-surface px-2.5 py-1 text-terminal-accent hover:bg-terminal-accentBg"
+                  className=" border border-terminal-border bg-terminal-surface px-2.5 py-1 text-terminal-accent hover:bg-terminal-accentBg"
                 >
                   Yahoo Finance ↗
                 </a>
@@ -472,7 +472,7 @@ export default function EquityDetailView({
           </div>
 
           {/* Price Chart Section */}
-          <div className="rounded border border-terminal-border bg-white p-5">
+          <div className=" border border-terminal-border bg-terminal-surface p-5">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-terminal-border pb-3">
               <h3 className="text-base font-semibold text-terminal-primary">Historical Price &amp; Performance</h3>
               <div className="flex items-center gap-1">
@@ -480,9 +480,9 @@ export default function EquityDetailView({
                   <button
                     key={r.value}
                     onClick={() => setRange(r.value)}
-                    className={`rounded px-2.5 py-1 text-xs font-medium transition-colors ${
+                    className={` px-2.5 py-1 text-xs font-medium transition-colors ${
                       range === r.value
-                        ? "bg-[#1A73E8] text-white"
+                        ? "bg-terminal-accent text-white"
                         : "text-terminal-secondary hover:bg-terminal-accentBg hover:text-terminal-accent"
                     }`}
                   >
@@ -532,7 +532,7 @@ export default function EquityDetailView({
           {tab === "overview" && (
             <div className="grid gap-6 md:grid-cols-2">
               {/* Valuation Ratios */}
-              <div className="rounded border border-terminal-border bg-white p-5">
+              <div className=" border border-terminal-border bg-terminal-surface p-5">
                 <h4 className="text-sm font-semibold text-terminal-primary">Valuation &amp; Multiples</h4>
                 <dl className="mt-4 divide-y divide-terminal-border text-sm">
                   <div className="flex justify-between py-2.5">
@@ -575,7 +575,7 @@ export default function EquityDetailView({
               </div>
 
               {/* Profitability & Financial Health */}
-              <div className="rounded border border-terminal-border bg-white p-5">
+              <div className=" border border-terminal-border bg-terminal-surface p-5">
                 <h4 className="text-sm font-semibold text-terminal-primary">Profitability &amp; Financial Health</h4>
                 <dl className="mt-4 divide-y divide-terminal-border text-sm">
                   <div className="flex justify-between py-2.5">
@@ -623,7 +623,7 @@ export default function EquityDetailView({
           {tab === "financials" && (
             <div className="space-y-6">
               {/* Annual Financials Table */}
-              <div className="rounded border border-terminal-border bg-white p-5">
+              <div className=" border border-terminal-border bg-terminal-surface p-5">
                 <h4 className="text-sm font-semibold text-terminal-primary">Annual Revenue &amp; Net Earnings Trend</h4>
                 {detail.earnings_history.length > 0 ? (
                   <div className="mt-4 overflow-x-auto">
@@ -658,7 +658,7 @@ export default function EquityDetailView({
 
               {/* Quarterly Trend if available */}
               {detail.quarterly_earnings.length > 0 && (
-                <div className="rounded border border-terminal-border bg-white p-5">
+                <div className=" border border-terminal-border bg-terminal-surface p-5">
                   <h4 className="text-sm font-semibold text-terminal-primary">Recent Quarterly Performance</h4>
                   <div className="mt-4 overflow-x-auto">
                     <table className="w-full text-left text-sm">
@@ -689,15 +689,15 @@ export default function EquityDetailView({
           {tab === "ownership" && (
             <div className="grid gap-6 md:grid-cols-2">
               {/* Shareholding Pattern */}
-              <div className="rounded border border-terminal-border bg-white p-5">
+              <div className=" border border-terminal-border bg-terminal-surface p-5">
                 <h4 className="text-sm font-semibold text-terminal-primary">Shareholding Pattern</h4>
                 <div className="mt-4">
                   {/* Segmented bar */}
-                  <div className="flex h-4 w-full overflow-hidden rounded bg-[#D9DDD3]">
+                  <div className="flex h-4 w-full overflow-hidden  bg-terminal-border">
                     {detail.shareholding.promoter_pct != null && (
                       <div
                         style={{ width: `${detail.shareholding.promoter_pct}%` }}
-                        className="bg-[#1A73E8]"
+                        className="bg-terminal-accent"
                         title={`Promoters: ${detail.shareholding.promoter_pct}%`}
                       />
                     )}
@@ -708,13 +708,13 @@ export default function EquityDetailView({
                         title={`Institutions: ${detail.shareholding.institutions_pct}%`}
                       />
                     )}
-                    <div className="flex-1 bg-[#D9DDD3]" title="Public / Others" />
+                    <div className="flex-1 bg-terminal-border" title="Public / Others" />
                   </div>
 
                   <dl className="mt-5 space-y-3 text-sm">
                     <div className="flex items-center justify-between">
                       <dt className="flex items-center gap-2 text-terminal-secondary">
-                        <span className="h-3 w-3 rounded-sm bg-[#1A73E8]" />
+                        <span className="h-3 w-3 rounded-sm bg-terminal-accent" />
                         Promoters &amp; Insiders
                       </dt>
                       <dd className="font-semibold text-terminal-primary">
@@ -732,7 +732,7 @@ export default function EquityDetailView({
                     </div>
                     <div className="flex items-center justify-between">
                       <dt className="flex items-center gap-2 text-terminal-secondary">
-                        <span className="h-3 w-3 rounded-sm bg-[#D9DDD3]" />
+                        <span className="h-3 w-3 rounded-sm bg-terminal-border" />
                         Public Float &amp; Others
                       </dt>
                       <dd className="font-semibold text-terminal-primary">
@@ -746,11 +746,11 @@ export default function EquityDetailView({
               </div>
 
               {/* Analyst Research Consensus */}
-              <div className="rounded border border-terminal-border bg-white p-5">
+              <div className=" border border-terminal-border bg-terminal-surface p-5">
                 <h4 className="text-sm font-semibold text-terminal-primary">Analyst Consensus &amp; Target Price</h4>
                 <div className="mt-4">
                   {detail.analyst.recommendation ? (
-                    <div className="inline-block rounded bg-[#E8F8F1] px-3 py-1 text-sm font-semibold text-[#0E6240]">
+                    <div className="inline-block  bg-[#E8F8F1] px-3 py-1 text-sm font-semibold text-[#0E6240]">
                       {detail.analyst.recommendation.toUpperCase()}
                     </div>
                   ) : (
@@ -791,7 +791,7 @@ export default function EquityDetailView({
           {tab === "profile" && (
             <div className="space-y-6">
               {/* Business Description */}
-              <div className="rounded border border-terminal-border bg-white p-5">
+              <div className=" border border-terminal-border bg-terminal-surface p-5">
                 <h4 className="text-sm font-semibold text-terminal-primary">Company Overview</h4>
                 <p className="mt-3 text-sm leading-relaxed text-terminal-secondary">
                   {expandSummary || !detail.profile.summary || detail.profile.summary.length < 350
@@ -841,7 +841,7 @@ export default function EquityDetailView({
 
               {/* Key Executives */}
               {detail.profile.officers.length > 0 && (
-                <div className="rounded border border-terminal-border bg-white p-5">
+                <div className=" border border-terminal-border bg-terminal-surface p-5">
                   <h4 className="text-sm font-semibold text-terminal-primary">Key Executives &amp; Management</h4>
                   <div className="mt-4 overflow-x-auto">
                     <table className="w-full text-left text-sm">

@@ -8,13 +8,13 @@ import { formatNumber } from "@/lib/terminal-format";
 export type Row = any; // one row of rowsOf() in lib/equityCalc.mjs
 
 export const card = "eq-card p-5";
-const mute = "text-terminal-secondary dark:text-[#AAB7D0]";
+const mute = "text-terminal-secondary ";
 const up = "text-[#0A6B31] dark:text-[#6FDC9C]", down = "text-[#B3261E] dark:text-[#FF9A92]";
 export const tone = (v?: number | null) => (v == null ? mute : v >= 0 ? up : down);
 export const sgn = (v: number) => `${v >= 0 ? "+" : ""}${formatNumber(v, 2)}`;
 const NA = "Not available";
 const pc = (v: number | null | undefined, d = 2) => (v == null ? NA : `${formatNumber(v, d)}%`);
-const inp = " border border-[#C9D3E6]  bg-terminal-surface  px-2.5 py-1.5 text-[13px]";
+const inp = " border border-terminal-border  bg-terminal-surface  px-2.5 py-1.5 text-[13px]";
 const th = `pb-2 pr-3 text-right text-[12px] font-semibold ${mute}`;
 
 // ---- Parameters: which extra columns the holdings table shows, and the default sort. Kept in this browser. ----
@@ -31,7 +31,7 @@ export function useParams(): [Params, (p: Params) => void] {
 }
 
 function Bar({ pct, color }: { pct: number; color: string }) {
-  return <div className="h-2 w-full rounded bg-[#E3EAF7] "><div className="h-2 rounded" style={{ width: `${Math.min(100, Math.max(0, pct))}%`, background: color }} /></div>;
+  return <div className="h-2 w-full  bg-terminal-accentBg "><div className="h-2 " style={{ width: `${Math.min(100, Math.max(0, pct))}%`, background: color }} /></div>;
 }
 
 export function Allocation({ rows }: { rows: Row[] }) {
@@ -154,7 +154,7 @@ export function Rebalance({ rows }: { rows: Row[] }) {
             {held.map((r: Row) => {
               const l = res.lines.find((x: { sym: string }) => x.sym === r.sym);
               return (
-                <tr key={r.sym} className="border-t border-[#E3EAF7] ">
+                <tr key={r.sym} className="border-t border-terminal-border ">
                   <td className="py-2 pr-3 font-medium">{r.sym}</td>
                   <td className="pr-3 text-right tabular-nums">{pc(l?.current)}</td>
                   <td className="pr-3 text-right">{mode === "custom" ? <input aria-label={`${r.sym} target`} inputMode="decimal" className={`${inp} w-20 text-right`} value={t[r.sym] ?? ""} onChange={(e) => setT({ ...t, [r.sym]: e.target.value })} /> : <span className="tabular-nums">{pc(l?.target)}</span>}</td>
@@ -197,7 +197,7 @@ export function WhatIf({ rows }: { rows: Row[] }) {
         <table className="w-full min-w-[520px] text-[13px]">
           <thead><tr><th className={`${th} text-left`}>Stock</th><th className={th}>Move</th><th className={th}>Before</th><th className={th}>After</th></tr></thead>
           <tbody>{r.lines.map((l: { sym: string; move: number | null; before: number | null; after: number | null }) => (
-            <tr key={l.sym} className="border-t border-[#E3EAF7] ">
+            <tr key={l.sym} className="border-t border-terminal-border ">
               <td className="py-2 pr-3 font-medium">{l.sym}</td><td className="pr-3 text-right tabular-nums">{l.move == null ? NA : `${sgn(l.move)}%`}</td>
               <td className="pr-3 text-right tabular-nums">{l.before == null ? NA : compactInr(l.before)}</td><td className="text-right tabular-nums">{l.after == null ? NA : compactInr(l.after)}</td>
             </tr>))}</tbody>

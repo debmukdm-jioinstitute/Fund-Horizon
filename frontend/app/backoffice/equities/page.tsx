@@ -58,7 +58,7 @@ function Stepper({ value, onSave, label }: { value: number | null; onSave: (v: n
   const n = value ?? 0;
   const b = "flex h-9 w-8 items-center justify-center text-lg font-semibold text-terminal-accent hover:bg-terminal-accentBg disabled:text-[#C5CAD0]";
   return (
-    <div className="inline-flex items-center rounded border border-terminal-border bg-white">
+    <div className="inline-flex items-center  border border-terminal-border bg-terminal-surface">
       <button type="button" aria-label={`Decrease ${label}`} className={b} disabled={n <= 0} onClick={() => onSave(Math.max(0, n - 1))}>−</button>
       <NumInput label={`${label} shares`} value={value} onSave={onSave} className="h-9 w-14 border-x border-terminal-border text-center text-[15px] font-medium" />
       <button type="button" aria-label={`Increase ${label}`} className={b} onClick={() => onSave(n + 1)}>+</button>
@@ -289,8 +289,8 @@ export default function EquitiesPage() {
   const ptot = totals(calc);
   const inResearch = ws === "research";
   const th = "pb-3 pr-3 text-right text-[13px] font-normal text-terminal-secondary";
-  const outlineBtn = "rounded border border-terminal-accent bg-white px-4 py-2 text-sm font-medium text-terminal-accent hover:bg-terminal-accentBg";
-  const primaryBtn = "w-full rounded bg-terminal-accent px-4 py-3 text-base font-semibold text-white hover:opacity-90";
+  const outlineBtn = " border border-terminal-accent bg-terminal-surface px-4 py-2 text-sm font-medium text-terminal-accent hover:bg-terminal-accentBg";
+  const primaryBtn = "w-full  bg-terminal-accent px-4 py-3 text-base font-semibold text-white hover:opacity-90";
 
   if (!inResearch && isHome && !selectedStock) {
     const all = baskets.filter((b) => b.kind !== "folder").map((b) => ({ b, st: stats(b, quotes) }));
@@ -378,7 +378,7 @@ export default function EquitiesPage() {
       {selectedStock && (
         <div className="flex items-center gap-1.5 text-[15px] font-medium text-terminal-accent">
           <span>Research: {selectedStock}</span>
-          <button onClick={() => setSelectedStock(null)} className="ml-1 rounded px-1 text-xs text-terminal-secondary hover:bg-terminal-accentBg hover:text-[#E5484D]" title="Close stock research">✕</button>
+          <button onClick={() => setSelectedStock(null)} className="ml-1  px-1 text-xs text-terminal-secondary hover:bg-terminal-accentBg hover:text-[#E5484D]" title="Close stock research">✕</button>
         </div>
       )}
 
@@ -393,15 +393,15 @@ export default function EquitiesPage() {
           />
         </div>
       ) : basket ? (<>
-        <div role="tablist" aria-label="Portfolio sections" className="mt-6 flex flex-wrap gap-5 border-b border-[#C9D3E6] dark:border-[#2B3644] text-[14px]">
+        <div role="tablist" aria-label="Portfolio sections" className="mt-6 flex flex-wrap gap-5 border-b border-terminal-border  text-[14px]">
           {([["holdings", "Holdings"], ["allocation", "Allocation & P&L"], ["analytics", "Analytics"], ["parameters", "Parameters"], ["rebalance", "Rebalance"], ["whatif", "What-if"]] as const).map(([id, label]) => (
             <button key={id} role="tab" aria-selected={ptab === id} onClick={() => setPtab(id)}
-              className={`-mb-px border-b-2 pb-2.5 font-semibold ${ptab === id ? "border-terminal-primary text-terminal-primary dark:border-[#9DC1FF] dark:text-[#9DC1FF]" : "border-transparent text-[#4B5A78] dark:text-[#AAB7D0]"}`}>{label}</button>
+              className={`-mb-px border-b-2 pb-2.5 font-semibold ${ptab === id ? "border-terminal-primary text-terminal-primary  " : "border-transparent text-terminal-secondary "}`}>{label}</button>
           ))}
         </div>
         {ptab !== "holdings" ? (
           <div className="mt-6">
-            {editing && <p className="mb-3 rounded border border-[#F5D58A] bg-[#FFF9E6] px-3 py-2 text-xs text-[#7A5B00]">Showing your unsaved edits. Go to Holdings to save or cancel.</p>}
+            {editing && <p className="mb-3  border border-[#F5D58A] bg-[#FFF9E6] px-3 py-2 text-xs text-[#7A5B00]">Showing your unsaved edits. Go to Holdings to save or cancel.</p>}
             {ptab === "allocation" && <Allocation rows={calc} />}
             {ptab === "analytics" && <Analytics rows={calc} />}
             {ptab === "parameters" && <Parameters params={params} onChange={setParams} />}
@@ -427,7 +427,7 @@ export default function EquitiesPage() {
                 <div><dt className="text-terminal-secondary">Stocks</dt><dd className="mt-0.5 text-base font-medium">{symbols.length}</dd></div>
               </dl>
               {editing ? (<>
-                <p className="rounded border border-[#F5D58A] bg-[#FFF9E6] px-3 py-2 text-xs text-[#7A5B00]">Editing — nothing is saved until you press Save changes.</p>
+                <p className=" border border-[#F5D58A] bg-[#FFF9E6] px-3 py-2 text-xs text-[#7A5B00]">Editing — nothing is saved until you press Save changes.</p>
                 <button className={`${primaryBtn} disabled:opacity-40`} disabled={!dirty} onClick={saveChanges}>Save changes</button>
                 <button className={`${outlineBtn} w-full py-3`} onClick={cancelEdit}>Cancel</button>
               </>) : (<>
@@ -455,22 +455,22 @@ export default function EquitiesPage() {
 
             {symbols.length > 0 && (
               <div className="mb-3 flex flex-wrap items-center gap-3 text-sm">
-                <input aria-label="Filter holdings" placeholder="Filter by name or symbol" value={filter} onChange={(e) => setFilter(e.target.value)} className="rounded border border-terminal-border dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-2.5 py-1.5" />
+                <input aria-label="Filter holdings" placeholder="Filter by name or symbol" value={filter} onChange={(e) => setFilter(e.target.value)} className=" border border-terminal-border  bg-terminal-surface  px-2.5 py-1.5" />
                 <label className="flex items-center gap-1.5">Sort
-                  <select disabled={editing} value={sortKey === "none" ? params.sort : sortKey} onChange={(e) => setSortBy(e.target.value)} className="rounded border border-terminal-border dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-2 py-1.5">
+                  <select disabled={editing} value={sortKey === "none" ? params.sort : sortKey} onChange={(e) => setSortBy(e.target.value)} className=" border border-terminal-border  bg-terminal-surface  px-2 py-1.5">
                     <option value="weight">Weight</option><option value="today">Today</option><option value="pnl">Profit and loss</option><option value="name">Name</option>
                   </select>
                 </label>
                 <label className="flex items-center gap-1.5">Rows
-                  <select value={size} onChange={(e) => setSize(Number(e.target.value))} className="rounded border border-terminal-border dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-2 py-1.5">
+                  <select value={size} onChange={(e) => setSize(Number(e.target.value))} className=" border border-terminal-border  bg-terminal-surface  px-2 py-1.5">
                     {[10, 25, 50, DEFAULT_PAGE_SIZE, 0].map((v) => <option key={v} value={v}>{v === 0 ? "All" : v}</option>)}
                   </select>
                 </label>
-                <button type="button" onClick={exportCsv} className="ml-auto rounded border border-terminal-primary px-3 py-1.5 font-medium text-terminal-primary dark:text-[#9DC1FF]">Export CSV</button>
+                <button type="button" onClick={exportCsv} className="ml-auto  border border-terminal-primary px-3 py-1.5 font-medium text-terminal-primary ">Export CSV</button>
               </div>
             )}
             {symbols.length === 0 ? (
-              <p className="rounded border border-dashed border-terminal-border p-8 text-center text-sm text-terminal-secondary">No stocks yet. Press Edit holdings to add your first pick.</p>
+              <p className=" border border-dashed border-terminal-border p-8 text-center text-sm text-terminal-secondary">No stocks yet. Press Edit holdings to add your first pick.</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[900px] border-collapse text-sm">
@@ -527,7 +527,7 @@ export default function EquitiesPage() {
                             {editing ? <Stepper label={s} value={h?.qty ?? null} onSave={(v) => setHolding(s, { qty: v })} /> : <span className="text-[15px] font-medium">{h?.qty ?? "—"}</span>}
                           </td>
                           <td className="pr-3 text-right">
-                            {editing ? <NumInput label={`${s} buy price`} value={h?.buy_price ?? null} onSave={(v) => setHolding(s, { buy_price: v })} className="w-24 rounded border border-terminal-border px-2 py-2 text-right" /> : (h?.buy_price != null ? formatNumber(h.buy_price, 2) : "—")}
+                            {editing ? <NumInput label={`${s} buy price`} value={h?.buy_price ?? null} onSave={(v) => setHolding(s, { buy_price: v })} className="w-24  border border-terminal-border px-2 py-2 text-right" /> : (h?.buy_price != null ? formatNumber(h.buy_price, 2) : "—")}
                           </td>
                           <td className="pr-3 text-right">{inr(invested)}</td>
                           <td className="pr-3 text-right">{inr(value)}</td>

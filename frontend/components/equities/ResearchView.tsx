@@ -13,9 +13,9 @@ import { useUrlState } from "@/lib/useUrlState";
 import { card, sgn, tone } from "./PortfolioTabs";
 
 const NA = "Not available";
-const mute = "text-terminal-secondary dark:text-[#AAB7D0]";
-const inp = " border border-[#C9D3E6]  bg-terminal-surface  px-2.5 py-1.5 text-[13px]";
-const btn = "rounded-full border border-[#C9D3E6]  px-3 py-1.5 text-[12.5px] font-semibold hover:border-[#0B57D0] disabled:opacity-40";
+const mute = "text-terminal-secondary ";
+const inp = " border border-terminal-border  bg-terminal-surface  px-2.5 py-1.5 text-[13px]";
+const btn = "rounded-full border border-terminal-border  px-3 py-1.5 text-[12.5px] font-semibold hover:border-terminal-accent disabled:opacity-40";
 const th = `pb-2 pr-3 text-right text-[12px] font-semibold ${mute} cursor-pointer select-none`;
 const MAX_COMPARE = 4;
 const TABS = [["overview", "Overview"], ["screener", "Screener"], ["compare", "Compare"], ["watch", "Watchlist & alerts"]] as const;
@@ -64,10 +64,10 @@ export default function ResearchView({ universe, onOpenStock }: { universe: stri
 
   return (
     <div className="space-y-4">
-      <div role="tablist" className="flex flex-wrap gap-5 border-b border-[#C9D3E6]  text-[14px]">
+      <div role="tablist" className="flex flex-wrap gap-5 border-b border-terminal-border  text-[14px]">
         {TABS.map(([id, label]) => (
           <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
-            className={`-mb-px border-b-2 pb-2.5 font-semibold ${tab === id ? "border-[#0B57D0] text-[#0B57D0] dark:border-[#9DC1FF] dark:text-[#9DC1FF]" : `border-transparent ${mute}`}`}>{label}</button>
+            className={`-mb-px border-b-2 pb-2.5 font-semibold ${tab === id ? "border-terminal-accent text-terminal-accent  " : `border-transparent ${mute}`}`}>{label}</button>
         ))}
       </div>
       {err && <p role="alert" className="text-sm text-[#B3261E]">{err}</p>}
@@ -82,8 +82,8 @@ export default function ResearchView({ universe, onOpenStock }: { universe: stri
 function Overview({ syms, quotes, watch, busy, onOpen }: { syms: string[]; quotes: Record<string, EquityQuote>; watch: string[]; busy: boolean; onOpen: (s: string) => void }) {
   const list = syms.map((s) => quotes[s]).filter((q) => q?.change_pct != null).sort((a, b) => (b.change_pct ?? 0) - (a.change_pct ?? 0));
   const Mv = ({ q }: { q: EquityQuote }) => (
-    <li className="flex items-center justify-between border-b border-[#E3EAF7]  py-2 text-[13px]">
-      <button className="text-left font-semibold text-[#0B57D0] dark:text-[#9DC1FF] hover:underline" onClick={() => onOpen(q.symbol)}>{q.name ?? q.symbol} <span className={`text-[11px] font-normal ${mute}`}>{q.symbol}</span></button>
+    <li className="flex items-center justify-between border-b border-terminal-border  py-2 text-[13px]">
+      <button className="text-left font-semibold text-terminal-accent  hover:underline" onClick={() => onOpen(q.symbol)}>{q.name ?? q.symbol} <span className={`text-[11px] font-normal ${mute}`}>{q.symbol}</span></button>
       <span className={`tabular-nums ${tone(q.change_pct)}`}>{sgn(q.change_pct ?? 0)}%</span>
     </li>
   );
@@ -131,8 +131,8 @@ function Screener({ syms, funds, quotes, watch, busy, onOpen, onWatch, onCompare
           <thead><tr><th className={`${th} text-left`}>Stock</th><th className={`${th} text-left`}>Sector</th>{COLS.map(head)}<th /></tr></thead>
           <tbody>
             {shown.map((r) => (
-              <tr key={r.symbol} className="border-t border-[#E3EAF7] ">
-                <td className="py-2 pr-3"><button className="text-left font-semibold text-[#0B57D0] dark:text-[#9DC1FF] hover:underline" onClick={() => onOpen(r.symbol)}>{r.name ?? r.symbol}</button><div className={`text-[11px] ${mute}`}>{r.symbol}{r.error ? " · no data" : ""}</div></td>
+              <tr key={r.symbol} className="border-t border-terminal-border ">
+                <td className="py-2 pr-3"><button className="text-left font-semibold text-terminal-accent  hover:underline" onClick={() => onOpen(r.symbol)}>{r.name ?? r.symbol}</button><div className={`text-[11px] ${mute}`}>{r.symbol}{r.error ? " · no data" : ""}</div></td>
                 <td className="pr-3">{r.sector ?? NA}</td>
                 {COLS.map((c) => <td key={c.key} className="pr-3 text-right tabular-nums">{c.fmt(r)}</td>)}
                 <td className="whitespace-nowrap text-right"><button className={btn} onClick={() => onWatch(r.symbol)}>{watch.includes(r.symbol) ? "Unwatch" : "Watch"}</button> <button className={btn} onClick={() => onCompare(r.symbol)}>Compare</button></td>
@@ -156,10 +156,10 @@ function Compare({ cmp, funds, onAdd, onRemove, onOpen }: { cmp: string[]; funds
       {!cmp.length ? <p className={`text-[13px] ${mute}`}>Search for up to {MAX_COMPARE} stocks, or press Compare on a stock in the Screener.</p> : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[560px] text-[13px]">
-            <thead><tr><th className={`${th} text-left`}>Metric</th>{cmp.map((s) => <th key={s} className="pb-2 pr-3 text-right"><button className="font-semibold text-[#0B57D0] dark:text-[#9DC1FF] hover:underline" onClick={() => onOpen(s)}>{s}</button> <button aria-label={`Remove ${s}`} className={mute} onClick={() => onRemove(s)}>×</button></th>)}</tr></thead>
+            <thead><tr><th className={`${th} text-left`}>Metric</th>{cmp.map((s) => <th key={s} className="pb-2 pr-3 text-right"><button className="font-semibold text-terminal-accent  hover:underline" onClick={() => onOpen(s)}>{s}</button> <button aria-label={`Remove ${s}`} className={mute} onClick={() => onRemove(s)}>×</button></th>)}</tr></thead>
             <tbody>
-              <tr className="border-t border-[#E3EAF7] "><td className="py-2 pr-3">Sector</td>{cmp.map((s) => <td key={s} className="pr-3 text-right">{funds[s]?.sector ?? NA}</td>)}</tr>
-              {COLS.map((c) => <tr key={c.key} className="border-t border-[#E3EAF7] "><td className="py-2 pr-3">{c.label}</td>{cmp.map((s) => <td key={s} className="pr-3 text-right tabular-nums">{funds[s] && !funds[s].error ? c.fmt(funds[s]) : NA}</td>)}</tr>)}
+              <tr className="border-t border-terminal-border "><td className="py-2 pr-3">Sector</td>{cmp.map((s) => <td key={s} className="pr-3 text-right">{funds[s]?.sector ?? NA}</td>)}</tr>
+              {COLS.map((c) => <tr key={c.key} className="border-t border-terminal-border "><td className="py-2 pr-3">{c.label}</td>{cmp.map((s) => <td key={s} className="pr-3 text-right tabular-nums">{funds[s] && !funds[s].error ? c.fmt(funds[s]) : NA}</td>)}</tr>)}
             </tbody>
           </table>
         </div>
@@ -178,8 +178,8 @@ function WatchAlerts({ watch, alerts, quotes, onOpen, onWatch, reload, fail }: {
         <h3 className="mb-2 text-[15px] font-semibold">Watchlist</h3>
         <div className="relative mb-3"><EquitySearch id="watch-search" pickLabel="+ Watch" isAdded={(s) => watch.includes(s)} onPick={(x) => onWatch(x.symbol)} /></div>
         <ul>{watch.map((s) => (
-          <li key={s} className="flex items-center justify-between border-b border-[#E3EAF7]  py-2 text-[13px]">
-            <button className="font-semibold text-[#0B57D0] dark:text-[#9DC1FF] hover:underline" onClick={() => onOpen(s)}>{s}</button>
+          <li key={s} className="flex items-center justify-between border-b border-terminal-border  py-2 text-[13px]">
+            <button className="font-semibold text-terminal-accent  hover:underline" onClick={() => onOpen(s)}>{s}</button>
             <span className="flex items-center gap-3"><span className={`tabular-nums ${tone(quotes[s]?.change_pct)}`}>{quotes[s]?.price != null ? `${formatNumber(quotes[s].price!, 2)} (${sgn(quotes[s].change_pct ?? 0)}%)` : NA}</span><button className={btn} onClick={() => onWatch(s)}>Remove</button></span>
           </li>))}</ul>
         {!watch.length && <p className={`text-[13px] ${mute}`}>Nothing watched yet.</p>}
@@ -194,8 +194,8 @@ function WatchAlerts({ watch, alerts, quotes, onOpen, onWatch, reload, fail }: {
           <button className={btn} onClick={create}>Add alert</button>
         </div>
         <ul>{alerts.map((a) => (
-          <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E3EAF7]  py-2 text-[13px]">
-            <span><button className="font-semibold text-[#0B57D0] dark:text-[#9DC1FF] hover:underline" onClick={() => onOpen(a.symbol)}>{a.symbol}</button> {a.direction} ₹{formatNumber(a.price, 2)}
+          <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-terminal-border  py-2 text-[13px]">
+            <span><button className="font-semibold text-terminal-accent  hover:underline" onClick={() => onOpen(a.symbol)}>{a.symbol}</button> {a.direction} ₹{formatNumber(a.price, 2)}
               <span className={`ml-2 text-[11px] ${mute}`}>last {a.last_price == null ? NA : formatNumber(a.last_price, 2)}</span>
               {a.triggered && <span className="ml-2 rounded-full bg-[#FCE7E5] px-2 py-0.5 text-[11px] font-semibold text-[#B3261E]">Triggered</span>}
               {!a.active && <span className={`ml-2 text-[11px] ${mute}`}>paused</span>}</span>

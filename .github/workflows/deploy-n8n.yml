@@ -1,0 +1,76 @@
+name: Deploy n8n (self-hosted)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'automation/n8n/**'
+      - 'deploy/n8n/**'
+      - '.github/workflows/deploy-n8n.yml'
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Target environment'
+        required: true
+        default: 'production'
+        type: choice
+        options: [production, staging]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-n8n-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy n8n to ${{ inputs.environment || 'production' }}
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment || 'production' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate workflow file exists
+        run: |
+          test -f automation/n8n/deploy-n8n.yml
+          test -f automation/n8n/docker-compose.yml
+          test -f automation/n8n/.env.example
+
+      - name: Install SSH key
+        uses: shimataro/ssh-key-action@v2
+        with:
+          key: ${{ secrets.N8N_SSH_PRIVATE_KEY }}
+          known_hosts: ${{ secrets.N8N_SSH_KNOWN_HOSTS }}
+
+      - name: Deploy over SSH
+        env:
+          N8N_HOST: ${{ secrets.N8N_HOST }}
+          N8N_USER: ${{ secrets.N8N_USER }}
+          N8N_DEPLOY_PATH: ${{ secrets.N8N_DEPLOY_PATH }}
+          N8N_BASIC_AUTH_USER: ${{ secrets.N8N_BASIC_AUTH_USER }}
+          N8N_BASIC_AUTH_PASSWORD: ${{ secrets.N8N_BASIC_AUTH_PASSWORD }}
+        run: |
+          ssh -o StrictHostKeyChecking=yes "$N8N_USER@$N8N_HOST" bash -s <<'EOF'
+          set -euo pipefail
+          cd "$N8N_DEPLOY_PATH"
+          git pull --ff-only origin main
+          docker compose -f automation/n8n/docker-compose.yml pull
+          docker compose -f automation/n8n/docker-compose.yml up -d --remove-orphans
+          docker compose -f automation/n8n/docker-compose.yml ps
+          EOF
+
+      - name: Smoke test
+        env:
+          N8N_HOST: ${{ secrets.N8N_HOST }}
+        run: |
+          for i in $(seq 1 10); do
+            if curl -fsS "https://$N8N_HOST/healthz" >/dev/null 2>&1; then
+              echo "n8n is healthy"
+              exit 0
+            fi
+            sleep 6
+          done
+          echo "n8n health check failed" >&2
+          exit 1

@@ -106,7 +106,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Edit CUSTOMER_BY_FILE once per client: statement file name -> CRM customer_id.\nconst CUSTOMER_BY_FILE = {\n  // \"Nithya_Karthik_Summary_Report_as_on_02-12-2026.xlsx\": \"<customer_id from CRM>\",\n};\nconst r = $input.first().json;\nconst ok = Array.isArray(r.rows) && r.rows.length > 0;\nconst file = $('Download statement').first().json.name || '';\nreturn [{ json: { ...r, customer_id: CUSTOMER_BY_FILE[file] || '',\n  _file: file, _parseOk: ok } }];"
+        "jsCode": "const r = $input.first().json;\nconst ok = Array.isArray(r.rows) && r.rows.length > 0;\nconst file = $('Download statement').first().json.name || '';\nconst clientName = (r.client && r.client.name) || '';\nreturn [{ json: { ...r, customer_id: '', _file: file, _parseOk: ok, _clientName: clientName } }];"
       },
       "id": "08fc44b7-abb0-4b0a-9674-996b1651d2c7",
       "name": "Build report",
@@ -114,6 +114,82 @@
       "typeVersion": 2,
       "position": [
         960,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.FH_API_URL }}/api/backoffice/client-report/resolve-customer?name={{ encodeURIComponent($('Build report').first().json._clientName) }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "a1b2c3d4-1111-4222-8333-444455556666",
+      "name": "Resolve customer",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": null,
+          "name": "Fund Horizon staff Bearer token"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const inp = $input.first().json || {};\nconst build = $('Build report').first().json;\nconst cid = inp.customer_id || '';\nreturn [{ json: { ...build, customer_id: cid, _resolveOk: !!cid } }];"
+      },
+      "id": "b2c3d4e5-2222-4333-8444-555566667777",
+      "name": "Attach customer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "f1",
+              "leftValue": "={{ $json._resolveOk }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals",
+                "name": "filter.boolean.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "c3d4e5f6-3333-4444-8555-666677778888",
+      "name": "Customer found?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1680,
         0
       ]
     },
@@ -142,7 +218,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1200,
+        1920,
         0
       ],
       "credentials": {
@@ -162,7 +238,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1440,
+        2160,
         0
       ]
     },
@@ -194,7 +270,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        1680,
+        2400,
         0
       ]
     },
@@ -207,7 +283,7 @@
         "sendBody": true,
         "contentType": "json",
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ customer_id: $('Build report').first().json.customer_id, report: $('Build report').first().json, send_email: true }) }}",
+        "jsonBody": "={{ JSON.stringify({ customer_id: $('Attach customer').first().json.customer_id, report: $('Build report').first().json, send_email: true }) }}",
         "options": {
           "timeout": 120000,
           "response": {
@@ -222,7 +298,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1920,
+        2640,
         -120
       ],
       "credentials": {
@@ -247,7 +323,7 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        1920,
+        2640,
         120
       ],
       "credentials": {
@@ -291,7 +367,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        2160,
+        2880,
         0
       ],
       "credentials": {
@@ -352,7 +428,47 @@
       "main": [
         [
           {
+            "node": "Resolve customer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolve customer": {
+      "main": [
+        [
+          {
+            "node": "Attach customer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attach customer": {
+      "main": [
+        [
+          {
+            "node": "Customer found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Customer found?": {
+      "main": [
+        [
+          {
             "node": "Render PDF",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Alert owner",
             "type": "main",
             "index": 0
           }
@@ -434,5 +550,6 @@
     {
       "name": "fund-horizon"
     }
-  ]
+  ],
+  "id": "c2180832-97f5-49e1-945d-359bd92f0fa3"
 }

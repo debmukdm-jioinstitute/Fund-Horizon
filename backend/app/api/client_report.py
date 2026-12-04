@@ -259,6 +259,23 @@ class ReviewIn(BaseModel):
     note: str = Field(default="", max_length=2000)
 
 
+
+@router.get("/resolve-customer")
+def resolve_customer(name: str, me: Me):
+    """Exact-name CRM lookup for n8n: statement file holder -> customer_id. Never guesses."""
+    q = (name or "").strip()
+    if not q:
+        raise HTTPException(422, "name is required")
+    matches = [c for c in sqlite.list_customers(limit=1000)
+               if c.get("role") == "customer" and (c.get("name") or "").strip().lower() == q.lower()]
+    if not matches:
+        raise HTTPException(404, "No customer with that exact name")
+    if len(matches) > 1:
+        raise HTTPException(409, "More than one customer with that exact name")
+    _visible_customer(matches[0]["id"], me)
+    return {"customer_id": matches[0]["id"], "name": matches[0]["name"], "email": matches[0].get("email") or ""}
+
+
 @router.get("/audit")
 def audit_list(me: Me, q: str = "", limit: int = 100):
     return audit.list_runs(limit, q)

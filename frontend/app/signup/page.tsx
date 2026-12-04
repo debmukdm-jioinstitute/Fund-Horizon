@@ -1,5 +1,5 @@
-import AuthPortal from "@/components/auth/AuthPortal";
+import { redirect } from "next/navigation";
 
 export default function SignupPage() {
-  return <AuthPortal initialOpenSignup={true} />;
+  redirect("/login");
 }

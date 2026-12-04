@@ -1172,9 +1172,9 @@ function MfResearch() {
 
       {tab === "managers" && (
         <div className="space-y-3">
-          <div className="terminal-panel p-2.5 flex flex-wrap items-center gap-2 text-[12px]">
+          <div className="terminal-panel p-2.5 flex flex-wrap items-center gap-3 text-[12px]">
             <input type="text" value={mgrQuery} onChange={(e) => setMgrQuery(e.target.value)} placeholder="Search manager name…"
-              className="terminal-input py-1 px-2 max-w-[260px]" />
+              className="terminal-input min-w-[14rem] max-w-md flex-1 py-1 px-2" />
             <label className="flex items-center gap-1.5">
               Min tenure (years)
               <input type="number" inputMode="decimal" value={mgrMinTenure} onChange={(e) => setMgrMinTenure(e.target.value)} className="terminal-input w-20 py-1 px-2" />

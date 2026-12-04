@@ -52,10 +52,10 @@ export default function ReportAudit() {
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-3">
         <h2 className="text-[16px] font-bold">History &amp; audit trail</h2>
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search client or file name" aria-label="Search history"
-          className=" border border-terminal-border  bg-terminal-surface  px-3 py-1.5 text-[13px]" />
+          className="min-w-[14rem] max-w-xl flex-1 border border-terminal-border  bg-terminal-surface  px-3 py-1.5 text-[13px]" />
         <button type="button" className={btn} onClick={load}>Refresh</button>
         {msg && <span className="text-[12.5px] text-[#9A6700] dark:text-[#F5C451]">{msg}</span>}
       </div>

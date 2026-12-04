@@ -258,8 +258,8 @@ export default function StaffPermissionsPage() {
         </p>
       )}
 
-      <div className="flex flex-wrap gap-2">
-        <div className="relative">
+      <div className="flex flex-wrap gap-3">
+        <div className="relative min-w-[14rem] max-w-xl flex-1">
           <span aria-hidden className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-terminal-secondary">⌕</span>
           <input
             value={search}

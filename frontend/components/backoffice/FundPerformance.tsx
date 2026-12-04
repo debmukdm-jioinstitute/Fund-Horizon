@@ -85,9 +85,9 @@ export function Result({ t }: { t: Table }) {
     <div className={`${card} space-y-3 p-5`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="text-[15px] font-bold">{t.title} <span className={hint}>· NAV as on {t.as_of}</span></h3>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-3">
           <label className="flex items-center gap-1.5 text-[12.5px]">Show <select className={field} value={size} onChange={(e) => { setSize(Number(e.target.value)); setPage(0); }}>{SIZES.map((n) => <option key={n} value={n}>{n === 0 ? "All" : n}</option>)}</select> entries</label>
-          <input className={`${field} w-48`} type="search" aria-label="Search" placeholder="Search" value={q} onChange={(e) => { setQ(e.target.value); setPage(0); }} />
+          <input className={`${field} min-w-[12rem] flex-1`} type="search" aria-label="Search" placeholder="Search" value={q} onChange={(e) => { setQ(e.target.value); setPage(0); }} />
           <button type="button" className={btn} onClick={download} disabled={!rows.length}>Excel (CSV)</button>
           <button type="button" className={btn} onClick={pdf} disabled={!rows.length || pdfBusy}>{pdfBusy ? "Preparing…" : "PDF"}</button>
         </div>

@@ -186,10 +186,10 @@ export default function MfQuartileAnnual({ labels, enabled, keep, recommendedPen
         </button>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="relative">
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="relative min-w-[14rem] max-w-xl flex-1">
           <span aria-hidden className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#706E6B] dark:text-[#A8B4C4]">⌕</span>
-          <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search funds" aria-label="Search funds" className={`${input} pl-8 w-56`} />
+          <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search funds" aria-label="Search funds" className={`${input} pl-8 w-full`} />
         </div>
         <select aria-label="Category" className={sel} value={category} onChange={(e) => setCategory(e.target.value)}>
           <option value="All">Category: All</option>

@@ -131,7 +131,7 @@ export default function CategoryReturns() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <label className="flex items-center gap-1.5 text-[12.5px]">Show
               <select className={field} value={size} onChange={(e) => { setSize(Number(e.target.value)); setPage(0); }}>{SIZES.map((n) => <option key={n} value={n}>{n === 0 ? "All" : n}</option>)}</select> entries</label>
-            <input className={`${field} w-56`} type="search" placeholder="Search category" aria-label="Search category" value={q} onChange={(e) => { setQ(e.target.value); setPage(0); }} />
+            <input className={`${field} min-w-[14rem] max-w-md flex-1`} type="search" placeholder="Search category" aria-label="Search category" value={q} onChange={(e) => { setQ(e.target.value); setPage(0); }} />
           </div>
           <div className="overflow-x-auto">
             <table className="w-full border-collapse">

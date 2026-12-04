@@ -134,7 +134,7 @@ export default function N8nTab() {
               {!status.healthy && status.error ? ` — ${status.error}` : ""}
             </p>
             <p>Workflow: <b>{status.workflow.name}</b></p>
-            <p>Scheduled run: {status.workflow.schedule} (3rd of every month at 07:00 IST).</p>
+            <p>Monthly auto-run: {status.workflow.schedule}.</p>
           </div>
         ) : (
           <p className="text-[13px] text-[#B42318] dark:text-[#FF7D86]">Could not check n8n.</p>
@@ -142,7 +142,7 @@ export default function N8nTab() {
       </div>
 
       <div className={`${card} p-5`}>
-        <H>Waiting for the monthly run ({pending.length})</H>
+        <H>Waiting for a manual run ({pending.length})</H>
         {loading ? (
           <p className="text-[13px] text-[#667085] dark:text-[#9AA3B2]">Loading…</p>
         ) : pending.length === 0 ? (
@@ -163,7 +163,7 @@ export default function N8nTab() {
             {running ? "Starting the run…" : "Run monthly report now"}
           </button>
           <p className="mt-2 text-[12.5px] text-[#667085] dark:text-[#9AA3B2]">
-            Runs the same monthly report now instead of waiting for the 3rd. Files that fail a check are skipped and the owner is told.
+            Runs the report now for the files waiting above. Files that fail a check are skipped and the owner is told.
           </p>
         </div>
       </div>

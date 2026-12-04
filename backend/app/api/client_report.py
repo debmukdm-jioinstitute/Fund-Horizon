@@ -334,11 +334,11 @@ def pending_statements(me: Me, limit: int = 100):
 
 @router.get("/n8n-status")
 async def n8n_status(me: Me):
-    """Is n8n up, and which monthly workflow is it running? The name, id and schedule are fixed facts."""
+    """Is n8n up, and which workflow is it running? The name, id and schedule are fixed facts. The monthly auto-run is paused, so runs are manual only."""
     status, _body = await run_in_threadpool(_n8n_request, "/healthz", "GET", 5.0)
     return {"healthy": status == 200,
             "workflow": {"name": N8N_WORKFLOW_NAME, "id": N8N_WORKFLOW_ID,
-                         "schedule": "3rd of the month, 07:00 IST", "cron": "30 1 3 * *"},
+                         "schedule": "Paused, manual runs only", "cron": ""},
             "error": None if status == 200 else ("n8n did not answer" if status == 0 else f"n8n health check returned {status}")}
 
 

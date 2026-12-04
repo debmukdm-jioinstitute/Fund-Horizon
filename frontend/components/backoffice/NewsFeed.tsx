@@ -42,7 +42,7 @@ export function NewsFeed({ limit = 25, compact = false, showFilters = true }: { 
   return (
     <div className="space-y-3">
       {showFilters && (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-3">
           {CATEGORIES.map((c) => (
             <button
               key={c.id}

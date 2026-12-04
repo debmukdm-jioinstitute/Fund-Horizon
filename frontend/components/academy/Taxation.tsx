@@ -318,14 +318,14 @@ export function TaxationHub() {
       <section className={`${card} p-5 space-y-4`} aria-label="Decision map">
         <h3 className="text-lg font-semibold">Decision map — pick a product, follow its path</h3>
         <p className={`text-[15px] ${muted}`}>Product → holding period or computation → tax head → rate. Tap a product to see its path.</p>
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Choose a product">
+        <div className="flex flex-wrap gap-3" role="group" aria-label="Choose a product">
           {TAX_PRODUCTS.map((p) => (
             <button key={p.id} className={selected.id === p.id ? btnPrimary : btnGhost} aria-pressed={selected.id === p.id} onClick={() => setSelected(p)}>
               {p.title}
             </button>
           ))}
         </div>
-        <ol className="flex flex-wrap items-center gap-2" aria-label={`${selected.title} tax path`}>
+        <ol className="flex flex-wrap items-center gap-3" aria-label={`${selected.title} tax path`}>
           {selected.chain.map((step, i) => (
             <li key={step} className="flex items-center gap-2">
               {i > 0 && <span aria-hidden="true">→</span>}

@@ -554,7 +554,7 @@ export default function HrmsPage() {
         </div>
 
         {/* Quick action buttons */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-3">
           <button
             onClick={() => {
               setEditingEmp({
@@ -1141,7 +1141,7 @@ export default function HrmsPage() {
               <h3 className={`text-base font-semibold ${INK_CLS}`}>Monthly Payroll Runs</h3>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-3">
               <select
                 value={payMonth}
                 onChange={(e) => setPayMonth(Number(e.target.value))}
@@ -1439,7 +1439,7 @@ export default function HrmsPage() {
             <div>
               <h2 className={`text-lg font-bold ${INK_CLS}`}>Employee ID Cards & Verification QR</h2>
             </div>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-3">
               <button onClick={handleBulkIssueCards} className={SEC_BTN}>
                 <svg className="h-4 w-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />

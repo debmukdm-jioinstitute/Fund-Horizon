@@ -137,7 +137,7 @@ export default function UniversalSearch({
       </div>
 
       <p className="text-[12px] text-terminal-secondary ">{scopes.filter((s) => s.key !== "all").map((s) => s.label).join(" · ")}</p>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-3">
         {scopes.map((s) => (
           <button
             key={s.key} type="button" onClick={() => { setScope(s.key); input.current?.focus(); }} aria-pressed={scope === s.key}

@@ -82,7 +82,7 @@ export default function ScreeningFilters({
     <div className="terminal-panel p-3.5 space-y-3">
       {/* Top Bar: Search, Category, AMC, Preset controls & Apply */}
       <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5 pb-2 border-b border-[#E5E5E5] dark:border-[#2B3644]">
-        <div className="flex flex-wrap items-center gap-2 flex-1">
+        <div className="flex flex-wrap items-center gap-3 flex-1">
           {/* Quick Search */}
           <input
             type="text"

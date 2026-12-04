@@ -157,7 +157,7 @@ export function Lesson({ content, lessonId }: { content: ModuleContent; lessonId
       {!next && (content.module.nav?.related?.length ?? 0) > 0 && (
         <section aria-label="Where next" className={`${card} p-4 space-y-2`}>
           <h3 className="text-[15px] font-semibold">Where next</h3>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-3">
             {content.module.nav!.related.map((x) => <button key={x} className={btnGhost} onClick={() => go({ m: x })}>{me?.progress[x]?.title ?? x} →</button>)}
           </div>
         </section>

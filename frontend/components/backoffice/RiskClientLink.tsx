@@ -56,7 +56,7 @@ export default function RiskClientLink() {
       {error && <div role="alert" className=" border border-[#B42332]/40 bg-[#B42332]/5 p-2.5 text-xs text-[#B42332]">{error}</div>}
       {made && (
         <div className="space-y-2 border-t border-terminal-border pt-3">
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-3">
             <input readOnly value={made.url} onFocus={(e) => e.currentTarget.select()} aria-label="Client link" className="terminal-input min-w-0 flex-1 text-xs" />
             <button type="button" onClick={copy} className="terminal-btn h-9 px-3 text-sm">{copied ? "Copied" : "Copy link"}</button>
             <a href={wa} target="_blank" rel="noreferrer" className="terminal-btn h-9 px-3 text-sm">WhatsApp</a>

@@ -394,7 +394,7 @@ export default function MfPortfolioScreen({ onBackToScreener }: Props) {
 
           {/* Filter & Search Bar */}
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E5E5E5] dark:border-[#2B3644] bg-white dark:bg-[#171E27] p-3">
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-3">
               <span className="text-[12px] font-bold text-[#706E6B] dark:text-[#A8B4C4] uppercase mr-1">
                 Signal:
               </span>

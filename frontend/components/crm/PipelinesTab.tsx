@@ -267,7 +267,7 @@ export default function PipelinesTab() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-3">
         {PRODUCT_LINES.map((p) => (
           <button
             key={p.value}

@@ -25,7 +25,7 @@ export function StatusChips({ data, review, text }: { data?: string; review?: st
   if (!data) return null;
   const chip = `${PILL} px-4 py-1.5 text-[13px]`;
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-3">
       <span className={chip}>{DATA[data] ?? data}</span>
       {review && <span className={chip}>{REVIEW[review] ?? review}</span>}
       {text && <span className={`text-[13px] ${MUTED}`}>{text}</span>}

@@ -169,7 +169,7 @@ export default function MfQuartileRankings({ screenerCategories = [], plans = []
 
   return (
     <div className="p-2.5 space-y-2.5 min-h-[420px]">
-      <div className="flex flex-wrap items-center gap-2 text-[12px]" role="tablist" aria-label="Quartile view">
+      <div className="flex flex-wrap items-center gap-3 text-[12px]" role="tablist" aria-label="Quartile view">
         <span className="text-[#706E6B] dark:text-[#A8B4C4]">View:</span>
         <button type="button" role="tab" aria-selected={view === "calendar"} onClick={() => setView("calendar")} className={view === "calendar" ? "terminal-btn-accent text-[12px] py-1 px-3" : `${sel} py-1 px-3`}>Calendar years</button>
         <button type="button" role="tab" aria-selected={view === "trailing"} onClick={() => setView("trailing")} className={view === "trailing" ? "terminal-btn-accent text-[12px] py-1 px-3" : `${sel} py-1 px-3`}>Trailing periods</button>
@@ -183,7 +183,7 @@ export default function MfQuartileRankings({ screenerCategories = [], plans = []
         />
       ) : (
         <>
-      <div className="flex flex-wrap items-center gap-2 text-[12px]">
+      <div className="flex flex-wrap items-center gap-3 text-[12px]">
         <select aria-label="Period" className={sel} value={period} onChange={(e) => setPeriod(e.target.value)}>
           {PERIODS.map((p) => <option key={p} value={p}>{periodLabel(p)}</option>)}
         </select>

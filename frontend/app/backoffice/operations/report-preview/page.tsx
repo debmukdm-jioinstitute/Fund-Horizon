@@ -196,7 +196,7 @@ export default function ReportPreview() {
           </div>
         </div>
         <div className="flex flex-col items-start gap-2 sm:items-end">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-3">
             <button type="button" className={btn} disabled={!past.length} onClick={undo}>{ico("M5 3 2 6l3 3M2 6h7a4 4 0 0 1 0 8H6")} Undo</button>
             <a className={`${btn} ${dis ? "pointer-events-none opacity-40" : ""}`} href={url ?? undefined} target="_blank" rel="noreferrer" aria-disabled={dis}>Open full PDF {ico("M6 3H3v10h10v-3M9 3h4v4M13 3 7 9")}</a>
             <a className={`${btnPrimary} ${dis ? "pointer-events-none opacity-40" : ""}`} href={url ?? undefined} download={fileName} aria-disabled={dis}>{ico("M8 2v8M4.5 7 8 10.5 11.5 7M3 13.5h10")} Download PDF</a>
@@ -308,7 +308,7 @@ export default function ReportPreview() {
             </div>
           </div>
           {(Object.keys(spans).length > 0 || gone.length > 0) && (
-            <ul aria-label="Sections in the PDF" className={`flex flex-wrap gap-2 border-b ${line} px-4 py-2`}>
+            <ul aria-label="Sections in the PDF" className={`flex flex-wrap gap-3 border-b ${line} px-4 py-2`}>
               {Object.entries(spans).map(([id, s]) => (
                 <li key={id} className={`flex items-center overflow-hidden rounded-full border text-[13px] ${page >= s.p[0] && page <= s.p[1] ? "border-terminal-accent bg-[#E6F0FB] dark:bg-[#1B2A3F]" : line} ${ink}`}>
                   <button type="button" className="flex min-h-8 items-center gap-1.5 pl-3 pr-2" onClick={() => goPage(s.p[0])} title="Print this section (default). Go to its first page.">

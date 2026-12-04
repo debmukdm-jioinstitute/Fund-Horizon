@@ -101,7 +101,7 @@ export default function NextWavePanel({ row }: { row: MfScreenerRow }) {
       <section className={`${CARD} grid gap-6 lg:grid-cols-[auto_minmax(0,1fr)_minmax(0,18rem)] lg:items-center lg:gap-10`}>
         <Gauge score={score} pass={pass} />
         <div className="min-w-0 space-y-4">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-3">
             <span className={`rounded-full px-3.5 py-1.5 text-[13px] font-medium ${pass ? "bg-[#2E844A] text-white" : "bg-white/90 text-[#5B6B85] dark:bg-white/10 dark:text-[#A8B4C4]"}`}>
               {pass ? "◈ Passes the Next Wave screen" : score != null ? "Below the pass mark of 70" : "Not scored"}
             </span>
@@ -181,7 +181,7 @@ export default function NextWavePanel({ row }: { row: MfScreenerRow }) {
                 </div>
                 <p className={`mt-2 text-[14px] ${MUTED}`}>{p.what}</p>
                 {p.key === "quartile" && (
-                  <div className="mt-3 flex flex-wrap gap-2" aria-label="Current quartile ranking">
+                  <div className="mt-3 flex flex-wrap gap-3" aria-label="Current quartile ranking">
                     {([[`${year} so far`, "cal_q_ytd"], [`${year - 1}`, "cal_q_py1"], [`${year - 2}`, "cal_q_py2"], ["Last 1 year", "quartile_1y"], ["Last 3 years", "quartile_3y"], ["Last 5 years", "quartile_5y"]] as [string, string][]).map(([l, k]) => {
                       const q = num(r[k]);
                       return (

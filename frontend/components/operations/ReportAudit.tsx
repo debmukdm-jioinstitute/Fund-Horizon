@@ -101,7 +101,7 @@ export default function ReportAudit() {
                           <div className="font-bold">Input files (stored)</div>
                           <ul className="mt-1 space-y-1">
                             {r.files.map((f) => (
-                              <li key={f.sha256} className="flex flex-wrap items-center gap-2">
+                              <li key={f.sha256} className="flex flex-wrap items-center gap-3">
                                 <button type="button" className={btn} onClick={() => download(f)}>⬇ {f.name}</button>
                                 <span>{kb(f.size)} · read as {f.kind || "unknown"} · {f.rows ?? 0} holding(s) · {f.flows ?? 0} dated transaction(s)</span>
                                 {f.error && <span className="text-[#B42318] dark:text-[#FF7D86]">{f.error}</span>}
@@ -120,7 +120,7 @@ export default function ReportAudit() {
                             <ul className="list-disc pl-5">{r.warnings.map((w, i) => <li key={i}>{w}</li>)}</ul>
                           </div>
                         )}
-                        <div className="flex flex-wrap items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-3">
                           <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Review note (what was right or wrong)" aria-label="Review note"
                             className="min-w-[260px] flex-1  border border-terminal-border  bg-terminal-surface  px-3 py-1.5" />
                           <button type="button" className={btn} onClick={() => review(r.id, "correct")}>Mark correct</button>

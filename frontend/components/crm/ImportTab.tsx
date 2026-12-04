@@ -142,7 +142,7 @@ export default function ImportTab() {
           className="w-full px-3 py-2 text-xs font-mono  border border-terminal-border bg-terminal-surface text-terminal-primary placeholder:text-terminal-secondary focus:outline-none focus:ring-2 focus:ring-terminal-accent"
         />
 
-        <div className="flex flex-wrap items-center gap-2 mt-3">
+        <div className="flex flex-wrap items-center gap-3 mt-3">
           <button
             type="button"
             onClick={handleParse}

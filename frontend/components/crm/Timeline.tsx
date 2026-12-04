@@ -130,7 +130,7 @@ export default function Timeline({ target, refreshKey = 0 }: { target: TimelineT
           value={body} onChange={(e) => setBody(e.target.value)} rows={2} aria-label="Details" placeholder="Details (optional)"
           className="w-full px-3 py-2 text-xs  border border-terminal-border  bg-terminal-surface  text-terminal-primary  focus:outline-none focus:ring-2 focus:ring-terminal-accent"
         />
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-3">
           {mode === "task" && (
             <label className="text-xs text-terminal-secondary  inline-flex items-center gap-2">
               Due (IST)

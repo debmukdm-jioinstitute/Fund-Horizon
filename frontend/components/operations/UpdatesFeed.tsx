@@ -101,7 +101,7 @@ export default function UpdatesFeed() {
       {failed.length > 0 && <p role="alert" className="text-[13px] text-[#B42318] dark:text-[#FF7D86]">Could not load: {failed.join(", ")}. Showing the rest.</p>}
       <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
         <section className={`${card} p-4`} aria-labelledby="upd-h">
-          <div className="mb-3 flex flex-wrap items-center gap-2">
+          <div className="mb-3 flex flex-wrap items-center gap-3">
             <h2 id="upd-h" className={`mr-auto text-[15px] font-bold ${ink}`}>Recent updates</h2>
             {(["All", "Record", "Form", "Risk profile", "Calculation"] as const).map((k) => (
               <button key={k} type="button" aria-pressed={filter === k} onClick={() => setFilter(k)}

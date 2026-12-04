@@ -122,7 +122,7 @@ function Runner({ content, quizId, mode, only, onExit, onRetry, onRetake }: {
             ))}
           </section>
         )}
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-3">
           {result.missed.length > 0 && <button className={btnPrimary} onClick={() => onRetry(result.missed.map((m) => m.id))}>Retry wrong only</button>}
           {result.missed.length > 0 && (
             <button className={btnGhost} disabled={added !== null} onClick={async () => setAdded((await academy.addMissed(result.attempt_id)).cards_added)}>

@@ -348,7 +348,7 @@ export default function EquityDetailView({
           <div className=" border border-terminal-border bg-terminal-surface p-5">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-3">
                   <h2 className="text-2xl font-semibold tracking-tight text-terminal-primary">{detail.name}</h2>
                   <span className=" bg-terminal-accentBg px-2.5 py-0.5 text-xs font-medium text-terminal-accent">
                     NSE: {detail.symbol}
@@ -416,7 +416,7 @@ export default function EquityDetailView({
             </div>
 
             {/* External research tools strip */}
-            <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-terminal-border pt-3 text-xs">
+            <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-terminal-border pt-3 text-xs">
               <span className="font-medium text-terminal-secondary">Research links:</span>
               {ext?.screener && (
                 <a

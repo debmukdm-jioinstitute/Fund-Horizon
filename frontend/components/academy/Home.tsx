@@ -214,7 +214,7 @@ export function Home() {
             </>
           )}
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-3">
           <button className={btnGhost} onClick={() => go({ guide: "1" })}>
             📋 Process Note
           </button>
@@ -364,7 +364,7 @@ export function Home() {
       <div id="tracks-section" className="space-y-4">
         {me.tracks?.length > 0 ? (
           <>
-            <nav aria-label="Tracks" className="flex flex-wrap gap-2">
+            <nav aria-label="Tracks" className="flex flex-wrap gap-3">
               {me.tracks.map((t) => <a key={t.id} href={`#track-${t.id}`} className={`${btnGhost} min-h-8`}>{t.title}</a>)}
             </nav>
             {me.tracks.map((t) => <TrackSection key={t.id} track={t} />)}
@@ -388,7 +388,7 @@ export function Home() {
         <p className={`text-[15px] ${muted}`}>
           Four plain-English guides with rates for FY 2026-27, worked examples and return forms. Reading material only — it tracks nothing and earns no XP.
         </p>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-3">
           <button className={btnPrimary} onClick={() => go({ tax: "1" })}>Open taxation guides →</button>
         </div>
       </section>
@@ -405,7 +405,7 @@ export function Home() {
           Eight focus modules listed in full, with chapters linked to the original pages on zerodha.com; seven more modules are shown in a “Later” section and
           come in a later release. Reading Varsity chapters tracks progress but does not earn XP.
         </p>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-3">
           <button className={btnPrimary} onClick={() => go({ varsity: "1" })}>Open Varsity library →</button>
         </div>
       </section>

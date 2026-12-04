@@ -63,7 +63,7 @@ export default function MfResearchBlocks({ researchDetail }: { researchDetail: M
                 Computed quartiles rank the fund against its category + plan peers. This is separate from the Advisorkhoj quartile section above, which uses Advisorkhoj figures.
               </p>
               {researchDetail ? (
-                <div className="flex flex-wrap gap-2 text-[12px]">
+                <div className="flex flex-wrap gap-3 text-[12px]">
                   {([
                     ["1Y", researchDetail.quartile_1y],
                     ["2Y", researchDetail.quartile_2y],

@@ -53,7 +53,7 @@ export function StatusBadge({
   };
 
   return (
-    <div className={`flex flex-wrap items-center gap-2 text-xs font-mono ${className}`}>
+    <div className={`flex flex-wrap items-center gap-3 text-xs font-mono ${className}`}>
       {/* Availability */}
       <span
         className={`inline-flex items-center px-2 py-0.5 rounded-full border text-xs font-medium uppercase tracking-wider ${getAvailabilityColor(

@@ -109,7 +109,7 @@ export default function CategoryReturns() {
         </div>
         <fieldset>
           <legend className="text-[12px] font-semibold">Select period</legend>
-          <div className="mt-1.5 flex flex-wrap gap-2">
+          <div className="mt-1.5 flex flex-wrap gap-3">
             <label className={`cursor-pointer rounded-lg border px-3 py-1.5 text-[12.5px] font-semibold ${allSelected ? "border-[#006F64] bg-[#E6F2F0] text-[#006F64] dark:bg-[#0C2B28] dark:text-[#75E1CE]" : "border-[#E4E9EF] dark:border-[#2B3644]"}`}>
               <input type="checkbox" className="sr-only" checked={allSelected} onChange={toggleAll} />Select all</label>
             {(data?.all_periods.map((p) => [p.key, p.label]) ?? FALLBACK_PERIODS).map(([k, l]) => (
@@ -118,7 +118,7 @@ export default function CategoryReturns() {
             ))}
           </div>
         </fieldset>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-3">
           <button type="button" className={btnPrimary} onClick={submit} disabled={loading}>{loading ? "Loading…" : "Submit"}</button>
           <a className={btn} href={exportUrl("pdf")} download>PDF</a>
           <a className={btn} href={exportUrl("xlsx")} download>Excel</a>

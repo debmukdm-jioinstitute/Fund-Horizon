@@ -272,7 +272,7 @@ export default function PortalGoalsPage() {
                     {fieldError}
                   </p>
                 )}
-                <div className="mt-3 flex flex-wrap gap-2">
+                <div className="mt-3 flex flex-wrap gap-3">
                   <button type="submit" disabled={saving} className="btn-primary text-sm disabled:opacity-50">
                     {saving ? "Saving…" : "Save & rebuild plan"}
                   </button>

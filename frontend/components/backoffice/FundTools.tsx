@@ -95,7 +95,7 @@ export default function FundTools() {
       case "select": return <label key={f.key} className={lbl}>{f.label}<select className={`${field} mt-1 w-full`} value={String(v)} onChange={(e) => set(f.key, e.target.value)}>{f.options?.map((o) => <option key={o}>{o}</option>)}</select></label>;
       case "date": return <label key={f.key} className={lbl}>{f.label}<input type="date" className={`${field} mt-1 w-full`} max={iso(new Date())} value={String(v)} onChange={(e) => set(f.key, e.target.value)} /></label>;
       case "number": return <label key={f.key} className={lbl}>{f.label}<input className={`${field} mt-1 w-full`} inputMode="decimal" value={String(v)} onChange={(e) => set(f.key, e.target.value.replace(/[^\d.]/g, ""))} /></label>;
-      case "multi": return <fieldset key={f.key} className={cls}><legend className={lbl}>{f.label}</legend><div className="mt-1 flex flex-wrap gap-2">
+      case "multi": return <fieldset key={f.key} className={cls}><legend className={lbl}>{f.label}</legend><div className="mt-1 flex flex-wrap gap-3">
         {f.options?.map((o) => { const on = (v as string[]).includes(o); return <label key={o} className={`cursor-pointer rounded-lg border px-3 py-1 text-[12.5px] font-semibold ${on ? "border-[#006F64] bg-[#E6F2F0] text-[#006F64] dark:bg-[#0C2B28] dark:text-[#75E1CE]" : "border-[#E4E9EF] dark:border-[#2B3644]"}`}>
           <input type="checkbox" className="sr-only" checked={on} onChange={() => set(f.key, on ? (v as string[]).filter((x) => x !== o) : [...(v as string[]), o])} />{o}</label>; })}</div></fieldset>;
       case "funds": return <div key={f.key} className={cls}><div className={lbl}>{f.label} <span className={hint}>(up to {f.max ?? 5})</span></div><div className="mt-1"><FundPicker picks={v as Pick[]} setPicks={(p) => set(f.key, p)} max={f.max ?? 5} /></div></div>;
@@ -112,11 +112,11 @@ export default function FundTools() {
           <h2 className="text-lg font-bold">Fund tools</h2>
           <p className="mt-1 text-[13.5px] text-[#667085] dark:text-[#9AA3B2]">SIP, STP and SWP simulators, rolling returns, portfolio and drawdown tools, benchmark returns and rankings.</p>
         </div>
-        <div role="tablist" aria-label="Tool groups" className="flex flex-wrap gap-2">
+        <div role="tablist" aria-label="Tool groups" className="flex flex-wrap gap-3">
           {groups.map((g) => <button key={g} role="tab" type="button" aria-selected={group === g} onClick={() => choose(spec!.tools.find((t) => t.group === g)!.id)}
             className={`rounded-lg px-3 py-1.5 text-[13px] font-semibold ${group === g ? "bg-[#183883] text-white" : "border border-[#E4E9EF] dark:border-[#2B3644] hover:border-[#183883]"}`}>{g}</button>)}
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-3">
           {spec?.tools.filter((t) => t.group === group).map((t) => <button key={t.id} type="button" aria-pressed={toolId === t.id} onClick={() => choose(t.id)}
             className={`rounded-lg px-3 py-1.5 text-[12.5px] font-semibold ${toolId === t.id ? "bg-[#006F64] text-white" : "border border-[#E4E9EF] dark:border-[#2B3644] hover:border-[#006F64]"}`}>{t.title}</button>)}
         </div>

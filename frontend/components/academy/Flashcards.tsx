@@ -94,7 +94,7 @@ export function Flashcards({ content, deck, lessonId }: { content: ModuleContent
         <button className={`text-[15px] ${accent} underline`} onClick={() => go({ m: mid })}>← {content.module.title} path</button>
         <h2 className="text-xl font-semibold mt-2">Flashcards</h2>
       </div>
-      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Deck">
+      <div className="flex flex-wrap items-center gap-3" role="group" aria-label="Deck">
         {DECKS.map(([k, label]) => <button key={k} className={chip(kind === k)} aria-pressed={kind === k} onClick={() => go({ m: mid, v: "cards", deck: k, l: k === "lesson" ? lesson : undefined })}>{label}</button>)}
         {kind === "lesson" && (
           <select aria-label="Lesson deck" value={lesson} onChange={(e) => { setLesson(e.target.value); go({ m: mid, v: "cards", deck: "lesson", l: e.target.value }, true); }}

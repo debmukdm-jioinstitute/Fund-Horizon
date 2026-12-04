@@ -150,7 +150,7 @@ export default function N8nTab() {
         ) : (
           <ul className="space-y-1.5 text-[13px]">
             {pending.map((f) => (
-              <li key={f.sha} className="flex flex-wrap items-center gap-2">
+              <li key={f.sha} className="flex flex-wrap items-center gap-3">
                 <span className="font-semibold">{f.client_name || "Client not named yet"}</span>
                 <span>{f.name}</span>
                 <span className="text-terminal-secondary ">{kb(f.size)} · uploaded {ist(f.uploaded_at)}</span>

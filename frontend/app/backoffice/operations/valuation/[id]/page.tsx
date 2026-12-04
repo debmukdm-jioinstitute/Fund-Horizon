@@ -63,7 +63,7 @@ export default function BatchWorkspace() {
       {tab === "statements" && (
         <div className="space-y-3">
           {editable && (
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-3">
               <label className={`${btn} cursor-pointer`}>Add statements
                 <input type="file" multiple accept=".pdf,.xlsx,.xls,.csv" className="hidden" disabled={busy}
                   onChange={(e) => { const f = Array.from(e.target.files ?? []); e.target.value = ""; if (f.length) act(async () => { const r = await uploadFiles(id, f); const bad = r.results.filter((x) => !x.ok); if (bad.length) setErr(bad.map((b) => `${b.filename}: ${b.error}`).join(" · ")); await processBatch(id); }); }} />
@@ -99,7 +99,7 @@ export default function BatchWorkspace() {
             </>
           ) : (
             <>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-3">
                 {hist && <button className={btnPrimary} disabled={busy} onClick={() => act(() => generateReport(hist.snapshot_id), "New report version generated.")}>Generate new version</button>}
                 <button className={btn} disabled={busy} onClick={() => act(async () => { const b = await createBatch({ client_id: batch.client_id, report_month: batch.report_month, valuation_date: batch.valuation_date, revises_batch_id: id }); router.push(`/backoffice/operations/valuation/${b.id}`); })}>Create revision</button>
               </div>
@@ -243,7 +243,7 @@ function Reconciliation({ rec, files, editable, isAdmin, busy, onRun, onResolve,
           {isAdmin ? (
             <>
               <input className={input} placeholder="Reason (min 10 characters)" value={attest} onChange={(e) => setAttest(e.target.value)} aria-label="Attestation reason" />
-              <div className="flex flex-wrap gap-2">{accounts.filter((a) => !a.flows_complete).map((a) => (
+              <div className="flex flex-wrap gap-3">{accounts.filter((a) => !a.flows_complete).map((a) => (
                 <button key={a.id} className={btn} disabled={busy || attest.trim().length < 10} onClick={() => onAttest(a.id, attest)}>Confirm {PROVIDER_LABEL[a.provider] ?? a.provider} {a.account_no ?? ""}</button>
               ))}</div>
             </>

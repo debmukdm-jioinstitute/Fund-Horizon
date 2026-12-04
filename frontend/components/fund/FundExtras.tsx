@@ -99,7 +99,7 @@ export function ReturnsCalculator({ cagr }: { cagr: { "3Y": number | null; "5Y":
           <span className="flex justify-between text-xs opacity-70"><span>Period</span><b className="text-base text-[#0176D3] dark:text-[#1B96FF]">{years} years</b></span>
           <input type="range" min={1} max={30} value={years} onChange={(e) => { setYears(+e.target.value); setHover(null); }} className="w-full accent-[#0176D3]" />
         </label>
-        <div className="flex flex-wrap items-center gap-2 text-xs opacity-90">
+        <div className="flex flex-wrap items-center gap-3 text-xs opacity-90">
           <span className="opacity-70">Rate used:</span>
           {(["3Y", "5Y"] as const).map((b) => cagr[b] != null && (
             <button key={b} type="button" onClick={() => setBasis(b)} aria-pressed={basis === b} className={chipCls(basis === b)}>{b} CAGR {pct(cagr[b]!)}</button>
@@ -150,7 +150,7 @@ export function PeerTable({ data, code, hrefBase = "/funds" }: { data: FundPeers
           Ranks <b className="text-[#0176D3] dark:text-[#1B96FF]">#{data.rank}</b> of {data.count} funds in its category by 3Y CAGR.
         </p>
       )}
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Rank peers by">
+      <div className="flex flex-wrap gap-3" role="group" aria-label="Rank peers by">
         {METRICS.map(([k, l]) => (
           <button key={k} type="button" onClick={() => setMetric(k)} aria-pressed={metric === k} className={chipCls(metric === k)}>
             {l}
@@ -362,7 +362,7 @@ function HoldingDetailModal({
         {/* Header */}
         <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-200/80 dark:border-slate-800">
           <div>
-            <div className="flex flex-wrap items-center gap-2 mb-1">
+            <div className="flex flex-wrap items-center gap-3 mb-1">
               <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-50 text-[#0176D3] dark:bg-blue-950/60 dark:text-[#8AB8FF] border border-blue-200 dark:border-blue-800/60">
                 Holding #{rank}
               </span>

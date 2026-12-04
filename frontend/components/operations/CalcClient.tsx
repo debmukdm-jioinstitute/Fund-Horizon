@@ -76,7 +76,7 @@ export function ClientPicker({ client, onChange }: { client: Client | null; onCh
           </>
         ) : (
           <>
-            <input className={`${field} w-64`} placeholder="Search customers by name, mobile, email" value={q} onFocus={() => setOpen(true)} onChange={(e) => { setQ(e.target.value); setOpen(true); }} aria-label="Search customers" />
+            <input className={`${field} min-w-[16rem] flex-1`} placeholder="Search customers by name, mobile, email" value={q} onFocus={() => setOpen(true)} onChange={(e) => { setQ(e.target.value); setOpen(true); }} aria-label="Search customers" />
             <button type="button" className={small} onClick={() => { setAdding(true); setOpen(false); }}>+ New customer</button>
             <span className="text-[12px] text-terminal-secondary ">Optional. Pick one to save results and brand the report with their name.</span>
           </>

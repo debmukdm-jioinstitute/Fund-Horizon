@@ -69,7 +69,7 @@ export function ProcessNote() {
           <h1 className="text-3xl font-extrabold text-[#172033] dark:text-[#EDF2F7] tracking-tight">
             Fund Horizon – New Joiner Process Note
           </h1>
-          <p className={`text-sm ${muted} mt-1.5 flex flex-wrap items-center gap-2`}>
+          <p className={`text-sm ${muted} mt-1.5 flex flex-wrap items-center gap-3`}>
             <span>Nov 24, 2026</span>
             <span>·</span>
             <span>Handover by <strong>@Fund Horizon</strong></span>
@@ -84,7 +84,7 @@ export function ProcessNote() {
       </div>
 
       {/* Table of Contents Pill Bar */}
-      <nav aria-label="Section shortcuts" className="flex flex-wrap gap-2 text-xs">
+      <nav aria-label="Section shortcuts" className="flex flex-wrap gap-3 text-xs">
         {[
           ["#sec-1", "1. What is FH?"],
           ["#sec-2", "2. Work at a Glance"],
@@ -540,7 +540,7 @@ export function ProcessNote() {
                         {item.title}
                       </h3>
                       <p className="text-[14px] text-[#536176] dark:text-[#A8B4C4] mt-0.5">{item.task}</p>
-                      <div className="flex flex-wrap gap-2 mt-2">
+                      <div className="flex flex-wrap gap-3 mt-2">
                         {item.links.map((lnk) => (
                           <ToolBadge key={lnk.href} href={lnk.href} label={lnk.label} />
                         ))}

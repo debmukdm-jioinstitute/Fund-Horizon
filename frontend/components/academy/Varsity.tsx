@@ -202,12 +202,12 @@ export function VarsityHub() {
       </section>
 
       <section className="space-y-4" aria-label="Varsity modules">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-3">
           <button className={view === "mindmap" ? btnPrimary : btnGhost} onClick={() => setView("mindmap")}>Mindmap view</button>
           <button className={view === "list" ? btnPrimary : btnGhost} onClick={() => setView("list")}>List view</button>
           <span className={`text-sm ${muted}`}>Mindmap is the headline view; the list is always one tap away.</span>
         </div>
-        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter modules by progress">
+        <div className="flex flex-wrap items-center gap-3" role="group" aria-label="Filter modules by progress">
           {(["all", "unread", "read"] as const).map((f) => (
             <button key={f} className={chip(filter === f)} onClick={() => setFilter(f)}>
               {f === "all" ? "All modules" : f === "read" ? "Read (every listed chapter)" : "Unread / in progress"}
@@ -231,7 +231,7 @@ export function VarsityHub() {
               if (!m.chapters)
                 return <p className={`text-sm ${muted}`}>No chapter list stored for this module yet — open the module from its card or the list view.</p>;
               return (
-                <div className="mt-2 flex flex-wrap gap-2">
+                <div className="mt-2 flex flex-wrap gap-3">
                   {m.chapters.slice(0, 10).map((c) => (
                     <button key={c.n} className={btnGhost} onClick={() => go({ varsity: "1", vm: m.slug, ch: String(c.n) })}>
                       {c.n}. {c.title}
@@ -395,7 +395,7 @@ export function VarsityDetail({ slug, ch }: { slug: string; ch: string | null })
         )}
         {m.chapters && (
           <>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-3">
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}

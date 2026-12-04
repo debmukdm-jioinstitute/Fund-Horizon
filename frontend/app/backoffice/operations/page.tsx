@@ -265,7 +265,7 @@ function TasksTab({ forms, filings, jobId, setJobId, hhName, member, pan4, fillL
       {job && (
         <div className={`${card} p-5`} aria-live="polite">
           <h2 className={`text-lg font-bold ${ink}`}>{job.title}</h2>
-          <ol className="my-4 flex flex-wrap items-center gap-2 text-[13.5px] font-semibold">
+          <ol className="my-4 flex flex-wrap items-center gap-3 text-[13.5px] font-semibold">
             <li className={teal}>✓ 1 · Client</li><li className={muted}>—</li><li className={teal}>✓ 2 · RTA / AMC</li><li className={muted}>—</li><li className={ink}>3 · Forms</li>
           </ol>
           <div className={`mb-3.5 grid gap-2 text-[14px] ${ink}`}>

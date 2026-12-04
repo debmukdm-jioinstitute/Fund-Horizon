@@ -470,7 +470,7 @@ export default function ListView<T extends { id: string }>({
       </div>
 
       {isAdmin && bulkEntity && selectedIds.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2  border border-terminal-accent/40 bg-[#E6F4F2] dark:bg-[#0F2A27] px-3 py-2 text-xs">
+        <div className="flex flex-wrap items-center gap-3  border border-terminal-accent/40 bg-[#E6F4F2] dark:bg-[#0F2A27] px-3 py-2 text-xs">
           <strong>{selectedIds.length} selected</strong>
           {["households", "leads", "opportunities", "activities"].includes(entity) && (
             <>

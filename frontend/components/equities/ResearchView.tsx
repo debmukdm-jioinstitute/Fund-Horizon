@@ -187,7 +187,7 @@ function WatchAlerts({ watch, alerts, quotes, onOpen, onWatch, reload, fail }: {
       <section className={card}>
         <h3 className="mb-1 text-[15px] font-semibold">Price alerts</h3>
         <p className={`mb-3 text-[12px] ${mute}`}>Alerts show here when a price is hit. Nothing is emailed or pushed.</p>
-        <div className="mb-3 flex flex-wrap items-center gap-2 text-[13px]">
+        <div className="mb-3 flex flex-wrap items-center gap-3 text-[13px]">
           <input aria-label="Alert symbol" placeholder="Symbol" className={`${inp} w-28 uppercase`} value={sym} onChange={(e) => setSym(e.target.value)} />
           <select aria-label="Alert direction" className={inp} value={dir} onChange={(e) => setDir(e.target.value as "above" | "below")}><option value="above">goes above</option><option value="below">falls below</option></select>
           <input aria-label="Alert price" inputMode="decimal" placeholder="Price" className={`${inp} w-24 text-right`} value={price} onChange={(e) => setPrice(e.target.value)} />

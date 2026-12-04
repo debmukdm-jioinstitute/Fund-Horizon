@@ -631,7 +631,7 @@ function MfResearch() {
 
       {tab === "watchlists" && (
         <div className="terminal-panel p-2.5 space-y-2">
-          <div className="flex flex-wrap items-center gap-2 text-[13px]">
+          <div className="flex flex-wrap items-center gap-3 text-[13px]">
             {watchlists.map((w) => (
               <button key={w.id} type="button" onClick={() => setWlId(w.id)}
                 className={`${wlId === w.id ? "terminal-btn-accent" : "terminal-btn"} text-[12px] py-1 px-3`}>
@@ -678,7 +678,7 @@ function MfResearch() {
                   placeholder="Search funds or AMCs" aria-label="Search funds or AMCs"
                   className="terminal-input w-full py-2.5 pl-9 pr-3 text-[13px]" />
               </div>
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-3">
                 <button type="button" aria-label={`Category filter: ${categorySummary}`} aria-expanded={universePanel === "category"} className={summaryBtn}
                   onClick={() => setUniversePanel((p) => (p === "category" ? null : "category"))}>{categorySummary} <span aria-hidden>▾</span></button>
                 <button type="button" aria-label={`Fund house filter: ${amcSummary}`} aria-expanded={universePanel === "amc"} className={summaryBtn}
@@ -782,7 +782,7 @@ function MfResearch() {
                 {rangeField("cagr_3y", "3Y CAGR %")}
                 {rangeField("cagr_5y", "5Y CAGR %")}
               </div>
-              <div className="flex flex-wrap items-center gap-2 mt-2 text-[12px]">
+              <div className="flex flex-wrap items-center gap-3 mt-2 text-[12px]">
                 <span className="font-medium">Quartile (computed, category + plan peers):</span>
                 {[1, 2, 3, 4].map((q) => (
                   <label key={q} className="flex items-center gap-1 cursor-pointer">
@@ -814,7 +814,7 @@ function MfResearch() {
                 {rangeField("vol_3y", "Volatility 3Y %")}
                 {rangeField("max_dd_3y", "Max drawdown 3Y %")}
               </div>
-              <div className="flex flex-wrap items-center gap-2 mt-2 text-[12px]">
+              <div className="flex flex-wrap items-center gap-3 mt-2 text-[12px]">
                 <span className="font-medium">Capture period:</span>
                 <select value={filters.capturePeriod} onChange={(e) => setFilters((f) => ({ ...f, capturePeriod: e.target.value }))} className="terminal-input text-[12px] py-1 px-2">
                   {CAPTURE_PERIODS.map((p) => <option key={p} value={p}>{p.toUpperCase()}</option>)}
@@ -866,7 +866,7 @@ function MfResearch() {
                   dialog for the per-fund portfolio status.
                 </p>
               )}
-              <div className="flex flex-wrap items-center gap-2 mt-2 text-[12px]">
+              <div className="flex flex-wrap items-center gap-3 mt-2 text-[12px]">
                 <label className="flex items-center gap-1.5">
                   Sector
                   {coverage && coverage.sectors.length > 0 ? (
@@ -897,7 +897,7 @@ function MfResearch() {
 
             <div>
               <div className="text-[12px] font-semibold mb-1.5">Manager</div>
-              <div className="flex flex-wrap items-center gap-2 text-[12px]">
+              <div className="flex flex-wrap items-center gap-3 text-[12px]">
                 <input type="text" value={filters.manager} onChange={(e) => setFilters((f) => ({ ...f, manager: e.target.value }))}
                   placeholder="Manager name" className="terminal-input py-1 px-2 max-w-[220px]" />
                 <label className="flex items-center gap-1.5">
@@ -914,7 +914,7 @@ function MfResearch() {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-3">
               <button type="button" className="terminal-btn text-[12px] py-1 px-3" onClick={() => setShowColumns((v) => !v)} aria-expanded={showColumns}>
                 Columns ({columns.length})
               </button>
@@ -945,7 +945,7 @@ function MfResearch() {
                 ))}
               </div>
             )}
-            <div className="flex flex-wrap items-center gap-2 text-[12px]">
+            <div className="flex flex-wrap items-center gap-3 text-[12px]">
               <input type="text" value={presetName} onChange={(e) => setPresetName(e.target.value)} placeholder="Preset name"
                 className="terminal-input py-1 px-2 max-w-[200px]" />
               <button type="button" className="terminal-btn-accent text-[12px] py-1 px-3" onClick={savePreset}>Save preset</button>
@@ -1271,7 +1271,7 @@ function MfResearch() {
 
       {tab === "shortlist" && (
         <div className="space-y-3">
-          <div className="terminal-panel p-2.5 flex flex-wrap items-center gap-2 text-[12px]">
+          <div className="terminal-panel p-2.5 flex flex-wrap items-center gap-3 text-[12px]">
             <span>{shortLoading ? "Loading…" : `${shortlist.length} funds on the shortlist`}</span>
             <a href={mfShortlistCsvUrl()} download className="terminal-btn text-[12px] py-1 px-3 no-underline">Export CSV</a>
             <button type="button" className="terminal-btn text-[12px] py-1 px-3" onClick={loadShortlist}>Refresh</button>

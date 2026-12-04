@@ -77,7 +77,7 @@ function Shell() {
           <h1 className="text-2xl font-semibold">FH Academy</h1>
           {updated && <p className={`text-sm ${muted}`} role="status">● Live · updated {updated.toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour12: false })} IST</p>}
         </div>
-        <nav aria-label="Academy" className="flex flex-wrap items-center gap-2">
+        <nav aria-label="Academy" className="flex flex-wrap items-center gap-3">
           <button className={btnGhost} aria-current={home ? "page" : undefined} onClick={() => go({})}>Home</button>
           <button className={btnGhost} aria-current={guideView ? "page" : undefined} onClick={() => go({ guide: "1" })}>📋 Process Note</button>
           <button className={btnGhost} aria-current={varsityView ? "page" : undefined} onClick={() => go({ varsity: "1" })}>Varsity</button>

@@ -14,7 +14,7 @@ export default function CompareTray({ labels, onRemove, onClear, onCompare }: Co
 
   return (
     <div
-      className="sticky bottom-4 z-40 mx-6 flex flex-wrap items-center gap-2 rounded-xl border border-[#E4E9EF] bg-[#FFFFFF]/95 p-3 shadow-lg backdrop-blur dark:border-[#2B3644] dark:bg-[#10151C]/95"
+      className="sticky bottom-4 z-40 mx-6 flex flex-wrap items-center gap-3 rounded-xl border border-[#E4E9EF] bg-[#FFFFFF]/95 p-3 shadow-lg backdrop-blur dark:border-[#2B3644] dark:bg-[#10151C]/95"
       style={{ marginLeft: 24, marginRight: 24 }}
     >
       {labels.map((chip) => (

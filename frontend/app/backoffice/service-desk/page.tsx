@@ -451,7 +451,7 @@ export default function ServiceDeskPage() {
                   <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-3">
                     {/* Left: Identifiers, Tags & Client Details */}
                     <div className="space-y-1.5 flex-1 min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-3">
                         {/* Ticket ID Badge */}
                         <button
                           type="button"

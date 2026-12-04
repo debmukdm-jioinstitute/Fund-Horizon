@@ -259,7 +259,7 @@ export default async function FundDetailPage({ params }: PageProps) {
       <header className="card space-y-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-3">
               <span className="rounded-md bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-[#0176D3] border border-blue-200/70 dark:bg-blue-950/60 dark:text-[#8AB8FF] dark:border-blue-800/60">
                 {CATEGORY_LABELS[detail.cat] ?? detail.category}
               </span>
@@ -276,7 +276,7 @@ export default async function FundDetailPage({ params }: PageProps) {
               {analytics.last_nav_date}
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-3">
             <Link
               href={`/funds/compare?codes=${detail.scheme_code}`}
               className="rounded-lg bg-[#0176D3] hover:bg-[#015fb0] dark:bg-[#1B96FF] px-3.5 py-2 text-xs font-semibold text-white transition-colors"

@@ -38,7 +38,7 @@ export function RegimeColumn({ r, inForce, better }: { r: RegimeResult; inForce:
   return (
     <div className={`rounded-xl border p-4 ${inForce ? "border-teal-500 bg-teal-50/60 ring-2 ring-teal-500/20" : "border-navy-100 bg-white"}`}
       aria-label={`${r.regime} regime`}>
-      <div className="mb-2 flex flex-wrap items-center gap-2">
+      <div className="mb-2 flex flex-wrap items-center gap-3">
         <h4 className="text-base font-bold capitalize text-navy-950">{r.regime} regime</h4>
         {better && <span className="rounded-full bg-teal-100 px-2 py-0.5 text-xs font-bold text-teal-800">Lower tax</span>}
         {inForce && <span className="rounded-full bg-navy-900 px-2 py-0.5 text-xs font-bold text-white">Shown in plan</span>}
@@ -85,7 +85,7 @@ function NudgeCard({ n, applied, onToggle, busy, planId, regimeInForce }: {
         </div>
       </div>
       <p className="mt-2 text-sm text-slate-700">{n.summary}</p>
-      <div className="mt-3 flex flex-wrap gap-2 text-xs">
+      <div className="mt-3 flex flex-wrap gap-3 text-xs">
         <span className="rounded-full bg-navy-50 px-2.5 py-1 font-semibold text-navy-800">{EFFORT[n.effort] ?? n.effort}</span>
         <span className="rounded-full bg-navy-50 px-2.5 py-1 font-semibold text-navy-800">
           {n.regime === "both" ? "Both regimes" : n.regime === "old" ? "Old regime only" : "New regime only"}
@@ -177,7 +177,7 @@ export default function TaxSection({ plan, busy, onSwitch }: {
 
       <div className="card space-y-4" aria-busy={busy}>
         <h3 className="text-lg font-bold">Switches</h3>
-        <fieldset disabled={busy} className="flex flex-wrap items-center gap-2">
+        <fieldset disabled={busy} className="flex flex-wrap items-center gap-3">
           <legend className="mb-1 text-sm font-semibold">Tax regime</legend>
           {([["auto", `Auto${tax.recommended_regime ? ` (${tax.recommended_regime} costs less)` : ""}`], ["old", "Old"], ["new", "New"]] as const).map(([v, label]) => (
             <button key={v} type="button" aria-pressed={sw.regime === v} onClick={() => onSwitch({ regime: v })}

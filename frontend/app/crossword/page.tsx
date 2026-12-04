@@ -216,7 +216,7 @@ export default function CrosswordPage() {
 
             <div>
               <div className="text-xs font-semibold mb-1.5">Words to find ({found.length}/{puzzle.words.length})</div>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-3">
                 {[...puzzle.words].sort((a, b) => a.word.localeCompare(b.word)).map((w) => (
                   <span key={w.word} className={`px-3 py-1.5 rounded-lg border-2 text-sm font-bold tracking-wide ${found.includes(w.word) ? "bg-[#BFE8CD] border-[#1E8E4E] text-[#0F5A2F] line-through" : "bg-white dark:bg-[#1E2734] border-[#006F64] text-[#006F64] dark:text-[#75E1CE]"}`}>
                     {w.word}

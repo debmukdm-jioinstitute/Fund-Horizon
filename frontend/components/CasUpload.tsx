@@ -192,7 +192,7 @@ export default function CasUpload() {
                 <p className="text-sm text-navy-600">{result.email}</p>
               )}
             </div>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-3">
               <ExplainModal
                 buttonLabel="Explain Portfolio Analysis"
                 kind="cas"

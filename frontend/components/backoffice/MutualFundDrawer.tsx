@@ -464,7 +464,7 @@ export default function MutualFundDrawer({ scheme, onClose }: MutualFundDrawerPr
                 Computed quartiles rank the fund against its category + plan peers. This is separate from the Advisorkhoj quartile section above, which uses Advisorkhoj figures.
               </p>
               {researchDetail ? (
-                <div className="flex flex-wrap gap-2 text-[12px]">
+                <div className="flex flex-wrap gap-3 text-[12px]">
                   {([
                     ["1Y", researchDetail.quartile_1y],
                     ["2Y", researchDetail.quartile_2y],
@@ -718,7 +718,7 @@ export default function MutualFundDrawer({ scheme, onClose }: MutualFundDrawerPr
               )}
             </button>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-3">
               {!shortlistForm ? (
                 <button
                   type="button"
@@ -728,7 +728,7 @@ export default function MutualFundDrawer({ scheme, onClose }: MutualFundDrawerPr
                   Add to shortlist
                 </button>
               ) : (
-                <span className="flex flex-wrap items-center gap-2">
+                <span className="flex flex-wrap items-center gap-3">
                   <input aria-label="Shortlist reason" value={shortlistReason}
                     onChange={(e) => setShortlistReason(e.target.value)}
                     placeholder="Why does this fund belong here? (optional)"

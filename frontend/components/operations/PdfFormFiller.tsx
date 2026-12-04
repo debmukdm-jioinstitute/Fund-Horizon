@@ -298,7 +298,7 @@ export default function PdfFormFiller({ source, onClose, onDownloaded, prefill, 
 
   return (
     <div className="fixed inset-0 z-50 bg-[#F1F5F9] dark:bg-[#0B1017] flex flex-col" role="dialog" aria-label={`Fill ${source.title}`}>
-      <div className="flex flex-wrap items-center gap-2 px-3 py-2 border-b border-terminal-border  bg-terminal-surface ">
+      <div className="flex flex-wrap items-center gap-3 px-3 py-2 border-b border-terminal-border  bg-terminal-surface ">
         <h2 className="text-[13px] font-bold text-terminal-primary  truncate max-w-[26ch]" title={source.title}>{source.title}</h2>
         {tools.map((t) => (
           <button key={t.tool} type="button" onClick={() => choose(t.tool)} className={`${btn} ${tool === t.tool ? active : idle}`}>{t.label}</button>

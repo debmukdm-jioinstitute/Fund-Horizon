@@ -513,7 +513,7 @@ function CoverBlock({ block, title }: { block: InsuranceBlock; title: string }) 
           <div className="flex items-center gap-3.5">
             <InsurerLogo insurer={pick.insurer} className="h-12 min-w-12 text-base shadow-md" />
             <div>
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-3">
                 <span className="rounded-full bg-teal-800 px-2.5 py-0.5 text-xs font-bold text-white shadow-sm">
                   Marked pick
                 </span>
@@ -617,7 +617,7 @@ function CoverBlock({ block, title }: { block: InsuranceBlock; title: string }) 
                   </td>
                   <td className="td py-3 px-3">
                     <div className="font-semibold text-navy-950">{p.plan}</div>
-                    <div className="mt-1 flex flex-wrap items-center gap-2">
+                    <div className="mt-1 flex flex-wrap items-center gap-3">
                       <a
                         href={downloadUrl}
                         download={p.document_name || `${p.plan}.pdf`}

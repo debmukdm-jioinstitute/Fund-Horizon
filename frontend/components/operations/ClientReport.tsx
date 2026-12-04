@@ -1035,7 +1035,7 @@ export default function ClientReport({ customerId, customerName }: { customerId?
           {customerId && history.length > 0 && (
             <div className="border-t border-terminal-border  pt-3">
               <h3 className="text-[13px] font-bold">Saved client reports for this client</h3>
-              <div className="mt-1.5 flex flex-wrap gap-2">
+              <div className="mt-1.5 flex flex-wrap gap-3">
                 {history.map((h) => (
                   <button key={h.id} type="button" className={btn} disabled={busy !== null} onClick={() => redownload(h.id, h.report_date)}>
                     ⬇ {h.report_date || "Report"}{h.emailed_at ? " · emailed" : ""}

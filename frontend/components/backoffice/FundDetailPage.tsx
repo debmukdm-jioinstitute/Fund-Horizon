@@ -89,7 +89,7 @@ function NavHistory({ perf, code }: { perf: MfPerformance; code: string }) {
   };
   return (
     <Section id="nav-history" title="NAV history" sub="Browse historical snapshots without a long scroll.">
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-3">
         <div className="inline-flex overflow-hidden rounded-md border border-[#E5E5E5] dark:border-[#2B3644]">
           {(["monthly", "quarterly", "yearly"] as const).map((v) => (
             <button key={v} type="button" onClick={() => { setView(v); setPage(0); }} className={`px-3 py-1.5 text-[13px] capitalize ${view === v ? "bg-[#E8F1FB] text-[#0B5CAB] dark:bg-[#10243A] dark:text-[#1B96FF]" : ""}`}>{v}</button>
@@ -290,7 +290,7 @@ export default function FundDetailPage({ scheme }: { scheme: MutualFundItem & { 
               <div className={`text-[14px] ${MUTED}`}>{scheme.amc_name || "Asset management company"}</div>
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-3">
             {!form ? (
               <button type="button" onClick={() => { setReason(""); setForm(true); }} className="terminal-btn text-[13px] py-1.5 px-3">☆ Add to shortlist</button>
             ) : (
@@ -384,7 +384,7 @@ export default function FundDetailPage({ scheme }: { scheme: MutualFundItem & { 
         <Section title="Research coverage" sub="Missing data is shown explicitly, never estimated."><MfResearchBlocks researchDetail={detail} /></Section>
         <Section title="Factsheets"><FactsheetList kind="mf" id={code} /></Section>
         <Section title="Research & external links">
-          <div className="flex flex-wrap gap-2 text-[13px]">
+          <div className="flex flex-wrap gap-3 text-[13px]">
             <a className="terminal-btn px-3 py-1.5" target="_blank" rel="noreferrer" href={`https://api.mfapi.in/mf/${code}`}>Historical NAV feed ↗</a>
             <a className="terminal-btn px-3 py-1.5" target="_blank" rel="noreferrer" href={`https://www.google.com/search?q=${encodeURIComponent([scheme.scheme_name, "NAV google finance"].join(" "))}`}>Google Finance search ↗</a>
           </div>

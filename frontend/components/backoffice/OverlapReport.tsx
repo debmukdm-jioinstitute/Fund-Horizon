@@ -47,7 +47,7 @@ export default function OverlapReport({ t }: { t: OverlapTable }) {
     <div className="space-y-5  border border-terminal-border  bg-terminal-surface  p-5">
       <div className="flex flex-wrap items-end justify-between gap-3 border-t border-black pt-3 dark:border-white/60">
         <h3 className="text-[22px] font-normal text-[#345D94] dark:text-[#9DB4DA]">{t.title}</h3>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-3">
           <span className="text-[13px] font-bold">Report Dt: {date}</span>
           <button type="button" className={btn} onClick={csv}>Excel (CSV)</button>
           <button type="button" className={btn} onClick={pdf} disabled={busy}>{busy ? "Preparing…" : "PDF"}</button>

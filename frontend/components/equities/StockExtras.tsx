@@ -28,7 +28,7 @@ export function StockActions({ symbol, price }: { symbol: string; price?: number
     try { await addEquityAlert(symbol, dir, p); setOpen(false); setPx(""); say(`Alert set: ${symbol} ${dir} ₹${formatNumber(p, 2)}. Shown in Research > Watchlist & alerts.`); } catch (e) { say(e instanceof Error ? e.message : "Failed"); }
   };
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-3">
       <button className={btn} onClick={toggle} aria-pressed={watched}>{watched ? "★ Watching" : "☆ Watch"}</button>
       <button className={btn} onClick={() => { setOpen(!open); if (!px && price) setPx(String(price)); }}>Set alert</button>
       {open && (

@@ -56,7 +56,7 @@ export function ModulePath({ content }: { content: ModuleContent }) {
           <ul className="list-disc pl-6 text-[15px] space-y-1">{m.overview.outcomes.map((o) => <li key={o}>{o}</li>)}</ul>
         </div>
       )}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-3">
         <button className={btnGhost} onClick={() => go({ m: m.id, v: "cards" })}>🃏 Flashcards</button>
         <button className={btnGhost} onClick={() => go({ m: m.id, v: "quiz" })}>📝 Quizzes and mock exam</button>
       </div>

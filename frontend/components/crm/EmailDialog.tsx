@@ -268,7 +268,7 @@ export default function EmailDialog({ recipients: fixed, filing, onClose, onSent
               <input aria-label="Subject" value={subject} maxLength={200} onChange={(e) => setSubject(e.target.value)} placeholder="Subject" className="w-full bg-transparent py-2.5 text-sm text-terminal-primary  outline-none placeholder:text-terminal-secondary" />
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 py-3">
+            <div className="flex flex-wrap items-center gap-3 py-3">
               <div className="relative">
                 <button type="button" ref={templateBtnRef} onClick={() => setTemplateOpen((v) => !v)} aria-haspopup="listbox" aria-expanded={templateOpen} className="inline-flex items-center gap-1.5 rounded-full border border-terminal-border  bg-terminal-surface  px-3 py-1.5 text-xs text-terminal-primary  hover:bg-terminal-accentBg ">
                   <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
@@ -349,7 +349,7 @@ export default function EmailDialog({ recipients: fixed, filing, onClose, onSent
             )}
 
             {showSchedule && (
-              <div className="mt-3 flex flex-wrap items-center gap-2 rounded border border-terminal-border  p-3 text-xs">
+              <div className="mt-3 flex flex-wrap items-center gap-3 rounded border border-terminal-border  p-3 text-xs">
                 <label className="flex items-center gap-2">Send at
                   <input type="datetime-local" aria-label="Send at" value={sendAt} onChange={(e) => setSendAt(e.target.value)} className="rounded border border-terminal-border  bg-terminal-surface  px-2 py-1 text-xs text-terminal-primary " />
                 </label>
@@ -360,7 +360,7 @@ export default function EmailDialog({ recipients: fixed, filing, onClose, onSent
             {error && <p role="alert" className={`${errCls} mt-2`}>{error}</p>}
 
             <div className="mt-4 flex flex-wrap items-start justify-between gap-3 border-t border-terminal-border  pt-3">
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-3">
                 <div>
                   <div className="relative flex">
                     <button type="button" className={`${btnCls} rounded-r-none px-4 py-2 text-sm`} disabled={busy || !sendable.length || !subject.trim() || !plain.trim() || (showSchedule && !sendAt)} onClick={send}>

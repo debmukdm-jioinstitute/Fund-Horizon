@@ -236,7 +236,7 @@ export default function PortalDashboardPage() {
             </h1>
             <p className="mt-1 text-xs text-navy-500">{dash.declared_label}</p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-3">
             {dash.risk_band && (
               <span className="rounded-full bg-navy-950 px-3 py-1 text-xs font-bold text-white">
                 {dash.risk_band}

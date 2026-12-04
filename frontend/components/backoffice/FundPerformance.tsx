@@ -35,7 +35,7 @@ const show = (v: Cell) => (v == null ? "-" : typeof v === "number" ? v.toLocaleS
 export function FundPicker({ picks, setPicks, max }: { picks: Pick[]; setPicks: (p: Pick[]) => void; max: number }) {
   return (
     <div className="space-y-2">
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-3">
         {picks.map((p) => <span key={p.code} className="inline-flex items-center gap-1.5 rounded-lg bg-[#E6F2F0] px-2.5 py-1 text-[12.5px] font-semibold text-[#006F64] dark:bg-[#0C2B28] dark:text-[#75E1CE]">{p.name}
           <button type="button" aria-label={`Remove ${p.name}`} onClick={() => setPicks(picks.filter((x) => x.code !== p.code))}>×</button></span>)}
       </div>
@@ -219,7 +219,7 @@ export default function FundPerformance() {
           <h2 className="text-lg font-bold">Fund performance</h2>
           <p className="mt-1 text-[13.5px] text-[#667085] dark:text-[#9AA3B2]">Returns reports for clients and research. Category-wide averages are on <Link className="font-semibold text-[#006F64] hover:underline dark:text-[#75E1CE]" href="/backoffice/mutual-funds/category-returns">Category Returns</Link>.</p>
         </div>
-        <div role="tablist" className="flex flex-wrap gap-2">
+        <div role="tablist" className="flex flex-wrap gap-3">
           {TABS.map(([k, l]) => <button key={k} role="tab" type="button" aria-selected={tab === k} onClick={() => choose(k)}
             className={`rounded-lg px-3 py-1.5 text-[12.5px] font-semibold ${tab === k ? "bg-[#006F64] text-white" : "border border-[#E4E9EF] dark:border-[#2B3644] hover:border-[#006F64]"}`}>{l}</button>)}
         </div>
@@ -231,12 +231,12 @@ export default function FundPerformance() {
           {(tab === "compare" || tab === "lumpsum") && <>{funds(5)}{amountBox}
             <label className="flex items-center gap-2 text-[12.5px] font-semibold sm:col-span-2 lg:col-span-3"><input type="checkbox" checked={perFund} onChange={(e) => setPerFund(e.target.checked)} disabled={picks.length < 2} /> Different dates for each fund</label>
             {!perFund || picks.length < 2 ? dates : <div className="sm:col-span-2 lg:col-span-3 space-y-2">{picks.map((p) => { const [a, b] = fundRanges[p.code] ?? [start, end]; return (
-              <div key={p.code} className="flex flex-wrap items-center gap-2"><span className="w-full text-[12.5px] font-semibold sm:w-72">{p.name}</span>
+              <div key={p.code} className="flex flex-wrap items-center gap-3"><span className="w-full text-[12.5px] font-semibold sm:w-72">{p.name}</span>
                 <input type="date" aria-label={`Start date for ${p.name}`} className={field} max={today} value={a} onChange={(e) => setFundRanges({ ...fundRanges, [p.code]: [e.target.value, b] })} /><span>to</span>
                 <input type="date" aria-label={`End date for ${p.name}`} className={field} max={today} value={b} onChange={(e) => setFundRanges({ ...fundRanges, [p.code]: [a, e.target.value] })} /></div>); })}</div>}</>}
           {tab === "assets" && <>{funds(1)}{amountBox}<label className={lbl}>Start year<select className={`${field} mt-1 w-full`} value={startYear} onChange={(e) => setStartYear(e.target.value)}>{yearList.slice(1).map((y) => <option key={y}>{y}</option>)}</select></label></>}
           {tab === "monthly" && <>{catSelect}<label className={lbl}>Mode<select className={`${field} mt-1 w-full`} value={mode} onChange={(e) => setMode(e.target.value)}><option>Monthly</option><option>Quarterly</option></select></label>{planSelect}
-            <fieldset className="sm:col-span-2 lg:col-span-3"><legend className={lbl}>Years <span className={hint}>(up to 3)</span></legend><div className="mt-1 flex flex-wrap gap-2">
+            <fieldset className="sm:col-span-2 lg:col-span-3"><legend className={lbl}>Years <span className={hint}>(up to 3)</span></legend><div className="mt-1 flex flex-wrap gap-3">
               {yearList.slice(0, 12).map((y) => <label key={y} className={`cursor-pointer rounded-lg border px-3 py-1 text-[12.5px] font-semibold ${years.includes(y) ? "border-[#006F64] bg-[#E6F2F0] text-[#006F64] dark:bg-[#0C2B28] dark:text-[#75E1CE]" : "border-[#E4E9EF] dark:border-[#2B3644]"}`}>
                 <input type="checkbox" className="sr-only" checked={years.includes(y)} onChange={() => setYears(years.includes(y) ? years.filter((x) => x !== y) : years.length >= 3 ? years : [...years, y])} />{y}</label>)}</div></fieldset></>}
           {tab === "best" && <>{catSelect}<label className={lbl}>Period<select className={`${field} mt-1 w-full`} value={bestPeriod} onChange={(e) => setBestPeriod(e.target.value)}>{PERIODS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
@@ -244,7 +244,7 @@ export default function FundPerformance() {
             <label className={`${lbl} sm:col-span-2 lg:col-span-2`}>Fund houses <span className={hint}>(hold Ctrl or Cmd to pick several)</span>
               <select multiple size={6} className={`${field} mt-1 w-full`} value={amcs} onChange={(e) => setAmcs(Array.from(e.target.selectedOptions, (o) => o.value))}>{(meta?.amcs ?? amcs).map((a) => <option key={a}>{a}</option>)}</select></label></>}
           {tab === "p2p" && <>{catSelect}{planSelect}<div className="sm:col-span-2 lg:col-span-3 space-y-2"><div className={lbl}>Date ranges <span className={hint}>(up to 5)</span></div>
-            {ranges.map(([a, b], i) => <div key={i} className="flex flex-wrap items-center gap-2">
+            {ranges.map(([a, b], i) => <div key={i} className="flex flex-wrap items-center gap-3">
               <input type="date" aria-label={`Start date ${i + 1}`} className={field} max={today} value={a} onChange={(e) => setRanges(ranges.map((r, j) => (j === i ? [e.target.value, r[1]] : r)))} />
               <span>to</span><input type="date" aria-label={`End date ${i + 1}`} className={field} max={today} value={b} onChange={(e) => setRanges(ranges.map((r, j) => (j === i ? [r[0], e.target.value] : r)))} />
               {ranges.length > 1 && <button type="button" className={btn} onClick={() => setRanges(ranges.filter((_, j) => j !== i))}>Remove</button>}</div>)}

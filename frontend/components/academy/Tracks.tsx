@@ -23,7 +23,7 @@ export function ModuleCard({ mid, p }: { mid: string; p: ModuleProgress }) {
         </div>
       </div>
       <p className={`text-[15px] ${muted}`}>{p.blurb}</p>
-      <ol className="flex flex-wrap items-center gap-2 text-sm" aria-label="Path">
+      <ol className="flex flex-wrap items-center gap-3 text-sm" aria-label="Path">
         {PATH.map((s, i) => (
           <li key={s} aria-current={i === stage ? "step" : undefined} className={`flex items-center gap-2 ${i === stage ? `${accent} font-semibold` : muted}`}>
             {i > 0 && <span aria-hidden="true">→</span>}{s}
@@ -36,7 +36,7 @@ export function ModuleCard({ mid, p }: { mid: string; p: ModuleProgress }) {
         </p>
       )}
       {p.next && <p className="text-[15px]"><span className={muted}>Next: </span>{p.next.title} <span className={muted}>({p.next.minutes} min)</span></p>}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-3">
         <button className={btnPrimary} onClick={() => go({ m: mid })}>{p.done ? "Open path" : "Start path"}</button>
         <button className={btnGhost} onClick={() => go({ m: mid, v: "cards" })}>Flashcards</button>
         <button className={btnGhost} onClick={() => go({ m: mid, v: "quiz" })}>Quizzes</button>

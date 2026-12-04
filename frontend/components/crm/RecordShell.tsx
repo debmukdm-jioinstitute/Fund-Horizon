@@ -36,9 +36,9 @@ export function Layout({ kind, title, chips, owner, actions, path, left, right }
           <div className="min-w-0">
             <p className={`text-[11px] font-semibold uppercase tracking-wide ${muted}`}>{singular}</p>
             <h1 className="text-xl font-bold text-terminal-primary  break-words">{title}</h1>
-            <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">{chips}{owner && <span className={muted}>Owner: <span className="text-terminal-primary ">{owner}</span></span>}</div>
+            <div className="mt-1 flex flex-wrap items-center gap-3 text-xs">{chips}{owner && <span className={muted}>Owner: <span className="text-terminal-primary ">{owner}</span></span>}</div>
           </div>
-          {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+          {actions && <div className="flex flex-wrap gap-3">{actions}</div>}
         </div>
         {path}
       </header>

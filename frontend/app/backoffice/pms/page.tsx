@@ -364,7 +364,7 @@ function PmsTracker() {
         <div className="terminal-panel relative z-50 p-3 space-y-3">
           {/* Top row: Primary Search, Categorization & Provenance */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-2.5 border-b border-[#E5E5E5]/70 dark:border-[#2B3644]/70">
-            <div className="flex flex-wrap items-center gap-2 flex-1">
+            <div className="flex flex-wrap items-center gap-3 flex-1">
               <div className="relative flex-1 min-w-[220px] max-w-xs">
                 <input
                   type="text"
@@ -439,7 +439,7 @@ function PmsTracker() {
           {/* Bottom row: Benchmark & Scoring controls on left, Tools & Actions on right */}
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
             {/* Group 1: Benchmarking & Scoring Framework */}
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-3">
               <div className="flex items-center gap-1.5 bg-[#F0F3F6] dark:bg-[#1A2332] px-2.5 py-1.5 rounded-lg border border-[#E5E5E5] dark:border-[#2B3644]">
                 <span className="text-[11px] font-semibold text-[#706E6B] dark:text-[#A8B4C4] uppercase tracking-wider">Benchmark:</span>
                 <select
@@ -458,7 +458,7 @@ function PmsTracker() {
             </div>
 
             {/* Group 2: Tools, Strategy Settings & Document Upload */}
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 onClick={() => {

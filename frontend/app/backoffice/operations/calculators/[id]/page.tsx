@@ -59,7 +59,7 @@ export default function CalculatorPage() {
       {client && saved.some((s) => s.calc === calc.id) && (
         <div className={`${card} px-5 py-3`}>
           <div className={`mb-1.5 text-[12px] font-bold uppercase tracking-wider ${muted}`}>Saved for {client.name}</div>
-          <ul className="flex flex-wrap gap-2">
+          <ul className="flex flex-wrap gap-3">
             {saved.filter((s) => s.calc === calc.id).map((s) => (
               <li key={s.id}><button type="button" className={btn} onClick={() => setLoaded({ vals: s.vals, n: Date.now() })}>{new Date(s.at).toLocaleDateString("en-IN")} · {s.summary}</button></li>
             ))}
@@ -194,7 +194,7 @@ function Results({ calc, r, vals, parsed, client, onSaved }: { calc: Calculator;
         {r.notes?.map((n) => <p key={n} className={`mt-3 text-[13px] ${ink}`}>ⓘ {n}</p>)}
       </div>
       <CalcCharts viz={viz} />
-      <div className={`${card} flex flex-wrap items-center gap-2 px-4 py-3`}>
+      <div className={`${card} flex flex-wrap items-center gap-3 px-4 py-3`}>
         <button type="button" className={btnPrimary} disabled={busy} onClick={pdf}>Download PDF</button>
         <button type="button" className={btn} disabled={busy} onClick={png}>Download image</button>
         <button type="button" className={btn} disabled={busy} onClick={share}>Share</button>

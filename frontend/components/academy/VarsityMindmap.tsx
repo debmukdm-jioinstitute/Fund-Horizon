@@ -37,7 +37,7 @@ export function VarsityMindmap({ nodes, onOpenList, branchContent }: { nodes: Mi
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Mindmap controls">
+      <div className="flex flex-wrap items-center gap-3" role="group" aria-label="Mindmap controls">
         <button className={btnGhost} onClick={() => setZoom((z) => Math.min(1.75, +(z + 0.25).toFixed(2)))} aria-label="Zoom in">＋ Zoom in</button>
         <button className={btnGhost} onClick={() => setZoom((z) => Math.max(0.5, +(z - 0.25).toFixed(2)))} aria-label="Zoom out">－ Zoom out</button>
         <button className={btnGhost} onClick={() => setZoom(1)}>Reset zoom</button>

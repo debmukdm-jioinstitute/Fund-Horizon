@@ -201,7 +201,7 @@ export default function DeadlinesTab() {
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-3">
         <select aria-label="Deadline type" value={kind} onChange={(e) => set("kind", e.target.value)} className={selCls}>
           {KINDS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
         </select>

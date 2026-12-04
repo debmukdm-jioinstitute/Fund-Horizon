@@ -38,13 +38,12 @@ jobs:
         env:
           N8N_USER: ${{ secrets.N8N_BASIC_AUTH_USER }}
           N8N_PASS: ${{ secrets.N8N_BASIC_AUTH_PASSWORD }}
-          FH_TOKEN: ${{ secrets.FH_API_TOKEN }}
           OWNER_EMAIL: ${{ secrets.FH_OWNER_EMAIL }}
           DRIVE_ID: ${{ secrets.FH_DRIVE_FOLDER_ID }}
           SHEET_ID: ${{ secrets.FH_RUN_LOG_SHEET_ID }}
         run: |
           set -euo pipefail
-          content=$(printf 'N8N_BASIC_AUTH_USER=%s\nN8N_BASIC_AUTH_PASSWORD=%s\nFH_API_URL=https://api.fundhorizon.website\nFH_API_TOKEN=%s\nFH_OWNER_EMAIL=%s\nFH_DRIVE_FOLDER_ID=%s\nFH_RUN_LOG_SHEET_ID=%s\n' "$N8N_USER" "$N8N_PASS" "$FH_TOKEN" "$OWNER_EMAIL" "$DRIVE_ID" "$SHEET_ID")
+          content=$(printf 'N8N_BASIC_AUTH_USER=%s\nN8N_BASIC_AUTH_PASSWORD=%s\nFH_API_URL=https://api.fundhorizon.website\nFH_OWNER_EMAIL=%s\nFH_DRIVE_FOLDER_ID=%s\nFH_RUN_LOG_SHEET_ID=%s\n' "$N8N_USER" "$N8N_PASS" "$OWNER_EMAIL" "$DRIVE_ID" "$SHEET_ID")
           b64=$(printf '%s' "$content" | base64 -w0)
           id=$(aws ec2 describe-instances --filters "Name=tag:Name,Values=fund-horizon-api" "Name=instance-state-name,Values=running" --query 'Reservations[0].Instances[0].InstanceId' --output text)
           cmd="echo $b64 | base64 -d | sudo tee /home/ubuntu/n8n.env >/dev/null && sudo chmod 600 /home/ubuntu/n8n.env"

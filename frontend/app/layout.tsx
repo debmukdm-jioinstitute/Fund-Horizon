@@ -6,6 +6,7 @@ import { ThemeProvider } from "@/components/terminal/ThemeContext";
 import GlobalHeader from "@/components/terminal/GlobalHeader";
 import GlobalFooter from "@/components/terminal/GlobalFooter";
 import TableResizer from "@/components/TableResizer";
+import SelectMenu from "@/components/SelectMenu";
 import { siteUrl } from "@/lib/site";
 import { BRAND } from "@/lib/brand";
 
@@ -51,6 +52,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </main>
             <GlobalFooter />
             <TableResizer />
+            <SelectMenu />
           </AuthProvider>
         </ThemeProvider>
       </body>

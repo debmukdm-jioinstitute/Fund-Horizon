@@ -385,6 +385,10 @@ select {
   background-position: right 0.75rem center;
 }
 select:focus, input:focus, textarea:focus { outline: none; border-color: var(--terminal-accent); box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.18); }
+/* Open state of a themed dropdown (see SelectMenu): the chevron flips up. */
+select[aria-expanded="true"] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235B6B85' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 15l-6-6-6 6'/%3E%3C/svg%3E");
+}
 
 /* Dropdowns and pop-ups must be opaque: a see-through panel lets the page underneath bleed into the list. */
 html:not(.dark) [class~="absolute"][class~="bg-white"],

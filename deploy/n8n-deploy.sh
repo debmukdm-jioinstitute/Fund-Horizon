@@ -13,6 +13,32 @@ H=/home/ubuntu
 exec 8>$H/.n8n-deploy.lock; flock 8
 D="sudo docker"
 [ -f $H/n8n.env ] || { echo "Missing $H/n8n.env. Create it first (see automation/n8n/README.md), then re-run." >&2; exit 1; }
+# Service token for n8n: if FH_API_TOKEN is empty in n8n.env, mint a long-lived
+# admin session in the API database on this server and store the token in
+# n8n.env (never in the repo, never in GitHub). The token lives only here
+# and in n8n's environment, valid 365 days. If a token is already set, keep it.
+if ! grep -q '^FH_API_TOKEN=..*' $H/n8n.env 2>/dev/null; then
+  python3 - "$H" <<'PYEOF' 2>/dev/null || echo "Could not mint FH_API_TOKEN on this server; set a staff Bearer token in n8n.env." >&2
+import hashlib, secrets, sqlite3, sys
+from datetime import datetime, timedelta, timezone
+h = sys.argv[1]
+db = sqlite3.connect(f"{h}/fhdata/plans.db", timeout=30)
+row = db.execute("SELECT id FROM customers WHERE role='admin' ORDER BY created_at LIMIT 1").fetchone()
+if not row:
+    raise SystemExit("no admin customer in plans.db")
+tok = secrets.token_urlsafe(32)
+sha = hashlib.sha256(tok.encode()).hexdigest()
+now = datetime.now(timezone.utc)
+db.execute("INSERT INTO sessions (token_sha256, customer_id, created_at, expires_at) VALUES (?,?,?,?)",
+           (sha, row[0], now.isoformat(), (now + timedelta(days=365)).isoformat()))
+db.commit()
+lines = [l for l in open(f"{h}/n8n.env").read().splitlines() if not l.startswith("FH_API_TOKEN=")]
+lines.append(f"FH_API_TOKEN={tok}")
+open(f"{h}/n8n.env", "w").write("\n".join(lines) + "\n")
+print("Minted n8n service token for the admin account, valid 365 days.")
+PYEOF
+  chmod 600 $H/n8n.env 2>/dev/null || true
+fi
 $D network create fhnet >/dev/null 2>&1 || true
 mkdir -p $H/n8n-data
 $D image prune -f >/dev/null 2>&1 || true

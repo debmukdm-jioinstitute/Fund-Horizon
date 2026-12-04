@@ -28,14 +28,16 @@ and the EC2 is already running. It never touches the API container.
 
 1. Add these repo secrets once (GitHub > Settings > Secrets and variables >
    Actions): `N8N_BASIC_AUTH_USER`, `N8N_BASIC_AUTH_PASSWORD`,
-   `FH_API_TOKEN` (a staff Bearer token), `FH_OWNER_EMAIL`,
+   `FH_OWNER_EMAIL`,
    `FH_DRIVE_FOLDER_ID`, `FH_RUN_LOG_SHEET_ID`. No secret values go in
    the repo. Without them, create `/home/ubuntu/n8n.env` once on the EC2
-   with the same names instead.
-2. In n8n, create the credentials the workflow names: `Fund Horizon staff
-   Bearer token` (Header Auth, header `Authorization`, value
-   `Bearer <token>`), `Fund Horizon Google Drive`, `Fund Horizon Gmail`,
-   `Fund Horizon Google Sheets`.
+   with the same names instead. `FH_API_TOKEN` is not a secret you set:
+   the deploy script mints a long-lived admin session token on the EC2
+   itself and stores it in `/home/ubuntu/n8n.env` only, valid 365 days.
+2. In n8n, create the credentials the workflow names: `Fund Horizon Google
+   Drive`, `Fund Horizon Gmail`, `Fund Horizon Google Sheets`. The API
+   calls use the token from `n8n.env` directly, so no header-auth
+   credential is needed.
 3. Check the workflow `Monthly client report` is active. The deploy
    script imports it and tries to activate it; if it did not activate,
    activate it once in n8n. There is no per-client setup: the workflow

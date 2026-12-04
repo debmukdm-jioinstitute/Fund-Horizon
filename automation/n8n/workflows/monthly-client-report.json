@@ -75,8 +75,6 @@
       "parameters": {
         "method": "POST",
         "url": "={{ $env.FH_API_URL }}/api/backoffice/client-report/v2/parse",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
         "sendBinaryData": true,
         "binaryPropertyName": "data",
         "options": {
@@ -86,6 +84,15 @@
               "responseFormat": "json"
             }
           }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.FH_API_TOKEN }}"
+            }
+          ]
         }
       },
       "id": "b3514cfc-cec3-4107-8501-0bf51293f3fe",
@@ -96,12 +103,6 @@
         720,
         0
       ],
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": null,
-          "name": "Fund Horizon staff Bearer token"
-        }
-      },
       "continueOnFail": true
     },
     {
@@ -121,8 +122,6 @@
       "parameters": {
         "method": "GET",
         "url": "={{ $env.FH_API_URL }}/api/backoffice/client-report/resolve-customer?name={{ encodeURIComponent($('Build report').first().json._clientName) }}",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
         "options": {
           "timeout": 30000,
           "response": {
@@ -130,6 +129,15 @@
               "responseFormat": "json"
             }
           }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.FH_API_TOKEN }}"
+            }
+          ]
         }
       },
       "id": "a1b2c3d4-1111-4222-8333-444455556666",
@@ -140,12 +148,6 @@
         1200,
         0
       ],
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": null,
-          "name": "Fund Horizon staff Bearer token"
-        }
-      },
       "continueOnFail": true
     },
     {
@@ -197,8 +199,6 @@
       "parameters": {
         "method": "POST",
         "url": "={{ $env.FH_API_URL }}/api/backoffice/client-report/pdf",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "contentType": "json",
         "specifyBody": "json",
@@ -211,6 +211,15 @@
               "outputPropertyName": "data"
             }
           }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.FH_API_TOKEN }}"
+            }
+          ]
         }
       },
       "id": "09d2b88a-3959-4b26-a941-f9e6a82319d4",
@@ -221,12 +230,6 @@
         1920,
         0
       ],
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": null,
-          "name": "Fund Horizon staff Bearer token"
-        }
-      },
       "continueOnFail": true
     },
     {
@@ -278,8 +281,6 @@
       "parameters": {
         "method": "POST",
         "url": "={{ $env.FH_API_URL }}/api/backoffice/client-report/push",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "contentType": "json",
         "specifyBody": "json",
@@ -291,6 +292,15 @@
               "responseFormat": "json"
             }
           }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.FH_API_TOKEN }}"
+            }
+          ]
         }
       },
       "id": "02fd4631-942a-4df0-9cd4-995fd7e23df6",
@@ -301,12 +311,6 @@
         2640,
         -120
       ],
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": null,
-          "name": "Fund Horizon staff Bearer token"
-        }
-      },
       "continueOnFail": true
     },
     {

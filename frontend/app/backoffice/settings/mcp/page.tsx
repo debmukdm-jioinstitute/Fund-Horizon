@@ -8,7 +8,7 @@ import { formatISTDate } from "@/lib/terminal-format";
 
 const card = " border border-terminal-border  bg-terminal-surface  p-5";
 const muted = "text-terminal-secondary ";
-const big = " bg-terminal-accent px-6 py-3 text-[16px] font-semibold text-white hover:bg-[#005a52] disabled:opacity-50";
+const big = " bg-terminal-accent px-6 py-3 text-[16px] font-semibold text-terminal-bg hover:bg-[#005a52] disabled:opacity-50";
 const small = "terminal-btn text-[13px] py-1.5 px-3";
 
 function Step({ n, children }: { n: number; children: React.ReactNode }) {

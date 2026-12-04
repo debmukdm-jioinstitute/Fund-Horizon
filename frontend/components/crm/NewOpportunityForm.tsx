@@ -121,7 +121,7 @@ export default function NewOpportunityForm({ householdId, onCreated }: { househo
         </>
       )}
       {check && check.level !== "ok" && check.message && (
-        <p role="alert" className={`md:col-span-3 rounded border px-3 py-2 font-medium ${tone}`}>
+        <p role="alert" className={`md:col-span-3  border px-3 py-2 font-medium ${tone}`}>
           {check.level === "block" ? "Blocked: " : "Warning: "}{check.message}
           {check.level === "block" && customer?.role !== "admin" && " Only an admin can proceed, with a documented reason."}
         </p>

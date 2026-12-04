@@ -48,7 +48,7 @@ const ROLE_LABELS: Record<string, string> = {
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="bg-terminal-surface  border border-[#ECEBEA] shadow-sm p-5">
+    <div className="bg-terminal-surface  border border-terminal-border shadow-sm p-5">
       <h3 className="text-sm font-bold text-terminal-primary mb-3">{title}</h3>
       {children}
     </div>
@@ -139,8 +139,8 @@ export default function HouseholdView({
   if (loading) {
     return (
       <div role="status" aria-busy="true" aria-label="Loading" className="space-y-2 p-5">
-        <div className="h-6 w-1/3 rounded bg-[#ECEBEA]  animate-pulse" />
-        <div className="h-4 w-2/3 rounded bg-[#ECEBEA]  animate-pulse" />
+        <div className="h-6 w-1/3 rounded bg-terminal-surface  animate-pulse" />
+        <div className="h-4 w-2/3 rounded bg-terminal-surface  animate-pulse" />
       </div>
     );
   }
@@ -158,7 +158,7 @@ export default function HouseholdView({
     ms.length === 0 ? (
       <p className="text-xs text-terminal-secondary">No members linked yet.</p>
     ) : (
-      <div className="divide-y divide-[#ECEBEA]">
+      <div className="divide-y divide-terminal-border">
         {ms.map((m) => (
           <div key={m.customer_id} className="py-2.5 flex items-center justify-between gap-3">
             <div>
@@ -167,7 +167,7 @@ export default function HouseholdView({
                 {[m.email, m.mobile].filter(Boolean).join(" · ") || "No contact details"}
               </div>
             </div>
-            <span className="px-2 py-1  bg-terminal-surface text-[#444444] text-xs font-semibold">
+            <span className="px-2 py-1  bg-terminal-surface text-terminal-primary text-xs font-semibold">
               {ROLE_LABELS[m.role] ?? m.role}
             </span>
           </div>
@@ -179,7 +179,7 @@ export default function HouseholdView({
     ops.length === 0 ? (
       <p className="text-xs text-terminal-secondary">No opportunities for this household yet.</p>
     ) : (
-      <div className="divide-y divide-[#ECEBEA]">
+      <div className="divide-y divide-terminal-border">
         {ops.map((o) => (
           <div key={o.id} className="py-2.5">
             <div className="flex items-center justify-between gap-3">
@@ -202,7 +202,7 @@ export default function HouseholdView({
     as.length === 0 ? (
       <p className="text-xs text-terminal-secondary">No activity recorded yet.</p>
     ) : (
-      <ol className="relative border-l border-[#ECEBEA] ml-1.5 space-y-4">
+      <ol className="relative border-l border-terminal-border ml-1.5 space-y-4">
         {as.map((a) => (
           <li key={a.id} className="pl-4 relative">
             <span className="absolute -left-[5px] top-1 h-2.5 w-2.5 rounded-full bg-terminal-accent" />
@@ -222,7 +222,7 @@ export default function HouseholdView({
 
   return (
     <div className="space-y-4">
-      <div className="bg-terminal-surface  border border-[#ECEBEA] shadow-sm p-5">
+      <div className="bg-terminal-surface  border border-terminal-border shadow-sm p-5">
         <div className="flex flex-col md:flex-row md:items-start justify-between gap-3">
           {showTitle ? (
           <div>
@@ -239,7 +239,7 @@ export default function HouseholdView({
           )}
           <form onSubmit={(e) => handleAddMember(e)} className="flex flex-wrap items-end gap-2">
             <div>
-              <label className="block text-xs font-semibold text-[#444444] mb-1">
+              <label className="block text-xs font-semibold text-terminal-primary mb-1">
                 Add member (customer ID)
               </label>
               <input
@@ -250,7 +250,7 @@ export default function HouseholdView({
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#444444] mb-1">Role</label>
+              <label className="block text-xs font-semibold text-terminal-primary mb-1">Role</label>
               <select
                 value={role}
                 onChange={(e) => setRole(e.target.value)}
@@ -266,7 +266,7 @@ export default function HouseholdView({
             <button
               type="submit"
               disabled={adding || !customerId.trim()}
-              className="px-3 py-2 text-xs font-bold bg-terminal-accent hover:opacity-90 disabled:opacity-50 text-white  transition"
+              className="px-3 py-2 text-xs font-bold bg-terminal-accent hover:opacity-90 disabled:opacity-50 text-terminal-bg  transition"
             >
               {adding ? "Adding…" : "Add"}
             </button>
@@ -318,7 +318,7 @@ export default function HouseholdView({
             {products.policies.length === 0 ? (
               <p className="text-xs text-terminal-secondary">No policies linked.</p>
             ) : (
-              <div className="divide-y divide-[#ECEBEA]">
+              <div className="divide-y divide-terminal-border">
                 {products.policies.map((p) => (
                   <div key={p.id} className="py-2">
                     <div className="text-xs font-bold text-terminal-primary">
@@ -338,7 +338,7 @@ export default function HouseholdView({
             {products.fds.length === 0 ? (
               <p className="text-xs text-terminal-secondary">No FDs linked.</p>
             ) : (
-              <div className="divide-y divide-[#ECEBEA]">
+              <div className="divide-y divide-terminal-border">
                 {products.fds.map((f) => (
                   <div key={f.id} className="py-2">
                     <div className="text-xs font-bold text-terminal-primary">
@@ -356,7 +356,7 @@ export default function HouseholdView({
             {products.pms.length === 0 ? (
               <p className="text-xs text-terminal-secondary">No PMS accounts linked.</p>
             ) : (
-              <div className="divide-y divide-[#ECEBEA]">
+              <div className="divide-y divide-terminal-border">
                 {products.pms.map((p) => (
                   <div key={p.id} className="py-2">
                     <div className="text-xs font-bold text-terminal-primary">
@@ -377,7 +377,7 @@ export default function HouseholdView({
 
       {products?.suitability && (
         <Section title="Latest suitability record">
-          <div className="text-xs text-[#444444] space-y-1.5">
+          <div className="text-xs text-terminal-primary space-y-1.5">
             {products.suitability.risk_band && (
               <div>
                 <span className="font-semibold text-terminal-secondary">Risk band:</span>{" "}

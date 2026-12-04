@@ -33,7 +33,7 @@ export default function ValuationDashboard() {
         <div>
           <div className="flex items-center gap-2">
             <Link href="/backoffice/operations" className={`text-[12px] ${muted} hover:underline`}>← Operations</Link>
-            <span className="rounded bg-amber-100 dark:bg-amber-950/80 px-2 py-0.5 text-[11px] font-semibold text-amber-800 dark:text-amber-300 uppercase tracking-wide">
+            <span className=" bg-amber-100 dark:bg-amber-950/80 px-2 py-0.5 text-[11px] font-semibold text-amber-800 dark:text-amber-300 uppercase tracking-wide">
               Archived
             </span>
           </div>

@@ -1,15 +1,15 @@
 // Shared class strings for the Phase 3 CRM components (light + dark, same palette as the rest of the terminal).
-export const cardCls = "rounded-lg border border-[#E5E5E5] dark:border-[#2B3644] bg-white dark:bg-[#10151C] p-4";
-export const mutedCls = "text-[#706E6B] dark:text-[#A8B4C4]";
+export const cardCls = " border border-terminal-border  bg-terminal-surface  p-4";
+export const mutedCls = "text-terminal-secondary ";
 export const inputCls =
-  "w-full px-2.5 py-1.5 text-xs rounded border border-[#E5E5E5] dark:border-[#2B3644] bg-white dark:bg-[#171E27] text-[#181818] dark:text-[#EDF2F7] focus:outline-none focus:ring-2 focus:ring-[#0176D3]";
-export const btnCls = "px-3 py-1.5 text-xs font-bold rounded bg-[#0176D3] text-white hover:opacity-90 disabled:opacity-50";
+  "w-full px-2.5 py-1.5 text-xs  border border-terminal-border  bg-terminal-surface  text-terminal-primary  focus:outline-none focus:ring-2 focus:ring-terminal-accent";
+export const btnCls = "px-3 py-1.5 text-xs font-bold  bg-terminal-accent text-white hover:opacity-90 disabled:opacity-50";
 export const ghostBtnCls =
-  "px-3 py-1.5 text-xs font-semibold rounded border border-[#E5E5E5] dark:border-[#2B3644] text-[#181818] dark:text-[#EDF2F7] hover:bg-[#F0F4F8] dark:hover:bg-[#1D2733] disabled:opacity-50";
+  "px-3 py-1.5 text-xs font-semibold  border border-terminal-border  text-terminal-primary  hover:bg-[#F0F4F8]  disabled:opacity-50";
 export const errCls = "text-xs font-medium text-rose-700 dark:text-rose-300";
-export const headCls = "text-sm font-bold text-[#181818] dark:text-[#EDF2F7]";
-export const thCls = "px-2 py-1.5 font-semibold text-left whitespace-nowrap text-[#706E6B] dark:text-[#A8B4C4]";
-export const tdCls = "px-2 py-1.5 text-[#181818] dark:text-[#EDF2F7]";
+export const headCls = "text-sm font-bold text-terminal-primary ";
+export const thCls = "px-2 py-1.5 font-semibold text-left whitespace-nowrap text-terminal-secondary ";
+export const tdCls = "px-2 py-1.5 text-terminal-primary ";
 
 export const rupees = (paise: number | null | undefined): string =>
   paise == null ? "—" : "₹" + (paise / 100).toLocaleString("en-IN", { maximumFractionDigits: paise % 100 === 0 ? 0 : 2 });
@@ -23,6 +23,6 @@ export const toPaise = (v: string): number | null => {
 export const tierTone: Record<string, string> = {
   platinum: "bg-[#E8E4F8] text-[#40307A] dark:bg-[#2C2750] dark:text-[#CFC7FF]",
   gold: "bg-[#FFF1D6] text-[#8A5A00] dark:bg-[#40300E] dark:text-[#FFD27A]",
-  silver: "bg-[#ECEBEA] text-[#3A4658] dark:bg-[#24303E] dark:text-[#CBD5E1]",
-  standard: "bg-[#ECEBEA] text-[#706E6B] dark:bg-[#1B2430] dark:text-[#A8B4C4]",
+  silver: "bg-[#ECEBEA] text-[#3A4658]  dark:text-[#CBD5E1]",
+  standard: "bg-[#ECEBEA] text-terminal-secondary dark:bg-[#1B2430] ",
 };

@@ -16,7 +16,7 @@ const muted = "text-terminal-secondary ";
 const ink = "text-terminal-primary ";
 const teal = "text-terminal-accent ";
 const btn = "inline-flex items-center gap-1.5  border border-terminal-border  bg-terminal-surface  px-3 py-1.5 text-[12.5px] font-semibold text-terminal-primary  hover:border-terminal-accent hover:text-terminal-accent";
-const btnPrimary = "inline-flex items-center gap-1.5  bg-terminal-accent px-4 py-2 text-[13.5px] font-semibold text-white hover:opacity-90";
+const btnPrimary = "inline-flex items-center gap-1.5  bg-terminal-accent px-4 py-2 text-[13.5px] font-semibold text-terminal-bg hover:opacity-90";
 
 const inr = (n: number) => `${n < 0 ? "−" : ""}₹${Math.abs(Math.round(n)).toLocaleString("en-IN")}`;
 const words = (n: number) => {
@@ -147,7 +147,7 @@ function Results({ calc, r, vals, parsed, client, onSaved }: { calc: Calculator;
   // Export inputs are the effective values that produced this result
   // (blank optional fields count as 0, as in the calculation), for every
   // field — not just the non-empty form strings. Rupee values keep paise
-  // instead of being rounded away, so the PDF matches the screen exactly.
+  // instead of being  away, so the PDF matches the screen exactly.
   const inrExact = (v: number) => `${v < 0 ? "−" : ""}₹${Math.abs(v).toLocaleString("en-IN", { minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 })}`;
   const data = {
     title: calc.title, client: client?.name, viz, notes: r.notes, steps: r.steps, table: r.table,

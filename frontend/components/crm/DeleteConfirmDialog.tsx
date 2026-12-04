@@ -57,7 +57,7 @@ export default function DeleteConfirmDialog({
           {description ?? "This permanently removes the record. To confirm, enter the passcode below."}
         </p>
         <div>
-          <label htmlFor="delete-dialog-passcode" className="block text-xs font-semibold text-[#444444]  mb-1">
+          <label htmlFor="delete-dialog-passcode" className="block text-xs font-semibold text-terminal-primary  mb-1">
             Passcode <span className="font-normal text-terminal-secondary ">(hint: 0000)</span>
           </label>
           <input
@@ -81,7 +81,7 @@ export default function DeleteConfirmDialog({
             type="button"
             disabled={busy}
             onClick={onClose}
-            className=" border border-terminal-border  px-3 py-1.5 text-xs font-medium text-terminal-secondary  hover:bg-[#F3F4F6] dark:hover:bg-[#202938]"
+            className=" border border-terminal-border  px-3 py-1.5 text-xs font-medium text-terminal-secondary  hover:bg-terminal-accentBg dark:hover:bg-[#202938]"
           >
             Cancel
           </button>

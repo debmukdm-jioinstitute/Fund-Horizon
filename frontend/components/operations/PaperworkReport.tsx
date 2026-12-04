@@ -30,10 +30,10 @@ const MONTHS = ["january", "february", "march", "april", "may", "june", "july", 
 const CUSTOM = "__custom__";
 const PREFILL = "Valuation total (split into buckets)";
 const inr = (v: number, d = 0) => v.toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d });
-const cell = "w-full rounded border border-terminal-border  bg-terminal-surface  px-1.5 py-1 text-[12.5px] tabular-nums";
+const cell = "w-full  border border-terminal-border  bg-terminal-surface  px-1.5 py-1 text-[12.5px] tabular-nums";
 const card = " border border-terminal-border  bg-terminal-surface ";
 const btn = "inline-flex items-center gap-1.5  border border-terminal-border  bg-terminal-surface  px-3 py-1.5 text-[12.5px] font-semibold hover:border-terminal-accent disabled:opacity-40";
-const btnPrimary = "inline-flex items-center gap-1.5  bg-terminal-accent px-3 py-1.5 text-[12.5px] font-semibold text-white hover:opacity-90 disabled:opacity-40";
+const btnPrimary = "inline-flex items-center gap-1.5  bg-terminal-accent px-3 py-1.5 text-[12.5px] font-semibold text-terminal-bg hover:opacity-90 disabled:opacity-40";
 const muted = "text-terminal-secondary ";
 const ink = "text-terminal-primary ";
 
@@ -427,7 +427,7 @@ export default function PaperworkReport() {
               return (
                 <li key={s.id} className="flex items-center gap-2">
                   <span className="flex-1 truncate">{s.file.name} ({Math.round(s.file.size / 1024)} KB){r ? ` — ${resultText(r)}` : ""}</span>
-                  <button type="button" aria-label={`Remove ${s.file.name}`} className="rounded px-1.5 py-0.5 text-[12px] font-bold hover:bg-[#F3F6FC] " onClick={() => setStaged((xs) => xs.filter((x) => x.id !== s.id))} disabled={busy !== null}>✕</button>
+                  <button type="button" aria-label={`Remove ${s.file.name}`} className=" px-1.5 py-0.5 text-[12px] font-bold hover:bg-[#F3F6FC] " onClick={() => setStaged((xs) => xs.filter((x) => x.id !== s.id))} disabled={busy !== null}>✕</button>
                 </li>
               );
             })}

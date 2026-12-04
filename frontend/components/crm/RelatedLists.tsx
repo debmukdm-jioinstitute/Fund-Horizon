@@ -44,7 +44,7 @@ export default function RelatedLists({ members }: { members: Member[] }) {
   }, [key]);
 
   const nameOf = (id: string) => members.find((m) => m.customer_id === id)?.name ?? "–";
-  if (!loaded) return <div role="status" aria-busy="true" aria-label="Loading" className="h-16 rounded bg-[#E5E5E5]/70  animate-pulse" />;
+  if (!loaded) return <div role="status" aria-busy="true" aria-label="Loading" className="h-16  bg-[#E5E5E5]/70  animate-pulse" />;
 
   return (
     <div className="grid gap-4 md:grid-cols-2">

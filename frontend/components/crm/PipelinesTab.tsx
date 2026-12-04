@@ -59,7 +59,7 @@ function OppCard({
   return (
     <div
       ref={overlay ? undefined : setNodeRef}
-      className={`bg-terminal-surface  border border-[#ECEBEA]   p-2.5 space-y-1.5 shadow-sm ${
+      className={`bg-terminal-surface  border border-terminal-border   p-2.5 space-y-1.5 shadow-sm ${
         isDragging ? "opacity-40" : ""
       } ${overlay ? "shadow-lg ring-2 ring-terminal-accent" : ""}`}
     >
@@ -112,7 +112,7 @@ function OppCard({
                 disabled={busy || !next}
                 onClick={() => next && onMove(o, next)}
                 title={next ? `Move to ${stageLabel(next)}` : "Final stage"}
-                className="flex-1 text-xs font-semibold px-2 py-1  bg-terminal-accent text-white hover:opacity-90 disabled:opacity-40"
+                className="flex-1 text-xs font-semibold px-2 py-1  bg-terminal-accent text-terminal-bg hover:opacity-90 disabled:opacity-40"
               >
                 Forward →
               </button>
@@ -274,7 +274,7 @@ export default function PipelinesTab() {
             onClick={() => setLine(p.value)}
             className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
               line === p.value
-                ? "bg-[#181818] text-white border-[#181818] dark:bg-[#0176D3] dark:border-[#0176D3]"
+                ? "bg-terminal-accent text-terminal-bg border-terminal-accent dark:bg-[#0176D3] dark:border-[#0176D3]"
                 : "bg-terminal-surface  text-terminal-primary  border-terminal-border  hover:border-[#939393]"
             }`}
           >
@@ -320,7 +320,7 @@ export default function PipelinesTab() {
 
       {losing && (
         <div className="fixed inset-0 z-50 bg-[#181818]/40 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Mark opportunity lost">
-          <div className="bg-terminal-surface   border border-[#ECEBEA]  shadow-xl w-full max-w-md p-6 space-y-3">
+          <div className="bg-terminal-surface   border border-terminal-border  shadow-xl w-full max-w-md p-6 space-y-3">
             <h3 className="text-base font-bold text-terminal-primary ">Mark “{losing.title}” as lost</h3>
             <label className="block text-xs font-semibold text-terminal-primary " htmlFor="lost-reason">
               Reason (required)

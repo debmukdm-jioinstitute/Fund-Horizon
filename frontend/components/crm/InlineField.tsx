@@ -81,7 +81,7 @@ export default function InlineField({ label, value, display, onSave, type = "tex
             ) : (
               <input id={id} autoFocus type={type} value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={keys} className={input} />
             )}
-            <button type="button" onClick={save} disabled={busy} className="px-2 rounded bg-terminal-accent text-white font-semibold disabled:opacity-50">Save</button>
+            <button type="button" onClick={save} disabled={busy} className="px-2 rounded bg-terminal-accent text-terminal-bg font-semibold disabled:opacity-50">Save</button>
             <button type="button" onClick={() => setEditing(false)} className="px-2 rounded border border-terminal-border ">Cancel</button>
           </div>
           {error && <p role="alert" className="text-rose-700 dark:text-rose-300">{error}</p>}
@@ -91,7 +91,7 @@ export default function InlineField({ label, value, display, onSave, type = "tex
       ) : (
         <button
           type="button" id={id} onClick={start} title="Click to edit" aria-label={`Edit ${label}`}
-          className="text-left text-terminal-primary  break-words rounded hover:bg-[#F0F4F8]  px-1 -mx-1"
+          className="text-left text-terminal-primary  break-words rounded hover:bg-terminal-accentBg  px-1 -mx-1"
         >
           {display ?? (value || <span className="text-terminal-secondary ">Add {label.toLowerCase()}</span>)}
         </button>

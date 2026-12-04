@@ -108,7 +108,7 @@ export default function WatchlistsSettingsPage() {
             <button
               type="submit"
               disabled={savingWl}
-              className="terminal-btn text-[12px] py-1.5 px-4 bg-terminal-accent text-white border-terminal-accent    font-medium shrink-0"
+              className="terminal-btn text-[12px] py-1.5 px-4 bg-terminal-accent text-terminal-bg border-terminal-accent    font-medium shrink-0"
             >
               {savingWl ? "Adding…" : "+ Add"}
             </button>

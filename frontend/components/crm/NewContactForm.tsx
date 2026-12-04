@@ -48,7 +48,7 @@ export default function NewContactForm({ onCreated }: { onCreated: () => void })
     <div className="space-y-3">
       <div className="flex justify-end">
         <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open}
-          className="inline-flex items-center gap-1  bg-terminal-accent px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-terminal-accent">
+          className="inline-flex items-center gap-1  bg-terminal-accent px-3 py-1.5 text-xs font-semibold text-terminal-bg hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-terminal-accent">
           <span aria-hidden className="text-base leading-none">{open ? "×" : "+"}</span> {open ? "Close" : "New contact"}
         </button>
       </div>

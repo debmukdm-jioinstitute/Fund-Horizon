@@ -15,7 +15,7 @@ export default function CalculatorsLanding() {
       kicker="Operations / Calculators"
       title="Financial calculators"
       subtitle={`One toolkit. ${CALCULATORS.length} ways to plan a client's goal.`}
-      meta={<a href="/backoffice/operations" className="bg-terminal-accent px-5 py-3 text-[15px] text-white">← Operations</a>}
+      meta={<a href="/backoffice/operations" className="bg-terminal-accent px-5 py-3 text-[15px] text-terminal-bg">← Operations</a>}
       rail={
         <>
           <div className={label}>Your toolkit</div>

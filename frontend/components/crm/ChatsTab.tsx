@@ -59,7 +59,7 @@ export default function ChatsTab() {
         {threadList.map((t) => (
           <li key={t.customer_id}>
             <button type="button" onClick={() => setSel(t)} className={`w-full text-left p-3 ${sel?.customer_id === t.customer_id ? "bg-[#E7F5F2] dark:bg-[#1A3034]" : ""}`}>
-              <div className="flex justify-between text-[13px] font-medium"><span>{t.name}</span>{t.unread > 0 && <span className="text-[11px] bg-[#B42332] text-white rounded px-1.5">{t.unread}</span>}</div>
+              <div className="flex justify-between text-[13px] font-medium"><span>{t.name}</span>{t.unread > 0 && <span className="text-[11px] bg-[#B42332] text-white  px-1.5">{t.unread}</span>}</div>
               <div className="text-[12px] text-terminal-secondary truncate">{t.last_body}</div>
             </button>
           </li>

@@ -33,7 +33,7 @@ function endOfDay(d: Date): Date {
 function kindChip(kind: ActivityKind) {
   const tones: Record<ActivityKind, string> = {
     call: "bg-[#D8E6FE] text-terminal-accent",
-    meeting: "bg-[#ECEBEA] text-terminal-primary",
+    meeting: "bg-terminal-surface text-terminal-primary",
     note: "bg-gray-100 text-gray-700",
     followup: "bg-amber-100 text-amber-600",
     email: "bg-terminal-surface text-terminal-primary",
@@ -79,7 +79,7 @@ function ActivityCard({ a, busy, onDone, onReopen, onDelete }: {
           <button
             disabled={busy}
             onClick={() => onDone(a)}
-            className="text-xs font-semibold px-2 py-1  bg-terminal-accent text-white hover:opacity-90 disabled:opacity-50"
+            className="text-xs font-semibold px-2 py-1  bg-terminal-accent text-terminal-bg hover:opacity-90 disabled:opacity-50"
           >
             Mark done
           </button>
@@ -240,7 +240,7 @@ export default function ActivitiesTab() {
         <h2 className="text-sm font-bold text-terminal-primary">RM agenda</h2>
         <button
           onClick={() => setShowForm((v) => !v)}
-          className="text-xs font-semibold px-3 py-1.5  bg-[#181818] text-white hover:bg-[#444444]"
+          className="text-xs font-semibold px-3 py-1.5  bg-terminal-accent text-terminal-bg hover:opacity-90"
         >
           {showForm ? "Close" : "+ New task"}
         </button>
@@ -326,7 +326,7 @@ export default function ActivitiesTab() {
           <button
             type="submit"
             disabled={saving}
-            className="text-xs font-semibold px-4 py-2  bg-terminal-accent text-white hover:opacity-90 disabled:opacity-50"
+            className="text-xs font-semibold px-4 py-2  bg-terminal-accent text-terminal-bg hover:opacity-90 disabled:opacity-50"
           >
             {saving ? "Saving..." : "Create task"}
           </button>

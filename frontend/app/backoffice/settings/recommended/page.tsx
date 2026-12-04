@@ -71,7 +71,7 @@ export default function RecommendedSettingsPage() {
             onClick={() => setRecKind("mf")}
             className={`px-3 py-1.5 text-[11px] font-medium  transition ${
               recKind === "mf"
-                ? "bg-terminal-accent text-white   shadow-sm"
+                ? "bg-terminal-accent text-terminal-bg   shadow-sm"
                 : "text-terminal-secondary  hover:text-terminal-primary "
             }`}
           >
@@ -82,7 +82,7 @@ export default function RecommendedSettingsPage() {
             onClick={() => setRecKind("pms")}
             className={`px-3 py-1.5 text-[11px] font-medium  transition ${
               recKind === "pms"
-                ? "bg-terminal-accent text-white   shadow-sm"
+                ? "bg-terminal-accent text-terminal-bg   shadow-sm"
                 : "text-terminal-secondary  hover:text-terminal-primary "
             }`}
           >
@@ -127,7 +127,7 @@ export default function RecommendedSettingsPage() {
             <button
               type="submit"
               disabled={savingRec}
-              className="terminal-btn text-[12px] py-1.5 px-4 bg-terminal-accent text-white border-terminal-accent    font-medium shrink-0"
+              className="terminal-btn text-[12px] py-1.5 px-4 bg-terminal-accent text-terminal-bg border-terminal-accent    font-medium shrink-0"
             >
               {savingRec ? "Saving…" : "+ Add Recommended"}
             </button>

@@ -234,7 +234,7 @@ export default function SignaturePad({
           <button
             type="button"
             onClick={() => setMode("draw")}
-            className={`px-2 py-0.5 rounded font-medium transition-colors ${
+            className={`px-2 py-0.5  font-medium transition-colors ${
               mode === "draw"
                 ? "bg-[#FFFFFF]  text-terminal-accent  shadow-xs"
                 : "text-terminal-secondary  hover:text-terminal-primary"
@@ -245,7 +245,7 @@ export default function SignaturePad({
           <button
             type="button"
             onClick={() => setMode("type")}
-            className={`px-2 py-0.5 rounded font-medium transition-colors ${
+            className={`px-2 py-0.5  font-medium transition-colors ${
               mode === "type"
                 ? "bg-[#FFFFFF]  text-terminal-accent  shadow-xs"
                 : "text-terminal-secondary  hover:text-terminal-primary"
@@ -256,7 +256,7 @@ export default function SignaturePad({
           <button
             type="button"
             onClick={() => setMode("upload")}
-            className={`px-2 py-0.5 rounded font-medium transition-colors ${
+            className={`px-2 py-0.5  font-medium transition-colors ${
               mode === "upload"
                 ? "bg-[#FFFFFF]  text-terminal-accent  shadow-xs"
                 : "text-terminal-secondary  hover:text-terminal-primary"
@@ -315,7 +315,7 @@ export default function SignaturePad({
             onClick={handleUndo}
             disabled={!hasContent}
             title="Undo stroke"
-            className="p-1 rounded bg-[#F1F5F9]/90 dark:bg-[#1A232E]/90 text-terminal-secondary  hover:text-terminal-primary dark:hover:text-white disabled:opacity-30 text-[10px] font-medium border border-terminal-border "
+            className="p-1  bg-[#F1F5F9]/90 dark:bg-[#1A232E]/90 text-terminal-secondary  hover:text-terminal-primary dark:hover:text-white disabled:opacity-30 text-[10px] font-medium border border-terminal-border "
           >
             Undo
           </button>
@@ -324,7 +324,7 @@ export default function SignaturePad({
             onClick={handleClear}
             disabled={!hasContent}
             title="Clear signature"
-            className="p-1 px-2 rounded bg-[#FEE2E2]/90 dark:bg-[#3D1418]/90 text-[#B42332] dark:text-[#FF7D86] hover:bg-[#FEE2E2] disabled:opacity-30 text-[10px] font-medium border border-[#FCA5A5] dark:border-[#7F1D1D]"
+            className="p-1 px-2  bg-[#FEE2E2]/90 dark:bg-[#3D1418]/90 text-[#B42332] dark:text-[#FF7D86] hover:bg-[#FEE2E2] disabled:opacity-30 text-[10px] font-medium border border-[#FCA5A5] dark:border-[#7F1D1D]"
           >
             Clear
           </button>
@@ -332,7 +332,7 @@ export default function SignaturePad({
 
         {/* Live applied indicator */}
         {hasContent && (
-          <div className="absolute bottom-2 left-2 flex items-center gap-1 text-[10px] font-medium text-terminal-accent  bg-[#E7F5F2]/90 dark:bg-[#1A3034]/90 px-2 py-0.5 rounded pointer-events-none">
+          <div className="absolute bottom-2 left-2 flex items-center gap-1 text-[10px] font-medium text-terminal-accent  bg-[#E7F5F2]/90 dark:bg-[#1A3034]/90 px-2 py-0.5  pointer-events-none">
             <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
             </svg>

@@ -11,7 +11,7 @@ import { useCanWrite } from "./useCanWrite";
 const KINDS = [["renewals", "SIP & Strategy renewals"], ["maturities", "FD maturities"]] as const;
 const DAYS = [30, 60, 90];
 const selCls =
-  "px-2.5 py-1.5 text-xs rounded border bg-terminal-surface  border-terminal-border  text-terminal-primary ";
+  "px-2.5 py-1.5 text-xs  border bg-terminal-surface  border-terminal-border  text-terminal-primary ";
 const fmt = (d: string | null) => (d ? new Date(d + "T00:00:00+05:30").toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }) : "–");
 
 const POLICY_TYPES = [
@@ -210,7 +210,7 @@ export default function DeadlinesTab() {
         </select>
         {rows && <span className={`text-xs ${mutedCls}`}>{rows.length} {rows.length === 1 ? "item" : "items"}</span>}
         {canWrite && !adding && (
-          <button type="button" onClick={() => setAdding(true)} className="ml-auto inline-flex items-center gap-1  bg-terminal-accent px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-terminal-accent">
+          <button type="button" onClick={() => setAdding(true)} className="ml-auto inline-flex items-center gap-1  bg-terminal-accent px-3 py-1.5 text-xs font-semibold text-terminal-bg hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-terminal-accent">
             <span aria-hidden className="text-base leading-none">+</span> {kind === "renewals" ? "Add deadline / policy" : "Add FD"}
           </button>
         )}
@@ -238,7 +238,7 @@ export default function DeadlinesTab() {
                   <td className={tdCls}>
                     {kind === "renewals" ? (
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="rounded bg-terminal-accentBg dark:bg-[#0F2A4A] text-terminal-accent dark:text-[#75B6F2] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide">
+                        <span className=" bg-terminal-accentBg dark:bg-[#0F2A4A] text-terminal-accent dark:text-[#75B6F2] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide">
                           {typeLabel}
                         </span>
                         <span className="font-medium text-terminal-primary ">

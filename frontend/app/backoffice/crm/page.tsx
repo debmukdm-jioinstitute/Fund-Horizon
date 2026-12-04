@@ -91,7 +91,7 @@ function TableOrBoard({ table, board, boardLabel, defaultView, newLabel }: { tab
       aria-pressed={view === v}
       className={`px-3 py-1.5 text-xs font-medium border first:rounded-l-lg last:rounded-r-lg ${
         view === v
-          ? "bg-terminal-accent text-white border-terminal-accent"
+          ? "bg-terminal-accent text-terminal-bg border-terminal-accent"
           : "bg-terminal-surface  text-terminal-secondary  border-terminal-border "
       }`}
     >
@@ -107,7 +107,7 @@ function TableOrBoard({ table, board, boardLabel, defaultView, newLabel }: { tab
         </div>
         {newLabel && (
           <button type="button" onClick={goNew} aria-label={newLabel} title={newLabel}
-            className="inline-flex items-center gap-1  bg-terminal-accent px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-terminal-accent">
+            className="inline-flex items-center gap-1  bg-terminal-accent px-3 py-1.5 text-xs font-semibold text-terminal-bg hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-terminal-accent">
             <span aria-hidden className="text-base leading-none">+</span> {newLabel}
           </button>
         )}

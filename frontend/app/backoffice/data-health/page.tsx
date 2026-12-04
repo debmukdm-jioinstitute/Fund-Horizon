@@ -152,7 +152,7 @@ export default function DataHealthPage() {
           <h1 className="text-[20px] font-medium text-terminal-primary  tracking-tight">
             Data Health &amp; Upstream Source Registry
           </h1>
-          <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-terminal-surface  border border-terminal-border  text-terminal-secondary ">
+          <span className="text-[11px] font-mono px-1.5 py-0.5  bg-terminal-surface  border border-terminal-border  text-terminal-secondary ">
             Diagnostics
           </span>
         </div>

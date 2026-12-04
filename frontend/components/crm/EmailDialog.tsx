@@ -253,8 +253,8 @@ export default function EmailDialog({ recipients: fixed, filing, onClose, onSent
                     {(hits.length > 0 || isEmail(q.trim().replace(/,$/, ""))) && (
                       <ul className="absolute left-0 right-0 z-30 mt-1 rounded border border-terminal-border  bg-terminal-surface  shadow-lg">
                         <DropdownClose onClose={() => setHits([])} as="li" />
-                        {isEmail(q.trim().replace(/,$/, "")) && <li><button type="button" onClick={addAddress} className="w-full px-2.5 py-1.5 text-left text-xs hover:bg-[#F0F4F8] ">Send to <b>{q.trim().replace(/,$/, "")}</b> <span className={mutedCls}>any email address</span></button></li>}
-                        {hits.map((h) => <li key={`${h.type}-${h.id}`}><button type="button" onClick={() => add(h)} className="w-full px-2.5 py-1.5 text-left text-xs hover:bg-[#F0F4F8] "><b>{h.title}</b> <span className={mutedCls}>{h.type} · {h.subtitle}</span></button></li>)}
+                        {isEmail(q.trim().replace(/,$/, "")) && <li><button type="button" onClick={addAddress} className="w-full px-2.5 py-1.5 text-left text-xs hover:bg-terminal-accentBg ">Send to <b>{q.trim().replace(/,$/, "")}</b> <span className={mutedCls}>any email address</span></button></li>}
+                        {hits.map((h) => <li key={`${h.type}-${h.id}`}><button type="button" onClick={() => add(h)} className="w-full px-2.5 py-1.5 text-left text-xs hover:bg-terminal-accentBg "><b>{h.title}</b> <span className={mutedCls}>{h.type} · {h.subtitle}</span></button></li>)}
                       </ul>
                     )}
                   </div>
@@ -270,7 +270,7 @@ export default function EmailDialog({ recipients: fixed, filing, onClose, onSent
 
             <div className="flex flex-wrap items-center gap-2 py-3">
               <div className="relative">
-                <button type="button" ref={templateBtnRef} onClick={() => setTemplateOpen((v) => !v)} aria-haspopup="listbox" aria-expanded={templateOpen} className="inline-flex items-center gap-1.5 rounded-full border border-terminal-border  bg-terminal-surface  px-3 py-1.5 text-xs text-terminal-primary  hover:bg-[#F0F4F8] ">
+                <button type="button" ref={templateBtnRef} onClick={() => setTemplateOpen((v) => !v)} aria-haspopup="listbox" aria-expanded={templateOpen} className="inline-flex items-center gap-1.5 rounded-full border border-terminal-border  bg-terminal-surface  px-3 py-1.5 text-xs text-terminal-primary  hover:bg-terminal-accentBg ">
                   <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
                   Template: {templateId === "blank" ? "Start blank" : EMAIL_TEMPLATES.find((t) => t.id === templateId)?.label ?? "Start blank"}
                   <span aria-hidden>▾</span>
@@ -278,12 +278,12 @@ export default function EmailDialog({ recipients: fixed, filing, onClose, onSent
                 {templateOpen && (
                   <ul role="listbox" className="absolute left-0 z-30 mt-1 w-56 rounded border border-terminal-border  bg-terminal-surface  shadow-lg">
                     <DropdownClose onClose={() => setTemplateOpen(false)} as="li" />
-                    <li><button type="button" onClick={() => chooseTemplate("blank")} className="w-full px-3 py-2 text-left text-xs hover:bg-[#F0F4F8] ">Start blank</button></li>
-                    {EMAIL_TEMPLATES.map((t) => <li key={t.id}><button type="button" onClick={() => chooseTemplate(t.id)} className="w-full px-3 py-2 text-left text-xs hover:bg-[#F0F4F8] ">{t.label}</button></li>)}
+                    <li><button type="button" onClick={() => chooseTemplate("blank")} className="w-full px-3 py-2 text-left text-xs hover:bg-terminal-accentBg ">Start blank</button></li>
+                    {EMAIL_TEMPLATES.map((t) => <li key={t.id}><button type="button" onClick={() => chooseTemplate(t.id)} className="w-full px-3 py-2 text-left text-xs hover:bg-terminal-accentBg ">{t.label}</button></li>)}
                   </ul>
                 )}
               </div>
-              <button type="button" onClick={insertFirstName} className="inline-flex items-center gap-1.5  border border-terminal-border  bg-terminal-surface  px-3 py-1.5 text-xs text-terminal-primary  hover:bg-[#F0F4F8] ">
+              <button type="button" onClick={insertFirstName} className="inline-flex items-center gap-1.5  border border-terminal-border  bg-terminal-surface  px-3 py-1.5 text-xs text-terminal-primary  hover:bg-terminal-accentBg ">
                 <span aria-hidden>{"{ }"}</span> Insert first name
               </button>
             </div>
@@ -371,7 +371,7 @@ export default function EmailDialog({ recipients: fixed, filing, onClose, onSent
                     </button>
                     {sendMenuOpen && (
                       <div className="absolute bottom-full left-0 z-30 mb-1 w-40 rounded border border-terminal-border  bg-terminal-surface  shadow-lg">
-                        <button type="button" onClick={() => { setSendMenuOpen(false); setShowSchedule(true); }} className="block w-full px-3 py-2 text-left text-xs text-terminal-primary  hover:bg-[#F0F4F8] ">Schedule send</button>
+                        <button type="button" onClick={() => { setSendMenuOpen(false); setShowSchedule(true); }} className="block w-full px-3 py-2 text-left text-xs text-terminal-primary  hover:bg-terminal-accentBg ">Schedule send</button>
                       </div>
                     )}
                   </div>
@@ -388,8 +388,8 @@ export default function EmailDialog({ recipients: fixed, filing, onClose, onSent
                   <button type="button" aria-label="More actions" title="More actions" onClick={() => setMoreMenuOpen((v) => !v)} className={toolBtn}>⋮</button>
                   {moreMenuOpen && (
                     <div className="absolute bottom-full right-0 z-30 mb-1 w-56 rounded border border-terminal-border  bg-terminal-surface  shadow-lg">
-                      <button type="button" onClick={() => { setMoreMenuOpen(false); insertFirstName(); }} className="block w-full px-3 py-2 text-left text-xs hover:bg-[#F0F4F8] ">Insert first name</button>
-                      <button type="button" onClick={() => { setMoreMenuOpen(false); setStatement((v) => !v); }} className="block w-full px-3 py-2 text-left text-xs hover:bg-[#F0F4F8] ">{statement ? "✓ " : ""}Attach holdings statement</button>
+                      <button type="button" onClick={() => { setMoreMenuOpen(false); insertFirstName(); }} className="block w-full px-3 py-2 text-left text-xs hover:bg-terminal-accentBg ">Insert first name</button>
+                      <button type="button" onClick={() => { setMoreMenuOpen(false); setStatement((v) => !v); }} className="block w-full px-3 py-2 text-left text-xs hover:bg-terminal-accentBg ">{statement ? "✓ " : ""}Attach holdings statement</button>
                     </div>
                   )}
                 </div>

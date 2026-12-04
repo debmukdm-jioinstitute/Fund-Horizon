@@ -41,7 +41,7 @@ export default function HouseholdsTab() {
           type="button"
           onClick={() => setShowForm((s) => !s)}
           aria-expanded={showForm}
-          className="px-3 py-2 text-xs font-bold bg-terminal-accent hover:opacity-90 text-white  transition"
+          className="px-3 py-2 text-xs font-bold bg-terminal-accent hover:opacity-90 text-terminal-bg  transition"
         >
           {showForm ? "Close" : "New household"}
         </button>}
@@ -50,14 +50,14 @@ export default function HouseholdsTab() {
       {showForm && (
         <form onSubmit={handleCreate} className="grid gap-3 md:grid-cols-[1fr_2fr_auto] items-end bg-terminal-surface  p-4  border border-terminal-border ">
           <div>
-            <label htmlFor="hh-name" className="block text-xs font-semibold text-[#444444]  mb-1">Household name</label>
+            <label htmlFor="hh-name" className="block text-xs font-semibold text-terminal-primary  mb-1">Household name</label>
             <input
               id="hh-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Sharma family"
               className="w-full px-3 py-2 text-xs  border border-terminal-border  bg-terminal-surface  text-terminal-primary  focus:outline-none focus:ring-2 focus:ring-terminal-accent"
             />
           </div>
           <div>
-            <label htmlFor="hh-notes" className="block text-xs font-semibold text-[#444444]  mb-1">Notes (optional)</label>
+            <label htmlFor="hh-notes" className="block text-xs font-semibold text-terminal-primary  mb-1">Notes (optional)</label>
             <input
               id="hh-notes" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Relationship context, preferences…"
               className="w-full px-3 py-2 text-xs  border border-terminal-border  bg-terminal-surface  text-terminal-primary  focus:outline-none focus:ring-2 focus:ring-terminal-accent"
@@ -65,7 +65,7 @@ export default function HouseholdsTab() {
           </div>
           <button
             type="submit" disabled={creating || !name.trim()}
-            className="px-3 py-2 text-xs font-bold bg-terminal-accent hover:opacity-90 disabled:opacity-50 text-white  transition"
+            className="px-3 py-2 text-xs font-bold bg-terminal-accent hover:opacity-90 disabled:opacity-50 text-terminal-bg  transition"
           >
             {creating ? "Creating…" : "Create household"}
           </button>

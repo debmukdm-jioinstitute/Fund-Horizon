@@ -79,7 +79,7 @@ export default function CrmTabBar({ tab }: { tab: string }) {
               data-active={on || undefined}
               className={`relative flex min-w-[72px] flex-1 flex-col items-center gap-1  px-3 py-2 text-[12px] font-semibold transition-colors ${
                 on
-                  ? "bg-terminal-accent text-white shadow-[0_3px_0_#014486]"
+                  ? "bg-terminal-accent text-terminal-bg shadow-[0_3px_0_#014486]"
                   : "text-[#014486] dark:text-[#CFE6FC] hover:bg-[#E3F0FB] dark:hover:bg-[#17406A]"
               }`}
             >
@@ -90,7 +90,7 @@ export default function CrmTabBar({ tab }: { tab: string }) {
               {!on && newCounts[id] > 0 && (
                 <span
                   aria-label={`${newCounts[id]} new`} title={`${newCounts[id]} new since you last opened ${label}`}
-                  className="absolute right-2 top-1 min-w-[20px] rounded-full bg-terminal-accent px-1.5 text-center text-[11px] font-bold leading-5 text-white ring-2 ring-[#F3F9FE]  dark:text-[#0B1B2E] dark:ring-[#0F2A45]"
+                  className="absolute right-2 top-1 min-w-[20px] rounded-full bg-terminal-accent px-1.5 text-center text-[11px] font-bold leading-5 text-terminal-bg ring-2 ring-[#F3F9FE]  dark:text-[#0B1B2E] dark:ring-[#0F2A45]"
                 >
                   {newCounts[id] > 99 ? "99+" : newCounts[id]}
                 </span>

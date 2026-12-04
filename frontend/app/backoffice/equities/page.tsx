@@ -290,7 +290,7 @@ export default function EquitiesPage() {
   const inResearch = ws === "research";
   const th = "text-right text-[12px] font-semibold uppercase tracking-[0.04em] text-terminal-primary";
   const outlineBtn = " border border-terminal-accent bg-terminal-surface px-4 py-2 text-sm font-medium text-terminal-accent hover:bg-terminal-accentBg";
-  const primaryBtn = "w-full  bg-terminal-accent px-4 py-3 text-base font-semibold text-white hover:opacity-90";
+  const primaryBtn = "w-full  bg-terminal-accent px-4 py-3 text-base font-semibold text-terminal-bg hover:opacity-90";
 
   if (!inResearch && isHome && !selectedStock) {
     const all = baskets.filter((b) => b.kind !== "folder").map((b) => ({ b, st: stats(b, quotes) }));

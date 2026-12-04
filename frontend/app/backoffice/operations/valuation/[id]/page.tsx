@@ -273,7 +273,7 @@ function Portfolio({ p }: { p: Payload }) {
           {p.allocation.map((a) => (
             <div key={a.asset_type} className="mb-2">
               <div className="flex justify-between text-[12.5px]"><span>{ASSET[a.asset_type] ?? a.asset_type}</span><span className="tabular-nums">{money(a.value)} · {pct(a.pct)}</span></div>
-              <div className="h-1.5 rounded bg-[#EEF1F5] dark:bg-[#232D3B]"><div className="h-1.5 rounded bg-[#175CD3]" style={{ width: `${Math.max(0, Math.min(100, a.pct))}%` }} /></div>
+              <div className="h-1.5  bg-[#EEF1F5] dark:bg-[#232D3B]"><div className="h-1.5  bg-[#175CD3]" style={{ width: `${Math.max(0, Math.min(100, a.pct))}%` }} /></div>
             </div>
           ))}
         </div>

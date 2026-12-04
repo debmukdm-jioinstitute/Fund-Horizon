@@ -66,7 +66,7 @@ export default function ReportAudit() {
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-[12.5px]">
           <thead>
-            <tr className="bg-terminal-accent text-white">
+            <tr className="bg-terminal-accent text-terminal-bg">
               {["When", "By", "Client", "Files", "Invested (₹)", "Current value (₹)", "XIRR", "Warnings", "Engine", "Review"].map((h) => <th key={h} className={`${cell} text-left`}>{h}</th>)}
             </tr>
           </thead>

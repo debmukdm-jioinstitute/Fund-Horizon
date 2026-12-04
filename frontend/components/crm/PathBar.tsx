@@ -24,7 +24,7 @@ export default function PathBar({
             ? current === "lost" ? "bg-rose-600 text-white" : "bg-terminal-accent text-terminal-bg"
             : state === "done"
               ? "bg-[#D8E6FE] dark:bg-[#12385C] text-[#014486] dark:text-[#CFE6FC]"
-              : "bg-[#ECEBEA]  text-terminal-secondary ";
+              : "bg-terminal-surface  text-terminal-secondary ";
         const first = i === 0, last = i === stages.length - 1;
         const clipPath = `polygon(0 0, ${last ? "100%" : `calc(100% - ${TIP}px)`} 0, ${last ? "100% 100%" : `100% 50%, calc(100% - ${TIP}px) 100%`}, 0 100%${first ? "" : `, ${TIP}px 50%`})`;
         return (

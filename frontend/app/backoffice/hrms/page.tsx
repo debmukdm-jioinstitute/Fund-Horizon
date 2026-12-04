@@ -50,7 +50,7 @@ const CARD_CLS = " border border-terminal-border  bg-terminal-surface ";
 const SOFT_CLS = "bg-terminal-surface ";
 const MUTED_CLS = "text-terminal-secondary ";
 const INK_CLS = "text-terminal-primary ";
-const TEAL_BTN = "inline-flex items-center gap-1.5  bg-terminal-accent px-3.5 py-1.5 text-[12.5px] font-semibold text-white hover:opacity-90 disabled:opacity-40 transition-colors";
+const TEAL_BTN = "inline-flex items-center gap-1.5  bg-terminal-accent px-3.5 py-1.5 text-[12.5px] font-semibold text-terminal-bg hover:opacity-90 disabled:opacity-40 transition-colors";
 const SEC_BTN = "inline-flex items-center gap-1.5  border border-terminal-border  bg-terminal-surface  px-3.5 py-1.5 text-[12.5px] font-semibold text-terminal-primary  hover:border-terminal-accent hover:text-terminal-accent disabled:opacity-40 transition-colors";
 
 const getErrMsg = (err: unknown): string => (err instanceof Error ? err.message : String(err));
@@ -1341,7 +1341,7 @@ export default function HrmsPage() {
                           <button
                             key={st}
                             onClick={() => handlePunch(emp.id, st)}
-                            className={`rounded px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                            className={` px-2.5 py-1 text-[11px] font-medium transition-colors ${
                               status === st
                                 ? st === "present"
                                   ? "bg-emerald-600 text-white"
@@ -1401,13 +1401,13 @@ export default function HrmsPage() {
                           <>
                           <button
                             onClick={() => handleReviewLeave(l.id, "approved")}
-                            className="rounded px-2.5 py-1 text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700"
+                            className=" px-2.5 py-1 text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700"
                           >
                             Approve
                           </button>
                           <button
                             onClick={() => handleReviewLeave(l.id, "rejected")}
-                            className="rounded px-2.5 py-1 text-xs font-semibold bg-red-600 text-white hover:bg-red-700"
+                            className=" px-2.5 py-1 text-xs font-semibold bg-red-600 text-white hover:bg-red-700"
                           >
                             Reject
                           </button>
@@ -1415,7 +1415,7 @@ export default function HrmsPage() {
                         )}
                         <button
                           onClick={() => handleDeleteLeave(l.id)}
-                          className="rounded px-2.5 py-1 text-xs font-semibold border border-red-600 text-red-600 hover:bg-red-50"
+                          className=" px-2.5 py-1 text-xs font-semibold border border-red-600 text-red-600 hover:bg-red-50"
                         >
                           Delete
                         </button>
@@ -1541,7 +1541,7 @@ export default function HrmsPage() {
                         </td>
                         <td className="py-3 px-4">
                           <div className="flex items-center gap-1.5">
-                            <span className="rounded bg-red-100 px-1.5 py-0.5 text-[10px] font-bold text-red-800 dark:bg-red-950 dark:text-red-300">
+                            <span className=" bg-red-100 px-1.5 py-0.5 text-[10px] font-bold text-red-800 dark:bg-red-950 dark:text-red-300">
                               {card.blood_group || "O+"}
                             </span>
                             <span className={`text-[11px] ${MUTED_CLS}`}>
@@ -1580,7 +1580,7 @@ export default function HrmsPage() {
                             href={`/verify/employee?code=${card.qr_verification_code}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 rounded bg-[#EBF6F4] dark:bg-[#163330] px-2 py-1 font-mono text-[11px] font-semibold text-terminal-accent  hover:underline"
+                            className="inline-flex items-center gap-1  bg-[#EBF6F4] dark:bg-[#163330] px-2 py-1 font-mono text-[11px] font-semibold text-terminal-accent  hover:underline"
                             title="Open public verification page"
                           >
                             <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -2248,7 +2248,7 @@ export default function HrmsPage() {
                     {/* Top Navy Header */}
                     <div className="bg-[#0B2545] p-3 text-white text-center border-b-2 border-[#BA791A]">
                       <div className="flex items-center justify-center gap-1.5">
-                        <div className="h-4 w-4 rounded-full bg-terminal-accent flex items-center justify-center text-[10px] font-bold text-white">
+                        <div className="h-4 w-4 rounded-full bg-terminal-accent flex items-center justify-center text-[10px] font-bold text-terminal-bg">
                           FH
                         </div>
                         <div className="font-bold tracking-tight text-sm">FUND HORIZON</div>
@@ -2316,7 +2316,7 @@ export default function HrmsPage() {
                         This card is official property of Fund Horizon. Loss must be reported immediately. If found, please return to:
                       </div>
 
-                      <div className="text-[8.5px] font-medium text-slate-700 bg-slate-50 p-1.5 rounded border border-slate-200 w-full text-left leading-tight">
+                      <div className="text-[8.5px] font-medium text-slate-700 bg-slate-50 p-1.5  border border-slate-200 w-full text-left leading-tight">
                         <div className="font-bold text-[#0B2545]">FUND HORIZON</div>
                         <div>104, 1st Floor, Chirag Infotech, Plot A-201, Road No 16, Wagle Estate, Thane - 400604</div>
                         <div className="mt-0.5 text-terminal-accent font-semibold">Web: www.fundhorizon.website</div>
@@ -2327,7 +2327,7 @@ export default function HrmsPage() {
                       <div className="flex flex-col items-center my-1">
                         <div className="w-24 h-24 bg-terminal-surface border-2 border-slate-800  p-1.5 flex flex-col items-center justify-center shadow-inner">
                           {/* Mini QR representation */}
-                          <div className="w-20 h-20 bg-slate-900 rounded grid grid-cols-5 gap-0.5 p-1">
+                          <div className="w-20 h-20 bg-slate-900  grid grid-cols-5 gap-0.5 p-1">
                             {Array.from({ length: 25 }).map((_, i) => (
                               <div
                                 key={i}
@@ -2340,7 +2340,7 @@ export default function HrmsPage() {
                             ))}
                           </div>
                         </div>
-                        <div className="mt-1 font-mono text-[9px] font-bold text-terminal-accent bg-[#EBF6F4] px-1.5 py-0.5 rounded">
+                        <div className="mt-1 font-mono text-[9px] font-bold text-terminal-accent bg-[#EBF6F4] px-1.5 py-0.5 ">
                           {previewCard.qr_verification_code}
                         </div>
                         <div className="text-[7.5px] text-slate-400 mt-0.5">

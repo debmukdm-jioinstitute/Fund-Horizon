@@ -87,10 +87,10 @@ const SIG_BADGE: Record<string, string> = {
 const inr = (v: number, d = 2) => v.toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d });
 const rsSigned = (v: number, d = 0) => `${v >= 0 ? "+" : "−"}₹${Math.abs(v).toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d })}`;
 const pctSigned = (v: number, d = 2) => `${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(d)}%`;
-const cell = "w-full rounded border border-terminal-border  bg-terminal-surface  px-1.5 py-1 text-[12.5px] tabular-nums";
+const cell = "w-full  border border-terminal-border  bg-terminal-surface  px-1.5 py-1 text-[12.5px] tabular-nums";
 const card = " border border-terminal-border  bg-terminal-surface ";
 const btn = "inline-flex items-center gap-1.5  border border-terminal-border  bg-terminal-surface  px-3 py-1.5 text-[12.5px] font-semibold hover:border-terminal-accent disabled:opacity-40";
-const btnPrimary = "inline-flex items-center gap-1.5  bg-terminal-accent px-3 py-1.5 text-[12.5px] font-semibold text-white hover:opacity-90 disabled:opacity-40";
+const btnPrimary = "inline-flex items-center gap-1.5  bg-terminal-accent px-3 py-1.5 text-[12.5px] font-semibold text-terminal-bg hover:opacity-90 disabled:opacity-40";
 const hint = "text-[11.5px] font-normal text-terminal-secondary ";
 
 // Hover / keyboard-focus / tap popover with the full arithmetic behind a figure. Fixed-position so table scroll areas never clip it.
@@ -626,7 +626,7 @@ export default function ClientReport({ customerId, customerName }: { customerId?
           <div className="overflow-x-auto">
             <table className="w-full min-w-[1280px] border-collapse text-[12.5px]">
               <thead>
-                <tr className="bg-terminal-accent text-white">
+                <tr className="bg-terminal-accent text-terminal-bg">
                   {HEAD.map((h) => (
                     <th key={h} className="border border-[#2B3644] px-1.5 py-1.5 text-center font-semibold">{h}</th>
                   ))}
@@ -683,7 +683,7 @@ export default function ClientReport({ customerId, customerName }: { customerId?
                       </td>
                       <td className="border border-terminal-border  px-1.5 py-1 text-[11px] tabular-nums">
                         {sig ? (
-                          <span className={`inline-block rounded px-1.5 py-0.5 font-semibold ${SIG_BADGE[sig] ?? SIG_BADGE["Needs review"]}`}>
+                          <span className={`inline-block  px-1.5 py-0.5 font-semibold ${SIG_BADGE[sig] ?? SIG_BADGE["Needs review"]}`}>
                             {sig}{r.fh_score != null ? ` · ${r.fh_score.toFixed(1)}` : ""}
                           </span>
                         ) : "—"}
@@ -743,7 +743,7 @@ export default function ClientReport({ customerId, customerName }: { customerId?
                         <div className="mt-1.5 overflow-x-auto">
                           <table className="w-full border-collapse bg-terminal-surface  text-[12px] tabular-nums">
                             <thead>
-                              <tr className="bg-terminal-accent text-white">
+                              <tr className="bg-terminal-accent text-terminal-bg">
                                 {["Asset class", "Holdings", "Invested (₹)", "Current value (₹)", "Gain / Loss", "Weight %", "Abs. ret %"].map((h) => (
                                   <th key={h} className="border border-[#2B3644] px-2 py-1 text-left font-semibold">{h}</th>
                                 ))}
@@ -776,7 +776,7 @@ export default function ClientReport({ customerId, customerName }: { customerId?
                         <div className="mt-1.5 overflow-x-auto">
                           <table className="w-full border-collapse bg-terminal-surface  text-[12px] tabular-nums">
                             <thead>
-                              <tr className="bg-terminal-accent text-white">
+                              <tr className="bg-terminal-accent text-terminal-bg">
                                 {["Category", "Holdings", "Invested (₹)", "Current value (₹)", "Gain / Loss", "Weight %", "Abs. ret %"].map((h) => (
                                   <th key={h} className="border border-[#2B3644] px-2 py-1 text-left font-semibold">{h}</th>
                                 ))}
@@ -821,7 +821,7 @@ export default function ClientReport({ customerId, customerName }: { customerId?
                     <div className="mt-1.5 overflow-x-auto">
                       <table className="w-full min-w-[780px] border-collapse bg-terminal-surface  text-[12px] tabular-nums">
                         <thead>
-                          <tr className="bg-terminal-accent text-white">
+                          <tr className="bg-terminal-accent text-terminal-bg">
                             <th className="border border-[#2B3644] px-2 py-1.5 text-left font-semibold">Fund</th>
                             <th className="border border-[#2B3644] px-2 py-1.5 text-center font-semibold">Period</th>
                             <th className="border border-[#2B3644] px-2 py-1.5 text-center font-semibold">Your return</th>
@@ -907,7 +907,7 @@ export default function ClientReport({ customerId, customerName }: { customerId?
                     <div className="mt-1.5 overflow-x-auto">
                       <table className="w-full min-w-[780px] border-collapse bg-terminal-surface  text-[12px] tabular-nums">
                         <thead>
-                          <tr className="bg-terminal-accent text-white">
+                          <tr className="bg-terminal-accent text-terminal-bg">
                             {["Scheme", "Category", "Value (₹)", "3Y CAGR", "Up Capture", "Down Capture", "Capture Ratio", "Max Fall (3Y)", "Max Fall (All)", "FH Score", "FH Signal", "NAV Date"].map((h) => (
                               <th key={h} className="border border-[#2B3644] px-2 py-1 text-left font-semibold">{h}</th>
                             ))}
@@ -931,7 +931,7 @@ export default function ClientReport({ customerId, customerName }: { customerId?
                                 <td className="border border-terminal-border  px-2 py-1 text-right text-[#B42318] dark:text-[#FF7D86]"><Ex title="Max fall (all)" lines={exRisk(rm, "dda")}>{rm.max_dd_all != null ? `${rm.max_dd_all.toFixed(1)}%` : "—"}</Ex></td>
                                 <td className="border border-terminal-border  px-2 py-1 text-center font-bold"><Ex title="FH score" lines={exRisk(rm, "score")}>{rm.fh_score != null ? rm.fh_score.toFixed(1) : "—"}</Ex></td>
                                 <td className="border border-terminal-border  px-2 py-1 text-center">
-                                  <span className={`rounded px-1.5 py-0.5 text-[11px] font-semibold ${SIG_BADGE[sig] ?? SIG_BADGE["Needs review"]}`}>{sig}</span>
+                                  <span className={` px-1.5 py-0.5 text-[11px] font-semibold ${SIG_BADGE[sig] ?? SIG_BADGE["Needs review"]}`}>{sig}</span>
                                 </td>
                                 <td className="border border-terminal-border  px-2 py-1 text-center">{rm.nav_date || "—"}</td>
                               </tr>
@@ -954,7 +954,7 @@ export default function ClientReport({ customerId, customerName }: { customerId?
                         <div className="mt-1.5 overflow-x-auto">
                           <table className="w-full border-collapse bg-terminal-surface  text-[12px] tabular-nums">
                             <thead>
-                              <tr className="bg-terminal-accent text-white">
+                              <tr className="bg-terminal-accent text-terminal-bg">
                                 {["Scenario", "Covered", "Est. change", "On covered"].map((h) => (
                                   <th key={h} className="border border-[#2B3644] px-2 py-1 text-left font-semibold">{h}</th>
                                 ))}

@@ -30,7 +30,7 @@ const muted = "text-terminal-secondary";
 const ink = "text-terminal-primary";
 const input = "w-full border border-terminal-border bg-terminal-surface px-3 py-2.5 text-[14px] text-terminal-primary placeholder:text-terminal-secondary focus:outline-none focus:ring-1 focus:ring-terminal-accent";
 const btn = "inline-flex min-h-[38px] items-center justify-center gap-1.5 border border-terminal-border bg-terminal-surface px-4 py-2 text-[14px] text-terminal-primary hover:text-terminal-accent transition-colors disabled:opacity-50";
-const btnPrimary = "inline-flex min-h-[38px] items-center justify-center gap-1.5 bg-terminal-accent px-4 py-2 text-[14px] text-white hover:brightness-95 transition disabled:opacity-50";
+const btnPrimary = "inline-flex min-h-[38px] items-center justify-center gap-1.5 bg-terminal-accent px-4 py-2 text-[14px] text-terminal-bg hover:brightness-95 transition disabled:opacity-50";
 
 const QUICK_LINKS = [
   ["PMS tracker", "/backoffice/pms"],
@@ -309,7 +309,7 @@ export default function ServiceDeskPage() {
       }
       actions={<>
           <button type="button" onClick={exportCsv} className={btn} title="Export daily query log to CSV">
-            <svg className="w-4 h-4 text-[#667085]" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+            <svg className="w-4 h-4 text-terminal-secondary" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
             Export Log
@@ -324,7 +324,7 @@ export default function ServiceDeskPage() {
     <div className="space-y-4 pb-14">
       {/* Toast Notification */}
       {toast && (
-        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-lg bg-[#172033] px-4 py-2.5 text-[13px] font-medium text-white shadow-lg animate-in fade-in duration-200">
+        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2  bg-[#172033] px-4 py-2.5 text-[13px] font-medium text-white shadow-lg animate-in fade-in duration-200">
           <span>{toast}</span>
         </div>
       )}
@@ -336,8 +336,8 @@ export default function ServiceDeskPage() {
           <span className={`text-2xl font-bold ${ink}`}>{data?.active_count ?? 0}</span>
         </div>
         <div className="border border-terminal-border bg-terminal-surface p-4 text-terminal-primary">
-          <span className="block text-[11.5px] font-bold uppercase tracking-wider text-[#1D5BD8] dark:text-[#60A5FA]">Incoming (New)</span>
-          <span className="text-2xl font-bold text-[#1D5BD8] dark:text-[#60A5FA]">{counts.incoming ?? 0}</span>
+          <span className="block text-[11.5px] font-bold uppercase tracking-wider text-terminal-accent ">Incoming (New)</span>
+          <span className="text-2xl font-bold text-terminal-accent ">{counts.incoming ?? 0}</span>
         </div>
         <div className="border border-terminal-border bg-terminal-surface p-4 text-terminal-primary">
           <span className="block text-[11.5px] font-bold uppercase tracking-wider text-[#B54708] dark:text-[#FDB022]">In Progress</span>
@@ -354,7 +354,7 @@ export default function ServiceDeskPage() {
       </div>
 
       {error && (
-        <div className="flex items-center justify-between rounded-lg bg-[#FEF3F2] dark:bg-[#381412] px-4 py-2.5 text-[13px] text-[#B42318] dark:text-[#B42318] dark:text-[#FDA29B] border border-[#FECDCA] dark:border-[#7A271A]">
+        <div className="flex items-center justify-between  bg-[#FEF3F2] dark:bg-[#381412] px-4 py-2.5 text-[13px] text-[#B42318] dark:text-[#B42318] dark:text-[#FDA29B] border border-[#FECDCA] dark:border-[#7A271A]">
           <span>{error}</span>
           <button type="button" onClick={() => setError(null)} className="text-[12px] underline">Dismiss</button>
         </div>
@@ -430,7 +430,7 @@ export default function ServiceDeskPage() {
 
       {/* Ticket List & Process Workflow */}
       <div className={`${card} overflow-hidden`}>
-        <div className="divide-y divide-terminal-border dark:divide-[#2B3644]">
+        <div className="divide-y divide-terminal-border ">
           {rows.length === 0 ? (
             <div className="py-12 text-center">
               <svg className="mx-auto h-10 w-10 text-[#9AA6B8]" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
@@ -447,7 +447,7 @@ export default function ServiceDeskPage() {
               const isDeleting = deletingId === r.id;
 
               return (
-                <div key={r.id} className="p-4 sm:p-5 hover:bg-[#F8FAFC]/50 dark:hover:bg-[#1C2534]/40 transition-colors">
+                <div key={r.id} className="p-4 sm:p-5 hover:bg-terminal-surface/50 dark:hover:bg-[#1C2534]/40 transition-colors">
                   <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-3">
                     {/* Left: Identifiers, Tags & Client Details */}
                     <div className="space-y-1.5 flex-1 min-w-0">
@@ -456,28 +456,28 @@ export default function ServiceDeskPage() {
                         <button
                           type="button"
                           onClick={() => copyTicket(r.ticket_code)}
-                          className="inline-flex items-center gap-1 rounded bg-[#D9DDD3] dark:bg-[#253245] px-2 py-0.5 font-mono text-[12px] font-bold text-[#172033] dark:text-[#EDF1F6] hover:bg-[#D0D7E2] transition-colors"
+                          className="inline-flex items-center gap-1  bg-[#D9DDD3] dark:bg-[#253245] px-2 py-0.5 font-mono text-[12px] font-bold text-terminal-primary  hover:bg-[#D0D7E2] transition-colors"
                           title="Click to copy Ticket ID"
                         >
                           <span>{r.ticket_code}</span>
-                          <svg className="w-3 h-3 text-[#667085]" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                          <svg className="w-3 h-3 text-terminal-secondary" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                             <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
                             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
                           </svg>
                         </button>
 
                         {/* Priority Badge */}
-                        <span className={`rounded border px-2 py-0.5 text-[11px] font-semibold tracking-wide uppercase ${priorityMeta.badge}`}>
+                        <span className={` border px-2 py-0.5 text-[11px] font-semibold tracking-wide uppercase ${priorityMeta.badge}`}>
                           {priorityMeta.label}
                         </span>
 
                         {/* Status Badge */}
-                        <span className={`rounded border px-2 py-0.5 text-[11px] font-semibold ${statusMeta.tone}`}>
+                        <span className={` border px-2 py-0.5 text-[11px] font-semibold ${statusMeta.tone}`}>
                           {statusMeta.label}
                         </span>
 
                         {/* Category Badge */}
-                        <span className="rounded bg-[#F2F4F7] dark:bg-[#1F2937] px-2 py-0.5 text-[11px] font-medium text-[#475467] dark:text-[#9CA3AF]">
+                        <span className=" bg-terminal-surface dark:bg-[#1F2937] px-2 py-0.5 text-[11px] font-medium text-terminal-secondary dark:text-[#9CA3AF]">
                           {r.category === "other" ? `Other: ${r.other_text}` : CATEGORIES.find((c) => c.id === r.category)?.label}
                         </span>
 
@@ -505,14 +505,14 @@ export default function ServiceDeskPage() {
 
                       {/* Details Content */}
                       {r.details && (
-                        <p className={`text-[13.5px] break-words text-[#334155] dark:text-[#CBD5E1] whitespace-pre-wrap`}>
+                        <p className={`text-[13.5px] break-words text-terminal-primary dark:text-[#CBD5E1] whitespace-pre-wrap`}>
                           {r.details}
                         </p>
                       )}
 
                       {/* Resolution Note if resolved */}
                       {r.resolution_note && (
-                        <div className="mt-1 rounded-lg bg-[#F0FDF4] dark:bg-[#062417] p-2.5 text-[12.5px] border border-[#BBF7D0] dark:border-[#14532D]">
+                        <div className="mt-1  bg-[#F0FDF4] dark:bg-[#062417] p-2.5 text-[12.5px] border border-[#BBF7D0] dark:border-[#14532D]">
                           <span className="font-semibold text-[#15803D] dark:text-[#4ADE80]">Resolution Note: </span>
                           <span className="text-[#166534] dark:text-[#86EFAC]">{r.resolution_note}</span>
                         </div>
@@ -535,7 +535,7 @@ export default function ServiceDeskPage() {
                             <button
                               type="button"
                               onClick={() => handleMoveStatus(r.id, "in_progress")}
-                              className={`${btn} !bg-[#EAF2FE] !border-[#B8D3FC] !text-[#1D5BD8] dark:!bg-[#162A4A] dark:!text-[#60A5FA]`}
+                              className={`${btn} !bg-terminal-accentBg !border-[#B8D3FC] !text-terminal-accent dark:!bg-[#162A4A] `}
                             >
                               Start Progress
                             </button>
@@ -642,7 +642,7 @@ export default function ServiceDeskPage() {
 
                   {/* Inline Resolve Note Dialog */}
                   {isResolving && (
-                    <div className="mt-3 rounded-lg border border-[#A6F4C5] dark:border-[#14532D] bg-[#F0FDF4] dark:bg-[#082015] p-3 space-y-2">
+                    <div className="mt-3  border border-[#A6F4C5] dark:border-[#14532D] bg-[#F0FDF4] dark:bg-[#082015] p-3 space-y-2">
                       <label className={`block text-[12.5px] font-semibold text-[#15803D] dark:text-[#4ADE80]`}>
                         Resolution details & action summary (optional)
                         <input
@@ -671,7 +671,7 @@ export default function ServiceDeskPage() {
 
                   {/* Delete Confirmation Dialog */}
                   {isDeleting && (
-                    <div className="mt-3 rounded-lg border border-[#FDA29B] bg-[#FEF3F2] dark:bg-[#381412] p-3 space-y-2">
+                    <div className="mt-3  border border-[#FDA29B] bg-[#FEF3F2] dark:bg-[#381412] p-3 space-y-2">
                       <p className="text-[13px] font-semibold text-[#B42318] dark:text-[#B42318] dark:text-[#FDA29B]">
                         Are you sure you want to permanently delete ticket {r.ticket_code}?
                       </p>
@@ -683,7 +683,7 @@ export default function ServiceDeskPage() {
                           type="button"
                           onClick={() => handleDelete(r.id, r.ticket_code)}
                           disabled={busy}
-                          className="inline-flex min-h-[36px] items-center justify-center rounded-lg bg-[#D92D20] px-3.5 py-1.5 text-[12.5px] font-semibold text-white hover:bg-[#B42318]"
+                          className="inline-flex min-h-[36px] items-center justify-center  bg-[#D92D20] px-3.5 py-1.5 text-[12.5px] font-semibold text-white hover:bg-[#B42318]"
                         >
                           Confirm Delete
                         </button>
@@ -701,7 +701,7 @@ export default function ServiceDeskPage() {
       {editing && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className={`${card} w-full max-w-lg p-5 space-y-3.5 shadow-2xl animate-in zoom-in-95 duration-150`}>
-            <div className="flex items-center justify-between border-b border-terminal-border dark:border-[#2B3644] pb-2.5">
+            <div className="flex items-center justify-between border-b border-terminal-border  pb-2.5">
               <div>
                 <h3 className={`text-[16px] font-bold ${ink}`}>Modify Service Query</h3>
                 <span className="font-mono text-[12px] font-semibold text-terminal-accent dark:text-terminal-accent">{editing.ticket_code}</span>
@@ -788,7 +788,7 @@ export default function ServiceDeskPage() {
                 />
               </label>
 
-              <div className="flex justify-end gap-2 pt-2 border-t border-terminal-border dark:border-[#2B3644]">
+              <div className="flex justify-end gap-2 pt-2 border-t border-terminal-border ">
                 <button type="button" onClick={() => setEditing(null)} className={btn}>Cancel</button>
                 <button type="submit" disabled={busy} className={btnPrimary}>{busy ? "Saving…" : "Save Changes"}</button>
               </div>

@@ -215,7 +215,7 @@ export default function HoldingsCard({
   };
 
   if (error) return <p role="alert" className={errCls}>{error}</p>;
-  if (!data && loading) return <div role="status" aria-busy="true" aria-label="Loading" className="h-20 rounded bg-[#E5E5E5]/70  animate-pulse" />;
+  if (!data && loading) return <div role="status" aria-busy="true" aria-label="Loading" className="h-20  bg-[#E5E5E5]/70  animate-pulse" />;
   if (!data) return null;
 
   const direct = data.direct_plan_holdings.length;
@@ -226,7 +226,7 @@ export default function HoldingsCard({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <h2 className={headCls}>{title}</h2>
-          <span className={`rounded px-2 py-0.5 text-[11px] font-semibold capitalize ${tierTone[data.tier] ?? tierTone.standard}`}>{data.tier}</span>
+          <span className={` px-2 py-0.5 text-[11px] font-semibold capitalize ${tierTone[data.tier] ?? tierTone.standard}`}>{data.tier}</span>
         </div>
         {canWrite && (
           <div className="flex items-center gap-2">
@@ -236,7 +236,7 @@ export default function HoldingsCard({
                 setShowAddModal(true);
                 setFormError(null);
               }}
-              className="inline-flex items-center gap-1  bg-terminal-accent px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#015db0] transition-colors shadow-sm"
+              className="inline-flex items-center gap-1  bg-terminal-accent px-2.5 py-1 text-xs font-semibold text-terminal-bg hover:opacity-90 transition-colors shadow-sm"
             >
               <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
@@ -252,7 +252,7 @@ export default function HoldingsCard({
                 setImportError(null);
                 setImportSuccess(null);
               }}
-              className="inline-flex items-center gap-1  border border-[#D8DDE6] dark:border-[#3E4F63] bg-terminal-surface  px-2.5 py-1 text-xs font-semibold text-terminal-primary  hover:bg-[#F3F4F6]  transition-colors"
+              className="inline-flex items-center gap-1  border border-[#D8DDE6] dark:border-[#3E4F63] bg-terminal-surface  px-2.5 py-1 text-xs font-semibold text-terminal-primary  hover:bg-terminal-accentBg  transition-colors"
             >
               <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
@@ -270,7 +270,7 @@ export default function HoldingsCard({
       </p>
 
       {direct > 0 && (
-        <p role="note" className="mt-2 rounded border border-amber-300 bg-amber-50 dark:bg-[#40300E] dark:border-[#6B5216] px-3 py-2 text-xs font-medium text-amber-900 dark:text-[#FFD27A]">
+        <p role="note" className="mt-2  border border-amber-300 bg-amber-50 dark:bg-[#40300E] dark:border-[#6B5216] px-3 py-2 text-xs font-medium text-amber-900 dark:text-[#FFD27A]">
           {direct} Direct-plan holding{direct === 1 ? "" : "s"} found. A Regular-plan distributor earns no trail on these; check the client&apos;s intent.
         </p>
       )}
@@ -287,7 +287,7 @@ export default function HoldingsCard({
                   setShowAddModal(true);
                   setFormError(null);
                 }}
-                className="inline-flex items-center gap-1 rounded bg-terminal-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#015db0] transition-colors shadow-sm"
+                className="inline-flex items-center gap-1  bg-terminal-accent px-3 py-1.5 text-xs font-semibold text-terminal-bg hover:opacity-90 transition-colors shadow-sm"
               >
                 <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
@@ -303,7 +303,7 @@ export default function HoldingsCard({
                   setImportError(null);
                   setImportSuccess(null);
                 }}
-                className="inline-flex items-center gap-1 rounded border border-terminal-border  bg-terminal-surface  px-3 py-1.5 text-xs font-semibold text-terminal-primary  hover:bg-[#F3F4F6]  transition-colors"
+                className="inline-flex items-center gap-1  border border-terminal-border  bg-terminal-surface  px-3 py-1.5 text-xs font-semibold text-terminal-primary  hover:bg-terminal-accentBg  transition-colors"
               >
                 <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
@@ -333,7 +333,7 @@ export default function HoldingsCard({
                   <td className={tdCls}>
                     <div className="font-medium text-terminal-primary ">
                       {h.scheme_name ?? h.scheme_code}
-                      {h.is_direct && <span className="ml-1 rounded bg-[#FFF1D6] dark:bg-[#40300E] px-1 text-[10px] font-semibold text-[#8A5A00] dark:text-[#FFD27A]">Direct</span>}
+                      {h.is_direct && <span className="ml-1  bg-[#FFF1D6] dark:bg-[#40300E] px-1 text-[10px] font-semibold text-[#8A5A00] dark:text-[#FFD27A]">Direct</span>}
                     </div>
                     <div className={`text-[10px] ${mutedCls}`}>Code: {h.scheme_code}</div>
                   </td>
@@ -352,14 +352,14 @@ export default function HoldingsCard({
                           <button
                             type="button"
                             onClick={() => handleDeleteHolding(h.id)}
-                            className="rounded bg-rose-600 px-1.5 py-0.5 text-[10px] font-bold text-white hover:bg-rose-700"
+                            className=" bg-rose-600 px-1.5 py-0.5 text-[10px] font-bold text-white hover:bg-rose-700"
                           >
                             Yes
                           </button>
                           <button
                             type="button"
                             onClick={() => setDeletingId(null)}
-                            className="rounded bg-[#ECEBEA]  px-1.5 py-0.5 text-[10px] text-terminal-primary "
+                            className=" bg-terminal-surface  px-1.5 py-0.5 text-[10px] text-terminal-primary "
                           >
                             No
                           </button>
@@ -369,7 +369,7 @@ export default function HoldingsCard({
                           type="button"
                           title="Delete holding position"
                           onClick={() => setDeletingId(h.id)}
-                          className="text-[#9CA3AF] hover:text-rose-600 dark:hover:text-rose-400 p-1 rounded transition-colors"
+                          className="text-[#9CA3AF] hover:text-rose-600 dark:hover:text-rose-400 p-1  transition-colors"
                         >
                           <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                             <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -397,7 +397,7 @@ export default function HoldingsCard({
               <button
                 type="button"
                 onClick={() => setShowAddModal(false)}
-                className="rounded p-1 text-terminal-secondary  hover:bg-[#F3F4F6] "
+                className=" p-1 text-terminal-secondary  hover:bg-terminal-accentBg "
               >
                 <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -406,7 +406,7 @@ export default function HoldingsCard({
             </div>
 
             {formError && (
-              <p role="alert" className="text-xs font-semibold text-rose-700 dark:text-rose-300 rounded bg-rose-50 dark:bg-rose-950/40 p-2.5 border border-rose-200 dark:border-rose-900">
+              <p role="alert" className="text-xs font-semibold text-rose-700 dark:text-rose-300  bg-rose-50 dark:bg-rose-950/40 p-2.5 border border-rose-200 dark:border-rose-900">
                 {formError}
               </p>
             )}
@@ -445,7 +445,7 @@ export default function HoldingsCard({
                       key={f.code}
                       type="button"
                       onClick={() => handleQuickFund(f.code, f.name)}
-                      className="rounded bg-[#F0F4F8]  hover:bg-[#E2ECF7] dark:hover:bg-[#283749] px-2 py-1 text-[11px] font-medium text-terminal-primary  transition-colors text-left truncate max-w-full"
+                      className=" bg-[#F0F4F8]  hover:bg-[#E2ECF7] dark:hover:bg-[#283749] px-2 py-1 text-[11px] font-medium text-terminal-primary  transition-colors text-left truncate max-w-full"
                     >
                       {f.name.split(" - ")[0]} ({f.code})
                     </button>
@@ -545,14 +545,14 @@ export default function HoldingsCard({
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="px-3.5 py-1.5 text-xs font-semibold  border border-terminal-border  text-terminal-primary  hover:bg-[#F0F4F8] "
+                  className="px-3.5 py-1.5 text-xs font-semibold  border border-terminal-border  text-terminal-primary  hover:bg-terminal-accentBg "
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-4 py-1.5 text-xs font-bold  bg-terminal-accent text-white hover:bg-[#015db0] transition-colors shadow-sm disabled:opacity-50"
+                  className="px-4 py-1.5 text-xs font-bold  bg-terminal-accent text-terminal-bg hover:opacity-90 transition-colors shadow-sm disabled:opacity-50"
                 >
                   {saving ? "Saving holding..." : "Save holding"}
                 </button>
@@ -574,7 +574,7 @@ export default function HoldingsCard({
               <button
                 type="button"
                 onClick={() => setShowImportModal(false)}
-                className="rounded p-1 text-terminal-secondary  hover:bg-[#F3F4F6] "
+                className=" p-1 text-terminal-secondary  hover:bg-terminal-accentBg "
               >
                 <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -583,13 +583,13 @@ export default function HoldingsCard({
             </div>
 
             {importError && (
-              <p role="alert" className="text-xs font-semibold text-rose-700 dark:text-rose-300 rounded bg-rose-50 dark:bg-rose-950/40 p-2.5 border border-rose-200 dark:border-rose-900">
+              <p role="alert" className="text-xs font-semibold text-rose-700 dark:text-rose-300  bg-rose-50 dark:bg-rose-950/40 p-2.5 border border-rose-200 dark:border-rose-900">
                 {importError}
               </p>
             )}
 
             {importSuccess && (
-              <p role="status" className="text-xs font-semibold text-emerald-700 dark:text-emerald-300 rounded bg-emerald-50 dark:bg-emerald-950/40 p-2.5 border border-emerald-200 dark:border-emerald-900">
+              <p role="status" className="text-xs font-semibold text-emerald-700 dark:text-emerald-300  bg-emerald-50 dark:bg-emerald-950/40 p-2.5 border border-emerald-200 dark:border-emerald-900">
                 {importSuccess}
               </p>
             )}
@@ -619,9 +619,9 @@ export default function HoldingsCard({
               {/* Supported formats pills */}
               <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
                 <span className="font-semibold text-terminal-secondary ">Supported:</span>
-                <span className="rounded bg-terminal-accentBg dark:bg-[#102B47] px-2 py-0.5 font-medium text-terminal-accent ">PDF (CAMS / KFin CAS)</span>
-                <span className="rounded bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 font-medium text-emerald-700 dark:text-emerald-400">Excel (.xlsx, .xls)</span>
-                <span className="rounded bg-amber-50 dark:bg-amber-950/50 px-2 py-0.5 font-medium text-amber-800 dark:text-amber-400">CSV</span>
+                <span className=" bg-terminal-accentBg dark:bg-[#102B47] px-2 py-0.5 font-medium text-terminal-accent ">PDF (CAMS / KFin CAS)</span>
+                <span className=" bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 font-medium text-emerald-700 dark:text-emerald-400">Excel (.xlsx, .xls)</span>
+                <span className=" bg-amber-50 dark:bg-amber-950/50 px-2 py-0.5 font-medium text-amber-800 dark:text-amber-400">CSV</span>
               </div>
 
               <div>
@@ -682,14 +682,14 @@ export default function HoldingsCard({
                 <button
                   type="button"
                   onClick={() => setShowImportModal(false)}
-                  className="px-3.5 py-1.5 text-xs font-semibold  border border-terminal-border  text-terminal-primary  hover:bg-[#F0F4F8] "
+                  className="px-3.5 py-1.5 text-xs font-semibold  border border-terminal-border  text-terminal-primary  hover:bg-terminal-accentBg "
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={importing}
-                  className="px-4 py-1.5 text-xs font-bold  bg-terminal-accent text-white hover:bg-[#015db0] transition-colors shadow-sm disabled:opacity-50"
+                  className="px-4 py-1.5 text-xs font-bold  bg-terminal-accent text-terminal-bg hover:opacity-90 transition-colors shadow-sm disabled:opacity-50"
                 >
                   {importing ? "Processing file..." : "Import Statement"}
                 </button>

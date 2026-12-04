@@ -102,7 +102,7 @@ export default function ExplainViewer({ blob, id, ctx }: { blob: Blob; id: strin
           <p className="text-[13px] font-bold text-terminal-accent ">{tip.e.title}</p>
           <p className="mt-0.5 text-[11.5px] text-terminal-secondary ">{tip.e.row ? `${tip.e.row} · ` : ""}This box: {tip.e.value}</p>
           <p className="mt-1.5"><b>How it is worked out:</b> {tip.e.how}</p>
-          {tip.e.calc && <p className="mt-1.5 rounded bg-[#F4FBF9] dark:bg-[#112220] px-2 py-1 font-semibold tabular-nums">This row: {tip.e.calc}</p>}
+          {tip.e.calc && <p className="mt-1.5  bg-[#F4FBF9] dark:bg-[#112220] px-2 py-1 font-semibold tabular-nums">This row: {tip.e.calc}</p>}
           <p className="mt-1.5 text-[11.5px] text-terminal-secondary "><b>Data from:</b> {tip.e.src}</p>
         </div>
       )}

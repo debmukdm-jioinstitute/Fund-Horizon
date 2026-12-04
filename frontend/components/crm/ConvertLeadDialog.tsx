@@ -47,7 +47,7 @@ export default function ConvertLeadDialog({
 
   return (
     <div className="fixed inset-0 z-50 bg-[#181818]/40 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={`Convert lead ${lead.name}`}>
-      <div className="bg-terminal-surface   border border-[#ECEBEA]  shadow-xl w-full max-w-md p-6 space-y-4 text-terminal-primary ">
+      <div className="bg-terminal-surface   border border-terminal-border  shadow-xl w-full max-w-md p-6 space-y-4 text-terminal-primary ">
         <h3 className="text-base font-bold">Convert lead: {lead.name}</h3>
         {result ? (
           <div className="space-y-3">
@@ -64,7 +64,7 @@ export default function ConvertLeadDialog({
                 <div className="mt-2">{result.invited ? "Portal login created with the password you set." : "No portal login was created."}</div>
               )}
             </div>
-            <button type="button" onClick={onClose} className="w-full px-3 py-2 text-xs font-bold bg-[#181818] dark:bg-[#0176D3] hover:bg-[#444444] text-white  transition">Done</button>
+            <button type="button" onClick={onClose} className="w-full px-3 py-2 text-xs font-bold bg-terminal-accent hover:opacity-90 text-terminal-bg  transition">Done</button>
           </div>
         ) : (
           <div className="space-y-3">
@@ -107,7 +107,7 @@ export default function ConvertLeadDialog({
             {error && <div role="alert" className="p-3  bg-rose-50 dark:bg-rose-950/40 border border-rose-200 text-xs font-medium text-rose-700 dark:text-rose-300">{error}</div>}
             <div className="flex gap-2">
               <button type="button" onClick={onClose} className="flex-1 px-3 py-2 text-xs font-semibold border border-terminal-border bg-terminal-surface  hover:bg-terminal-accentBg  transition">Cancel</button>
-              <button type="button" onClick={submit} disabled={busy} className="flex-1 px-3 py-2 text-xs font-bold bg-terminal-accent hover:opacity-90 disabled:opacity-50 text-white  transition">
+              <button type="button" onClick={submit} disabled={busy} className="flex-1 px-3 py-2 text-xs font-bold bg-terminal-accent hover:opacity-90 disabled:opacity-50 text-terminal-bg  transition">
                 {busy ? "Converting…" : "Convert lead"}
               </button>
             </div>

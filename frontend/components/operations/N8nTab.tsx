@@ -10,10 +10,10 @@ interface Run {
   summary: { holdings: number; invested: number; value: number; gain: number; xirr: number | null };
 }
 
-const card = "rounded-[10px] border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A]";
-const btn = "inline-flex items-center gap-1.5 rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-3 py-1.5 text-[12.5px] font-semibold text-[#172033] dark:text-[#EDF1F6] hover:border-[#006F64] hover:text-[#006F64] disabled:opacity-40";
-const btnPrimary = "inline-flex items-center gap-1.5 rounded-lg bg-[#006F64] px-3 py-1.5 text-[12.5px] font-semibold text-white hover:bg-[#00554D] disabled:opacity-40";
-const H = ({ children }: { children: React.ReactNode }) => <h3 className="mb-2 text-[12px] font-bold uppercase tracking-[0.08em] text-[#006F64] dark:text-[#75E1CE]">{children}</h3>;
+const card = " border border-terminal-border  bg-terminal-surface ";
+const btn = "inline-flex items-center gap-1.5  border border-terminal-border  bg-terminal-surface  px-3 py-1.5 text-[12.5px] font-semibold text-terminal-primary  hover:border-terminal-accent hover:text-terminal-accent disabled:opacity-40";
+const btnPrimary = "inline-flex items-center gap-1.5  bg-terminal-accent px-3 py-1.5 text-[12.5px] font-semibold text-white hover:opacity-90 disabled:opacity-40";
+const H = ({ children }: { children: React.ReactNode }) => <h3 className="mb-2 text-[12px] font-bold uppercase tracking-[0.08em] text-terminal-accent ">{children}</h3>;
 const ist = (iso: string) => new Date(iso).toLocaleString("en-GB", { timeZone: "Asia/Kolkata", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).replace(",", "") + " IST";
 const inr = (v: number) => v.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const kb = (n: number) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
@@ -98,7 +98,7 @@ export default function N8nTab() {
           <h2 className="text-lg font-bold">n8n — monthly client reports</h2>
           <button type="button" className={btn} onClick={load} disabled={loading}>Refresh</button>
         </div>
-        <p className="mt-1 text-[13px] text-[#667085] dark:text-[#9AA3B2]">
+        <p className="mt-1 text-[13px] text-terminal-secondary ">
           Upload statements here and n8n does the rest: it reads the files, builds each report and emails it to the client.
         </p>
         {msg && <p role="status" className={`mt-3 text-[13px] ${msg.ok ? "text-[#147A3D] dark:text-[#6EE7A0]" : "text-[#B42318] dark:text-[#FF7D86]"}`}>{msg.text}</p>}
@@ -111,12 +111,12 @@ export default function N8nTab() {
             Choose files
             <input type="file" multiple className="hidden" onChange={(e) => { setUploadFiles(Array.from(e.target.files ?? [])); e.target.value = ""; }} />
           </label>
-          <input type="password" value={uploadPassword} onChange={(e) => setUploadPassword(e.target.value)} placeholder="PDF password (if any)" aria-label="PDF password" className="w-44 rounded-lg border border-[#E4E9EF] bg-white px-2.5 py-1.5 text-[12.5px] dark:border-[#2B3644] dark:bg-[#171E2A]" />
+          <input type="password" value={uploadPassword} onChange={(e) => setUploadPassword(e.target.value)} placeholder="PDF password (if any)" aria-label="PDF password" className="w-44  border border-terminal-border bg-terminal-surface px-2.5 py-1.5 text-[12.5px]  " />
           <button type="button" className={btnPrimary} onClick={upload} disabled={!uploadFiles.length || uploading || running}>
             {uploading ? "Uploading…" : "Upload and start n8n"}
           </button>
         </div>
-        <p className="mt-2 text-[12.5px] text-[#667085] dark:text-[#9AA3B2]">
+        <p className="mt-2 text-[12.5px] text-terminal-secondary ">
           {uploadFiles.length ? `${uploadFiles.length} file(s) ready: ${uploadFiles.map((f) => f.name).join(", ")}` : "Up to 20 files, 15 MB each. Statements, CAS, valuation or PMS files."}
         </p>
       </div>
@@ -124,7 +124,7 @@ export default function N8nTab() {
       <div className={`${card} p-5`}>
         <H>Status</H>
         {loading && !status ? (
-          <p className="text-[13px] text-[#667085] dark:text-[#9AA3B2]">Checking n8n…</p>
+          <p className="text-[13px] text-terminal-secondary ">Checking n8n…</p>
         ) : status ? (
           <div className="space-y-1 text-[13px]">
             <p>
@@ -144,16 +144,16 @@ export default function N8nTab() {
       <div className={`${card} p-5`}>
         <H>Waiting for a manual run ({pending.length})</H>
         {loading ? (
-          <p className="text-[13px] text-[#667085] dark:text-[#9AA3B2]">Loading…</p>
+          <p className="text-[13px] text-terminal-secondary ">Loading…</p>
         ) : pending.length === 0 ? (
-          <p className="text-[13px] text-[#667085] dark:text-[#9AA3B2]">Nothing pending. Upload statements above and they will wait here.</p>
+          <p className="text-[13px] text-terminal-secondary ">Nothing pending. Upload statements above and they will wait here.</p>
         ) : (
           <ul className="space-y-1.5 text-[13px]">
             {pending.map((f) => (
               <li key={f.sha} className="flex flex-wrap items-center gap-2">
                 <span className="font-semibold">{f.client_name || "Client not named yet"}</span>
                 <span>{f.name}</span>
-                <span className="text-[#667085] dark:text-[#9AA3B2]">{kb(f.size)} · uploaded {ist(f.uploaded_at)}</span>
+                <span className="text-terminal-secondary ">{kb(f.size)} · uploaded {ist(f.uploaded_at)}</span>
               </li>
             ))}
           </ul>
@@ -162,7 +162,7 @@ export default function N8nTab() {
           <button type="button" className={btnPrimary} onClick={runNow} disabled={running || loading}>
             {running ? "Starting the run…" : "Run monthly report now"}
           </button>
-          <p className="mt-2 text-[12.5px] text-[#667085] dark:text-[#9AA3B2]">
+          <p className="mt-2 text-[12.5px] text-terminal-secondary ">
             Runs the report now for the files waiting above. Files that fail a check are skipped and the owner is told.
           </p>
         </div>
@@ -171,14 +171,14 @@ export default function N8nTab() {
       <div className={`${card} p-5`}>
         <H>Last report sent</H>
         {loading ? (
-          <p className="text-[13px] text-[#667085] dark:text-[#9AA3B2]">Loading…</p>
+          <p className="text-[13px] text-terminal-secondary ">Loading…</p>
         ) : lastSent ? (
           <div className="space-y-1 text-[13px]">
             <p><b>{lastSent.client_name || "Client"}</b> · report date {lastSent.report_date || "—"}</p>
             <p>Sent {ist(lastSent.created_at)} · {lastSent.summary.holdings} holding(s) · current value ₹{inr(lastSent.summary.value)}</p>
           </div>
         ) : (
-          <p className="text-[13px] text-[#667085] dark:text-[#9AA3B2]">No report has been sent yet.</p>
+          <p className="text-[13px] text-terminal-secondary ">No report has been sent yet.</p>
         )}
       </div>
     </div>

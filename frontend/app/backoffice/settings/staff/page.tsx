@@ -52,7 +52,7 @@ function DetailPanel({ member, onClose, onReset }: { member: StaffMemberItem; on
               <p className={`text-[12px] ${mutedCls}`}>{roleLabel(member.role)}</p>
             </div>
           </div>
-          <button type="button" onClick={onClose} aria-label="Close" className="rounded p-1 text-[16px] text-terminal-secondary hover:bg-terminal-surface ">
+          <button type="button" onClick={onClose} aria-label="Close" className=" p-1 text-[16px] text-terminal-secondary hover:bg-terminal-surface ">
             ✕
           </button>
         </div>
@@ -245,7 +245,7 @@ export default function StaffPermissionsPage() {
       </div>
 
       {notice && (
-        <div role="status" className="rounded border border-[#C5DDF7] bg-terminal-accentBg dark:border-[#1F4A74] dark:bg-[#0F2A45] px-3 py-2 text-[13px] text-terminal-primary  break-all">
+        <div role="status" className=" border border-[#C5DDF7] bg-terminal-accentBg dark:border-[#1F4A74] dark:bg-[#0F2A45] px-3 py-2 text-[13px] text-terminal-primary  break-all">
           {notice}{" "}
           <button type="button" onClick={() => setNotice(null)} className="ml-2 underline">
             dismiss
@@ -337,12 +337,12 @@ export default function StaffPermissionsPage() {
                           Manage ▾
                         </button>
                         {openMenu === m.id && (
-                          <div role="menu" className="absolute right-0 top-9 z-20 w-48 rounded border border-terminal-border  bg-terminal-surface  p-1 text-left shadow-xl">
+                          <div role="menu" className="absolute right-0 top-9 z-20 w-48  border border-terminal-border  bg-terminal-surface  p-1 text-left shadow-xl">
                             <DropdownClose onClose={() => setOpenMenu(null)} />
-                            <button type="button" role="menuitem" onClick={() => { setDetail(m); setOpenMenu(null); }} className="block w-full rounded px-3 py-2 text-left text-[13px] hover:bg-terminal-surface ">
+                            <button type="button" role="menuitem" onClick={() => { setDetail(m); setOpenMenu(null); }} className="block w-full  px-3 py-2 text-left text-[13px] hover:bg-terminal-surface ">
                               View details
                             </button>
-                            <button type="button" role="menuitem" onClick={() => { setDrawer({ mode: "edit", member: m }); setOpenMenu(null); }} className="block w-full rounded px-3 py-2 text-left text-[13px] hover:bg-terminal-surface ">
+                            <button type="button" role="menuitem" onClick={() => { setDrawer({ mode: "edit", member: m }); setOpenMenu(null); }} className="block w-full  px-3 py-2 text-left text-[13px] hover:bg-terminal-surface ">
                               Edit access
                             </button>
                             <button
@@ -356,7 +356,7 @@ export default function StaffPermissionsPage() {
                                   inactive ? undefined : `Deactivate ${m.name}? They will be signed out.`,
                                 )
                               }
-                              className="block w-full rounded px-3 py-2 text-left text-[13px] hover:bg-terminal-surface  disabled:opacity-50"
+                              className="block w-full  px-3 py-2 text-left text-[13px] hover:bg-terminal-surface  disabled:opacity-50"
                             >
                               {inactive ? "Activate" : "Deactivate"}
                             </button>
@@ -365,7 +365,7 @@ export default function StaffPermissionsPage() {
                               role="menuitem"
                               disabled={busyId === m.id}
                               onClick={() => act(m, { reset_password: true }, `Reset password for ${m.name}? They will be signed out.`)}
-                              className="block w-full rounded px-3 py-2 text-left text-[13px] hover:bg-terminal-surface  disabled:opacity-50"
+                              className="block w-full  px-3 py-2 text-left text-[13px] hover:bg-terminal-surface  disabled:opacity-50"
                             >
                               Reset password
                             </button>
@@ -374,7 +374,7 @@ export default function StaffPermissionsPage() {
                               role="menuitem"
                               disabled={busyId === m.id || m.id === customer?.id}
                               onClick={() => remove(m)}
-                              className="block w-full rounded px-3 py-2 text-left text-[13px] text-rose-700 dark:text-rose-300 hover:bg-terminal-surface  disabled:opacity-50"
+                              className="block w-full  px-3 py-2 text-left text-[13px] text-rose-700 dark:text-rose-300 hover:bg-terminal-surface  disabled:opacity-50"
                             >
                               Delete record
                             </button>

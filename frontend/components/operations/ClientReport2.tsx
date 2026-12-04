@@ -27,7 +27,7 @@ const th = "px-2.5 py-1.5 text-right text-[11.5px] font-bold uppercase tracking-
 const td = "px-2.5 py-1.5 text-right tabular-nums text-[13px]";
 const hl = "bg-[#FDF1E7] font-bold dark:bg-[#2A2118]";
 const line = "border-b border-[#EEF1F5] dark:border-[#242E3D]";
-const btnPrimary = "inline-flex items-center gap-1.5  bg-terminal-accent px-3 py-1.5 text-[12.5px] font-semibold text-white hover:opacity-90 disabled:opacity-40";
+const btnPrimary = "inline-flex items-center gap-1.5  bg-terminal-accent px-3 py-1.5 text-[12.5px] font-semibold text-terminal-bg hover:opacity-90 disabled:opacity-40";
 const btn = "inline-flex items-center gap-1.5  border border-terminal-border  bg-terminal-surface  px-3 py-1.5 text-[12.5px] font-semibold hover:border-terminal-accent disabled:opacity-40";
 const H = ({ children }: { children: React.ReactNode }) => <h3 className="mb-2 mt-5 text-[12px] font-bold uppercase tracking-[0.08em] text-terminal-accent ">{children}</h3>;
 const Table = ({ head, children }: { head: string[]; children: React.ReactNode }) => (
@@ -57,7 +57,7 @@ function DropCard({ tone, icon: ic, badge, title, files, onFiles, button, primar
         <span className="text-[12.5px] text-[#4B4F6E] dark:text-[#B8BBDD]">{badge}</span>
       </div>
       <h3 className="mt-5 text-[16px] font-semibold text-[#1F2340] dark:text-white">{title}</h3>
-      <label className={`mt-4 inline-flex cursor-pointer items-center gap-2  px-5 py-3 text-[14.5px] font-semibold ${primary ? "bg-terminal-accent text-white hover:bg-[#4338CA]" : "border border-[#D5D8DD] bg-terminal-surface text-[#1F2340] hover:border-terminal-accent dark:border-[#2E3158] dark:bg-[#161826] dark:text-white"}`}>
+      <label className={`mt-4 inline-flex cursor-pointer items-center gap-2  px-5 py-3 text-[14.5px] font-semibold ${primary ? "bg-terminal-accent text-terminal-bg hover:bg-[#4338CA]" : "border border-[#D5D8DD] bg-terminal-surface text-[#1F2340] hover:border-terminal-accent dark:border-[#2E3158] dark:bg-[#161826] dark:text-white"}`}>
         <IconUp className="h-4 w-4" />{button}
         <input type="file" multiple className="hidden" onChange={(e) => { onFiles(Array.from(e.target.files ?? [])); e.target.value = ""; }} />
       </label>
@@ -124,10 +124,10 @@ export default function ClientReport2({ customerId }: { customerId?: string }) {
       <section className=" bg-terminal-accentBg p-5  sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="flex h-14 w-14 shrink-0 items-center justify-center  bg-terminal-accent text-white" aria-hidden><IconBook className="h-7 w-7" /></span>
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center  bg-terminal-accent text-terminal-bg" aria-hidden><IconBook className="h-7 w-7" /></span>
             <h2 className="text-[28px] font-semibold leading-none text-[#1F2340] dark:text-white sm:text-[34px]">Client report <span className="ml-1  bg-terminal-surface px-3 py-1 text-terminal-accent dark:bg-[#161826] ">2.0</span></h2>
           </div>
-          <span className=" bg-terminal-accent px-3 py-1.5 text-[12px] font-semibold uppercase tracking-wide text-white">New version</span>
+          <span className=" bg-terminal-accent px-3 py-1.5 text-[12px] font-semibold uppercase tracking-wide text-terminal-bg">New version</span>
         </div>
         <p className="mt-3 text-[15px] text-terminal-accent ">Summary Report workbook</p>
         <p className="mt-3 max-w-4xl text-[14.5px] leading-relaxed text-[#2B2F52] dark:text-[#D5D7F0]">
@@ -146,7 +146,7 @@ export default function ClientReport2({ customerId }: { customerId?: string }) {
           </p>
           <div className="flex flex-wrap items-center gap-2.5">
             <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="PDF password (if any)" aria-label="PDF password" className="w-44  border border-[#DAD7F2] bg-terminal-surface px-2.5 py-2 text-[13px] dark:border-[#2E3158] dark:bg-[#161826]" />
-            <button className=" bg-terminal-accent px-5 py-2.5 text-[14.5px] font-semibold text-white hover:bg-[#4338CA] disabled:bg-[#ECEAF8] disabled:text-[#8A8DA8] dark:disabled:bg-[#2E3158]" disabled={!files.length || busy} onClick={build}>{busy ? "Working…" : "Build report"}</button>
+            <button className=" bg-terminal-accent px-5 py-2.5 text-[14.5px] font-semibold text-terminal-bg hover:bg-[#4338CA] disabled:bg-[#ECEAF8] disabled:text-[#8A8DA8] dark:disabled:bg-[#2E3158]" disabled={!files.length || busy} onClick={build}>{busy ? "Working…" : "Build report"}</button>
           </div>
         </div>
       </section>

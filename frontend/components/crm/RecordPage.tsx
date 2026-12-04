@@ -53,12 +53,12 @@ function LeadRecord({ id }: { id: string }) {
     <>
       <Layout
         kind="leads" title={lead.name}
-        chips={<span className="rounded bg-[#ECEBEA]  px-2 py-0.5 font-semibold capitalize">{lead.status}</span>}
+        chips={<span className=" bg-terminal-surface  px-2 py-0.5 font-semibold capitalize">{lead.status}</span>}
         owner={<OwnerAvatar ownerId={lead.assigned_rm_id} />}
         actions={
           <div className="flex gap-2">
             {!converted && lead.status !== "lost" && <button type="button" className={btn} onClick={() => setConverting(true)}>Convert</button>}
-            <button type="button" onClick={() => setConfirmDelete(true)} className="px-3 py-1.5 text-xs font-bold rounded border border-rose-300 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30">Delete</button>
+            <button type="button" onClick={() => setConfirmDelete(true)} className="px-3 py-1.5 text-xs font-bold  border border-rose-300 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30">Delete</button>
           </div>
         }
         path={
@@ -179,8 +179,8 @@ function OppRecord({ id }: { id: string }) {
     <>
       <Layout
         kind="opportunities" title={opp.title}
-        actions={<button type="button" onClick={() => setConfirmDelete(true)} className="px-3 py-1.5 text-xs font-bold rounded border border-rose-300 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30">Delete</button>}
-        chips={<span className="rounded bg-[#ECEBEA]  px-2 py-0.5 font-semibold">{opp.product_line.replaceAll("_", " ")} · {formatRupeesFromPaise(opp.stage === "won" ? (opp.won_amount ?? opp.amount) : opp.amount)}</span>}
+        actions={<button type="button" onClick={() => setConfirmDelete(true)} className="px-3 py-1.5 text-xs font-bold  border border-rose-300 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30">Delete</button>}
+        chips={<span className=" bg-terminal-surface  px-2 py-0.5 font-semibold">{opp.product_line.replaceAll("_", " ")} · {formatRupeesFromPaise(opp.stage === "won" ? (opp.won_amount ?? opp.amount) : opp.amount)}</span>}
         owner={<OwnerAvatar ownerId={opp.assigned_rm_id} />}
         path={
           <>
@@ -236,7 +236,7 @@ function OppRecord({ id }: { id: string }) {
             <textarea id="rec-lost-reason" autoFocus rows={3} value={reason} onChange={(e) => setReason(e.target.value)} className="w-full px-3 py-2 text-xs  border border-terminal-border  bg-terminal-surface  text-terminal-primary " />
             {reasonError && <p className="text-xs font-medium text-rose-700 dark:text-rose-300">{reasonError}</p>}
             <div className="flex gap-2">
-              <button type="button" onClick={() => setLosing(false)} className="flex-1 px-3 py-2 text-xs font-semibold bg-[#ECEBEA]  ">Cancel</button>
+              <button type="button" onClick={() => setLosing(false)} className="flex-1 px-3 py-2 text-xs font-semibold bg-terminal-surface  ">Cancel</button>
               <button type="button" onClick={confirmLost} className="flex-1 px-3 py-2 text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white ">Mark lost</button>
             </div>
           </div>
@@ -301,8 +301,8 @@ function HouseholdRecord({ id }: { id: string }) {
     <>
     <Layout
       kind="households" title={h.name}
-      actions={<button type="button" onClick={() => setConfirmDelete(true)} className="px-3 py-1.5 text-xs font-bold rounded border border-rose-300 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30">Delete</button>}
-      chips={<span className="rounded bg-[#ECEBEA]  px-2 py-0.5 font-semibold">{data.members.length} member{data.members.length === 1 ? "" : "s"} · {data.opportunities.filter((o) => o.stage !== "won" && o.stage !== "lost").length} open</span>}
+      actions={<button type="button" onClick={() => setConfirmDelete(true)} className="px-3 py-1.5 text-xs font-bold  border border-rose-300 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30">Delete</button>}
+      chips={<span className=" bg-terminal-surface  px-2 py-0.5 font-semibold">{data.members.length} member{data.members.length === 1 ? "" : "s"} · {data.opportunities.filter((o) => o.stage !== "won" && o.stage !== "lost").length} open</span>}
       owner={<OwnerAvatar ownerId={h.rm_id} />}
       left={
         <>

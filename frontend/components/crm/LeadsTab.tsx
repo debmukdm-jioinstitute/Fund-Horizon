@@ -21,7 +21,7 @@ const STATUS_STYLES: Record<string, string> = {
   new: "bg-sky-50 text-sky-800 border-sky-200",
   contacted: "bg-violet-50 text-violet-800 border-violet-200",
   qualified: "bg-terminal-accentBg text-[#014486] border-[#C5DDF7]",
-  converted: "bg-terminal-surface text-[#444444] border-terminal-border",
+  converted: "bg-terminal-surface text-terminal-primary border-terminal-border",
   lost: "bg-rose-50 text-rose-700 border-rose-200",
 };
 
@@ -37,7 +37,7 @@ function LeadCard({
   onStatusChange: (lead: Lead, status: string) => void;
 }) {
   return (
-    <div className="bg-terminal-surface  border border-[#ECEBEA] shadow-sm p-3.5 space-y-2">
+    <div className="bg-terminal-surface  border border-terminal-border shadow-sm p-3.5 space-y-2">
       <Link href={`/backoffice/crm/leads/${lead.id}`} className="block text-xs font-bold text-terminal-primary hover:underline">
         {lead.name}
       </Link>
@@ -54,7 +54,7 @@ function LeadCard({
           disabled={lead.status === "converted"}
           title={lead.status === "converted" ? "Converted leads are final" : undefined}
           onChange={(e) => onStatusChange(lead, e.target.value)}
-          className="text-xs font-semibold px-2 py-1  border border-terminal-border bg-terminal-surface text-[#444444] focus:outline-none focus:ring-2 focus:ring-terminal-accent"
+          className="text-xs font-semibold px-2 py-1  border border-terminal-border bg-terminal-surface text-terminal-primary focus:outline-none focus:ring-2 focus:ring-terminal-accent"
         >
           {LEAD_STATUSES.filter((s) => s !== "converted" || lead.status === "converted").map((s) => (
             <option key={s} value={s}>
@@ -66,7 +66,7 @@ function LeadCard({
           <button
             type="button"
             onClick={() => onConvert(lead)}
-            className="px-2.5 py-1 text-xs font-bold bg-terminal-accent hover:opacity-90 text-white  transition"
+            className="px-2.5 py-1 text-xs font-bold bg-terminal-accent hover:opacity-90 text-terminal-bg  transition"
           >
             Convert
           </button>
@@ -173,7 +173,7 @@ export default function LeadsTab() {
 
   return (
     <div className="space-y-6">
-      <div className="bg-terminal-surface p-5  border border-[#ECEBEA] shadow-sm">
+      <div className="bg-terminal-surface p-5  border border-terminal-border shadow-sm">
         <h2 className="text-lg font-bold text-terminal-primary mb-1">Leads</h2>
         <p className="text-xs text-terminal-secondary mb-4">
           Every prospect enquiry, grouped by stage. Convert a qualified lead to create their
@@ -214,7 +214,7 @@ export default function LeadsTab() {
           <button
             type="submit"
             disabled={creating}
-            className="px-3 py-2 text-xs font-bold bg-terminal-accent hover:opacity-90 disabled:opacity-50 text-white  transition"
+            className="px-3 py-2 text-xs font-bold bg-terminal-accent hover:opacity-90 disabled:opacity-50 text-terminal-bg  transition"
           >
             {creating ? "Adding…" : "Add lead"}
           </button>
@@ -248,13 +248,13 @@ export default function LeadsTab() {
       {loading ? (
         <div role="status" aria-busy="true" aria-label="Loading" className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-5 gap-4">
           {[0, 1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-32  bg-[#ECEBEA]/70 animate-pulse" />
+            <div key={i} className="h-32  bg-terminal-surface/70 animate-pulse" />
           ))}
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-5 gap-4">
           {columns.map(({ status, leads: col }) => (
-            <div key={status} className="bg-terminal-surface/60  border border-[#ECEBEA] p-3 space-y-3">
+            <div key={status} className="bg-terminal-surface/60  border border-terminal-border p-3 space-y-3">
               <div className="flex items-center justify-between px-1">
                 <span
                   className={`px-2 py-1  border text-xs font-bold ${STATUS_STYLES[status]}`}

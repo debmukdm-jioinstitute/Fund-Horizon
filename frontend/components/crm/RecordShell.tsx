@@ -21,7 +21,7 @@ const KIND_LABEL: Record<Kind, { singular: string; plural: string; tab: string }
 
 export const card = " border border-terminal-border  bg-terminal-surface  p-4";
 export const muted = "text-terminal-secondary ";
-export const btn = "px-3 py-1.5 text-xs font-bold rounded bg-terminal-accent text-white hover:opacity-90 disabled:opacity-50";
+export const btn = "px-3 py-1.5 text-xs font-bold  bg-terminal-accent text-terminal-bg hover:opacity-90 disabled:opacity-50";
 
 export function Layout({ kind, title, chips, owner, actions, path, left, right }: {
   kind: Kind; title: string; chips?: React.ReactNode; owner?: React.ReactNode; actions?: React.ReactNode;
@@ -53,9 +53,9 @@ export function Layout({ kind, title, chips, owner, actions, path, left, right }
 export function Skeleton() {
   return (
     <div role="status" aria-busy="true" aria-label="Loading" className="max-w-2xl space-y-2">
-      <div className="h-6 w-1/2 rounded bg-[#E5E5E5]/70  animate-pulse" />
-      <div className="h-4 w-full rounded bg-[#E5E5E5]/70  animate-pulse" />
-      <div className="h-4 w-3/4 rounded bg-[#E5E5E5]/70  animate-pulse" />
+      <div className="h-6 w-1/2  bg-[#E5E5E5]/70  animate-pulse" />
+      <div className="h-4 w-full  bg-[#E5E5E5]/70  animate-pulse" />
+      <div className="h-4 w-3/4  bg-[#E5E5E5]/70  animate-pulse" />
     </div>
   );
 }

@@ -39,12 +39,12 @@ const label = (s: string) => s.replaceAll("_", " ");
 
 function Badge({ children, tone = "neutral" }: { children: React.ReactNode; tone?: "neutral" | "good" | "bad" | "warn" }) {
   const tones = {
-    neutral: "bg-[#ECEBEA] text-terminal-primary  ",
+    neutral: "bg-terminal-surface text-terminal-primary  ",
     good: "bg-terminal-accentBg text-[#0B5D3B] dark:bg-[#10372A] dark:text-[#7FE0B5]",
     bad: "bg-[#FBE7EA] text-[#9B1C2E] dark:bg-[#43181F] dark:text-[#FFA9B5]",
     warn: "bg-[#FFF1D6] text-[#8A5A00] dark:bg-[#40300E] dark:text-[#FFD27A]",
   };
-  return <span className={`inline-block rounded px-1.5 py-0.5 text-[11px] font-medium capitalize ${tones[tone]}`}>{children}</span>;
+  return <span className={`inline-block  px-1.5 py-0.5 text-[11px] font-medium capitalize ${tones[tone]}`}>{children}</span>;
 }
 
 const owner = (id: string | null | undefined) => <OwnerAvatar ownerId={id} />;
@@ -57,7 +57,7 @@ const householdColumns: ListColumn<Household>[] = [
   { id: "aum", header: "AUM", cell: (h) => (h.aum_paise ? rupees(h.aum_paise) : "–") },
   {
     id: "tier", header: "Tier",
-    cell: (h) => <span className={`inline-block rounded px-1.5 py-0.5 text-[11px] font-medium capitalize ${tierTone[h.tier ?? "standard"]}`}>{h.tier ?? "standard"}</span>,
+    cell: (h) => <span className={`inline-block  px-1.5 py-0.5 text-[11px] font-medium capitalize ${tierTone[h.tier ?? "standard"]}`}>{h.tier ?? "standard"}</span>,
   },
   {
     id: "direct", header: "Direct plan",
@@ -216,7 +216,7 @@ function TaskDetail({ a, onClose, onChanged }: { a: Activity; onClose: () => voi
           {row("Details", a.body ? <span className="whitespace-pre-wrap">{a.body}</span> : "No details recorded.")}
           {links.length > 0 && row("Related", <span className="flex gap-3">{links.map((l) => <Link key={l.href} href={l.href} className="text-terminal-accent  hover:underline">{l.text}</Link>)}</span>)}
         </dl>
-        <div className="rounded border border-terminal-accent/30 bg-terminal-accentBg dark:bg-[#10243A] p-2.5 text-[13px]">
+        <div className=" border border-terminal-accent/30 bg-terminal-accentBg dark:bg-[#10243A] p-2.5 text-[13px]">
           <div className="font-semibold mb-0.5">What to do next</div>{nextStep(a)}
         </div>
         {err && <p role="alert" className="text-[12px] text-[#9B1C2E] dark:text-[#FFA9B5]">{err}</p>}

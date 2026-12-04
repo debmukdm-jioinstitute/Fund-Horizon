@@ -19,7 +19,7 @@ export default function DuplicateDialog({
 }) {
   return (
     <div className="fixed inset-0 z-50 bg-[#181818]/40 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Possible duplicates">
-      <div className="bg-terminal-surface   border border-[#ECEBEA]  shadow-xl w-full max-w-lg p-6 space-y-4 text-terminal-primary ">
+      <div className="bg-terminal-surface   border border-terminal-border  shadow-xl w-full max-w-lg p-6 space-y-4 text-terminal-primary ">
         <div>
           <h3 className="text-base font-bold">Possible duplicates</h3>
           <p className="text-xs text-terminal-secondary  mt-1">
@@ -30,16 +30,16 @@ export default function DuplicateDialog({
         </div>
         <ul className="space-y-2">
           {matches.map((m, i) => (
-            <li key={`${m.type}-${m.id ?? i}`} className="flex items-center justify-between gap-3  border border-[#ECEBEA]  p-3 text-xs">
+            <li key={`${m.type}-${m.id ?? i}`} className="flex items-center justify-between gap-3  border border-terminal-border  p-3 text-xs">
               <span>
                 <span className="block font-semibold">
                   {m.visible ? m.name : "A record owned by another RM"}
-                  <span className="ml-2 rounded bg-terminal-surface  px-1.5 py-0.5 text-[11px] font-medium capitalize">{m.type}</span>
+                  <span className="ml-2  bg-terminal-surface  px-1.5 py-0.5 text-[11px] font-medium capitalize">{m.type}</span>
                 </span>
                 <span className="block text-terminal-secondary ">Match: {m.reasons.map((r) => REASON[r] ?? r).join(", ")}</span>
               </span>
               {m.visible && m.href && (
-                <Link href={m.href} className="shrink-0  bg-[#181818] dark:bg-[#0176D3] px-3 py-1.5 font-semibold text-white">Open existing</Link>
+                <Link href={m.href} className="shrink-0  bg-terminal-accent px-3 py-1.5 font-semibold text-terminal-bg">Open existing</Link>
               )}
             </li>
           ))}

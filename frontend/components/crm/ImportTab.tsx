@@ -125,7 +125,7 @@ export default function ImportTab() {
 
   return (
     <div className="space-y-6">
-      <div className="bg-terminal-surface p-5  border border-[#ECEBEA] shadow-sm">
+      <div className="bg-terminal-surface p-5  border border-terminal-border shadow-sm">
         <h2 className="text-lg font-bold text-terminal-primary mb-1">Import clients</h2>
         <p className="text-xs text-terminal-secondary mb-4">
           Paste CSV rows or pick a file. Columns:{" "}
@@ -147,7 +147,7 @@ export default function ImportTab() {
             type="button"
             onClick={handleParse}
             disabled={!text.trim()}
-            className="px-4 py-2 text-xs font-bold bg-[#181818] hover:bg-[#444444] disabled:opacity-50 text-white  transition"
+            className="px-4 py-2 text-xs font-bold bg-terminal-accent hover:opacity-90 disabled:opacity-50 text-terminal-bg  transition"
           >
             Preview rows
           </button>
@@ -175,7 +175,7 @@ export default function ImportTab() {
       </div>
 
       {preview && (
-        <div className="bg-terminal-surface p-5  border border-[#ECEBEA] shadow-sm">
+        <div className="bg-terminal-surface p-5  border border-terminal-border shadow-sm">
           <div className="flex items-center justify-between mb-3">
             <div>
               <h3 className="text-sm font-bold text-terminal-primary">
@@ -192,15 +192,15 @@ export default function ImportTab() {
               type="button"
               onClick={handleImport}
               disabled={importing || preview.length === 0}
-              className="px-4 py-2 text-xs font-bold bg-terminal-accent hover:opacity-90 disabled:opacity-50 text-white  transition"
+              className="px-4 py-2 text-xs font-bold bg-terminal-accent hover:opacity-90 disabled:opacity-50 text-terminal-bg  transition"
             >
               {importing ? "Importing…" : `Import ${preview.length} rows`}
             </button>
           </div>
 
-          <div className="overflow-x-auto max-h-72 overflow-y-auto  border border-[#ECEBEA]">
+          <div className="overflow-x-auto max-h-72 overflow-y-auto  border border-terminal-border">
             <table className="w-full text-left text-xs">
-              <thead className="bg-terminal-surface/80 text-terminal-primary uppercase tracking-wider font-semibold border-b border-[#ECEBEA] text-xs sticky top-0">
+              <thead className="bg-terminal-surface/80 text-terminal-primary uppercase tracking-wider font-semibold border-b border-terminal-border text-xs sticky top-0">
                 <tr>
                   {EXPECTED_COLUMNS.map((c) => (
                     <th key={c} className="px-4 py-2.5 font-mono">
@@ -210,7 +210,7 @@ export default function ImportTab() {
                   <th className="px-4 py-2.5">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#ECEBEA] text-terminal-primary">
+              <tbody className="divide-y divide-terminal-border text-terminal-primary">
                 {preview.slice(0, 100).map((r, i) => {
                   const bad = !r.name || !r.email;
                   return (
@@ -250,7 +250,7 @@ export default function ImportTab() {
       )}
 
       {result && (
-        <div className="bg-terminal-surface p-5  border border-[#ECEBEA] shadow-sm">
+        <div className="bg-terminal-surface p-5  border border-terminal-border shadow-sm">
           <h3 className="text-sm font-bold text-terminal-primary mb-3">Import report</h3>
           <div className="grid grid-cols-3 gap-3 mb-4">
             <div className=" bg-terminal-accentBg border border-[#C5DDF7] p-4 text-center">
@@ -267,15 +267,15 @@ export default function ImportTab() {
             </div>
           </div>
           {result.skipped.length > 0 && (
-            <div className=" border border-[#ECEBEA] overflow-hidden">
+            <div className=" border border-terminal-border overflow-hidden">
               <table className="w-full text-left text-xs">
-                <thead className="bg-terminal-surface/80 text-terminal-primary uppercase tracking-wider font-semibold border-b border-[#ECEBEA] text-xs">
+                <thead className="bg-terminal-surface/80 text-terminal-primary uppercase tracking-wider font-semibold border-b border-terminal-border text-xs">
                   <tr>
                     <th className="px-4 py-2.5">Email</th>
                     <th className="px-4 py-2.5">Reason</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#ECEBEA] text-terminal-primary">
+                <tbody className="divide-y divide-terminal-border text-terminal-primary">
                   {result.skipped.map((s, i) => (
                     <tr key={i}>
                       <td className="px-4 py-2 font-mono text-xs">{s.email || "–"}</td>

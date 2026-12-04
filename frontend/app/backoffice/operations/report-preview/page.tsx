@@ -150,7 +150,7 @@ export default function ReportPreview() {
   const ink = "text-[#16294F] dark:text-[#E6EDF7]", mute = "text-[#6B7686] ", line = "border-[#D8E0EA] ", link = "text-terminal-accent dark:text-[#6CB4FF]";
   const panel = `flex flex-col  border ${line} bg-terminal-surface `;
   const btn = `inline-flex h-9 items-center justify-center gap-1.5  border ${line} bg-terminal-surface  px-3 text-[13px] font-semibold ${link} hover:bg-[#F3F7FC]  disabled:opacity-40`;
-  const btnPrimary = "inline-flex h-9 items-center justify-center gap-1.5  bg-terminal-accent px-4 text-[13px] font-semibold text-white hover:bg-[#095CB0] disabled:opacity-40";
+  const btnPrimary = "inline-flex h-9 items-center justify-center gap-1.5  bg-terminal-accent px-4 text-[13px] font-semibold text-terminal-bg hover:bg-[#095CB0] disabled:opacity-40";
   const field = `h-8 w-full  border ${line} bg-terminal-surface dark:bg-[#0F151F] px-2.5 text-[14px] ${ink}`;
   const label = `mb-1.5 block text-[13px] ${mute}`;
   const eyebrow = `text-[11px] font-semibold uppercase tracking-[0.06em] ${mute}`;
@@ -233,7 +233,7 @@ export default function ReportPreview() {
                   onDragStart={() => setDrag(k)} onDragEnd={() => setDrag(null)} onDragOver={(e) => e.preventDefault()}
                   onDrop={(e) => { e.preventDefault(); if (drag && drag !== k) move(drag, i); setDrag(null); }}
                   onKeyDown={(e) => { if (e.target !== e.currentTarget) return; if (e.key === "ArrowUp") { e.preventDefault(); move(k, i - 1); } else if (e.key === "ArrowDown") { e.preventDefault(); move(k, i + 1); } }}
-                  className={`flex min-h-[38px] items-center gap-2.5 rounded px-2 py-1 outline-none focus-visible:ring-2 focus-visible:ring-terminal-accent ${on ? "bg-[#EEF5FE] dark:bg-[#1B2A3F]" : ""} ${drag === k ? "opacity-40" : ""}`}>
+                  className={`flex min-h-[38px] items-center gap-2.5  px-2 py-1 outline-none focus-visible:ring-2 focus-visible:ring-terminal-accent ${on ? "bg-[#EEF5FE] dark:bg-[#1B2A3F]" : ""} ${drag === k ? "opacity-40" : ""}`}>
                   <span aria-hidden className="cursor-grab select-none text-[13px] leading-none tracking-[-2px] text-[#A3AEBD]">⋮⋮</span>
                   <label className={`flex flex-1 cursor-pointer items-center gap-2.5 text-[13px] leading-[15px] ${on ? `${ink} font-medium` : mute}`}>
                     <input type="checkbox" className={box} checked={on} onChange={() => toggle(k)} /> <span>{LABEL[k]}</span>
@@ -329,7 +329,7 @@ export default function ReportPreview() {
             {err && <p role="alert" className="mb-3  bg-[#FDECEB] px-3 py-2 text-[13px] text-[#B42318]">{err}</p>}
             {!picked.size ? <p className={`text-[13px] ${ink}`}>Tick at least one section.</p> : url ? (
               explainOn ? pdf && <ExplainViewer blob={pdf} id={url} ctx={{ fy: (report.matrices as { fy?: Ctx["fy"] } | undefined)?.fy, rows: report.rows as Ctx["rows"] }} />
-                : <iframe ref={frame} key={`${url}-${page}-${zoom}`} title="Consolidated PDF preview" src={`${url}#page=${page}&zoom=${zoom}&navpanes=0`} className="h-[78vh] w-full rounded border border-[#D8E0EA]  bg-terminal-surface shadow-sm" />
+                : <iframe ref={frame} key={`${url}-${page}-${zoom}`} title="Consolidated PDF preview" src={`${url}#page=${page}&zoom=${zoom}&navpanes=0`} className="h-[78vh] w-full  border border-[#D8E0EA]  bg-terminal-surface shadow-sm" />
             ) : <p className={`text-[13px] ${ink}`}>Building preview…</p>}
           </div>
           <div className={`flex flex-wrap items-center justify-between gap-x-6 gap-y-1 rounded-b-lg bg-[#E7ECF3] dark:bg-[#0F151F] px-4 pb-3 text-[13px] ${mute}`}>

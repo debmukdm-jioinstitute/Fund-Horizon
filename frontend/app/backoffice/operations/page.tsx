@@ -29,7 +29,7 @@ const muted = "text-terminal-secondary ";
 const ink = "text-terminal-primary ";
 const teal = "text-terminal-accent ";
 const btn = "inline-flex items-center gap-1.5  border border-terminal-border  bg-terminal-surface  px-3 py-1.5 text-[12.5px] font-semibold text-terminal-primary  hover:border-terminal-accent hover:text-terminal-accent disabled:opacity-40";
-const btnPrimary = "inline-flex items-center gap-1.5  bg-terminal-accent px-3 py-1.5 text-[12.5px] font-semibold text-white hover:opacity-90";
+const btnPrimary = "inline-flex items-center gap-1.5  bg-terminal-accent px-3 py-1.5 text-[12.5px] font-semibold text-terminal-bg hover:opacity-90";
 const STATUS_TONE = ["text-[#175CD3] bg-[#EAF1FE] dark:bg-[#16294D]", "text-[#9A6700] bg-[#FFF6E0] dark:bg-[#332A10]", "text-[#147A3D] bg-[#E7F5EB] dark:bg-[#12301D]"];
 const FALLBACK_QUICK = ["Bank mandate & payments", "Nomination", "KYC & compliance", "Transactions", "Contact & folio updates"];
 
@@ -129,8 +129,8 @@ function FormFilling({ initialTab = "updates" }: { initialTab?: Tab }) {
           {([["updates", "Updates", null], ["tasks", "Start a task", null], ["library", "Forms library", forms.length || null], ["register", "Filings register", openCount ? `${openCount} open` : null], ["report", "Client report", null], ["report2", "Client report 2.0", null], ["n8n", "n8n", null], ["review", "Portfolio review", null], ["history", "History", null]] as [Tab, string, string | number | null][]).map(([t, label, cnt]) => (
             <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
               className={`whitespace-nowrap border-b-[3px] px-4 py-3 text-[14.5px] font-semibold ${tab === t ? (t === "report2" ? "border-terminal-accent bg-terminal-accentBg text-terminal-accent  " : "border-terminal-accent text-terminal-accent ") : `border-transparent ${muted}`}`}>
-              {t === "report2" && <svg viewBox="0 0 24 24" aria-hidden className="mr-2 inline-block h-[18px] w-[18px] -translate-y-px rounded bg-terminal-accent p-[3px] text-white" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round"><path d="M4 5.5 11 4v16l-7 1.5zM13 4l7 1.5v16L13 20z" /></svg>}
-              {label}{t === "report2" && <span className="ml-2  bg-terminal-accent px-1.5 py-0.5 text-[10.5px] font-bold uppercase tracking-wide text-white">New</span>}{cnt !== null && <span className={`ml-1.5 rounded-full border border-terminal-border  px-2 py-px text-[11.5px] ${soft}`}>{cnt}</span>}
+              {t === "report2" && <svg viewBox="0 0 24 24" aria-hidden className="mr-2 inline-block h-[18px] w-[18px] -translate-y-px  bg-terminal-accent p-[3px] text-terminal-bg" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round"><path d="M4 5.5 11 4v16l-7 1.5zM13 4l7 1.5v16L13 20z" /></svg>}
+              {label}{t === "report2" && <span className="ml-2  bg-terminal-accent px-1.5 py-0.5 text-[10.5px] font-bold uppercase tracking-wide text-terminal-bg">New</span>}{cnt !== null && <span className={`ml-1.5 rounded-full border border-terminal-border  px-2 py-px text-[11.5px] ${soft}`}>{cnt}</span>}
             </button>
           ))}
         </nav>
@@ -177,7 +177,7 @@ function FormRow({ f, pick, label, onFill }: { f: OfficialForm; pick?: boolean; 
       <div className="min-w-[220px] flex-1 basis-[300px]">
         <h4 className={`text-[14.5px] font-semibold leading-snug ${ink}`}>
           <span className={`mr-1.5 inline-block rounded-full border px-2 py-0.5 align-[2px] text-[11px] font-extrabold uppercase tracking-wide ${f.source === "CAMS" ? "border-terminal-accent text-terminal-accent " : `border-terminal-border  ${muted}`} ${soft}`}>{f.amc ?? f.source}</span>
-          {pick && <span className="mr-1.5 inline-block rounded-full bg-terminal-accent px-2 py-0.5 align-[2px] text-[11px] font-extrabold uppercase tracking-wide text-white">Marked pick</span>}
+          {pick && <span className="mr-1.5 inline-block rounded-full bg-terminal-accent px-2 py-0.5 align-[2px] text-[11px] font-extrabold uppercase tracking-wide text-terminal-bg">Marked pick</span>}
           {f.title}
         </h4>
         <div className={`text-[12.5px] ${muted}`}>{f.kind === "PDF" ? "PDF" : "Web page"} · {f.category} · {domain(f.url)}</div>

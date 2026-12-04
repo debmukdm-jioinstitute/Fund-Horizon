@@ -82,10 +82,10 @@ const ENTITY_NAMES: Record<ListEntity, { singular: string; plural: string }> = {
 const PAGE_SIZES = [10, 25, 50, 100];
 const surface = "bg-terminal-surface  border-terminal-border ";
 const muted = "text-terminal-secondary ";
-const ctlBase = "px-2.5 py-1.5 text-xs rounded border focus:outline-none focus:ring-2 focus:ring-terminal-accent";
+const ctlBase = "px-2.5 py-1.5 text-xs  border focus:outline-none focus:ring-2 focus:ring-terminal-accent";
 // Colour variants must not share bg/text classes with each other: Tailwind picks by stylesheet order, not class order.
 const ctl = `${ctlBase} bg-terminal-surface  border-[#B8C0CC] dark:border-[#3B4A5E] text-terminal-primary `;
-const ctlPrimary = `${ctlBase} bg-terminal-accent border-terminal-accent text-white font-medium hover:opacity-90`;
+const ctlPrimary = `${ctlBase} bg-terminal-accent border-terminal-accent text-terminal-bg font-medium hover:opacity-90`;
 const ctlDanger = `${ctlBase} bg-[#B42332] border-[#B42332] text-white font-medium hover:bg-[#8F1B28] disabled:cursor-not-allowed disabled:bg-[#E5E5E5] disabled:border-[#C9C9C9] disabled:text-terminal-secondary  dark:disabled:border-[#3B4A5E] `;
 
 export default function ListView<T extends { id: string }>({
@@ -379,7 +379,7 @@ export default function ListView<T extends { id: string }>({
           <div className="relative">
             <button type="button" onClick={() => setColMenu((o) => !o)} aria-expanded={colMenu} className={ctl}>Columns</button>
             {colMenu && (
-              <div className={`absolute right-0 z-20 mt-1 w-48 rounded border p-2 shadow-lg ${surface}`}>
+              <div className={`absolute right-0 z-20 mt-1 w-48  border p-2 shadow-lg ${surface}`}>
                 <DropdownClose onClose={() => setColMenu(false)} />
                 {columns.map((c) => (
                   <label key={c.id} className="flex items-center gap-2 py-0.5 text-xs">
@@ -470,7 +470,7 @@ export default function ListView<T extends { id: string }>({
       </div>
 
       {isAdmin && bulkEntity && selectedIds.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 rounded border border-terminal-accent/40 bg-[#E6F4F2] dark:bg-[#0F2A27] px-3 py-2 text-xs">
+        <div className="flex flex-wrap items-center gap-2  border border-terminal-accent/40 bg-[#E6F4F2] dark:bg-[#0F2A27] px-3 py-2 text-xs">
           <strong>{selectedIds.length} selected</strong>
           {["households", "leads", "opportunities", "activities"].includes(entity) && (
             <>
@@ -504,7 +504,7 @@ export default function ListView<T extends { id: string }>({
       )}
 
       {notice && <p role="status" className="text-xs font-medium text-terminal-accent ">{notice}</p>}
-      {error && <p role="alert" className="rounded border border-rose-300 bg-rose-50 dark:bg-rose-950/40 px-3 py-2 text-xs font-medium text-rose-700 dark:text-rose-300">{error}</p>}
+      {error && <p role="alert" className=" border border-rose-300 bg-rose-50 dark:bg-rose-950/40 px-3 py-2 text-xs font-medium text-rose-700 dark:text-rose-300">{error}</p>}
 
       <div className="overflow-x-auto" aria-busy={loading}>
         <table className="w-full text-left text-xs">
@@ -540,7 +540,7 @@ export default function ListView<T extends { id: string }>({
               [0, 1, 2, 3, 4].map((i) => (
                 <tr key={i}>
                   <td colSpan={table.getVisibleLeafColumns().length} className="px-2 py-2">
-                    <div className="h-5 rounded bg-[#E5E5E5]/70  animate-pulse" />
+                    <div className="h-5  bg-[#E5E5E5]/70  animate-pulse" />
                   </td>
                 </tr>
               ))

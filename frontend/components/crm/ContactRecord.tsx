@@ -118,16 +118,16 @@ export default function ContactRecord({ id }: { id: string }) {
       actions={canWrite ? (
         <div className="flex gap-2">
           <button type="button" className={btnCls} onClick={() => setEmailing(true)}>Email</button>
-          <button type="button" onClick={() => setConfirmDelete(true)} className="px-3 py-1.5 text-xs font-bold rounded border border-rose-300 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30">Delete</button>
+          <button type="button" onClick={() => setConfirmDelete(true)} className="px-3 py-1.5 text-xs font-bold  border border-rose-300 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30">Delete</button>
         </div>
       ) : undefined}
       chips={
         <>
-          <span className="rounded bg-[#ECEBEA]  px-2 py-0.5 font-semibold capitalize">{label(c.relation)}</span>
-          <span className="rounded bg-[#ECEBEA]  px-2 py-0.5 font-semibold uppercase">{c.tax_status}</span>
-          {c.is_minor && <span className="rounded bg-[#FFF1D6] dark:bg-[#40300E] text-[#8A5A00] dark:text-[#FFD27A] px-2 py-0.5 font-semibold">Minor</span>}
+          <span className=" bg-terminal-surface  px-2 py-0.5 font-semibold capitalize">{label(c.relation)}</span>
+          <span className=" bg-terminal-surface  px-2 py-0.5 font-semibold uppercase">{c.tax_status}</span>
+          {c.is_minor && <span className=" bg-[#FFF1D6] dark:bg-[#40300E] text-[#8A5A00] dark:text-[#FFD27A] px-2 py-0.5 font-semibold">Minor</span>}
           {c.gaps.map((g) => (
-            <span key={g} className="rounded bg-[#FBE7EA] dark:bg-[#43181F] text-[#9B1C2E] dark:text-[#FFA9B5] px-2 py-0.5 font-semibold">{GAP_LABEL[g] ?? g}</span>
+            <span key={g} className=" bg-[#FBE7EA] dark:bg-[#43181F] text-[#9B1C2E] dark:text-[#FFA9B5] px-2 py-0.5 font-semibold">{GAP_LABEL[g] ?? g}</span>
           ))}
         </>
       }

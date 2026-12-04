@@ -5,6 +5,8 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import urllib.error
+import urllib.request
 import uuid
 from datetime import UTC, datetime
 from typing import Annotated, Any
@@ -26,6 +28,24 @@ from app.report.workbook_report import apply_workbook_fy, is_summary_workbook, p
 
 router = APIRouter(prefix="/api/backoffice/client-report", tags=["client-report"])
 MAX_FILES, MAX_BYTES = 20, 15 * 1024 * 1024
+
+# n8n runs on the same EC2 as this API, so the server reaches it on localhost.
+# The browser never talks to n8n directly; these endpoints are the only bridge.
+N8N_BASE = "http://127.0.0.1:5678"
+N8N_WORKFLOW_ID = "c2180832-97f5-49e1-945d-359bd92f0fa3"
+N8N_WORKFLOW_NAME = "Monthly client report"
+
+
+def _n8n_request(path: str, method: str = "GET", timeout: float = 5.0) -> tuple[int, str]:
+    """One plain HTTP call to n8n. Returns (status, body); status 0 means n8n did not answer."""
+    req = urllib.request.Request(N8N_BASE + path, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return resp.status, resp.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as e:
+        return e.code, e.read().decode("utf-8", "replace")
+    except Exception as e:  # connection refused, timeout, DNS: n8n is down
+        return 0, str(e)
 _SCHEMA = """CREATE TABLE IF NOT EXISTS client_reports (
     id TEXT PRIMARY KEY, customer_id TEXT NOT NULL, report_date TEXT, data TEXT NOT NULL, pdf BLOB NOT NULL,
     emailed_at TEXT, created_at TEXT NOT NULL, created_by TEXT)"""
@@ -306,6 +326,27 @@ def pending_statements(me: Me, limit: int = 100):
     files = [v for v in latest.values() if not v.pop("_sent")]
     files.sort(key=lambda v: v["uploaded_at"], reverse=True)
     return {"files": files[:max(1, min(limit, 100))]}
+
+
+@router.get("/n8n-status")
+async def n8n_status(me: Me):
+    """Is n8n up, and which monthly workflow is it running? The name, id and schedule are fixed facts."""
+    status, _body = await run_in_threadpool(_n8n_request, "/healthz", "GET", 5.0)
+    return {"healthy": status == 200,
+            "workflow": {"name": N8N_WORKFLOW_NAME, "id": N8N_WORKFLOW_ID,
+                         "schedule": "3rd of the month, 07:00 IST", "cron": "30 1 3 * *"},
+            "error": None if status == 200 else ("n8n did not answer" if status == 0 else f"n8n health check returned {status}")}
+
+
+@router.post("/run-monthly-now")
+async def run_monthly_now(me: Me):
+    """Trigger the monthly report workflow right now through its n8n webhook. Returns whether n8n accepted the run."""
+    status, _body = await run_in_threadpool(_n8n_request, "/webhook/monthly-client-report", "POST", 10.0)
+    if status == 200:
+        return {"started": True}
+    if status == 404:
+        return {"started": False, "error": "n8n did not accept the run. The workflow may not be active yet."}
+    return {"started": False, "error": "n8n did not answer" if status == 0 else f"n8n returned {status}"}
 
 
 @router.get("/audit")

@@ -5,6 +5,7 @@ import EmailDialog, { type Recipient } from "@/components/crm/EmailDialog";
 import UpdatesFeed from "@/components/operations/UpdatesFeed";
 import ClientReport from "@/components/operations/ClientReport";
 import ClientReport2 from "@/components/operations/ClientReport2";
+import N8nTab from "@/components/operations/N8nTab";
 import ReportAudit from "@/components/operations/ReportAudit";
 import PortfolioReview from "@/components/operations/PortfolioReview";
 import PdfFormFiller, { type ClientDetails, type FillContext, type PdfSource } from "@/components/operations/PdfFormFiller";
@@ -17,7 +18,7 @@ import { startDownload, type DownloadResult } from "@/lib/api";
 import { domain, isReference, JOBS, type Job, jobForms } from "@/lib/operations";
 
 import { useUrlState, useUrlFlag } from "@/lib/useUrlState";
-type Tab = "updates" | "tasks" | "library" | "register" | "report" | "report2" | "review" | "history";
+type Tab = "updates" | "tasks" | "library" | "register" | "report" | "report2" | "n8n" | "review" | "history";
 import PerspectiveHome, { ResearchFrame, box, inkBtn, label, limeBtn, limeStyle } from "@/components/backoffice/PerspectiveHome";
 interface Filling { source: PdfSource; prefill?: Partial<ClientDetails>; context?: FillContext }
 interface Filters { q: string; sources: Set<string>; amc: string; cat: string; amcQ: string }
@@ -128,7 +129,7 @@ function FormFilling({ initialTab = "updates" }: { initialTab?: Tab }) {
           </label>
         </div>
         <nav className="flex gap-0.5 overflow-x-auto border-t border-[#E4E9EF] dark:border-[#2B3644]" role="tablist" aria-label="Operations sections">
-          {([["updates", "Updates", null], ["tasks", "Start a task", null], ["library", "Forms library", forms.length || null], ["register", "Filings register", openCount ? `${openCount} open` : null], ["report", "Client report", null], ["report2", "Client report 2.0", null], ["review", "Portfolio review", null], ["history", "History", null]] as [Tab, string, string | number | null][]).map(([t, label, cnt]) => (
+          {([["updates", "Updates", null], ["tasks", "Start a task", null], ["library", "Forms library", forms.length || null], ["register", "Filings register", openCount ? `${openCount} open` : null], ["report", "Client report", null], ["report2", "Client report 2.0", null], ["n8n", "n8n", null], ["review", "Portfolio review", null], ["history", "History", null]] as [Tab, string, string | number | null][]).map(([t, label, cnt]) => (
             <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
               className={`whitespace-nowrap border-b-[3px] px-4 py-3 text-[14.5px] font-semibold ${tab === t ? (t === "report2" ? "border-[#4F46E5] bg-[#EAE8FB] text-[#4F46E5] dark:bg-[#22244A] dark:text-[#A5A0FF]" : "border-[#006F64] text-[#006F64] dark:text-[#75E1CE]") : `border-transparent ${muted}`}`}>
               {t === "report2" && <svg viewBox="0 0 24 24" aria-hidden className="mr-2 inline-block h-[18px] w-[18px] -translate-y-px rounded bg-[#4F46E5] p-[3px] text-white" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round"><path d="M4 5.5 11 4v16l-7 1.5zM13 4l7 1.5v16L13 20z" /></svg>}
@@ -143,6 +144,7 @@ function FormFilling({ initialTab = "updates" }: { initialTab?: Tab }) {
       {tab === "updates" && <UpdatesFeed />}
       {tab === "report" && <ClientReport customerId={member?.customer_id} customerName={hhName} />}
       {tab === "report2" && <ClientReport2 customerId={member?.customer_id} />}
+      {tab === "n8n" && <N8nTab />}
       {tab === "history" && <ReportAudit />}
       {tab === "review" && <PortfolioReview customerId={member?.customer_id} customerName={hhName} />}
       {tab === "tasks" && (
@@ -425,12 +427,12 @@ export default function OperationsPage() {
   useEffect(() => {
     const sync = (first = false) => {
       const h = window.location.hash.slice(1);
-      if (h === "forms" || h === "tasks" || h === "report" || h === "report2" || h === "review" || h === "history") {
+      if (h === "forms" || h === "tasks" || h === "report" || h === "report2" || h === "n8n" || h === "review" || h === "history") {
         setInitialTab(h === "forms" ? "updates" : h);
         setView("forms");
       } else if (h === "download") {
         setView("download");
-      } else if (first && /^(updates|tasks|library|register|report2?|review|history)$/.test(new URLSearchParams(window.location.search).get("tab") ?? "")) {
+      } else if (first && /^(updates|tasks|library|register|report2?|review|history|n8n)$/.test(new URLSearchParams(window.location.search).get("tab") ?? "")) {
         setView("forms"); // deep link /operations?tab=review (first load only, so "← Operations" still returns home)
       } else {
         setView("home");
@@ -485,12 +487,12 @@ export default function OperationsPage() {
       rail={
         <>
           <div className={label}>Your workspace</div>
-          <div className="text-[64px] leading-none text-[#6B8A12]">{views.length}<span className="ml-3 text-[20px] text-[#9AA093]">tools</span></div>
+          <div className="text-[64px] leading-none text-terminal-accent">{views.length}<span className="ml-3 text-[20px] text-terminal-secondary">tools</span></div>
           <div className={label}>Archives</div>
-          <button type="button" aria-pressed={showArchives} onClick={() => setShowArchives(!showArchives)} className={`${box} ${showArchives ? "!border-[#D4F55A] !text-[#D4F55A]" : ""}`}>
+          <button type="button" aria-pressed={showArchives} onClick={() => setShowArchives(!showArchives)} className={`${box} ${showArchives ? "!border-terminal-accent !text-terminal-accent" : ""}`}>
             {showArchives ? "Hide archived tools" : "Show archived tools (2)"}
           </button>
-          <p className="text-[14px] leading-6 text-[#6B7064]">Discontinued or legacy operational tools kept for historical reference.</p>
+          <p className="text-[14px] leading-6 text-terminal-secondary">Discontinued or legacy operational tools kept for historical reference.</p>
         </>
       }
     />
@@ -504,7 +506,7 @@ function DownloadContent() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [res, setRes] = useState<DownloadResult | null>(null);
-  const field = "border border-[#1F2A1B] bg-[#0E110D] px-4 py-3 text-[16px] text-[#EDF2E6] placeholder:text-[#B7BCAF] outline-none";
+  const field = "border border-terminal-border bg-terminal-surface px-4 py-3 text-[16px] text-terminal-primary placeholder:text-terminal-secondary outline-none";
 
   async function go(e: React.FormEvent) {
     e.preventDefault();

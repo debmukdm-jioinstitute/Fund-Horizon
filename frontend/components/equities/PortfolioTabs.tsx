@@ -148,7 +148,7 @@ export function Rebalance({ rows }: { rows: Row[] }) {
       {!res.ok && mode === "equal" && <p className={`text-[13px] ${mute}`}>{res.error}</p>}
       {mode === "custom" && !res.ok && <p role="alert" className={`mb-2 text-[13px] ${down}`}>{res.error}</p>}
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[640px] text-[13px]">
+        <table className="fh-grid w-full min-w-[640px] text-[13px]">
           <thead><tr><th className={`${th} text-left`}>Stock</th><th className={th}>Current weight</th><th className={th}>Target (%)</th><th className={th}>Action</th><th className={th}>Shares</th></tr></thead>
           <tbody>
             {held.map((r: Row) => {
@@ -194,7 +194,7 @@ export function WhatIf({ rows }: { rows: Row[] }) {
         <div><div className={mute}>Change</div><div className={`text-[17px] font-semibold tabular-nums ${tone(r.change)}`}>{r.changePct == null ? NA : `${sgn(r.change)} (${sgn(r.changePct)}%)`}</div></div>
       </div>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[520px] text-[13px]">
+        <table className="fh-grid w-full min-w-[520px] text-[13px]">
           <thead><tr><th className={`${th} text-left`}>Stock</th><th className={th}>Move</th><th className={th}>Before</th><th className={th}>After</th></tr></thead>
           <tbody>{r.lines.map((l: { sym: string; move: number | null; before: number | null; after: number | null }) => (
             <tr key={l.sym} className="border-t border-terminal-border ">

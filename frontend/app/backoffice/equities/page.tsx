@@ -259,7 +259,7 @@ export default function EquitiesPage() {
   const totPnl = priced.reduce((a, r) => a + (r.pnl ?? 0), 0);
   const pricedCost = priced.reduce((a, r) => a + (r.invested ?? 0), 0);
   const totToday = rows.reduce((a, r) => a + (r.today ?? 0), 0);
-  const tone = (v?: number) => (v === undefined ? "text-terminal-secondary" : v >= 0 ? "text-[#1EA672]" : "text-[#E5484D]");
+  const tone = (v?: number) => (v === undefined ? "text-terminal-secondary" : v >= 0 ? "text-terminal-positive" : "text-terminal-negative");
   const sgn = (v: number) => `${v >= 0 ? "+" : ""}${formatNumber(v, 2)}`;
   const pct = (a: number, b: number) => (b > 0 ? ` (${sgn((a / b) * 100)}%)` : "");
 
@@ -288,7 +288,7 @@ export default function EquitiesPage() {
   };
   const ptot = totals(calc);
   const inResearch = ws === "research";
-  const th = "py-2 pr-3 text-right text-[13px] font-normal text-terminal-secondary";
+  const th = "text-right text-[12px] font-semibold uppercase tracking-[0.04em] text-terminal-primary";
   const outlineBtn = " border border-terminal-accent bg-terminal-surface px-4 py-2 text-sm font-medium text-terminal-accent hover:bg-terminal-accentBg";
   const primaryBtn = "w-full  bg-terminal-accent px-4 py-3 text-base font-semibold text-white hover:opacity-90";
 
@@ -352,7 +352,7 @@ export default function EquitiesPage() {
       actions={
         <div role="tablist" aria-label="Equities workspace" className="inline-flex bg-terminal-surface p-1 text-[14px]">
           {([["portfolios", "Smallcase Portfolios"], ["research", "Equity Research"]] as const).map(([id, label]) => (
-            <button key={id} role="tab" aria-selected={ws === id} className={`px-4 py-2 ${ws === id ? "bg-terminal-accent text-white" : "text-white"}`}
+            <button key={id} role="tab" aria-selected={ws === id} className={`px-4 py-2 ${ws === id ? "bg-terminal-accent text-terminal-bg" : "text-terminal-primary hover:bg-terminal-accentBg"}`}
               onClick={() => { if (id === ws || !guardDiscard()) return; setDraft(null); setSelectedStock(null); setWs(id); }}>{label}</button>
           ))}
         </div>
@@ -413,7 +413,7 @@ export default function EquitiesPage() {
         <div className="mt-3 grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
           {/* Summary panel (first on mobile, right column on desktop) */}
           <aside className="lg:col-start-2 lg:row-start-1">
-            <div className="space-y-3 lg:sticky lg:top-2">
+            <div className="space-y-3 border border-terminal-border bg-terminal-surface p-4 lg:sticky lg:top-2">
               <div>
                 <div className="text-sm text-terminal-secondary">Invested amount</div>
                 <div className="mt-1 text-[28px] font-medium leading-none">{inr(totInv)}</div>
@@ -472,11 +472,11 @@ export default function EquitiesPage() {
             {symbols.length === 0 ? (
               <p className=" border border-dashed border-terminal-border p-8 text-center text-sm text-terminal-secondary">No stocks yet. Press Edit holdings to add your first pick.</p>
             ) : (
-              <div className="max-h-[calc(100vh-15rem)] overflow-auto">
-                <table className="w-full min-w-[900px] border-collapse text-[13px]">
+              <div className="max-h-[calc(100vh-15rem)] overflow-auto border border-terminal-border">
+                <table className="fh-grid w-full min-w-[900px] border-collapse text-[13px]">
                   <thead>
                     <tr className="sticky top-0 z-10 border-b border-terminal-border bg-terminal-bg">
-                      <th className="py-2 pr-3 text-left text-[13px] font-normal text-terminal-secondary">Stock</th>
+                      <th className="text-left text-[12px] font-semibold uppercase tracking-[0.04em] text-terminal-primary">Stock</th>
                       <th className={th}>CMP (₹)</th><th className={th}>Shares</th><th className={th}>Buy price (₹)</th>
                       <th className={th}>Invested</th><th className={th}>Value</th><th className={th}>P&amp;L</th><th className={th}>Weight</th>{params.cols.map((k) => <th key={k} className={th}>{PARAM_COLS.find((c) => c.key === k)?.label}</th>)}<th className="w-8" />
                     </tr>
@@ -542,7 +542,7 @@ export default function EquitiesPage() {
                     })}
                   </tbody>
                   <tfoot>
-                    <tr className="font-medium">
+                    <tr className="font-semibold">
                       <td className="pt-2" colSpan={4}>Total</td>
                       <td className="pt-2 pr-3 text-right">{inr(totInv)}</td>
                       <td className="pt-2 pr-3 text-right">{inr(totVal)}</td>

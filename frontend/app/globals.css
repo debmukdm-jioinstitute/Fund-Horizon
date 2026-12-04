@@ -578,3 +578,10 @@ main [class~="border"][class*="rounded"]:not(.fixed):hover { box-shadow: 0 14px 
 [data-tilt]:hover { transform: perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(1.015); }
 [data-tilt]:active { transform: perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(.985); }
 button:not(:disabled):hover, a[class*="border"]:hover, [role="tab"]:hover, select:hover { box-shadow: 0 8px 20px -10px rgba(26,115,232,.55); }
+
+/* Holdings-style data grids: visible cell borders, tinted header, zebra rows, tinted total row. */
+.fh-grid th, .fh-grid td { border: 1px solid color-mix(in srgb, var(--box-border) 28%, transparent); padding: 7px 10px; }
+.fh-grid thead th { background: var(--terminal-accent-bg); }
+.fh-grid tbody tr:nth-child(even) { background-color: color-mix(in srgb, var(--terminal-accent) 5%, transparent); }
+.fh-grid tfoot td { background: var(--terminal-accent-bg); border-top: 2px solid var(--box-border); }
+.fh-grid td, .fh-grid th { color: var(--terminal-text-primary); }

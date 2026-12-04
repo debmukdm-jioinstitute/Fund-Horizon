@@ -23,7 +23,7 @@ import {
   type ServiceQuery,
   type Status,
 } from "@/lib/serviceDesk";
-import { ResearchFrame } from "@/components/backoffice/PerspectiveHome";
+import { ResearchFrame, label as monoLabel } from "@/components/backoffice/PerspectiveHome";
 
 const card = "border border-[#D9DDD3] bg-white";
 const muted = "text-[#6B7064]";
@@ -283,7 +283,30 @@ export default function ServiceDeskPage() {
   const totalCount = useMemo(() => Object.values(counts).reduce((a, b) => a + b, 0), [counts]);
 
   return (
-    <ResearchFrame badge="Service desk" title="Service desk" subtitle="Log, track and close client queries."
+    <ResearchFrame badge="Service desk" kicker="Research / Service desk" title="Service desk" subtitle="Log, track and close client queries."
+      rail={
+        <>
+          <div className={monoLabel}>Your universe</div>
+          <div className="text-[64px] leading-none text-[#6B8A12]">{totalCount}<span className="ml-3 text-[20px] text-[#9AA093]">queries</span></div>
+          <p className="border-b border-[#D9DDD3] pb-6 text-[16px] leading-6 text-[#6B7064]">{data?.active_count ?? 0} active<br />{data?.urgent_count ?? 0} urgent</p>
+          <div className={monoLabel}>Status</div>
+          {[["all", "All queries", totalCount] as const, ...STATUSES.map((x) => [x.id, x.label, counts[x.id] ?? 0] as const)].map(([id, name, n]) => (
+            <button key={id} type="button" aria-pressed={statusFilter === id} onClick={() => setStatusFilter(id)}
+              className={`flex w-full justify-between border border-[#1F2A1B] bg-[#0E110D] px-4 py-3 text-left text-[16px] ${statusFilter === id ? "!border-[#D4F55A] text-[#D4F55A]" : "text-[#EDF2E6]"}`}><span>{name}</span><span>{n}</span></button>
+          ))}
+          <label htmlFor="sd-prio" className={monoLabel}>Priority</label>
+          <select id="sd-prio" className={`${input} cursor-pointer !py-3 !text-[16px]`} value={priorityFilter} onChange={(e) => setPriorityFilter(e.target.value)}>
+            <option value="">All priorities</option>
+            {PRIORITIES.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
+          </select>
+          <label htmlFor="sd-cat" className={monoLabel}>Category</label>
+          <select id="sd-cat" className={`${input} cursor-pointer !py-3 !text-[16px]`} value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)}>
+            <option value="">All categories</option>
+            {CATEGORIES.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
+          </select>
+          <button type="button" onClick={() => { setStatusFilter("all"); setPriorityFilter(""); setCategoryFilter(""); setSearchQ(""); }} className="block w-full border-t border-[#D9DDD3] pt-6 text-center text-[16px] text-[#6B7064]">Reset filters</button>
+        </>
+      }
       actions={<>
           <button type="button" onClick={exportCsv} className={btn} title="Export daily query log to CSV">
             <svg className="w-4 h-4 text-[#667085]" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
@@ -339,7 +362,7 @@ export default function ServiceDeskPage() {
 
       {/* New Query Drawer / Form */}
       {formOpen && (
-        <form onSubmit={handleCreate} className={`${card} space-y-3.5 p-5 animate-in fade-in duration-200 border-2 border-[#006F64]/40`} aria-label="New service query">
+        <form onSubmit={handleCreate} className={`${card} space-y-3.5 p-5 animate-in fade-in duration-200 border-2 border-[#6B8A12]/40`} aria-label="New service query">
           <div className="flex items-center justify-between">
             <h2 className={`text-[16px] font-bold ${ink}`}>Log incoming client query</h2>
             <button type="button" onClick={() => setFormOpen(false)} className={`text-[12px] ${muted} hover:underline`}>Cancel</button>
@@ -399,64 +422,15 @@ export default function ServiceDeskPage() {
         </form>
       )}
 
-      {/* Search & Lifecycle Filtering */}
-      <div className={`${card} p-4 space-y-3`}>
-        <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-          <div className="relative flex-1">
-            <svg className="absolute left-3 top-2.5 h-4 w-4 text-[#9AA6B8]" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-              <circle cx="11" cy="11" r="8" />
-              <line x1="21" y1="21" x2="16.65" y2="16.65" />
-            </svg>
-            <input
-              type="text"
-              placeholder="Search by ticket ID (e.g. SR-XXXXXX), client name, or keywords…"
-              value={searchQ}
-              onChange={(e) => setSearchQ(e.target.value)}
-              className={`${input} pl-9`}
-            />
-          </div>
-
-          <div className="flex flex-wrap gap-2">
-            <select className={`${input} !w-auto text-[12.5px]`} value={priorityFilter} onChange={(e) => setPriorityFilter(e.target.value)} aria-label="Filter Priority">
-              <option value="">All Priorities</option>
-              {PRIORITIES.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
-            </select>
-            <select className={`${input} !w-auto text-[12.5px]`} value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)} aria-label="Filter Category">
-              <option value="">All Categories</option>
-              {CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
-            </select>
-          </div>
-        </div>
-
-        {/* Status Pipeline Tabs */}
-        <div role="tablist" className="flex flex-wrap gap-1.5 pt-1 border-t border-[#E4E9EF] dark:border-[#2B3644]">
-          <button
-            type="button"
-            onClick={() => setStatusFilter("all")}
-            className={`${btn} text-[12px] ${statusFilter === "all" ? "!border-[#006F64] !text-[#006F64] dark:!text-[#75E1CE] bg-[#F4F9F8] dark:bg-[#122A25]" : ""}`}
-          >
-            All Queries ({totalCount})
-          </button>
-          {STATUSES.map((s) => {
-            const c = counts[s.id] ?? 0;
-            const active = statusFilter === s.id;
-            return (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => setStatusFilter(s.id)}
-                className={`${btn} text-[12px] ${active ? "!border-[#006F64] !text-[#006F64] dark:!text-[#75E1CE] bg-[#F4F9F8] dark:bg-[#122A25]" : ""}`}
-              >
-                {s.label} ({c})
-              </button>
-            );
-          })}
-        </div>
+      <div role="search" className="flex items-center gap-4 bg-[#0E110D] px-5 py-4">
+        <span aria-hidden className="text-[#D4F55A]">⌕</span>
+        <input type="text" value={searchQ} onChange={(e) => setSearchQ(e.target.value)} aria-label="Search service queries" placeholder="Search by ticket ID (e.g. SR-XXXXXX), client name, or keywords…"
+          className="min-w-0 flex-1 bg-transparent text-[18px] text-[#EDF2E6] outline-none placeholder:text-[#B7BCAF]" />
       </div>
 
       {/* Ticket List & Process Workflow */}
       <div className={`${card} overflow-hidden`}>
-        <div className="divide-y divide-[#E4E9EF] dark:divide-[#2B3644]">
+        <div className="divide-y divide-[#D9DDD3] dark:divide-[#2B3644]">
           {rows.length === 0 ? (
             <div className="py-12 text-center">
               <svg className="mx-auto h-10 w-10 text-[#9AA6B8]" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
@@ -482,7 +456,7 @@ export default function ServiceDeskPage() {
                         <button
                           type="button"
                           onClick={() => copyTicket(r.ticket_code)}
-                          className="inline-flex items-center gap-1 rounded bg-[#E4E9EF] dark:bg-[#253245] px-2 py-0.5 font-mono text-[12px] font-bold text-[#172033] dark:text-[#EDF1F6] hover:bg-[#D0D7E2] transition-colors"
+                          className="inline-flex items-center gap-1 rounded bg-[#D9DDD3] dark:bg-[#253245] px-2 py-0.5 font-mono text-[12px] font-bold text-[#172033] dark:text-[#EDF1F6] hover:bg-[#D0D7E2] transition-colors"
                           title="Click to copy Ticket ID"
                         >
                           <span>{r.ticket_code}</span>
@@ -509,7 +483,7 @@ export default function ServiceDeskPage() {
 
                         {/* Voice tag if dictated */}
                         {r.source === "voice" && (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#006F64] dark:text-[#75E1CE]">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#6B8A12] dark:text-[#6B8A12]">
                             <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
                             </svg>
@@ -523,7 +497,7 @@ export default function ServiceDeskPage() {
                         <h3 className={`text-[15.5px] font-bold ${ink}`}>{r.client_name}</h3>
                         <Link
                           href={`/backoffice/crm?q=${encodeURIComponent(r.client_name)}`}
-                          className="text-[12px] font-medium text-[#006F64] dark:text-[#75E1CE] hover:underline"
+                          className="text-[12px] font-medium text-[#6B8A12] dark:text-[#6B8A12] hover:underline"
                         >
                           Open in CRM ↗
                         </Link>
@@ -727,10 +701,10 @@ export default function ServiceDeskPage() {
       {editing && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className={`${card} w-full max-w-lg p-5 space-y-3.5 shadow-2xl animate-in zoom-in-95 duration-150`}>
-            <div className="flex items-center justify-between border-b border-[#E4E9EF] dark:border-[#2B3644] pb-2.5">
+            <div className="flex items-center justify-between border-b border-[#D9DDD3] dark:border-[#2B3644] pb-2.5">
               <div>
                 <h3 className={`text-[16px] font-bold ${ink}`}>Modify Service Query</h3>
-                <span className="font-mono text-[12px] font-semibold text-[#006F64] dark:text-[#75E1CE]">{editing.ticket_code}</span>
+                <span className="font-mono text-[12px] font-semibold text-[#6B8A12] dark:text-[#6B8A12]">{editing.ticket_code}</span>
               </div>
               <button type="button" onClick={() => setEditing(null)} className={`text-[13px] ${muted} hover:underline`}>Close</button>
             </div>
@@ -814,7 +788,7 @@ export default function ServiceDeskPage() {
                 />
               </label>
 
-              <div className="flex justify-end gap-2 pt-2 border-t border-[#E4E9EF] dark:border-[#2B3644]">
+              <div className="flex justify-end gap-2 pt-2 border-t border-[#D9DDD3] dark:border-[#2B3644]">
                 <button type="button" onClick={() => setEditing(null)} className={btn}>Cancel</button>
                 <button type="submit" disabled={busy} className={btnPrimary}>{busy ? "Saving…" : "Save Changes"}</button>
               </div>
@@ -827,7 +801,7 @@ export default function ServiceDeskPage() {
       <div className={`${card} px-4 py-4 sm:px-5`}>
         <div className="flex items-center justify-between">
           <h2 className={`text-[15px] font-bold ${ink}`}>Monthly portfolio review send tracker</h2>
-          <Link href="/backoffice/operations#report" className="text-[12.5px] font-semibold text-[#006F64] dark:text-[#75E1CE] hover:underline">
+          <Link href="/backoffice/operations#report" className="text-[12.5px] font-semibold text-[#6B8A12] dark:text-[#6B8A12] hover:underline">
             Open Report Builder →
           </Link>
         </div>

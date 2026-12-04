@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { ResearchFrame } from "@/components/backoffice/PerspectiveHome";
+import PerspectiveHome, { ResearchFrame, label as monoLabel } from "@/components/backoffice/PerspectiveHome";
 import EquityDetailView from "@/components/backoffice/EquityDetailView";
 import EquitySearch from "@/components/backoffice/EquitySearch";
 import EquityTree from "@/components/backoffice/EquityTree";
@@ -49,18 +49,18 @@ function NumInput({ value, onSave, label, className = "" }: { value: number | nu
   };
   return (
     <input inputMode="decimal" aria-label={label} value={t} onChange={(e) => setT(e.target.value)} onBlur={commit}
-      onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} className={`text-[#2F363F] outline-none focus:ring-1 focus:ring-[#1F7AE0] ${className}`} />
+      onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} className={`text-[#0E110D] outline-none focus:ring-1 focus:ring-[#6B8A12] ${className}`} />
   );
 }
 
 // smallcase-style "− 22 +" share stepper
 function Stepper({ value, onSave, label }: { value: number | null; onSave: (v: number | null) => void; label: string }) {
   const n = value ?? 0;
-  const b = "flex h-9 w-8 items-center justify-center text-lg font-semibold text-[#1F7AE0] hover:bg-[#F2F7FD] disabled:text-[#C5CAD0]";
+  const b = "flex h-9 w-8 items-center justify-center text-lg font-semibold text-[#6B8A12] hover:bg-[#F3F5EE] disabled:text-[#C5CAD0]";
   return (
-    <div className="inline-flex items-center rounded border border-[#D5D9DD] bg-white">
+    <div className="inline-flex items-center rounded border border-[#D9DDD3] bg-white">
       <button type="button" aria-label={`Decrease ${label}`} className={b} disabled={n <= 0} onClick={() => onSave(Math.max(0, n - 1))}>−</button>
-      <NumInput label={`${label} shares`} value={value} onSave={onSave} className="h-9 w-14 border-x border-[#D5D9DD] text-center text-[15px] font-medium" />
+      <NumInput label={`${label} shares`} value={value} onSave={onSave} className="h-9 w-14 border-x border-[#D9DDD3] text-center text-[15px] font-medium" />
       <button type="button" aria-label={`Increase ${label}`} className={b} onClick={() => onSave(n + 1)}>+</button>
     </div>
   );
@@ -259,7 +259,7 @@ export default function EquitiesPage() {
   const totPnl = priced.reduce((a, r) => a + (r.pnl ?? 0), 0);
   const pricedCost = priced.reduce((a, r) => a + (r.invested ?? 0), 0);
   const totToday = rows.reduce((a, r) => a + (r.today ?? 0), 0);
-  const tone = (v?: number) => (v === undefined ? "text-[#81878C]" : v >= 0 ? "text-[#1EA672]" : "text-[#E5484D]");
+  const tone = (v?: number) => (v === undefined ? "text-[#6B7064]" : v >= 0 ? "text-[#1EA672]" : "text-[#E5484D]");
   const sgn = (v: number) => `${v >= 0 ? "+" : ""}${formatNumber(v, 2)}`;
   const pct = (a: number, b: number) => (b > 0 ? ` (${sgn((a / b) * 100)}%)` : "");
 
@@ -288,9 +288,62 @@ export default function EquitiesPage() {
   };
   const ptot = totals(calc);
   const inResearch = ws === "research";
-  const th = "pb-3 pr-3 text-right text-[13px] font-normal text-[#81878C]";
-  const outlineBtn = "rounded border border-[#1F7AE0] bg-white px-4 py-2 text-sm font-medium text-[#1F7AE0] hover:bg-[#F2F7FD]";
-  const primaryBtn = "w-full rounded bg-[#17408B] px-4 py-3 text-base font-semibold text-white hover:bg-[#12336f]";
+  const th = "pb-3 pr-3 text-right text-[13px] font-normal text-[#6B7064]";
+  const outlineBtn = "rounded border border-[#6B8A12] bg-white px-4 py-2 text-sm font-medium text-[#6B8A12] hover:bg-[#F3F5EE]";
+  const primaryBtn = "w-full rounded bg-[#0E110D] px-4 py-3 text-base font-semibold text-white hover:bg-[#1B2417]";
+
+  if (!inResearch && isHome && !selectedStock) {
+    const all = baskets.filter((b) => b.kind !== "folder").map((b) => ({ b, st: stats(b, quotes) }));
+    const tot = all.reduce((a, { st }) => ({ invested: a.invested + st.invested, value: a.value + st.value, pnl: a.pnl + st.pnl, cost: a.cost + st.cost, today: a.today + st.today }), { invested: 0, value: 0, pnl: 0, cost: 0, today: 0 });
+    const tile = "border border-[#1F2A1B] bg-[#0E110D] p-5 text-[#EDF2E6]";
+    const views = [
+      ...all.map(({ b, st }) => ({
+        key: b.id, title: b.name, tag: `${b.symbols.length} stocks · Basket`, href: `/backoffice/equities?basket=${encodeURIComponent(b.id)}`,
+        text: `Invested ${inr(st.invested)} · Value ${st.priced ? inr(st.value) : "—"}${st.cost > 0 ? ` · Returns ${sgn(st.pnl)} (${sgn((st.pnl / st.cost) * 100)}%)` : ""}`,
+      })),
+      { key: "research", title: "Equity Research", tag: "Research · Any NSE stock", href: "/backoffice/equities?ws=research", text: "Deep research on any listed stock, with screens across your baskets." },
+    ];
+    return (
+      <PerspectiveHome
+        badge="Equities" kicker="Research / Equities" title="Smallcase Portfolios" subtitle={`One watchlist. ${views.length} ways to track your next stock.`} views={views}
+        meta={<div className="text-right text-[12px] text-[#4B5046]"><div className="font-mono uppercase tracking-[0.08em]">{updated ? `Updated ${updated.toLocaleTimeString("en-GB", { timeZone: "Asia/Kolkata" })} IST` : "Loading prices…"}</div><div>NSE quotes</div></div>}
+        rail={
+          <>
+            <div className={monoLabel}>Your universe</div>
+            <div className="text-[64px] leading-none text-[#6B8A12]">{loaded ? all.length : "…"}<span className="ml-3 text-[20px] text-[#9AA093]">baskets</span></div>
+            <p className="border-b border-[#D9DDD3] pb-6 text-[16px] leading-6 text-[#6B7064]">{tot.invested > 0 ? `Invested ${inr(tot.invested)}` : "No holdings entered"}<br />{tot.value > 0 ? `Value ${inr(tot.value)}` : "Live NSE prices"}</p>
+            <div className={monoLabel}>Baskets</div>
+            <EquityTree items={baskets} activeId={HOME} locked={false} onSelect={(id) => selectBasket(id)} onCreate={createItem} onRename={renameItem} onMove={moveItem} onDelete={deleteItem} />
+          </>
+        }
+      >
+        {err && <p className="text-sm text-[#E5484D]">{err}</p>}
+        <section className="bg-[#0E110D] p-5">
+          <label htmlFor="home-stock-search" className="mb-2 block font-mono text-[11px] uppercase tracking-[0.08em] text-[#9AA093]">Research any stock (NSE)</label>
+          <EquitySearch id="home-stock-search" pickLabel="Research ↗" onPick={(x) => { names.current[x.symbol] = x.name; setSelectedStock(x.symbol); }} />
+        </section>
+        <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {(indices.length ? indices : [{ symbol: "NIFTY 50" }, { symbol: "BANK NIFTY" }, { symbol: "SENSEX" }] as EquityQuote[]).map((i) => (
+            <div key={i.symbol} className={tile}>
+              <div className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#9AA093]">{i.name ?? i.symbol}</div>
+              <div className="mt-1 text-[26px]">{i.price != null ? formatNumber(i.price, 2) : "—"}</div>
+              <div className={`text-sm ${tone(i.change ?? undefined)}`}>{i.change != null ? `${sgn(i.change)} (${sgn(i.change_pct ?? 0)}%)` : ""}</div>
+            </div>
+          ))}
+        </section>
+        <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {[["Total invested", inr(tot.invested), undefined], ["Current value", tot.value > 0 ? inr(tot.value) : "—", undefined],
+            ["Returns", tot.cost > 0 ? `${sgn(tot.pnl)} (${sgn((tot.pnl / tot.cost) * 100)}%)` : "—", tot.cost > 0 ? tot.pnl : undefined],
+            ["Today", tot.value > 0 ? sgn(tot.today) : "—", tot.value > 0 ? tot.today : undefined]].map(([l, v, t]) => (
+            <div key={l as string} className={tile}>
+              <div className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#9AA093]">{l}</div>
+              <div className={`mt-1 text-[22px] ${tone(t as number | undefined)}`}>{v}</div>
+            </div>
+          ))}
+        </section>
+      </PerspectiveHome>
+    );
+  }
 
   return (
     <ResearchFrame badge="Equities" title={selectedStock ? `Research: ${selectedStock}` : inResearch ? "Equity Research" : basket ? basket.name : "Smallcase Portfolios"}
@@ -304,7 +357,7 @@ export default function EquitiesPage() {
           ))}
         </div>
       }>
-    <div className="w-full text-[#2F363F]">
+    <div className="w-full text-[#0E110D]">
 
       {err && <p className="mt-3 text-sm text-[#E5484D]">{err}</p>}
 
@@ -323,9 +376,9 @@ export default function EquitiesPage() {
         onSelect={(id) => selectBasket(id)} onCreate={createItem} onRename={renameItem} onMove={moveItem} onDelete={deleteItem} />
       <div className="min-w-0">
       {selectedStock && (
-        <div className="flex items-center gap-1.5 text-[15px] font-medium text-[#1F7AE0]">
+        <div className="flex items-center gap-1.5 text-[15px] font-medium text-[#6B8A12]">
           <span>Research: {selectedStock}</span>
-          <button onClick={() => setSelectedStock(null)} className="ml-1 rounded px-1 text-xs text-[#81878C] hover:bg-[#F2F7FD] hover:text-[#E5484D]" title="Close stock research">✕</button>
+          <button onClick={() => setSelectedStock(null)} className="ml-1 rounded px-1 text-xs text-[#6B7064] hover:bg-[#F3F5EE] hover:text-[#E5484D]" title="Close stock research">✕</button>
         </div>
       )}
 
@@ -339,107 +392,11 @@ export default function EquitiesPage() {
             onAddStockToBasket={handleAddStockToBasket}
           />
         </div>
-      ) : isHome ? (() => {
-        const all = baskets.filter((b) => b.kind !== "folder").map((b) => ({ b, st: stats(b, quotes) }));
-        const tot = all.reduce((a, { st }) => ({ invested: a.invested + st.invested, value: a.value + st.value, pnl: a.pnl + st.pnl, cost: a.cost + st.cost, today: a.today + st.today }), { invested: 0, value: 0, pnl: 0, cost: 0, today: 0 });
-        const movers = Array.from(new Set(baskets.flatMap((b) => b.symbols))).map((x) => quotes[x]).filter((r) => r?.change_pct != null).sort((a, b) => (b.change_pct ?? 0) - (a.change_pct ?? 0));
-        const Mover = ({ r }: { r: EquityQuote }) => (
-          <li className="flex items-center justify-between border-b border-[#E8EBED] py-2 text-sm">
-            <span className="min-w-0 truncate pr-2">
-              <button
-                type="button"
-                onClick={() => setSelectedStock(r.symbol)}
-                className="text-left font-medium text-[#1F7AE0] hover:underline"
-              >
-                {r.name ?? r.symbol}
-              </button>{" "}
-              <span className="text-xs text-[#81878C]">{r.symbol}</span>
-              <a
-                href={`https://www.screener.in/company/${encodeURIComponent(r.symbol)}/`}
-                target="_blank"
-                rel="noopener noreferrer"
-                title="Open on Screener.in"
-                className="ml-1 text-xs text-[#81878C] hover:text-[#1F7AE0]"
-              >
-                ↗
-              </a>
-            </span>
-            <span className={tone(r.change_pct ?? undefined)}>{sgn(r.change_pct ?? 0)}%</span>
-          </li>
-        );
-        return (
-          <div className="mt-6 space-y-8">
-            <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              {(indices.length ? indices : [{ symbol: "NIFTY 50" }, { symbol: "BANK NIFTY" }, { symbol: "SENSEX" }] as EquityQuote[]).map((i) => (
-                <div key={i.symbol} className="border border-[#1F2A1B] bg-[#0E110D] p-5 text-[#EDF2E6]">
-                  <div className="text-sm text-[#81878C]">{i.name ?? i.symbol}</div>
-                  <div className="mt-1 text-xl font-medium">{i.price != null ? formatNumber(i.price, 2) : "—"}</div>
-                  <div className={`text-sm ${tone(i.change ?? undefined)}`}>{i.change != null ? `${sgn(i.change)} (${sgn(i.change_pct ?? 0)}%)` : ""}</div>
-                </div>
-              ))}
-            </section>
-
-            {/* Direct stock research lookup bar on Home */}
-            <section className="relative max-w-xl">
-              <label htmlFor="home-stock-search" className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-[#81878C]">
-                Research any stock (NSE)
-              </label>
-              <EquitySearch id="home-stock-search" pickLabel="Research ↗" onPick={(x) => { names.current[x.symbol] = x.name; setSelectedStock(x.symbol); }} />
-            </section>
-
-            <section>
-              <div className="text-sm text-[#81878C]">Total invested across baskets</div>
-              <div className="mt-1 text-[28px] font-medium leading-none">{inr(tot.invested)}</div>
-              <dl className="mt-4 grid max-w-xl grid-cols-3 gap-4 text-sm">
-                <div><dt className="text-[#81878C]">Current value</dt><dd className="mt-0.5 text-base font-medium">{tot.value > 0 ? inr(tot.value) : "—"}</dd></div>
-                <div><dt className="text-[#81878C]">Returns</dt><dd className={`mt-0.5 text-base font-medium ${tone(tot.cost > 0 ? tot.pnl : undefined)}`}>{tot.cost > 0 ? `${sgn(tot.pnl)} (${sgn((tot.pnl / tot.cost) * 100)}%)` : "—"}</dd></div>
-                <div><dt className="text-[#81878C]">Today</dt><dd className={`mt-0.5 text-base font-medium ${tone(tot.value > 0 ? tot.today : undefined)}`}>{tot.value > 0 ? sgn(tot.today) : "—"}</dd></div>
-              </dl>
-              {tot.value > 0 && (
-                <div className="mt-4 max-w-xl">
-                  <div className="mb-1 text-xs text-[#81878C]">Current value by portfolio</div>
-                  <div className="flex h-2.5 overflow-hidden rounded">
-                    {all.filter((x) => x.st.value > 0).map((x, i) => <div key={x.b.id} title={`${x.b.name}: ${formatNumber((x.st.value / tot.value) * 100, 1)}%`} style={{ width: `${(x.st.value / tot.value) * 100}%`, background: ["#1A6FE8", "#7A5AF8", "#12B76A", "#F79009", "#06AED4", "#EE46BC"][i % 6] }} />)}
-                  </div>
-                  <ul className="mt-1.5 flex flex-wrap gap-x-4 gap-y-0.5 text-xs">
-                    {all.filter((x) => x.st.value > 0).map((x, i) => <li key={x.b.id}><span className="mr-1 inline-block h-2 w-2 rounded-full" style={{ background: ["#1A6FE8", "#7A5AF8", "#12B76A", "#F79009", "#06AED4", "#EE46BC"][i % 6] }} />{x.b.name} {formatNumber((x.st.value / tot.value) * 100, 1)}%</li>)}
-                  </ul>
-                </div>
-              )}
-            </section>
-
-            <section>
-              <div className="mb-2 text-sm text-[#81878C]">Your baskets</div>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {all.map(({ b, st }) => (
-                  <button key={b.id} onClick={() => selectBasket(b.id)} className="border border-[#1F2A1B] bg-[#0E110D] p-5 text-left text-[#EDF2E6] hover:border-[#D4F55A]">
-                    <div className="text-[15px] font-medium text-[#D4F55A]">{b.name}</div>
-                    <div className="text-xs text-[#81878C]">{b.symbols.length} stocks</div>
-                    <div className="mt-3 flex justify-between text-sm"><span className="text-[#81878C]">Invested</span><span>{inr(st.invested)}</span></div>
-                    <div className="flex justify-between text-sm"><span className="text-[#81878C]">Value</span><span>{st.priced ? inr(st.value) : "—"}</span></div>
-                    <div className="flex justify-between text-sm"><span className="text-[#81878C]">Returns</span>
-                      <span className={tone(st.cost > 0 ? st.pnl : undefined)}>{st.cost > 0 ? `${sgn(st.pnl)} (${sgn((st.pnl / st.cost) * 100)}%)` : "—"}</span></div>
-                  </button>
-                ))}
-                <button onClick={() => { const n = prompt("New basket name")?.trim(); if (n) createItem("basket", null, n); }} className="flex min-h-[120px] items-center justify-center rounded border border-dashed border-[#1F7AE0] text-sm font-medium text-[#1F7AE0] hover:bg-[#F2F7FD]">+ New basket</button>
-              </div>
-              {loaded && baskets.length === 0 && <p className="mt-3 text-sm text-[#81878C]">No baskets yet. Use “+ Basket” in the left panel to start adding stocks.</p>}
-            </section>
-
-            {movers.length > 0 && (
-              <section className="grid gap-8 sm:grid-cols-2">
-                <div><div className="mb-1 text-sm text-[#81878C]">Top gainers today</div><ul>{movers.slice(0, 3).filter((r) => (r.change_pct ?? 0) > 0).map((r) => <Mover key={r.symbol} r={r} />)}</ul></div>
-                <div><div className="mb-1 text-sm text-[#81878C]">Top losers today</div><ul>{movers.slice(-3).reverse().filter((r) => (r.change_pct ?? 0) < 0).map((r) => <Mover key={r.symbol} r={r} />)}</ul></div>
-              </section>
-            )}
-            <p className="text-xs text-[#81878C]">Yahoo Finance (unofficial, may lag ~15 min). Auto-refresh {REFRESH_MS / 1000}s{updated ? ` · ${updated.toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata" })} IST` : ""}. Research data, not advice.</p>
-          </div>
-        );
-      })() : basket ? (<>
+      ) : basket ? (<>
         <div role="tablist" aria-label="Portfolio sections" className="mt-6 flex flex-wrap gap-5 border-b border-[#C9D3E6] dark:border-[#2B3644] text-[14px]">
           {([["holdings", "Holdings"], ["allocation", "Allocation & P&L"], ["analytics", "Analytics"], ["parameters", "Parameters"], ["rebalance", "Rebalance"], ["whatif", "What-if"]] as const).map(([id, label]) => (
             <button key={id} role="tab" aria-selected={ptab === id} onClick={() => setPtab(id)}
-              className={`-mb-px border-b-2 pb-2.5 font-semibold ${ptab === id ? "border-[#0B57D0] text-[#0B57D0] dark:border-[#9DC1FF] dark:text-[#9DC1FF]" : "border-transparent text-[#4B5A78] dark:text-[#AAB7D0]"}`}>{label}</button>
+              className={`-mb-px border-b-2 pb-2.5 font-semibold ${ptab === id ? "border-[#0E110D] text-[#0E110D] dark:border-[#9DC1FF] dark:text-[#9DC1FF]" : "border-transparent text-[#4B5A78] dark:text-[#AAB7D0]"}`}>{label}</button>
           ))}
         </div>
         {ptab !== "holdings" ? (
@@ -458,16 +415,16 @@ export default function EquitiesPage() {
           <aside className="lg:col-start-2 lg:row-start-1">
             <div className="space-y-4 lg:sticky lg:top-4">
               <div>
-                <div className="text-sm text-[#81878C]">Invested amount</div>
+                <div className="text-sm text-[#6B7064]">Invested amount</div>
                 <div className="mt-1 text-[28px] font-medium leading-none">{inr(totInv)}</div>
               </div>
               <dl className="grid grid-cols-2 gap-4 text-sm">
-                <div><dt className="text-[#81878C]">Current value</dt><dd className="mt-0.5 text-base font-medium">{inr(totVal)}</dd></div>
-                <div><dt className="text-[#81878C]">Returns</dt>
+                <div><dt className="text-[#6B7064]">Current value</dt><dd className="mt-0.5 text-base font-medium">{inr(totVal)}</dd></div>
+                <div><dt className="text-[#6B7064]">Returns</dt>
                   <dd className={`mt-0.5 text-base font-medium ${tone(pricedCost > 0 ? totPnl : undefined)}`}>{pricedCost > 0 ? `${sgn(totPnl)}${pct(totPnl, pricedCost)}` : "—"}</dd></div>
-                <div><dt className="text-[#81878C]">Today</dt>
+                <div><dt className="text-[#6B7064]">Today</dt>
                   <dd className={`mt-0.5 text-base font-medium ${tone(totVal > 0 ? totToday : undefined)}`}>{totVal > 0 ? sgn(totToday) : "—"}</dd></div>
-                <div><dt className="text-[#81878C]">Stocks</dt><dd className="mt-0.5 text-base font-medium">{symbols.length}</dd></div>
+                <div><dt className="text-[#6B7064]">Stocks</dt><dd className="mt-0.5 text-base font-medium">{symbols.length}</dd></div>
               </dl>
               {editing ? (<>
                 <p className="rounded border border-[#F5D58A] bg-[#FFF9E6] px-3 py-2 text-xs text-[#7A5B00]">Editing — nothing is saved until you press Save changes.</p>
@@ -478,10 +435,10 @@ export default function EquitiesPage() {
                 <button className={`${outlineBtn} w-full py-3`} onClick={() => refresh()}>Refresh prices</button>
               </>)}
               <div className="flex justify-between text-sm font-medium">
-                <button className="text-[#1F7AE0]" onClick={renameBasket}>Rename basket</button>
+                <button className="text-[#6B8A12]" onClick={renameBasket}>Rename basket</button>
                 <button className="text-[#E5484D]" onClick={deleteBasket}>Delete basket…</button>
               </div>
-              <p className="text-xs text-[#81878C]">
+              <p className="text-xs text-[#6B7064]">
                 Yahoo Finance (unofficial, may lag ~15 min). Auto-refresh {REFRESH_MS / 1000}s
                 {updated ? ` · ${updated.toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata" })} IST` : ""}. Research data, not advice.
               </p>
@@ -490,7 +447,7 @@ export default function EquitiesPage() {
 
           {/* Stocks */}
           <section className="min-w-0 lg:col-start-1 lg:row-start-1">
-            {editing && <div className="mb-1 text-sm text-[#81878C]">Add &amp; organize stocks</div>}
+            {editing && <div className="mb-1 text-sm text-[#6B7064]">Add &amp; organize stocks</div>}
             <div className={`mb-4 ${editing ? "" : "hidden"}`}>
               <EquitySearch id="basket-stock-search" pickLabel="+ Add" isAdded={(sym) => symbols.includes(sym)} onPick={add}
                 onResearch={(x) => { names.current[x.symbol] = x.name; setSelectedStock(x.symbol); }} />
@@ -498,28 +455,28 @@ export default function EquitiesPage() {
 
             {symbols.length > 0 && (
               <div className="mb-3 flex flex-wrap items-center gap-3 text-sm">
-                <input aria-label="Filter holdings" placeholder="Filter by name or symbol" value={filter} onChange={(e) => setFilter(e.target.value)} className="rounded border border-[#D5D9DD] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-2.5 py-1.5" />
+                <input aria-label="Filter holdings" placeholder="Filter by name or symbol" value={filter} onChange={(e) => setFilter(e.target.value)} className="rounded border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-2.5 py-1.5" />
                 <label className="flex items-center gap-1.5">Sort
-                  <select disabled={editing} value={sortKey === "none" ? params.sort : sortKey} onChange={(e) => setSortBy(e.target.value)} className="rounded border border-[#D5D9DD] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-2 py-1.5">
+                  <select disabled={editing} value={sortKey === "none" ? params.sort : sortKey} onChange={(e) => setSortBy(e.target.value)} className="rounded border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-2 py-1.5">
                     <option value="weight">Weight</option><option value="today">Today</option><option value="pnl">Profit and loss</option><option value="name">Name</option>
                   </select>
                 </label>
                 <label className="flex items-center gap-1.5">Rows
-                  <select value={size} onChange={(e) => setSize(Number(e.target.value))} className="rounded border border-[#D5D9DD] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-2 py-1.5">
+                  <select value={size} onChange={(e) => setSize(Number(e.target.value))} className="rounded border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-2 py-1.5">
                     {[10, 25, 50, DEFAULT_PAGE_SIZE, 0].map((v) => <option key={v} value={v}>{v === 0 ? "All" : v}</option>)}
                   </select>
                 </label>
-                <button type="button" onClick={exportCsv} className="ml-auto rounded border border-[#0B57D0] px-3 py-1.5 font-medium text-[#0B57D0] dark:text-[#9DC1FF]">Export CSV</button>
+                <button type="button" onClick={exportCsv} className="ml-auto rounded border border-[#0E110D] px-3 py-1.5 font-medium text-[#0E110D] dark:text-[#9DC1FF]">Export CSV</button>
               </div>
             )}
             {symbols.length === 0 ? (
-              <p className="rounded border border-dashed border-[#D5D9DD] p-8 text-center text-sm text-[#81878C]">No stocks yet. Press Edit holdings to add your first pick.</p>
+              <p className="rounded border border-dashed border-[#D9DDD3] p-8 text-center text-sm text-[#6B7064]">No stocks yet. Press Edit holdings to add your first pick.</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[900px] border-collapse text-sm">
                   <thead>
-                    <tr className="border-b border-[#E8EBED]">
-                      <th className="pb-3 pr-3 text-left text-[13px] font-normal text-[#81878C]">Stock</th>
+                    <tr className="border-b border-[#D9DDD3]">
+                      <th className="pb-3 pr-3 text-left text-[13px] font-normal text-[#6B7064]">Stock</th>
                       <th className={th}>CMP (₹)</th><th className={th}>Shares</th><th className={th}>Buy price (₹)</th>
                       <th className={th}>Invested</th><th className={th}>Value</th><th className={th}>P&amp;L</th><th className={th}>Weight</th>{params.cols.map((k) => <th key={k} className={th}>{PARAM_COLS.find((c) => c.key === k)?.label}</th>)}<th className="w-8" />
                     </tr>
@@ -528,13 +485,13 @@ export default function EquitiesPage() {
                     {pageRows.map(({ s, h, invested, value, pnl }) => {
                       const r = quotes[s];
                       return (
-                        <tr key={s} className="border-b border-[#E8EBED]">
+                        <tr key={s} className="border-b border-[#D9DDD3]">
                           <td className="py-3 pr-3">
                             <div className="flex items-center gap-1.5">
                               <button
                                 type="button"
                                 onClick={() => setSelectedStock(s)}
-                                className="text-left text-[15px] font-medium text-[#1F7AE0] hover:underline"
+                                className="text-left text-[15px] font-medium text-[#6B8A12] hover:underline"
                               >
                                 {r?.name ?? names.current[s] ?? s}
                               </button>
@@ -543,25 +500,25 @@ export default function EquitiesPage() {
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 title="Open on Screener.in"
-                                className="text-xs text-[#81878C] hover:text-[#1F7AE0]"
+                                className="text-xs text-[#6B7064] hover:text-[#6B8A12]"
                               >
                                 ↗
                               </a>
                             </div>
-                            <div className="flex items-center gap-2 text-xs text-[#81878C]">
+                            <div className="flex items-center gap-2 text-xs text-[#6B7064]">
                               <span>{s}</span>
                               <span>·</span>
                               <button
                                 type="button"
                                 onClick={() => setSelectedStock(s)}
-                                className="text-[#1F7AE0] hover:underline"
+                                className="text-[#6B8A12] hover:underline"
                               >
                                 details
                               </button>
                             </div>
                           </td>
                           <td className="pr-3 text-right">
-                            {r?.error ? <button className="text-xs text-[#1F7AE0]" onClick={() => refresh()}>retry</button> : (<>
+                            {r?.error ? <button className="text-xs text-[#6B8A12]" onClick={() => refresh()}>retry</button> : (<>
                               <div className="font-medium">{r?.price != null ? formatNumber(r.price, 2) : "—"}</div>
                               <div className={`text-xs ${tone(r?.change ?? undefined)}`}>{r?.change == null ? "" : `${sgn(r.change)} (${sgn(r.change_pct ?? 0)}%)`}</div>
                             </>)}
@@ -570,16 +527,16 @@ export default function EquitiesPage() {
                             {editing ? <Stepper label={s} value={h?.qty ?? null} onSave={(v) => setHolding(s, { qty: v })} /> : <span className="text-[15px] font-medium">{h?.qty ?? "—"}</span>}
                           </td>
                           <td className="pr-3 text-right">
-                            {editing ? <NumInput label={`${s} buy price`} value={h?.buy_price ?? null} onSave={(v) => setHolding(s, { buy_price: v })} className="w-24 rounded border border-[#D5D9DD] px-2 py-2 text-right" /> : (h?.buy_price != null ? formatNumber(h.buy_price, 2) : "—")}
+                            {editing ? <NumInput label={`${s} buy price`} value={h?.buy_price ?? null} onSave={(v) => setHolding(s, { buy_price: v })} className="w-24 rounded border border-[#D9DDD3] px-2 py-2 text-right" /> : (h?.buy_price != null ? formatNumber(h.buy_price, 2) : "—")}
                           </td>
                           <td className="pr-3 text-right">{inr(invested)}</td>
                           <td className="pr-3 text-right">{inr(value)}</td>
                           <td className={`pr-3 text-right ${tone(pnl)}`}>
                             {pnl === undefined ? "—" : <><div>{sgn(pnl)}</div><div className="text-xs">{`${sgn((pnl / (invested || 1)) * 100)}%`}</div></>}
                           </td>
-                          <td className="pr-3 text-right text-[#535B62]">{invested !== undefined && totInv > 0 ? `${formatNumber((invested / totInv) * 100, 2)}%` : "—"}</td>
+                          <td className="pr-3 text-right text-[#4B5046]">{invested !== undefined && totInv > 0 ? `${formatNumber((invested / totInv) * 100, 2)}%` : "—"}</td>
                           {params.cols.map((k) => <td key={k} className="pr-3 text-right">{extra(s, k)}</td>)}
-                          <td className="text-right">{editing && <button onClick={() => remove(s)} aria-label={`Remove ${s}`} className="px-2 text-lg leading-none text-[#81878C] hover:text-[#E5484D]">×</button>}</td>
+                          <td className="text-right">{editing && <button onClick={() => remove(s)} aria-label={`Remove ${s}`} className="px-2 text-lg leading-none text-[#6B7064] hover:text-[#E5484D]">×</button>}</td>
                         </tr>
                       );
                     })}

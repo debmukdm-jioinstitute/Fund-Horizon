@@ -117,22 +117,26 @@ export default function PerspectiveHome(p: HomeProps) {
 }
 
 /** Inner page in the same frame: top bar, mono kicker, title; body is the page's own content. */
-export function ResearchFrame(p: { badge: string; title: string; subtitle?: string; back?: { label: string; href: string; onClick?: () => void }; actions?: React.ReactNode; meta?: React.ReactNode; children: React.ReactNode }) {
+export function ResearchFrame(p: { badge: string; title: string; subtitle?: string; back?: { label: string; href: string; onClick?: () => void }; actions?: React.ReactNode; meta?: React.ReactNode; rail?: React.ReactNode; kicker?: string; children: React.ReactNode }) {
   return (
     <div className="-mx-4 -my-4 min-h-screen bg-white text-[#0E110D] sm:-mx-6">
       <TopBar badge={p.badge} meta={p.meta} />
-      <div className="space-y-6 px-4 py-8 sm:px-10">
+      <div className={`px-4 py-8 sm:px-10 ${p.rail ? "grid gap-10 lg:grid-cols-[300px_1fr]" : ""}`}>
+        {p.rail && <aside className="space-y-6 lg:border-r lg:border-[#D9DDD3] lg:pr-8">{p.rail}</aside>}
+        <div className="min-w-0 space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             {p.back && (p.back.onClick
               ? <button type="button" onClick={p.back.onClick} className={`${label} hover:underline`} style={{ color: "#6B8A12" }}>← {p.back.label}</button>
               : <Link href={p.back.href} className={`${label} hover:underline`} style={{ color: "#6B8A12" }}>← {p.back.label}</Link>)}
+            {p.kicker && <span className={label} style={{ color: "#6B8A12" }}>{p.kicker}</span>}
             <h1 className="mt-3 text-[30px] font-medium leading-tight tracking-tight sm:text-[40px]">{p.title}</h1>
             {p.subtitle && <p className="mt-1 text-[17px] text-[#4B5046]">{p.subtitle}</p>}
           </div>
           {p.actions && <div className="flex flex-wrap gap-3">{p.actions}</div>}
         </div>
         {p.children}
+        </div>
       </div>
     </div>
   );

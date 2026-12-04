@@ -39,7 +39,7 @@ const money = (v?: number | null) => {
   return (
     <>
       {inr(v)}
-      {w && <span className="block text-xs font-normal text-[#81878C]">{w}</span>}
+      {w && <span className="block text-xs font-normal text-[#6B7064]">{w}</span>}
     </>
   );
 };
@@ -48,31 +48,31 @@ const pct = (v?: number | null) =>
   v === undefined || v === null ? "—" : `${v >= 0 ? "+" : ""}${formatNumber(v, 2)}%`;
 
 const tone = (v?: number | null) =>
-  v === undefined || v === null ? "text-[#81878C]" : v >= 0 ? "text-[#1EA672]" : "text-[#E5484D]";
+  v === undefined || v === null ? "text-[#6B7064]" : v >= 0 ? "text-[#1EA672]" : "text-[#E5484D]";
 
 function RangeBar({ low, high, current, label }: { low?: number | null; high?: number | null; current?: number | null; label: string }) {
   if (low == null || high == null || current == null || high <= low) {
     return (
-      <div className="rounded border border-[#E8EBED] bg-white p-3">
-        <div className="text-xs text-[#81878C]">{label}</div>
+      <div className="rounded border border-[#D9DDD3] bg-white p-3">
+        <div className="text-xs text-[#6B7064]">{label}</div>
         <div className="mt-1 text-sm font-medium">{inr(current)}</div>
       </div>
     );
   }
   const pctPos = Math.max(0, Math.min(100, ((current - low) / (high - low)) * 100));
   return (
-    <div className="rounded border border-[#E8EBED] bg-white p-3">
-      <div className="flex items-center justify-between text-xs text-[#81878C]">
+    <div className="rounded border border-[#D9DDD3] bg-white p-3">
+      <div className="flex items-center justify-between text-xs text-[#6B7064]">
         <span>{label}</span>
-        <span className="font-medium text-[#2F363F]">{inr(current)}</span>
+        <span className="font-medium text-[#0E110D]">{inr(current)}</span>
       </div>
-      <div className="relative mt-2.5 h-1.5 w-full rounded-full bg-[#E8EBED]">
+      <div className="relative mt-2.5 h-1.5 w-full rounded-full bg-[#D9DDD3]">
         <div
-          className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-[#1F7AE0] shadow"
+          className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-[#6B8A12] shadow"
           style={{ left: `${pctPos}%` }}
         />
       </div>
-      <div className="mt-1.5 flex justify-between text-[11px] text-[#81878C]">
+      <div className="mt-1.5 flex justify-between text-[11px] text-[#6B7064]">
         <span>L: {inr(low)}</span>
         <span>H: {inr(high)}</span>
       </div>
@@ -89,7 +89,7 @@ function MiniSvgChart({ data, range }: { data: EquityChartData; range: string })
 
   if (!validCandles.length) {
     return (
-      <div className="flex h-64 items-center justify-center rounded border border-dashed border-[#D5D9DD] text-sm text-[#81878C]">
+      <div className="flex h-64 items-center justify-center rounded border border-dashed border-[#D9DDD3] text-sm text-[#6B7064]">
         Historical price chart unavailable for {data.symbol}
       </div>
     );
@@ -151,20 +151,20 @@ function MiniSvgChart({ data, range }: { data: EquityChartData; range: string })
       {/* Interactive HUD */}
       <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2 text-sm">
         <div className="flex items-baseline gap-3">
-          <span className="text-2xl font-semibold tracking-tight text-[#2F363F]">{inr(activeCandle.close)}</span>
+          <span className="text-2xl font-semibold tracking-tight text-[#0E110D]">{inr(activeCandle.close)}</span>
           <span className={`text-sm font-medium ${tone(activeDiff)}`}>
             {activeDiff >= 0 ? "+" : ""}{formatNumber(activeDiff, 2)} ({pct(activeDiffPct)})
           </span>
-          <span className="text-xs text-[#81878C]">over {range.toUpperCase()}</span>
+          <span className="text-xs text-[#6B7064]">over {range.toUpperCase()}</span>
         </div>
-        <div className="text-xs text-[#81878C]">
+        <div className="text-xs text-[#6B7064]">
           <span>{formatDate(activeCandle.time)}</span>
-          {activeCandle.volume > 0 && <span className="ml-2 font-medium text-[#535B62]">Vol: {formatNumber(activeCandle.volume, 0)}</span>}
+          {activeCandle.volume > 0 && <span className="ml-2 font-medium text-[#4B5046]">Vol: {formatNumber(activeCandle.volume, 0)}</span>}
         </div>
       </div>
 
       <div
-        className="relative h-64 w-full touch-none select-none overflow-hidden rounded bg-[#FAFBFC] cursor-crosshair border border-[#E8EBED]"
+        className="relative h-64 w-full touch-none select-none overflow-hidden rounded bg-[#F7F8F4] cursor-crosshair border border-[#D9DDD3]"
         onPointerMove={(e) => {
           const rect = e.currentTarget.getBoundingClientRect();
           const px = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
@@ -182,9 +182,9 @@ function MiniSvgChart({ data, range }: { data: EquityChartData; range: string })
           </defs>
 
           {/* Grid lines */}
-          <line x1="0" y1={h * 0.25} x2={w} y2={h * 0.25} stroke="#E8EBED" strokeDasharray="3 3" />
-          <line x1="0" y1={h * 0.5} x2={w} y2={h * 0.5} stroke="#E8EBED" strokeDasharray="3 3" />
-          <line x1="0" y1={h * 0.75} x2={w} y2={h * 0.75} stroke="#E8EBED" strokeDasharray="3 3" />
+          <line x1="0" y1={h * 0.25} x2={w} y2={h * 0.25} stroke="#D9DDD3" strokeDasharray="3 3" />
+          <line x1="0" y1={h * 0.5} x2={w} y2={h * 0.5} stroke="#D9DDD3" strokeDasharray="3 3" />
+          <line x1="0" y1={h * 0.75} x2={w} y2={h * 0.75} stroke="#D9DDD3" strokeDasharray="3 3" />
 
           {/* Area and Line */}
           <path d={areaD} fill={`url(#${gradientId})`} />
@@ -193,15 +193,15 @@ function MiniSvgChart({ data, range }: { data: EquityChartData; range: string })
           {/* Hover indicator */}
           {activePoint && (
             <>
-              <line x1={activePoint.x} y1="0" x2={activePoint.x} y2={h} stroke="#81878C" strokeWidth="1" strokeDasharray="2 2" />
+              <line x1={activePoint.x} y1="0" x2={activePoint.x} y2={h} stroke="#6B7064" strokeWidth="1" strokeDasharray="2 2" />
               <circle cx={activePoint.x} cy={activePoint.y} r="4.5" fill={strokeColor} stroke="#FFFFFF" strokeWidth="2" />
             </>
           )}
         </svg>
 
         {/* Labels on y axis */}
-        <div className="pointer-events-none absolute bottom-1 right-2 text-[10px] text-[#81878C]">L: {inr(minVal)}</div>
-        <div className="pointer-events-none absolute right-2 top-1 text-[10px] text-[#81878C]">H: {inr(maxVal)}</div>
+        <div className="pointer-events-none absolute bottom-1 right-2 text-[10px] text-[#6B7064]">L: {inr(minVal)}</div>
+        <div className="pointer-events-none absolute right-2 top-1 text-[10px] text-[#6B7064]">H: {inr(maxVal)}</div>
       </div>
     </div>
   );
@@ -280,10 +280,10 @@ export default function EquityDetailView({
   return (
     <div className="space-y-6">
       {/* Top navigation & action bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E8EBED] pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#D9DDD3] pb-4">
         <button
           onClick={onClose}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#1F7AE0] hover:underline"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#6B8A12] hover:underline"
         >
           <span>←</span> Back
         </button>
@@ -294,7 +294,7 @@ export default function EquityDetailView({
               <select
                 value={targetBasketId}
                 onChange={(e) => setTargetBasketId(e.target.value)}
-                className="rounded border border-[#D5D9DD] bg-white px-3 py-1.5 text-sm text-[#2F363F] outline-none focus:border-[#1F7AE0]"
+                className="rounded border border-[#D9DDD3] bg-white px-3 py-1.5 text-sm text-[#0E110D] outline-none focus:border-[#6B8A12]"
               >
                 {baskets.map((b) => (
                   <option key={b.id} value={b.id}>
@@ -304,7 +304,7 @@ export default function EquityDetailView({
               </select>
               <button
                 onClick={handleAdd}
-                className="rounded bg-[#17408B] px-3.5 py-1.5 text-sm font-medium text-white hover:bg-[#12336f]"
+                className="rounded bg-[#0E110D] px-3.5 py-1.5 text-sm font-medium text-white hover:bg-[#1B2417]"
               >
                 {isAlreadyInBasket ? "In basket ✓" : "+ Add to basket"}
               </button>
@@ -316,7 +316,7 @@ export default function EquityDetailView({
               loadDetail();
               loadChart(range);
             }}
-            className="rounded border border-[#D5D9DD] bg-white px-3 py-1.5 text-sm text-[#535B62] hover:bg-[#F2F7FD]"
+            className="rounded border border-[#D9DDD3] bg-white px-3 py-1.5 text-sm text-[#4B5046] hover:bg-[#F3F5EE]"
             title="Refresh prices"
           >
             ↻ Refresh
@@ -338,35 +338,35 @@ export default function EquityDetailView({
 
       {loading && !detail ? (
         <div className="animate-pulse space-y-6">
-          <div className="h-8 w-64 rounded bg-[#E8EBED]" />
-          <div className="h-4 w-96 rounded bg-[#E8EBED]" />
-          <div className="h-64 rounded bg-[#E8EBED]" />
+          <div className="h-8 w-64 rounded bg-[#D9DDD3]" />
+          <div className="h-4 w-96 rounded bg-[#D9DDD3]" />
+          <div className="h-64 rounded bg-[#D9DDD3]" />
         </div>
       ) : detail ? (
         <div className="space-y-6">
           {/* Scrip Header */}
-          <div className="rounded border border-[#E8EBED] bg-white p-5">
+          <div className="rounded border border-[#D9DDD3] bg-white p-5">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-2xl font-semibold tracking-tight text-[#2F363F]">{detail.name}</h2>
-                  <span className="rounded bg-[#F2F7FD] px-2.5 py-0.5 text-xs font-medium text-[#1F7AE0]">
+                  <h2 className="text-2xl font-semibold tracking-tight text-[#0E110D]">{detail.name}</h2>
+                  <span className="rounded bg-[#F3F5EE] px-2.5 py-0.5 text-xs font-medium text-[#6B8A12]">
                     NSE: {detail.symbol}
                   </span>
                   {detail.profile.sector && (
-                    <span className="rounded border border-[#E8EBED] px-2 py-0.5 text-xs text-[#81878C]">
+                    <span className="rounded border border-[#D9DDD3] px-2 py-0.5 text-xs text-[#6B7064]">
                       {detail.profile.sector}
                     </span>
                   )}
                   {detail.profile.industry && (
-                    <span className="rounded border border-[#E8EBED] px-2 py-0.5 text-xs text-[#81878C]">
+                    <span className="rounded border border-[#D9DDD3] px-2 py-0.5 text-xs text-[#6B7064]">
                       {detail.profile.industry}
                     </span>
                   )}
                 </div>
 
                 <div className="mt-3 flex flex-wrap items-baseline gap-3">
-                  <span className="text-3xl font-semibold tracking-tight text-[#2F363F]">
+                  <span className="text-3xl font-semibold tracking-tight text-[#0E110D]">
                     {inr(detail.price)}
                   </span>
                   <span className={`text-base font-medium ${tone(detail.change)}`}>
@@ -375,20 +375,20 @@ export default function EquityDetailView({
                     ({pct(detail.change_pct)})
                   </span>
                   {detail.prev_close != null && (
-                    <span className="text-xs text-[#81878C]">Prev close: {inr(detail.prev_close)}</span>
+                    <span className="text-xs text-[#6B7064]">Prev close: {inr(detail.prev_close)}</span>
                   )}
                 </div>
               </div>
 
               {/* In-basket badge if holding exists */}
               {holding && holding.qty != null && (
-                <div className="rounded border border-[#1F7AE0]/30 bg-[#F2F7FD] p-3 text-right text-xs">
-                  <div className="font-medium text-[#1F7AE0]">Holding in this basket</div>
-                  <div className="mt-1 text-sm font-semibold text-[#2F363F]">
+                <div className="rounded border border-[#6B8A12]/30 bg-[#F3F5EE] p-3 text-right text-xs">
+                  <div className="font-medium text-[#6B8A12]">Holding in this basket</div>
+                  <div className="mt-1 text-sm font-semibold text-[#0E110D]">
                     {holding.qty} shares @ {inr(holding.buy_price)}
                   </div>
                   {detail.price != null && (
-                    <div className="mt-0.5 text-[#535B62]">
+                    <div className="mt-0.5 text-[#4B5046]">
                       Value: {inr(holding.qty * detail.price)} · P&amp;L:{" "}
                       <span className={tone(holding.buy_price ? holding.qty * (detail.price - holding.buy_price) : 0)}>
                         {inr(holding.buy_price ? holding.qty * (detail.price - holding.buy_price) : 0)}
@@ -416,14 +416,14 @@ export default function EquityDetailView({
             </div>
 
             {/* External research tools strip */}
-            <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#E8EBED] pt-3 text-xs">
-              <span className="font-medium text-[#81878C]">Research links:</span>
+            <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#D9DDD3] pt-3 text-xs">
+              <span className="font-medium text-[#6B7064]">Research links:</span>
               {ext?.screener && (
                 <a
                   href={ext.screener}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded border border-[#E8EBED] bg-[#FAFBFC] px-2.5 py-1 text-[#1F7AE0] hover:bg-[#F2F7FD]"
+                  className="rounded border border-[#D9DDD3] bg-[#F7F8F4] px-2.5 py-1 text-[#6B8A12] hover:bg-[#F3F5EE]"
                 >
                   Screener.in ↗
                 </a>
@@ -433,7 +433,7 @@ export default function EquityDetailView({
                   href={ext.tradingview}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded border border-[#E8EBED] bg-[#FAFBFC] px-2.5 py-1 text-[#1F7AE0] hover:bg-[#F2F7FD]"
+                  className="rounded border border-[#D9DDD3] bg-[#F7F8F4] px-2.5 py-1 text-[#6B8A12] hover:bg-[#F3F5EE]"
                 >
                   TradingView ↗
                 </a>
@@ -443,7 +443,7 @@ export default function EquityDetailView({
                   href={ext.nse}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded border border-[#E8EBED] bg-[#FAFBFC] px-2.5 py-1 text-[#1F7AE0] hover:bg-[#F2F7FD]"
+                  className="rounded border border-[#D9DDD3] bg-[#F7F8F4] px-2.5 py-1 text-[#6B8A12] hover:bg-[#F3F5EE]"
                 >
                   NSE India ↗
                 </a>
@@ -453,7 +453,7 @@ export default function EquityDetailView({
                   href={ext.google}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded border border-[#E8EBED] bg-[#FAFBFC] px-2.5 py-1 text-[#1F7AE0] hover:bg-[#F2F7FD]"
+                  className="rounded border border-[#D9DDD3] bg-[#F7F8F4] px-2.5 py-1 text-[#6B8A12] hover:bg-[#F3F5EE]"
                 >
                   Google Finance ↗
                 </a>
@@ -463,7 +463,7 @@ export default function EquityDetailView({
                   href={ext.yahoo}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded border border-[#E8EBED] bg-[#FAFBFC] px-2.5 py-1 text-[#1F7AE0] hover:bg-[#F2F7FD]"
+                  className="rounded border border-[#D9DDD3] bg-[#F7F8F4] px-2.5 py-1 text-[#6B8A12] hover:bg-[#F3F5EE]"
                 >
                   Yahoo Finance ↗
                 </a>
@@ -472,9 +472,9 @@ export default function EquityDetailView({
           </div>
 
           {/* Price Chart Section */}
-          <div className="rounded border border-[#E8EBED] bg-white p-5">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[#E8EBED] pb-3">
-              <h3 className="text-base font-semibold text-[#2F363F]">Historical Price &amp; Performance</h3>
+          <div className="rounded border border-[#D9DDD3] bg-white p-5">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[#D9DDD3] pb-3">
+              <h3 className="text-base font-semibold text-[#0E110D]">Historical Price &amp; Performance</h3>
               <div className="flex items-center gap-1">
                 {RANGES.map((r) => (
                   <button
@@ -482,8 +482,8 @@ export default function EquityDetailView({
                     onClick={() => setRange(r.value)}
                     className={`rounded px-2.5 py-1 text-xs font-medium transition-colors ${
                       range === r.value
-                        ? "bg-[#1F7AE0] text-white"
-                        : "text-[#535B62] hover:bg-[#F2F7FD] hover:text-[#1F7AE0]"
+                        ? "bg-[#6B8A12] text-white"
+                        : "text-[#4B5046] hover:bg-[#F3F5EE] hover:text-[#6B8A12]"
                     }`}
                   >
                     {r.label}
@@ -493,16 +493,16 @@ export default function EquityDetailView({
             </div>
 
             {chartLoading ? (
-              <div className="flex h-64 items-center justify-center text-sm text-[#81878C]">Loading chart…</div>
+              <div className="flex h-64 items-center justify-center text-sm text-[#6B7064]">Loading chart…</div>
             ) : chartData ? (
               <MiniSvgChart data={chartData} range={range} />
             ) : (
-              <div className="flex h-64 items-center justify-center text-sm text-[#81878C]">Chart unavailable</div>
+              <div className="flex h-64 items-center justify-center text-sm text-[#6B7064]">Chart unavailable</div>
             )}
           </div>
 
           {/* Research Sub-tabs */}
-          <div className="flex items-center gap-6 border-b border-[#E8EBED] text-sm">
+          <div className="flex items-center gap-6 border-b border-[#D9DDD3] text-sm">
             {(
               [
                 { id: "overview", label: "Key Metrics & Valuation" },
@@ -517,8 +517,8 @@ export default function EquityDetailView({
                 onClick={() => setTab(t.id)}
                 className={`-mb-px border-b-2 pb-3 font-medium transition-colors ${
                   tab === t.id
-                    ? "border-[#1F7AE0] text-[#1F7AE0]"
-                    : "border-transparent text-[#535B62] hover:text-[#2F363F]"
+                    ? "border-[#6B8A12] text-[#6B8A12]"
+                    : "border-transparent text-[#4B5046] hover:text-[#0E110D]"
                 }`}
               >
                 {t.label}
@@ -532,87 +532,87 @@ export default function EquityDetailView({
           {tab === "overview" && (
             <div className="grid gap-6 md:grid-cols-2">
               {/* Valuation Ratios */}
-              <div className="rounded border border-[#E8EBED] bg-white p-5">
-                <h4 className="text-sm font-semibold text-[#2F363F]">Valuation &amp; Multiples</h4>
-                <dl className="mt-4 divide-y divide-[#E8EBED] text-sm">
+              <div className="rounded border border-[#D9DDD3] bg-white p-5">
+                <h4 className="text-sm font-semibold text-[#0E110D]">Valuation &amp; Multiples</h4>
+                <dl className="mt-4 divide-y divide-[#D9DDD3] text-sm">
                   <div className="flex justify-between py-2.5">
-                    <dt className="text-[#81878C]">Market Capitalization</dt>
-                    <dd className="font-medium text-[#2F363F]">{money(detail.market_cap)}</dd>
+                    <dt className="text-[#6B7064]">Market Capitalization</dt>
+                    <dd className="font-medium text-[#0E110D]">{money(detail.market_cap)}</dd>
                   </div>
                   <div className="flex justify-between py-2.5">
-                    <dt className="text-[#81878C]">P/E Ratio (Trailing TTM)</dt>
-                    <dd className="font-medium text-[#2F363F]">{detail.pe_trailing != null ? formatNumber(detail.pe_trailing, 2) : "—"}</dd>
+                    <dt className="text-[#6B7064]">P/E Ratio (Trailing TTM)</dt>
+                    <dd className="font-medium text-[#0E110D]">{detail.pe_trailing != null ? formatNumber(detail.pe_trailing, 2) : "—"}</dd>
                   </div>
                   <div className="flex justify-between py-2.5">
-                    <dt className="text-[#81878C]">Forward P/E</dt>
-                    <dd className="font-medium text-[#2F363F]">{detail.pe_forward != null ? formatNumber(detail.pe_forward, 2) : "—"}</dd>
+                    <dt className="text-[#6B7064]">Forward P/E</dt>
+                    <dd className="font-medium text-[#0E110D]">{detail.pe_forward != null ? formatNumber(detail.pe_forward, 2) : "—"}</dd>
                   </div>
                   <div className="flex justify-between py-2.5">
-                    <dt className="text-[#81878C]">Price to Book (P/B)</dt>
-                    <dd className="font-medium text-[#2F363F]">{detail.pb_ratio != null ? formatNumber(detail.pb_ratio, 2) : "—"}</dd>
+                    <dt className="text-[#6B7064]">Price to Book (P/B)</dt>
+                    <dd className="font-medium text-[#0E110D]">{detail.pb_ratio != null ? formatNumber(detail.pb_ratio, 2) : "—"}</dd>
                   </div>
                   <div className="flex justify-between py-2.5">
-                    <dt className="text-[#81878C]">Price to Sales (P/S)</dt>
-                    <dd className="font-medium text-[#2F363F]">{detail.ps_ratio != null ? formatNumber(detail.ps_ratio, 2) : "—"}</dd>
+                    <dt className="text-[#6B7064]">Price to Sales (P/S)</dt>
+                    <dd className="font-medium text-[#0E110D]">{detail.ps_ratio != null ? formatNumber(detail.ps_ratio, 2) : "—"}</dd>
                   </div>
                   <div className="flex justify-between py-2.5">
-                    <dt className="text-[#81878C]">PEG Ratio</dt>
-                    <dd className="font-medium text-[#2F363F]">{detail.peg_ratio != null ? formatNumber(detail.peg_ratio, 2) : "—"}</dd>
+                    <dt className="text-[#6B7064]">PEG Ratio</dt>
+                    <dd className="font-medium text-[#0E110D]">{detail.peg_ratio != null ? formatNumber(detail.peg_ratio, 2) : "—"}</dd>
                   </div>
                   <div className="flex justify-between py-2.5">
-                    <dt className="text-[#81878C]">Enterprise Value (EV)</dt>
-                    <dd className="font-medium text-[#2F363F]">{money(detail.ev)}</dd>
+                    <dt className="text-[#6B7064]">Enterprise Value (EV)</dt>
+                    <dd className="font-medium text-[#0E110D]">{money(detail.ev)}</dd>
                   </div>
                   <div className="flex justify-between py-2.5">
-                    <dt className="text-[#81878C]">EV / EBITDA</dt>
-                    <dd className="font-medium text-[#2F363F]">{detail.ev_to_ebitda != null ? formatNumber(detail.ev_to_ebitda, 2) : "—"}</dd>
+                    <dt className="text-[#6B7064]">EV / EBITDA</dt>
+                    <dd className="font-medium text-[#0E110D]">{detail.ev_to_ebitda != null ? formatNumber(detail.ev_to_ebitda, 2) : "—"}</dd>
                   </div>
                   <div className="flex justify-between py-2.5">
-                    <dt className="text-[#81878C]">Beta (Volatility vs Market)</dt>
-                    <dd className="font-medium text-[#2F363F]">{detail.beta != null ? formatNumber(detail.beta, 2) : "—"}</dd>
+                    <dt className="text-[#6B7064]">Beta (Volatility vs Market)</dt>
+                    <dd className="font-medium text-[#0E110D]">{detail.beta != null ? formatNumber(detail.beta, 2) : "—"}</dd>
                   </div>
                 </dl>
               </div>
 
               {/* Profitability & Financial Health */}
-              <div className="rounded border border-[#E8EBED] bg-white p-5">
-                <h4 className="text-sm font-semibold text-[#2F363F]">Profitability &amp; Financial Health</h4>
-                <dl className="mt-4 divide-y divide-[#E8EBED] text-sm">
+              <div className="rounded border border-[#D9DDD3] bg-white p-5">
+                <h4 className="text-sm font-semibold text-[#0E110D]">Profitability &amp; Financial Health</h4>
+                <dl className="mt-4 divide-y divide-[#D9DDD3] text-sm">
                   <div className="flex justify-between py-2.5">
-                    <dt className="text-[#81878C]">Return on Equity (ROE)</dt>
-                    <dd className="font-medium text-[#2F363F]">{detail.roe != null ? `${formatNumber(detail.roe * 100, 2)}%` : "—"}</dd>
+                    <dt className="text-[#6B7064]">Return on Equity (ROE)</dt>
+                    <dd className="font-medium text-[#0E110D]">{detail.roe != null ? `${formatNumber(detail.roe * 100, 2)}%` : "—"}</dd>
                   </div>
                   <div className="flex justify-between py-2.5">
-                    <dt className="text-[#81878C]">Return on Assets (ROA)</dt>
-                    <dd className="font-medium text-[#2F363F]">{detail.roa != null ? `${formatNumber(detail.roa * 100, 2)}%` : "—"}</dd>
+                    <dt className="text-[#6B7064]">Return on Assets (ROA)</dt>
+                    <dd className="font-medium text-[#0E110D]">{detail.roa != null ? `${formatNumber(detail.roa * 100, 2)}%` : "—"}</dd>
                   </div>
                   <div className="flex justify-between py-2.5">
-                    <dt className="text-[#81878C]">Operating Margin</dt>
-                    <dd className="font-medium text-[#2F363F]">{detail.operating_margin != null ? `${formatNumber(detail.operating_margin * 100, 2)}%` : "—"}</dd>
+                    <dt className="text-[#6B7064]">Operating Margin</dt>
+                    <dd className="font-medium text-[#0E110D]">{detail.operating_margin != null ? `${formatNumber(detail.operating_margin * 100, 2)}%` : "—"}</dd>
                   </div>
                   <div className="flex justify-between py-2.5">
-                    <dt className="text-[#81878C]">Net Profit Margin</dt>
-                    <dd className="font-medium text-[#2F363F]">{detail.profit_margin != null ? `${formatNumber(detail.profit_margin * 100, 2)}%` : "—"}</dd>
+                    <dt className="text-[#6B7064]">Net Profit Margin</dt>
+                    <dd className="font-medium text-[#0E110D]">{detail.profit_margin != null ? `${formatNumber(detail.profit_margin * 100, 2)}%` : "—"}</dd>
                   </div>
                   <div className="flex justify-between py-2.5">
-                    <dt className="text-[#81878C]">Debt to Equity</dt>
-                    <dd className="font-medium text-[#2F363F]">{detail.debt_to_equity != null ? `${formatNumber(detail.debt_to_equity, 2)}%` : "—"}</dd>
+                    <dt className="text-[#6B7064]">Debt to Equity</dt>
+                    <dd className="font-medium text-[#0E110D]">{detail.debt_to_equity != null ? `${formatNumber(detail.debt_to_equity, 2)}%` : "—"}</dd>
                   </div>
                   <div className="flex justify-between py-2.5">
-                    <dt className="text-[#81878C]">Total Debt</dt>
-                    <dd className="font-medium text-[#2F363F]">{money(detail.total_debt)}</dd>
+                    <dt className="text-[#6B7064]">Total Debt</dt>
+                    <dd className="font-medium text-[#0E110D]">{money(detail.total_debt)}</dd>
                   </div>
                   <div className="flex justify-between py-2.5">
-                    <dt className="text-[#81878C]">Total Cash &amp; Equiv.</dt>
-                    <dd className="font-medium text-[#2F363F]">{money(detail.total_cash)}</dd>
+                    <dt className="text-[#6B7064]">Total Cash &amp; Equiv.</dt>
+                    <dd className="font-medium text-[#0E110D]">{money(detail.total_cash)}</dd>
                   </div>
                   <div className="flex justify-between py-2.5">
-                    <dt className="text-[#81878C]">Free Cash Flow</dt>
-                    <dd className="font-medium text-[#2F363F]">{money(detail.free_cashflow)}</dd>
+                    <dt className="text-[#6B7064]">Free Cash Flow</dt>
+                    <dd className="font-medium text-[#0E110D]">{money(detail.free_cashflow)}</dd>
                   </div>
                   <div className="flex justify-between py-2.5">
-                    <dt className="text-[#81878C]">Dividend Yield</dt>
-                    <dd className="font-medium text-[#2F363F]">{detail.dividend_yield != null ? `${formatNumber(detail.dividend_yield * 100, 2)}%` : "—"}</dd>
+                    <dt className="text-[#6B7064]">Dividend Yield</dt>
+                    <dd className="font-medium text-[#0E110D]">{detail.dividend_yield != null ? `${formatNumber(detail.dividend_yield * 100, 2)}%` : "—"}</dd>
                   </div>
                 </dl>
               </div>
@@ -623,28 +623,28 @@ export default function EquityDetailView({
           {tab === "financials" && (
             <div className="space-y-6">
               {/* Annual Financials Table */}
-              <div className="rounded border border-[#E8EBED] bg-white p-5">
-                <h4 className="text-sm font-semibold text-[#2F363F]">Annual Revenue &amp; Net Earnings Trend</h4>
+              <div className="rounded border border-[#D9DDD3] bg-white p-5">
+                <h4 className="text-sm font-semibold text-[#0E110D]">Annual Revenue &amp; Net Earnings Trend</h4>
                 {detail.earnings_history.length > 0 ? (
                   <div className="mt-4 overflow-x-auto">
                     <table className="w-full text-left text-sm">
                       <thead>
-                        <tr className="border-b border-[#E8EBED] text-xs text-[#81878C]">
+                        <tr className="border-b border-[#D9DDD3] text-xs text-[#6B7064]">
                           <th className="py-2.5 pr-4">Fiscal Year</th>
                           <th className="py-2.5 pr-4 text-right">Revenue</th>
                           <th className="py-2.5 pr-4 text-right">Net Profit</th>
                           <th className="py-2.5 text-right">Net Margin</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#E8EBED]">
+                      <tbody className="divide-y divide-[#D9DDD3]">
                         {detail.earnings_history.map((y) => {
                           const margin = y.revenue && y.earnings ? (y.earnings / y.revenue) * 100 : null;
                           return (
                             <tr key={String(y.year)}>
-                              <td className="py-3 pr-4 font-medium text-[#2F363F]">FY {y.year}</td>
+                              <td className="py-3 pr-4 font-medium text-[#0E110D]">FY {y.year}</td>
                               <td className="py-3 pr-4 text-right">{money(y.revenue)}</td>
                               <td className="py-3 pr-4 text-right font-medium">{money(y.earnings)}</td>
-                              <td className="py-3 text-right text-[#535B62]">{margin != null ? `${formatNumber(margin, 2)}%` : "—"}</td>
+                              <td className="py-3 text-right text-[#4B5046]">{margin != null ? `${formatNumber(margin, 2)}%` : "—"}</td>
                             </tr>
                           );
                         })}
@@ -652,27 +652,27 @@ export default function EquityDetailView({
                     </table>
                   </div>
                 ) : (
-                  <p className="mt-4 text-sm text-[#81878C]">Annual statements details not published in current report.</p>
+                  <p className="mt-4 text-sm text-[#6B7064]">Annual statements details not published in current report.</p>
                 )}
               </div>
 
               {/* Quarterly Trend if available */}
               {detail.quarterly_earnings.length > 0 && (
-                <div className="rounded border border-[#E8EBED] bg-white p-5">
-                  <h4 className="text-sm font-semibold text-[#2F363F]">Recent Quarterly Performance</h4>
+                <div className="rounded border border-[#D9DDD3] bg-white p-5">
+                  <h4 className="text-sm font-semibold text-[#0E110D]">Recent Quarterly Performance</h4>
                   <div className="mt-4 overflow-x-auto">
                     <table className="w-full text-left text-sm">
                       <thead>
-                        <tr className="border-b border-[#E8EBED] text-xs text-[#81878C]">
+                        <tr className="border-b border-[#D9DDD3] text-xs text-[#6B7064]">
                           <th className="py-2.5 pr-4">Quarter</th>
                           <th className="py-2.5 pr-4 text-right">Revenue</th>
                           <th className="py-2.5 text-right">Net Profit</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#E8EBED]">
+                      <tbody className="divide-y divide-[#D9DDD3]">
                         {detail.quarterly_earnings.map((q) => (
                           <tr key={q.date}>
-                            <td className="py-3 pr-4 font-medium text-[#2F363F]">{q.date}</td>
+                            <td className="py-3 pr-4 font-medium text-[#0E110D]">{q.date}</td>
                             <td className="py-3 pr-4 text-right">{money(q.revenue)}</td>
                             <td className="py-3 text-right font-medium">{money(q.earnings)}</td>
                           </tr>
@@ -689,15 +689,15 @@ export default function EquityDetailView({
           {tab === "ownership" && (
             <div className="grid gap-6 md:grid-cols-2">
               {/* Shareholding Pattern */}
-              <div className="rounded border border-[#E8EBED] bg-white p-5">
-                <h4 className="text-sm font-semibold text-[#2F363F]">Shareholding Pattern</h4>
+              <div className="rounded border border-[#D9DDD3] bg-white p-5">
+                <h4 className="text-sm font-semibold text-[#0E110D]">Shareholding Pattern</h4>
                 <div className="mt-4">
                   {/* Segmented bar */}
-                  <div className="flex h-4 w-full overflow-hidden rounded bg-[#E8EBED]">
+                  <div className="flex h-4 w-full overflow-hidden rounded bg-[#D9DDD3]">
                     {detail.shareholding.promoter_pct != null && (
                       <div
                         style={{ width: `${detail.shareholding.promoter_pct}%` }}
-                        className="bg-[#1F7AE0]"
+                        className="bg-[#6B8A12]"
                         title={`Promoters: ${detail.shareholding.promoter_pct}%`}
                       />
                     )}
@@ -708,34 +708,34 @@ export default function EquityDetailView({
                         title={`Institutions: ${detail.shareholding.institutions_pct}%`}
                       />
                     )}
-                    <div className="flex-1 bg-[#D5D9DD]" title="Public / Others" />
+                    <div className="flex-1 bg-[#D9DDD3]" title="Public / Others" />
                   </div>
 
                   <dl className="mt-5 space-y-3 text-sm">
                     <div className="flex items-center justify-between">
-                      <dt className="flex items-center gap-2 text-[#535B62]">
-                        <span className="h-3 w-3 rounded-sm bg-[#1F7AE0]" />
+                      <dt className="flex items-center gap-2 text-[#4B5046]">
+                        <span className="h-3 w-3 rounded-sm bg-[#6B8A12]" />
                         Promoters &amp; Insiders
                       </dt>
-                      <dd className="font-semibold text-[#2F363F]">
+                      <dd className="font-semibold text-[#0E110D]">
                         {detail.shareholding.promoter_pct != null ? `${detail.shareholding.promoter_pct}%` : "—"}
                       </dd>
                     </div>
                     <div className="flex items-center justify-between">
-                      <dt className="flex items-center gap-2 text-[#535B62]">
+                      <dt className="flex items-center gap-2 text-[#4B5046]">
                         <span className="h-3 w-3 rounded-sm bg-[#1EA672]" />
                         Institutions (FII / DII / MFs)
                       </dt>
-                      <dd className="font-semibold text-[#2F363F]">
+                      <dd className="font-semibold text-[#0E110D]">
                         {detail.shareholding.institutions_pct != null ? `${detail.shareholding.institutions_pct}%` : "—"}
                       </dd>
                     </div>
                     <div className="flex items-center justify-between">
-                      <dt className="flex items-center gap-2 text-[#535B62]">
-                        <span className="h-3 w-3 rounded-sm bg-[#D5D9DD]" />
+                      <dt className="flex items-center gap-2 text-[#4B5046]">
+                        <span className="h-3 w-3 rounded-sm bg-[#D9DDD3]" />
                         Public Float &amp; Others
                       </dt>
-                      <dd className="font-semibold text-[#2F363F]">
+                      <dd className="font-semibold text-[#0E110D]">
                         {detail.shareholding.promoter_pct != null && detail.shareholding.institutions_pct != null
                           ? `${formatNumber(Math.max(0, 100 - detail.shareholding.promoter_pct - detail.shareholding.institutions_pct), 2)}%`
                           : "—"}
@@ -746,40 +746,40 @@ export default function EquityDetailView({
               </div>
 
               {/* Analyst Research Consensus */}
-              <div className="rounded border border-[#E8EBED] bg-white p-5">
-                <h4 className="text-sm font-semibold text-[#2F363F]">Analyst Consensus &amp; Target Price</h4>
+              <div className="rounded border border-[#D9DDD3] bg-white p-5">
+                <h4 className="text-sm font-semibold text-[#0E110D]">Analyst Consensus &amp; Target Price</h4>
                 <div className="mt-4">
                   {detail.analyst.recommendation ? (
                     <div className="inline-block rounded bg-[#E8F8F1] px-3 py-1 text-sm font-semibold text-[#0E6240]">
                       {detail.analyst.recommendation.toUpperCase()}
                     </div>
                   ) : (
-                    <span className="text-sm text-[#81878C]">Rating not specified</span>
+                    <span className="text-sm text-[#6B7064]">Rating not specified</span>
                   )}
                   {detail.analyst.opinions_count != null && (
-                    <span className="ml-3 text-xs text-[#81878C]">
+                    <span className="ml-3 text-xs text-[#6B7064]">
                       ({detail.analyst.opinions_count} analyst evaluations)
                     </span>
                   )}
 
-                  <dl className="mt-5 divide-y divide-[#E8EBED] text-sm">
+                  <dl className="mt-5 divide-y divide-[#D9DDD3] text-sm">
                     <div className="flex justify-between py-2.5">
-                      <dt className="text-[#81878C]">Mean Target Price</dt>
-                      <dd className="font-semibold text-[#1F7AE0]">{inr(detail.analyst.target_mean)}</dd>
+                      <dt className="text-[#6B7064]">Mean Target Price</dt>
+                      <dd className="font-semibold text-[#6B8A12]">{inr(detail.analyst.target_mean)}</dd>
                     </div>
                     <div className="flex justify-between py-2.5">
-                      <dt className="text-[#81878C]">Implied Upside vs CMP</dt>
+                      <dt className="text-[#6B7064]">Implied Upside vs CMP</dt>
                       <dd className={`font-semibold ${tone(detail.analyst.upside_pct)}`}>
                         {pct(detail.analyst.upside_pct)}
                       </dd>
                     </div>
                     <div className="flex justify-between py-2.5">
-                      <dt className="text-[#81878C]">High Target Estimate</dt>
-                      <dd className="font-medium text-[#2F363F]">{inr(detail.analyst.target_high)}</dd>
+                      <dt className="text-[#6B7064]">High Target Estimate</dt>
+                      <dd className="font-medium text-[#0E110D]">{inr(detail.analyst.target_high)}</dd>
                     </div>
                     <div className="flex justify-between py-2.5">
-                      <dt className="text-[#81878C]">Low Target Estimate</dt>
-                      <dd className="font-medium text-[#2F363F]">{inr(detail.analyst.target_low)}</dd>
+                      <dt className="text-[#6B7064]">Low Target Estimate</dt>
+                      <dd className="font-medium text-[#0E110D]">{inr(detail.analyst.target_low)}</dd>
                     </div>
                   </dl>
                 </div>
@@ -791,42 +791,42 @@ export default function EquityDetailView({
           {tab === "profile" && (
             <div className="space-y-6">
               {/* Business Description */}
-              <div className="rounded border border-[#E8EBED] bg-white p-5">
-                <h4 className="text-sm font-semibold text-[#2F363F]">Company Overview</h4>
-                <p className="mt-3 text-sm leading-relaxed text-[#535B62]">
+              <div className="rounded border border-[#D9DDD3] bg-white p-5">
+                <h4 className="text-sm font-semibold text-[#0E110D]">Company Overview</h4>
+                <p className="mt-3 text-sm leading-relaxed text-[#4B5046]">
                   {expandSummary || !detail.profile.summary || detail.profile.summary.length < 350
                     ? detail.profile.summary || "Company profile summary not provided."
                     : `${detail.profile.summary.slice(0, 350)}… `}
                   {detail.profile.summary && detail.profile.summary.length >= 350 && (
                     <button
                       onClick={() => setExpandSummary(!expandSummary)}
-                      className="ml-1 font-medium text-[#1F7AE0] hover:underline"
+                      className="ml-1 font-medium text-[#6B8A12] hover:underline"
                     >
                       {expandSummary ? "Show less" : "Read more"}
                     </button>
                   )}
                 </p>
 
-                <div className="mt-5 grid grid-cols-2 gap-4 border-t border-[#E8EBED] pt-4 text-xs sm:grid-cols-4">
+                <div className="mt-5 grid grid-cols-2 gap-4 border-t border-[#D9DDD3] pt-4 text-xs sm:grid-cols-4">
                   <div>
-                    <span className="text-[#81878C]">Headquarters</span>
-                    <div className="mt-1 font-medium text-[#2F363F]">
+                    <span className="text-[#6B7064]">Headquarters</span>
+                    <div className="mt-1 font-medium text-[#0E110D]">
                       {[detail.profile.city, detail.profile.country].filter(Boolean).join(", ") || "—"}
                     </div>
                   </div>
                   <div>
-                    <span className="text-[#81878C]">Full-Time Staff</span>
-                    <div className="mt-1 font-medium text-[#2F363F]">
+                    <span className="text-[#6B7064]">Full-Time Staff</span>
+                    <div className="mt-1 font-medium text-[#0E110D]">
                       {detail.profile.employees != null ? formatNumber(detail.profile.employees, 0) : "—"}
                     </div>
                   </div>
                   <div>
-                    <span className="text-[#81878C]">Sector</span>
-                    <div className="mt-1 font-medium text-[#2F363F]">{detail.profile.sector || "—"}</div>
+                    <span className="text-[#6B7064]">Sector</span>
+                    <div className="mt-1 font-medium text-[#0E110D]">{detail.profile.sector || "—"}</div>
                   </div>
                   <div>
-                    <span className="text-[#81878C]">Website</span>
-                    <div className="mt-1 font-medium text-[#1F7AE0]">
+                    <span className="text-[#6B7064]">Website</span>
+                    <div className="mt-1 font-medium text-[#6B8A12]">
                       {detail.profile.website ? (
                         <a href={detail.profile.website} target="_blank" rel="noopener noreferrer" className="hover:underline">
                           Visit ↗
@@ -841,23 +841,23 @@ export default function EquityDetailView({
 
               {/* Key Executives */}
               {detail.profile.officers.length > 0 && (
-                <div className="rounded border border-[#E8EBED] bg-white p-5">
-                  <h4 className="text-sm font-semibold text-[#2F363F]">Key Executives &amp; Management</h4>
+                <div className="rounded border border-[#D9DDD3] bg-white p-5">
+                  <h4 className="text-sm font-semibold text-[#0E110D]">Key Executives &amp; Management</h4>
                   <div className="mt-4 overflow-x-auto">
                     <table className="w-full text-left text-sm">
                       <thead>
-                        <tr className="border-b border-[#E8EBED] text-xs text-[#81878C]">
+                        <tr className="border-b border-[#D9DDD3] text-xs text-[#6B7064]">
                           <th className="py-2.5 pr-4">Executive Name</th>
                           <th className="py-2.5 pr-4">Title / Designation</th>
                           <th className="py-2.5 text-right">Age</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#E8EBED]">
+                      <tbody className="divide-y divide-[#D9DDD3]">
                         {detail.profile.officers.map((o) => (
                           <tr key={o.name}>
-                            <td className="py-3 pr-4 font-medium text-[#2F363F]">{o.name}</td>
-                            <td className="py-3 pr-4 text-[#535B62]">{o.title || "—"}</td>
-                            <td className="py-3 text-right text-[#81878C]">{o.age ?? "—"}</td>
+                            <td className="py-3 pr-4 font-medium text-[#0E110D]">{o.name}</td>
+                            <td className="py-3 pr-4 text-[#4B5046]">{o.title || "—"}</td>
+                            <td className="py-3 text-right text-[#6B7064]">{o.age ?? "—"}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -870,7 +870,7 @@ export default function EquityDetailView({
 
           <Notes symbol={symbol} />
 
-          <p className="text-xs text-[#81878C]">
+          <p className="text-xs text-[#6B7064]">
             Data source: Yahoo Finance &amp; public filings. Descriptive research metrics for analytical review.
           </p>
         </div>

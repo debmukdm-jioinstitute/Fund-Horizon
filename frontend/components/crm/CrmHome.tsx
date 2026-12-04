@@ -36,7 +36,7 @@ interface Datum {
 }
 
 /** Horizontal bars; clicking one opens its filtered list. */
-function BarCard({ title, sub, data, money = true, colors }: { title: string; sub: string; data: Datum[]; money?: boolean; colors: { bar: string; grid: string; text: string; tip: string } }) {
+function BarCard({ title, data, money = true, colors }: { title: string; data: Datum[]; money?: boolean; colors: { bar: string; grid: string; text: string; tip: string } }) {
   const router = useRouter();
   const empty = data.every((d) => d.value === 0 && d.count === 0);
   return (
@@ -111,7 +111,7 @@ export default function CrmHome() {
       </div>
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
-        <BarCard title="AUM by household tier" sub={`Total ${rupees(data.aum_total_paise)}. Platinum ≥ ₹1 Cr, Gold ≥ ₹25 L, Silver ≥ ₹5 L.`} data={tiers} colors={colors} />
+        <BarCard title="AUM by household tier" data={tiers} colors={colors} />
       </div>
     </div>
   );

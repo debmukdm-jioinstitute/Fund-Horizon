@@ -13,7 +13,7 @@ const ALL: SearchScope = { key: "all", label: "All" };
 
 /** One search across funds, managers, PMS, AMCs, CRM records, news/notes and modules. Enter opens the top hit. */
 export default function UniversalSearch({
-  modules, onDone, autoFocus = false, heading = true,
+  modules, onDone, autoFocus = false,
 }: { modules: SearchModule[]; onDone?: () => void; autoFocus?: boolean; heading?: boolean }) {
   const router = useRouter();
   const [scopes, setScopes] = useState<SearchScope[]>([ALL, MODULES_SCOPE]);
@@ -76,7 +76,6 @@ export default function UniversalSearch({
 
   return (
     <div className="space-y-2.5">
-      {heading && <h2 className="text-[20px] font-bold text-[#032D60] ">One search. Your entire workspace.</h2>}
       <div ref={box} className="relative">
         <Command shouldFilter={false} label="Universal search" loop>
           <div className="flex items-stretch overflow-hidden  border-2 border-terminal-accent bg-terminal-surface dark:bg-[#111722] shadow-[0_0_0_4px_rgba(1,118,211,0.12)]">
@@ -92,7 +91,7 @@ export default function UniversalSearch({
               ref={input} value={q} autoFocus={autoFocus} aria-label="Search the workspace"
               onValueChange={(v) => { setQ(v); setOpen(true); }} onFocus={() => setOpen(true)}
               onKeyDown={(e) => e.key === "Escape" && (setOpen(false), onDone?.())}
-              placeholder={`Search ${scope === "all" ? "funds, managers, customers" : scopeLabel.toLowerCase()}, and more…`}
+              placeholder={`Search ${scope === "all" ? "everything" : scopeLabel.toLowerCase()}…`}
               className="min-w-0 flex-1 bg-transparent px-3 py-3 text-[14px] text-terminal-primary  placeholder:text-terminal-secondary focus:outline-none"
             />
             <kbd className="my-auto mr-2 hidden shrink-0 rounded border border-terminal-border  px-2 py-1 text-[11px] text-terminal-secondary lg:block">Ctrl / ⌘ K</kbd>
@@ -136,7 +135,6 @@ export default function UniversalSearch({
         </Command>
       </div>
 
-      <p className="text-[12px] text-terminal-secondary ">{scopes.filter((s) => s.key !== "all").map((s) => s.label).join(" · ")}</p>
       <div className="flex flex-wrap gap-3">
         {scopes.map((s) => (
           <button

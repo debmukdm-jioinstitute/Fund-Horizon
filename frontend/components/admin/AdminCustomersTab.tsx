@@ -29,7 +29,7 @@ export default function AdminCustomersTab({ me, meLoading }: AdminCustomersTabPr
 
   if (!me || (me.role !== "admin" && me.role !== "rm")) {
     return (
-      <div className="p-8 max-w-md mx-auto bg-white rounded-2xl border border-navy-200 text-center space-y-4 shadow-sm">
+      <div className="p-8 max-w-md mx-auto bg-terminal-surface  border border-navy-200 text-center space-y-4 shadow-sm">
         <div className="w-12 h-12 rounded-full bg-navy-50 text-navy-600 flex items-center justify-center mx-auto text-xl font-bold">
           !
         </div>

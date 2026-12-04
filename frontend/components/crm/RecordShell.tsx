@@ -19,9 +19,9 @@ const KIND_LABEL: Record<Kind, { singular: string; plural: string; tab: string }
   opportunities: { singular: "Opportunity", plural: "Opportunities", tab: "opportunities" },
 };
 
-export const card = "rounded-lg border border-[#E5E5E5] dark:border-[#2B3644] bg-white dark:bg-[#10151C] p-4";
-export const muted = "text-[#706E6B] dark:text-[#A8B4C4]";
-export const btn = "px-3 py-1.5 text-xs font-bold rounded bg-[#0176D3] text-white hover:opacity-90 disabled:opacity-50";
+export const card = " border border-terminal-border  bg-terminal-surface  p-4";
+export const muted = "text-terminal-secondary ";
+export const btn = "px-3 py-1.5 text-xs font-bold rounded bg-terminal-accent text-white hover:opacity-90 disabled:opacity-50";
 
 export function Layout({ kind, title, chips, owner, actions, path, left, right }: {
   kind: Kind; title: string; chips?: React.ReactNode; owner?: React.ReactNode; actions?: React.ReactNode;
@@ -35,8 +35,8 @@ export function Layout({ kind, title, chips, owner, actions, path, left, right }
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <p className={`text-[11px] font-semibold uppercase tracking-wide ${muted}`}>{singular}</p>
-            <h1 className="text-xl font-bold text-[#181818] dark:text-[#EDF2F7] break-words">{title}</h1>
-            <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">{chips}{owner && <span className={muted}>Owner: <span className="text-[#181818] dark:text-[#EDF2F7]">{owner}</span></span>}</div>
+            <h1 className="text-xl font-bold text-terminal-primary  break-words">{title}</h1>
+            <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">{chips}{owner && <span className={muted}>Owner: <span className="text-terminal-primary ">{owner}</span></span>}</div>
           </div>
           {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
         </div>
@@ -53,9 +53,9 @@ export function Layout({ kind, title, chips, owner, actions, path, left, right }
 export function Skeleton() {
   return (
     <div role="status" aria-busy="true" aria-label="Loading" className="max-w-2xl space-y-2">
-      <div className="h-6 w-1/2 rounded bg-[#E5E5E5]/70 dark:bg-[#2B3644]/70 animate-pulse" />
-      <div className="h-4 w-full rounded bg-[#E5E5E5]/70 dark:bg-[#2B3644]/70 animate-pulse" />
-      <div className="h-4 w-3/4 rounded bg-[#E5E5E5]/70 dark:bg-[#2B3644]/70 animate-pulse" />
+      <div className="h-6 w-1/2 rounded bg-[#E5E5E5]/70  animate-pulse" />
+      <div className="h-4 w-full rounded bg-[#E5E5E5]/70  animate-pulse" />
+      <div className="h-4 w-3/4 rounded bg-[#E5E5E5]/70  animate-pulse" />
     </div>
   );
 }

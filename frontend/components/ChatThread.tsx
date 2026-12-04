@@ -48,16 +48,16 @@ export default function ChatThread({
   }
 
   return (
-    <div className="flex flex-col h-[60vh] border border-[#E4E9EF] dark:border-[#2B3644] rounded">
+    <div className="flex flex-col h-[60vh] border border-terminal-border  rounded">
       <div className="flex-1 overflow-y-auto p-3 space-y-2">
-        {msgs.length === 0 && <p className="text-[13px] text-[#536176] dark:text-[#A8B4C4]">No messages yet.</p>}
+        {msgs.length === 0 && <p className="text-[13px] text-terminal-secondary ">No messages yet.</p>}
         {msgs.map((m) => (
           <div key={m.id} className={`flex ${m.from_staff === mine ? "justify-end" : "justify-start"}`}>
             <div
               className={`max-w-[75%] rounded px-3 py-1.5 text-[13px] whitespace-pre-wrap ${
                 m.from_staff === mine
-                  ? "bg-[#006F64] text-white dark:bg-[#75E1CE] dark:text-[#10151C]"
-                  : "bg-[#F0F3F7] text-[#172033] dark:bg-[#171E27] dark:text-[#EDF2F7]"
+                  ? "bg-terminal-accent text-white  "
+                  : "bg-[#F0F3F7] text-terminal-primary  "
               }`}
             >
               {m.body}
@@ -67,7 +67,7 @@ export default function ChatThread({
         ))}
         <div ref={end} />
       </div>
-      <form onSubmit={submit} className="border-t border-[#E4E9EF] dark:border-[#2B3644] p-2 flex gap-2">
+      <form onSubmit={submit} className="border-t border-terminal-border  p-2 flex gap-2">
         <input
           value={text}
           onChange={(e) => setText(e.target.value)}

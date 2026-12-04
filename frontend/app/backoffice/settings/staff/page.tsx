@@ -19,13 +19,13 @@ import {
 import DropdownClose from "@/components/DropdownClose";
 
 import { useUrlState } from "@/lib/useUrlState";
-const mutedCls = "text-[#706E6B] dark:text-[#A8B4C4]";
+const mutedCls = "text-terminal-secondary ";
 
 function Avatar({ name }: { name: string }) {
   return (
     <span
       aria-hidden
-      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[13px] font-semibold text-[#181818]"
+      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[13px] font-semibold text-terminal-primary"
       style={{ backgroundColor: avatarTone(name) }}
     >
       {initialsOf(name)}
@@ -41,22 +41,22 @@ function DetailPanel({ member, onClose, onReset }: { member: StaffMemberItem; on
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div role="dialog" aria-modal="true" aria-labelledby="staff-detail-title" className="w-full max-w-lg rounded-lg border border-[#E5E5E5] dark:border-[#2B3644] bg-white dark:bg-[#10151C] p-5 shadow-xl">
+      <div role="dialog" aria-modal="true" aria-labelledby="staff-detail-title" className="w-full max-w-lg  border border-terminal-border  bg-terminal-surface  p-5 shadow-xl">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
             <Avatar name={member.name} />
             <div>
-              <h2 id="staff-detail-title" className="text-[16px] font-semibold text-[#181818] dark:text-[#EDF2F7]">
+              <h2 id="staff-detail-title" className="text-[16px] font-semibold text-terminal-primary ">
                 {member.name}
               </h2>
               <p className={`text-[12px] ${mutedCls}`}>{roleLabel(member.role)}</p>
             </div>
           </div>
-          <button type="button" onClick={onClose} aria-label="Close" className="rounded p-1 text-[16px] text-[#706E6B] hover:bg-[#F3F3F3] dark:hover:bg-[#171E27]">
+          <button type="button" onClick={onClose} aria-label="Close" className="rounded p-1 text-[16px] text-terminal-secondary hover:bg-terminal-surface ">
             ✕
           </button>
         </div>
-        <dl className="mt-4 space-y-2 text-[13px] text-[#181818] dark:text-[#EDF2F7]">
+        <dl className="mt-4 space-y-2 text-[13px] text-terminal-primary ">
           <div className="flex gap-2">
             <dt className="w-24 shrink-0 font-semibold">User ID</dt>
             <dd className="break-all font-semibold select-all">{member.email}</dd>
@@ -65,7 +65,7 @@ function DetailPanel({ member, onClose, onReset }: { member: StaffMemberItem; on
             <dt className="w-24 shrink-0 font-semibold">Password</dt>
             <dd>
               Stored encrypted, cannot be viewed.{" "}
-              <button type="button" onClick={onReset} className="text-[#0176D3] dark:text-[#1B96FF] hover:underline">
+              <button type="button" onClick={onReset} className="text-terminal-accent  hover:underline">
                 Reset password
               </button>
             </dd>
@@ -219,13 +219,13 @@ export default function StaffPermissionsPage() {
   if (!isAdmin) {
     return (
       <div className="space-y-4">
-        <div className="flex items-center justify-between pb-2 border-b border-[#E5E5E5] dark:border-[#2B3644]">
+        <div className="flex items-center justify-between pb-2 border-b border-terminal-border ">
           <div>
-            <h2 className="text-[18px] font-semibold text-[#181818] dark:text-[#EDF2F7]">Staff &amp; permissions</h2>
+            <h2 className="text-[18px] font-semibold text-terminal-primary ">Staff &amp; permissions</h2>
             <p className={`text-[12px] ${mutedCls}`}>Manage your team and their access.</p>
           </div>
         </div>
-        <p className="terminal-panel p-4 text-[13px] text-[#181818] dark:text-[#EDF2F7]">
+        <p className="terminal-panel p-4 text-[13px] text-terminal-primary ">
           This page is for administrators. Ask an admin to change team access.
         </p>
       </div>
@@ -234,9 +234,9 @@ export default function StaffPermissionsPage() {
 
   return (
     <div className="space-y-4 pb-12">
-      <div className="flex flex-wrap items-start justify-between gap-3 pb-2 border-b border-[#E5E5E5] dark:border-[#2B3644]">
+      <div className="flex flex-wrap items-start justify-between gap-3 pb-2 border-b border-terminal-border ">
         <div>
-          <h2 className="text-[18px] font-semibold text-[#181818] dark:text-[#EDF2F7]">Staff &amp; permissions</h2>
+          <h2 className="text-[18px] font-semibold text-terminal-primary ">Staff &amp; permissions</h2>
           <p className={`text-[12px] ${mutedCls}`}>Manage your team and their access.</p>
         </div>
         <button type="button" onClick={() => setDrawer({ mode: "create" })} className="terminal-btn-accent">
@@ -245,7 +245,7 @@ export default function StaffPermissionsPage() {
       </div>
 
       {notice && (
-        <div role="status" className="rounded border border-[#C5DDF7] bg-[#EAF5FE] dark:border-[#1F4A74] dark:bg-[#0F2A45] px-3 py-2 text-[13px] text-[#181818] dark:text-[#EDF2F7] break-all">
+        <div role="status" className="rounded border border-[#C5DDF7] bg-terminal-accentBg dark:border-[#1F4A74] dark:bg-[#0F2A45] px-3 py-2 text-[13px] text-terminal-primary  break-all">
           {notice}{" "}
           <button type="button" onClick={() => setNotice(null)} className="ml-2 underline">
             dismiss
@@ -260,7 +260,7 @@ export default function StaffPermissionsPage() {
 
       <div className="flex flex-wrap gap-2">
         <div className="relative">
-          <span aria-hidden className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[#706E6B]">⌕</span>
+          <span aria-hidden className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-terminal-secondary">⌕</span>
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -313,7 +313,7 @@ export default function StaffPermissionsPage() {
                     <td>
                       <button type="button" onClick={() => setDetail(m)} className="flex items-center gap-2.5 text-left">
                         <Avatar name={m.name} />
-                        <span className="font-medium text-[#0176D3] dark:text-[#1B96FF] hover:underline">{m.name}</span>
+                        <span className="font-medium text-terminal-accent  hover:underline">{m.name}</span>
                       </button>
                       <span className={`block pl-[46px] text-[11px] ${mutedCls} break-all`}>{m.email}</span>
                     </td>
@@ -337,12 +337,12 @@ export default function StaffPermissionsPage() {
                           Manage ▾
                         </button>
                         {openMenu === m.id && (
-                          <div role="menu" className="absolute right-0 top-9 z-20 w-48 rounded border border-[#E5E5E5] dark:border-[#2B3644] bg-white dark:bg-[#171E27] p-1 text-left shadow-xl">
+                          <div role="menu" className="absolute right-0 top-9 z-20 w-48 rounded border border-terminal-border  bg-terminal-surface  p-1 text-left shadow-xl">
                             <DropdownClose onClose={() => setOpenMenu(null)} />
-                            <button type="button" role="menuitem" onClick={() => { setDetail(m); setOpenMenu(null); }} className="block w-full rounded px-3 py-2 text-left text-[13px] hover:bg-[#F3F3F3] dark:hover:bg-[#10151C]">
+                            <button type="button" role="menuitem" onClick={() => { setDetail(m); setOpenMenu(null); }} className="block w-full rounded px-3 py-2 text-left text-[13px] hover:bg-terminal-surface ">
                               View details
                             </button>
-                            <button type="button" role="menuitem" onClick={() => { setDrawer({ mode: "edit", member: m }); setOpenMenu(null); }} className="block w-full rounded px-3 py-2 text-left text-[13px] hover:bg-[#F3F3F3] dark:hover:bg-[#10151C]">
+                            <button type="button" role="menuitem" onClick={() => { setDrawer({ mode: "edit", member: m }); setOpenMenu(null); }} className="block w-full rounded px-3 py-2 text-left text-[13px] hover:bg-terminal-surface ">
                               Edit access
                             </button>
                             <button
@@ -356,7 +356,7 @@ export default function StaffPermissionsPage() {
                                   inactive ? undefined : `Deactivate ${m.name}? They will be signed out.`,
                                 )
                               }
-                              className="block w-full rounded px-3 py-2 text-left text-[13px] hover:bg-[#F3F3F3] dark:hover:bg-[#10151C] disabled:opacity-50"
+                              className="block w-full rounded px-3 py-2 text-left text-[13px] hover:bg-terminal-surface  disabled:opacity-50"
                             >
                               {inactive ? "Activate" : "Deactivate"}
                             </button>
@@ -365,7 +365,7 @@ export default function StaffPermissionsPage() {
                               role="menuitem"
                               disabled={busyId === m.id}
                               onClick={() => act(m, { reset_password: true }, `Reset password for ${m.name}? They will be signed out.`)}
-                              className="block w-full rounded px-3 py-2 text-left text-[13px] hover:bg-[#F3F3F3] dark:hover:bg-[#10151C] disabled:opacity-50"
+                              className="block w-full rounded px-3 py-2 text-left text-[13px] hover:bg-terminal-surface  disabled:opacity-50"
                             >
                               Reset password
                             </button>
@@ -374,7 +374,7 @@ export default function StaffPermissionsPage() {
                               role="menuitem"
                               disabled={busyId === m.id || m.id === customer?.id}
                               onClick={() => remove(m)}
-                              className="block w-full rounded px-3 py-2 text-left text-[13px] text-rose-700 dark:text-rose-300 hover:bg-[#F3F3F3] dark:hover:bg-[#10151C] disabled:opacity-50"
+                              className="block w-full rounded px-3 py-2 text-left text-[13px] text-rose-700 dark:text-rose-300 hover:bg-terminal-surface  disabled:opacity-50"
                             >
                               Delete record
                             </button>
@@ -391,7 +391,7 @@ export default function StaffPermissionsPage() {
                     {list.length === 0 ? (
                       <span>
                         No staff members yet.{" "}
-                        <button type="button" onClick={() => setDrawer({ mode: "create" })} className="text-[#0176D3] dark:text-[#1B96FF] hover:underline">
+                        <button type="button" onClick={() => setDrawer({ mode: "create" })} className="text-terminal-accent  hover:underline">
                           Add staff
                         </button>
                       </span>
@@ -405,7 +405,7 @@ export default function StaffPermissionsPage() {
                             setRoleFilter("all");
                             setStatusFilter("all");
                           }}
-                          className="text-[#0176D3] dark:text-[#1B96FF] hover:underline"
+                          className="text-terminal-accent  hover:underline"
                         >
                           Clear filters
                         </button>

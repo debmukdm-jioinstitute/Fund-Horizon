@@ -101,7 +101,7 @@ export function StatusBadge({
               href={sourceUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[#0176D3] underline hover:text-[#014486]"
+              className="text-terminal-accent underline hover:text-[#014486]"
             >
               {sourceName}
             </a>

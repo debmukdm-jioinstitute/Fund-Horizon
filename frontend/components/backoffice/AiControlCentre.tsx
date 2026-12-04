@@ -23,7 +23,7 @@ const ist = (iso?: string | null) =>
 function renderAiStatusPill(s: AiStat | undefined, keyOk: boolean, enabled: boolean) {
   if (!enabled) {
     return (
-      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#F8F9FA] text-[#475467] border border-[#E4E7EC] dark:bg-[#1E242F] dark:text-[#98A2B3] dark:border-[#344054]">
+      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#F8F9FA] text-terminal-secondary border border-[#E4E7EC] dark:bg-[#1E242F] dark:text-[#98A2B3] dark:border-[#344054]">
         <span className="w-1.5 h-1.5 rounded-full bg-[#98A2B3]" />
         Off
       </span>
@@ -62,7 +62,7 @@ function renderAiStatusPill(s: AiStat | undefined, keyOk: boolean, enabled: bool
     );
   }
   return (
-    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#F8F9FA] text-[#475467] border border-[#E4E7EC] dark:bg-[#1E242F] dark:text-[#98A2B3] dark:border-[#344054]">
+    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#F8F9FA] text-terminal-secondary border border-[#E4E7EC] dark:bg-[#1E242F] dark:text-[#98A2B3] dark:border-[#344054]">
       <span className="w-1.5 h-1.5 rounded-full bg-[#98A2B3]" />
       Standby
     </span>
@@ -208,8 +208,8 @@ export default function AiControlCentre() {
 
   if (!cfg) {
     return (
-      <div className="p-8 text-center text-[#706E6B] dark:text-[#A8B4C4] font-mono text-[13px] flex items-center justify-center gap-2">
-        <svg className="animate-spin h-4 w-4 text-[#0176D3] dark:text-[#1B96FF]" viewBox="0 0 24 24" fill="none">
+      <div className="p-8 text-center text-terminal-secondary  font-mono text-[13px] flex items-center justify-center gap-2">
+        <svg className="animate-spin h-4 w-4 text-terminal-accent " viewBox="0 0 24 24" fill="none">
           <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
           <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
         </svg>
@@ -224,22 +224,22 @@ export default function AiControlCentre() {
     <div className="space-y-6">
       {/* Top Banner Alert if any */}
       {err && (
-        <div className="p-3.5 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/50 dark:bg-rose-950/20 text-rose-700 dark:text-rose-300 text-xs font-medium">
+        <div className="p-3.5  border border-rose-200 dark:border-rose-900/60 bg-rose-50/50 dark:bg-rose-950/20 text-rose-700 dark:text-rose-300 text-xs font-medium">
           {err}
         </div>
       )}
       {cfg.mock_active && (
-        <div className="p-3.5 rounded-xl border border-amber-200 dark:border-amber-900/60 bg-amber-50/50 dark:bg-amber-950/20 text-amber-800 dark:text-amber-300 text-xs font-medium">
+        <div className="p-3.5  border border-amber-200 dark:border-amber-900/60 bg-amber-50/50 dark:bg-amber-950/20 text-amber-800 dark:text-amber-300 text-xs font-medium">
           A test override (FH_MOCK_LLM_RESPONSE) is set on the server: every call returns canned text.
         </div>
       )}
 
       {/* CARD 1: Source Registry matching Data Health strictly */}
-      <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#121824] shadow-sm overflow-hidden">
+      <div className=" border border-slate-200/90 dark:border-slate-800 bg-terminal-surface dark:bg-[#121824] shadow-sm overflow-hidden">
         {/* Card Header with Icon + Title & Search input */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-5 border-b border-slate-100 dark:border-slate-800/80">
           <div className="flex items-center gap-2.5">
-            <div className="text-[#1A73E8]">
+            <div className="text-terminal-accent">
               <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M12 2L1 7l11 5 11-5-11-5zM1 12l11 5 11-5-1.5-0.68L12 15.68 2.5 11.32 1 12zm0 5l11 5 11-5-1.5-0.68L12 20.68 2.5 16.32 1 17z" />
               </svg>
@@ -271,7 +271,7 @@ export default function AiControlCentre() {
               placeholder="Search models..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/60 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="w-full pl-9 pr-3 py-1.5 text-xs  border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/60 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-blue-500"
             />
           </div>
         </div>
@@ -306,7 +306,7 @@ export default function AiControlCentre() {
                   <tr key={p.name} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/30 transition-colors">
                     <td className="py-3.5 px-5">
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-[#1A73E8] dark:text-[#8AB8FF] flex items-center justify-center shrink-0">
+                        <div className="w-8 h-8  bg-blue-50 dark:bg-blue-950/60 text-terminal-accent  flex items-center justify-center shrink-0">
                           {getProviderIcon(p.name)}
                         </div>
                         <div className="space-y-0.5">
@@ -388,7 +388,7 @@ export default function AiControlCentre() {
                         type="button"
                         onClick={() => test(p.name)}
                         disabled={busy}
-                        className="px-3.5 py-1 text-xs font-semibold rounded-full border border-blue-200 dark:border-blue-900/60 text-[#1A73E8] dark:text-[#8AB8FF] bg-blue-50/50 dark:bg-blue-950/30 hover:bg-blue-100/60 dark:hover:bg-blue-900/40 transition-colors"
+                        className="px-3.5 py-1 text-xs font-semibold rounded-full border border-blue-200 dark:border-blue-900/60 text-terminal-accent  bg-blue-50/50 dark:bg-blue-950/30 hover:bg-blue-100/60 dark:hover:bg-blue-900/40 transition-colors"
                       >
                         Test
                       </button>
@@ -402,10 +402,10 @@ export default function AiControlCentre() {
       </div>
 
       {/* CARD 2: Execution Chains & Fallbacks */}
-      <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#121824] shadow-sm overflow-hidden">
+      <div className=" border border-slate-200/90 dark:border-slate-800 bg-terminal-surface dark:bg-[#121824] shadow-sm overflow-hidden">
         <div className="p-5 border-b border-slate-100 dark:border-slate-800/80 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="text-[#1A73E8]">
+            <div className="text-terminal-accent">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
               </svg>
@@ -429,7 +429,7 @@ export default function AiControlCentre() {
                   {label} ({chain})
                 </span>
                 <select
-                  className="text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 py-1 px-2 text-slate-800 dark:text-slate-200"
+                  className="text-xs  border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 py-1 px-2 text-slate-800 dark:text-slate-200"
                   value=""
                   onChange={(e) => add(chain, e.target.value)}
                   aria-label={`Add fallback to ${label}`}
@@ -451,7 +451,7 @@ export default function AiControlCentre() {
                   return (
                     <div
                       key={n}
-                      className={`flex items-center justify-between p-3 rounded-xl border ${
+                      className={`flex items-center justify-between p-3  border ${
                         i === 0
                           ? "border-blue-200 dark:border-blue-900/60 bg-blue-50/40 dark:bg-blue-950/20"
                           : "border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40"
@@ -516,9 +516,9 @@ export default function AiControlCentre() {
       </div>
 
       {/* CARD 3: Runtime Parameters & Behaviour */}
-      <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#121824] shadow-sm overflow-hidden p-5 space-y-4">
+      <div className=" border border-slate-200/90 dark:border-slate-800 bg-terminal-surface dark:bg-[#121824] shadow-sm overflow-hidden p-5 space-y-4">
         <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100 dark:border-slate-800/80">
-          <div className="text-[#1A73E8]">
+          <div className="text-terminal-accent">
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
             </svg>
@@ -535,13 +535,13 @@ export default function AiControlCentre() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {Object.entries(cfg.settings).map(([k, v]) => (
-            <div key={k} className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 space-y-1.5">
+            <div key={k} className="p-3.5  border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 space-y-1.5">
               <label className="text-xs font-semibold capitalize text-slate-700 dark:text-slate-300 block">
                 {k.replace(/_/g, " ")}
               </label>
               <input
                 type="number"
-                className="w-full text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 py-1.5 px-2.5 font-mono text-slate-900 dark:text-slate-100"
+                className="w-full text-xs  border border-slate-200 dark:border-slate-700 bg-terminal-surface dark:bg-slate-900 py-1.5 px-2.5 font-mono text-slate-900 dark:text-slate-100"
                 defaultValue={v}
                 key={`${k}-${v}`}
                 step={k === "temperature" ? 0.1 : 1}
@@ -570,10 +570,10 @@ export default function AiControlCentre() {
       </div>
 
       {/* CARD 4: Plan Recommendations (AI Picks) */}
-      <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#121824] shadow-sm overflow-hidden p-5 space-y-4">
+      <div className=" border border-slate-200/90 dark:border-slate-800 bg-terminal-surface dark:bg-[#121824] shadow-sm overflow-hidden p-5 space-y-4">
         <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800/80">
           <div className="flex items-center gap-2.5">
-            <div className="text-[#1A73E8]">
+            <div className="text-terminal-accent">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
               </svg>
@@ -608,7 +608,7 @@ export default function AiControlCentre() {
               Picks Model
             </label>
             <input
-              className="w-full text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 py-1.5 px-2.5 font-mono text-slate-900 dark:text-slate-100"
+              className="w-full text-xs  border border-slate-200 dark:border-slate-700 bg-terminal-surface dark:bg-slate-900 py-1.5 px-2.5 font-mono text-slate-900 dark:text-slate-100"
               defaultValue={cfg.picks.model}
               key={cfg.picks.model}
               aria-label="Picks model"
@@ -632,7 +632,7 @@ export default function AiControlCentre() {
               Reasoning Effort
             </label>
             <select
-              className="w-full text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 py-1.5 px-2.5 text-slate-900 dark:text-slate-100"
+              className="w-full text-xs  border border-slate-200 dark:border-slate-700 bg-terminal-surface dark:bg-slate-900 py-1.5 px-2.5 text-slate-900 dark:text-slate-100"
               value={cfg.picks.effort}
               onChange={(e) =>
                 apply((d) => {
@@ -651,7 +651,7 @@ export default function AiControlCentre() {
       </div>
 
       {/* CARD 5: System Prompt & Custom Providers */}
-      <details className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#121824] shadow-sm overflow-hidden p-5">
+      <details className=" border border-slate-200/90 dark:border-slate-800 bg-terminal-surface dark:bg-[#121824] shadow-sm overflow-hidden p-5">
         <summary className="cursor-pointer text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center justify-between">
           <span>System Prompt &amp; Custom OpenAI-Compatible Endpoints</span>
           <span className="text-xs font-normal text-blue-600 dark:text-blue-400">Expand / Collapse</span>
@@ -662,7 +662,7 @@ export default function AiControlCentre() {
               Master System Prompt
             </label>
             <textarea
-              className="w-full h-36 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900/60 p-3 font-mono text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="w-full h-36 text-xs  border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900/60 p-3 font-mono text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-blue-500"
               defaultValue={cfg.system_prompt}
               key={`sp-${cfg.version}`}
               onFocus={() => {
@@ -690,25 +690,25 @@ export default function AiControlCentre() {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <input
-                className="text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-2"
+                className="text-xs  border border-slate-200 dark:border-slate-700 bg-terminal-surface dark:bg-slate-900 p-2"
                 placeholder="Provider name (e.g. vllm-local)"
                 value={newName.name}
                 onChange={(e) => setNewName({ ...newName, name: e.target.value })}
               />
               <input
-                className="text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-2"
+                className="text-xs  border border-slate-200 dark:border-slate-700 bg-terminal-surface dark:bg-slate-900 p-2"
                 placeholder="Model ID (e.g. meta-llama/Llama-3-70b)"
                 value={newName.model}
                 onChange={(e) => setNewName({ ...newName, model: e.target.value })}
               />
               <input
-                className="text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-2"
+                className="text-xs  border border-slate-200 dark:border-slate-700 bg-terminal-surface dark:bg-slate-900 p-2"
                 placeholder="API URL (https://…/v1/chat/completions)"
                 value={newName.api_url}
                 onChange={(e) => setNewName({ ...newName, api_url: e.target.value })}
               />
               <input
-                className="text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-2"
+                className="text-xs  border border-slate-200 dark:border-slate-700 bg-terminal-surface dark:bg-slate-900 p-2"
                 placeholder="API Key env var name (e.g. VLLM_API_KEY)"
                 value={newName.env_key}
                 onChange={(e) => setNewName({ ...newName, env_key: e.target.value })}
@@ -716,7 +716,7 @@ export default function AiControlCentre() {
             </div>
             <button
               type="button"
-              className="px-4 py-1.5 text-xs font-semibold rounded-lg bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-40 transition-colors"
+              className="px-4 py-1.5 text-xs font-semibold  bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-40 transition-colors"
               disabled={busy || !newName.name || !newName.model || !newName.api_url}
               onClick={() =>
                 apply((d) => {
@@ -734,7 +734,7 @@ export default function AiControlCentre() {
       <div className="flex justify-end pt-2">
         <button
           type="button"
-          className="px-3.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-800 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/20 transition-colors"
+          className="px-3.5 py-1.5 text-xs font-medium  border border-slate-200 dark:border-slate-800 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/20 transition-colors"
           disabled={busy}
           onClick={async () => {
             if (window.confirm("Reset all AI settings to the shipped defaults?")) {

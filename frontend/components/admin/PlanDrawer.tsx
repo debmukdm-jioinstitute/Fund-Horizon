@@ -47,7 +47,7 @@ export default function PlanDrawer({ plan, onClose }: PlanDrawerProps) {
   return createPortal(
     <div className="fixed inset-0 z-50 overflow-hidden bg-black/60 backdrop-blur-sm transition-opacity">
       <div className="absolute inset-y-0 right-0 flex max-w-full pl-10">
-        <div className="w-screen max-w-2xl bg-white shadow-2xl flex flex-col">
+        <div className="w-screen max-w-2xl bg-terminal-surface shadow-2xl flex flex-col">
           {/* Header */}
           <div className="bg-navy-950 px-6 py-5 text-white flex items-center justify-between border-b border-navy-800">
             <div>
@@ -63,7 +63,7 @@ export default function PlanDrawer({ plan, onClose }: PlanDrawerProps) {
             </div>
             <button
               onClick={onClose}
-              className="text-navy-300 hover:text-white p-2 rounded-lg hover:bg-navy-800 transition"
+              className="text-navy-300 hover:text-white p-2  hover:bg-navy-800 transition"
               aria-label="Close"
             >
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -106,7 +106,7 @@ export default function PlanDrawer({ plan, onClose }: PlanDrawerProps) {
           <div className="flex-1 overflow-y-auto p-6 space-y-6">
             {/* Client & Risk Band Summary */}
             <div className="grid grid-cols-2 gap-4">
-              <div className="p-4 rounded-xl border border-navy-100 bg-navy-50/50">
+              <div className="p-4  border border-navy-100 bg-navy-50/50">
                 <span className="text-xs font-semibold text-navy-500 uppercase tracking-wide">Client Profile</span>
                 <p className="text-lg font-bold text-navy-950 mt-1">Age {String(client.age || "–")}</p>
                 <p className="text-xs text-navy-600 mt-0.5">
@@ -117,7 +117,7 @@ export default function PlanDrawer({ plan, onClose }: PlanDrawerProps) {
                 </p>
               </div>
 
-              <div className="p-4 rounded-xl border border-navy-100 bg-teal-50/40">
+              <div className="p-4  border border-navy-100 bg-teal-50/40">
                 <span className="text-xs font-semibold text-teal-700 uppercase tracking-wide">Risk Assessment</span>
                 <div className="flex items-center gap-2 mt-1">
                   <span className="text-lg font-bold text-navy-900">{String(profile.band || "–")}</span>
@@ -132,7 +132,7 @@ export default function PlanDrawer({ plan, onClose }: PlanDrawerProps) {
             </div>
 
             {/* Target SIP & Corpus KPIs */}
-            <div className="grid grid-cols-3 gap-3 p-4 rounded-xl bg-navy-900 text-white">
+            <div className="grid grid-cols-3 gap-3 p-4  bg-navy-900 text-white">
               <div>
                 <span className="text-xs text-navy-300">Total Monthly SIP</span>
                 <p className="text-lg font-bold text-teal-400 mt-0.5">
@@ -161,7 +161,7 @@ export default function PlanDrawer({ plan, onClose }: PlanDrawerProps) {
               </h3>
               <div className="space-y-2">
                 {goals.map((g, i) => (
-                  <div key={i} className="p-3.5 rounded-lg border border-navy-100 bg-white hover:border-navy-300 transition">
+                  <div key={i} className="p-3.5  border border-navy-100 bg-terminal-surface hover:border-navy-300 transition">
                     <div className="flex items-center justify-between">
                       <span className="font-semibold text-sm text-navy-950">{g.name}</span>
                       <span className="text-xs font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded">
@@ -179,7 +179,7 @@ export default function PlanDrawer({ plan, onClose }: PlanDrawerProps) {
             </div>
 
             {/* Raw JSON Accordion */}
-            <details className="p-3.5 rounded-lg border border-navy-100 bg-navy-50/40 text-xs text-navy-700">
+            <details className="p-3.5  border border-navy-100 bg-navy-50/40 text-xs text-navy-700">
               <summary className="font-semibold text-navy-900 cursor-pointer">View Raw Calculation Payload</summary>
               <pre className="mt-3 p-3 bg-navy-950 text-navy-100 rounded overflow-x-auto text-xs leading-relaxed">
                 {JSON.stringify(plan, null, 2)}

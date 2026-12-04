@@ -32,13 +32,13 @@ function endOfDay(d: Date): Date {
 
 function kindChip(kind: ActivityKind) {
   const tones: Record<ActivityKind, string> = {
-    call: "bg-[#D8E6FE] text-[#0176D3]",
+    call: "bg-[#D8E6FE] text-terminal-accent",
     meeting: "bg-[#ECEBEA] text-[#444444]",
     note: "bg-gray-100 text-gray-700",
     followup: "bg-amber-100 text-amber-600",
-    email: "bg-[#F3F3F3] text-[#444444]",
+    email: "bg-terminal-surface text-[#444444]",
     review: "bg-rose-100 text-rose-700",
-    whatsapp: "bg-[#EAF5FE] text-[#014486]",
+    whatsapp: "bg-terminal-accentBg text-[#014486]",
   };
   return (
     <span className={`text-xs font-bold px-2 py-0.5 rounded-full uppercase ${tones[kind]}`}>{kind}</span>
@@ -54,24 +54,24 @@ function ActivityCard({ a, busy, onDone, onReopen, onDelete }: {
 }) {
   const done = !!a.done_at;
   return (
-    <div className={`bg-white border rounded-xl p-3 space-y-1.5 shadow-sm ${done ? "border-gray-200 opacity-70" : "border-[#E5E5E5]"}`}>
+    <div className={`bg-terminal-surface border  p-3 space-y-1.5 shadow-sm ${done ? "border-gray-200 opacity-70" : "border-terminal-border"}`}>
       <div className="flex items-center justify-between gap-2">
         {kindChip(a.kind)}
         {a.due_at && !done && (
-          <span className="text-xs text-[#706E6B]">
+          <span className="text-xs text-terminal-secondary">
             Due {new Date(a.due_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}
           </span>
         )}
-        {done && <span className="text-xs text-[#0176D3] font-bold">Done</span>}
+        {done && <span className="text-xs text-terminal-accent font-bold">Done</span>}
       </div>
-      <p className={`text-xs font-semibold text-[#181818] ${done ? "line-through" : ""}`}>{a.subject}</p>
-      {a.body && <p className="text-xs text-[#706E6B] whitespace-pre-wrap">{a.body}</p>}
+      <p className={`text-xs font-semibold text-terminal-primary ${done ? "line-through" : ""}`}>{a.subject}</p>
+      {a.body && <p className="text-xs text-terminal-secondary whitespace-pre-wrap">{a.body}</p>}
       <div className="pt-1 flex items-center justify-between gap-2">
         {done ? (
           <button
             disabled={busy}
             onClick={() => onReopen(a)}
-            className="text-xs font-semibold px-2 py-1 rounded-lg bg-[#F3F3F3] text-[#444444] hover:bg-[#ECEBEA] disabled:opacity-50"
+            className="text-xs font-semibold px-2 py-1  bg-terminal-surface text-[#444444] hover:bg-[#ECEBEA] disabled:opacity-50"
           >
             Reopen
           </button>
@@ -79,7 +79,7 @@ function ActivityCard({ a, busy, onDone, onReopen, onDelete }: {
           <button
             disabled={busy}
             onClick={() => onDone(a)}
-            className="text-xs font-semibold px-2 py-1 rounded-lg bg-[#0176D3] text-white hover:bg-[#014486] disabled:opacity-50"
+            className="text-xs font-semibold px-2 py-1  bg-terminal-accent text-white hover:opacity-90 disabled:opacity-50"
           >
             Mark done
           </button>
@@ -89,7 +89,7 @@ function ActivityCard({ a, busy, onDone, onReopen, onDelete }: {
             type="button"
             disabled={busy}
             onClick={() => onDelete(a)}
-            className="text-xs font-semibold px-2 py-1 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 disabled:opacity-50"
+            className="text-xs font-semibold px-2 py-1  border border-rose-200 text-rose-600 hover:bg-rose-50 disabled:opacity-50"
           >
             Delete
           </button>
@@ -231,34 +231,34 @@ export default function ActivitiesTab() {
     { title: "Due today", items: groups.today, empty: "Nothing due today.", tone: "text-amber-600" },
     { title: "Upcoming", items: groups.upcoming, empty: "Nothing scheduled ahead.", tone: "text-[#444444]" },
     { title: "No due date", items: groups.undated, empty: "No undated tasks.", tone: "text-[#444444]" },
-    { title: "Completed", items: groups.done, empty: "No completed tasks yet.", tone: "text-[#0176D3]" },
+    { title: "Completed", items: groups.done, empty: "No completed tasks yet.", tone: "text-terminal-accent" },
   ];
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-bold text-[#181818]">RM agenda</h2>
+        <h2 className="text-sm font-bold text-terminal-primary">RM agenda</h2>
         <button
           onClick={() => setShowForm((v) => !v)}
-          className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#181818] text-white hover:bg-[#444444]"
+          className="text-xs font-semibold px-3 py-1.5  bg-[#181818] text-white hover:bg-[#444444]"
         >
           {showForm ? "Close" : "+ New task"}
         </button>
       </div>
 
       {error && (
-        <div className="bg-rose-100 border border-rose-600/30 text-rose-700 text-xs rounded-xl px-4 py-3">{error}</div>
+        <div className="bg-rose-100 border border-rose-600/30 text-rose-700 text-xs  px-4 py-3">{error}</div>
       )}
 
       {showForm && (
-        <form onSubmit={create} className="bg-white border border-[#E5E5E5] rounded-2xl p-4 space-y-3 shadow-sm">
+        <form onSubmit={create} className="bg-terminal-surface border border-terminal-border  p-4 space-y-3 shadow-sm">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <label className="text-xs font-semibold text-[#444444] space-y-1">
               <span>Type</span>
               <select
                 value={kind}
                 onChange={(e) => setKind(e.target.value as ActivityKind)}
-                className="w-full border border-[#E5E5E5] rounded-lg px-2 py-1.5 text-xs font-normal"
+                className="w-full border border-terminal-border  px-2 py-1.5 text-xs font-normal"
               >
                 {KINDS.map((k) => (
                   <option key={k} value={k}>{k}</option>
@@ -271,7 +271,7 @@ export default function ActivitiesTab() {
                 type="datetime-local"
                 value={dueAt}
                 onChange={(e) => setDueAt(e.target.value)}
-                className="w-full border border-[#E5E5E5] rounded-lg px-2 py-1.5 text-xs font-normal"
+                className="w-full border border-terminal-border  px-2 py-1.5 text-xs font-normal"
               />
               {pastDueWarning(dueAt) && (
                 <span className="block text-xs font-medium text-amber-700">{pastDueWarning(dueAt)}</span>
@@ -284,7 +284,7 @@ export default function ActivitiesTab() {
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
               placeholder="e.g. Call to confirm SIP debit date"
-              className="w-full border border-[#E5E5E5] rounded-lg px-2 py-1.5 text-xs font-normal"
+              className="w-full border border-terminal-border  px-2 py-1.5 text-xs font-normal"
               required
             />
             {subjectError && <span className="block text-xs font-medium text-rose-700">{subjectError}</span>}
@@ -295,29 +295,29 @@ export default function ActivitiesTab() {
               value={body}
               onChange={(e) => setBody(e.target.value)}
               rows={2}
-              className="w-full border border-[#E5E5E5] rounded-lg px-2 py-1.5 text-xs font-normal"
+              className="w-full border border-terminal-border  px-2 py-1.5 text-xs font-normal"
             />
           </label>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
             <label className="text-xs font-semibold text-[#444444] space-y-1">
               <span>Household ID</span>
               <input value={householdId} onChange={(e) => setHouseholdId(e.target.value)} placeholder="optional"
-                className="w-full border border-[#E5E5E5] rounded-lg px-2 py-1.5 text-xs font-normal" />
+                className="w-full border border-terminal-border  px-2 py-1.5 text-xs font-normal" />
             </label>
             <label className="text-xs font-semibold text-[#444444] space-y-1">
               <span>Customer ID</span>
               <input value={customerId} onChange={(e) => setCustomerId(e.target.value)} placeholder="optional"
-                className="w-full border border-[#E5E5E5] rounded-lg px-2 py-1.5 text-xs font-normal" />
+                className="w-full border border-terminal-border  px-2 py-1.5 text-xs font-normal" />
             </label>
             <label className="text-xs font-semibold text-[#444444] space-y-1">
               <span>Opportunity ID</span>
               <input value={opportunityId} onChange={(e) => setOpportunityId(e.target.value)} placeholder="optional"
-                className="w-full border border-[#E5E5E5] rounded-lg px-2 py-1.5 text-xs font-normal" />
+                className="w-full border border-terminal-border  px-2 py-1.5 text-xs font-normal" />
             </label>
             <label className="text-xs font-semibold text-[#444444] space-y-1">
               <span>Assign to</span>
               <select value={assignee} onChange={(e) => setAssignee(e.target.value)}
-                className="w-full border border-[#E5E5E5] rounded-lg px-2 py-1.5 text-xs font-normal">
+                className="w-full border border-terminal-border  px-2 py-1.5 text-xs font-normal">
                 <option value="">Unassigned</option>
                 {owners.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
               </select>
@@ -326,7 +326,7 @@ export default function ActivitiesTab() {
           <button
             type="submit"
             disabled={saving}
-            className="text-xs font-semibold px-4 py-2 rounded-lg bg-[#0176D3] text-white hover:bg-[#014486] disabled:opacity-50"
+            className="text-xs font-semibold px-4 py-2  bg-terminal-accent text-white hover:opacity-90 disabled:opacity-50"
           >
             {saving ? "Saving..." : "Create task"}
           </button>
@@ -335,17 +335,17 @@ export default function ActivitiesTab() {
 
       {loading ? (
         <div role="status" aria-busy="true" aria-label="Loading" className="p-16 text-center">
-          <div className="inline-block animate-spin h-8 w-8 border-4 border-[#0176D3] border-t-transparent rounded-full" />
+          <div className="inline-block animate-spin h-8 w-8 border-4 border-terminal-accent border-t-transparent rounded-full" />
         </div>
       ) : (
         <div className="space-y-5">
           {sections.map((s) => (
             <section key={s.title} className="space-y-2">
               <h3 className={`text-xs font-bold ${s.tone}`}>
-                {s.title} <span className="font-semibold text-[#706E6B]">({s.items.length})</span>
+                {s.title} <span className="font-semibold text-terminal-secondary">({s.items.length})</span>
               </h3>
               {s.items.length === 0 ? (
-                <p className="text-xs text-[#706E6B]">{s.empty}</p>
+                <p className="text-xs text-terminal-secondary">{s.empty}</p>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2">
                   {s.items.map((a) => (

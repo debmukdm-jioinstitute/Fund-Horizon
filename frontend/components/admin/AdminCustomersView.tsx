@@ -98,7 +98,7 @@ export default function AdminCustomersView() {
 
   return (
     <div className="space-y-6">
-      <div className="bg-white p-5 rounded-2xl border border-navy-100 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-terminal-surface p-5  border border-navy-100 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h2 className="text-lg font-bold text-navy-950">Customers</h2>
           <p className="text-xs text-navy-500">
@@ -108,19 +108,19 @@ export default function AdminCustomersView() {
         </div>
         <button
           onClick={load}
-          className="px-3 py-2 text-xs font-semibold bg-navy-50 hover:bg-navy-100 text-navy-700 rounded-xl transition self-start md:self-auto"
+          className="px-3 py-2 text-xs font-semibold bg-navy-50 hover:bg-navy-100 text-navy-700  transition self-start md:self-auto"
         >
           Refresh
         </button>
       </div>
 
       {error && (
-        <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs font-medium text-rose-700">
+        <div className="p-4  bg-rose-50 border border-rose-200 text-xs font-medium text-rose-700">
           {error}
         </div>
       )}
 
-      <div className="bg-white rounded-2xl border border-navy-100 shadow-sm overflow-hidden">
+      <div className="bg-terminal-surface  border border-navy-100 shadow-sm overflow-hidden">
         {loading ? (
           <div className="p-12 text-center text-xs text-navy-500">Loading customers...</div>
         ) : customers.length === 0 ? (
@@ -165,7 +165,7 @@ export default function AdminCustomersView() {
                           value={c.role}
                           disabled={savingId === c.id}
                           onChange={(e) => handleRoleChange(c, e.target.value as AccountRole)}
-                          className="text-xs font-medium border border-navy-200 rounded-lg px-2 py-1 bg-white text-navy-800 focus:outline-none focus:ring-2 focus:ring-teal-500 disabled:opacity-50"
+                          className="text-xs font-medium border border-navy-200  px-2 py-1 bg-terminal-surface text-navy-800 focus:outline-none focus:ring-2 focus:ring-teal-500 disabled:opacity-50"
                         >
                           <option value="customer">Customer</option>
                           <option value="rm">Relationship manager</option>
@@ -179,7 +179,7 @@ export default function AdminCustomersView() {
                         value={c.assigned_rm_id ?? ""}
                         disabled={savingId === c.id}
                         onChange={(e) => handleRmAssign(c, e.target.value)}
-                        className="text-xs font-medium border border-navy-200 rounded-lg px-2 py-1 bg-white text-navy-800 focus:outline-none focus:ring-2 focus:ring-teal-500 disabled:opacity-50 max-w-[10rem]"
+                        className="text-xs font-medium border border-navy-200  px-2 py-1 bg-terminal-surface text-navy-800 focus:outline-none focus:ring-2 focus:ring-teal-500 disabled:opacity-50 max-w-[10rem]"
                       >
                         <option value="">Unassigned</option>
                         {rms.map((r) => (
@@ -215,7 +215,7 @@ export default function AdminCustomersView() {
             <button
               onClick={() => setPage((p) => Math.max(0, p - 1))}
               disabled={page === 0}
-              className="px-3 py-1 rounded bg-white border border-navy-200 disabled:opacity-50 hover:bg-navy-50 font-medium"
+              className="px-3 py-1 rounded bg-terminal-surface border border-navy-200 disabled:opacity-50 hover:bg-navy-50 font-medium"
             >
               Previous
             </button>
@@ -223,7 +223,7 @@ export default function AdminCustomersView() {
             <button
               onClick={() => setPage((p) => p + 1)}
               disabled={(page + 1) * PAGE_SIZE >= total}
-              className="px-3 py-1 rounded bg-white border border-navy-200 disabled:opacity-50 hover:bg-navy-50 font-medium"
+              className="px-3 py-1 rounded bg-terminal-surface border border-navy-200 disabled:opacity-50 hover:bg-navy-50 font-medium"
             >
               Next
             </button>

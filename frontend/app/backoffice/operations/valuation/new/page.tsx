@@ -107,7 +107,7 @@ export default function NewValuation() {
           </label>
         </div>
         <div>
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border-[1.5px] border-dashed border-[#175CD3] px-3.5 py-2 text-[13px] font-semibold text-[#175CD3] dark:text-[#7FB0FF]">
+          <label className="inline-flex cursor-pointer items-center gap-2  border-[1.5px] border-dashed border-[#175CD3] px-3.5 py-2 text-[13px] font-semibold text-[#175CD3] dark:text-[#7FB0FF]">
             Choose statements (PDF, XLSX, XLS, CSV)
             <input type="file" multiple accept=".pdf,.xlsx,.xls,.csv" className="hidden" onChange={(e) => setFiles([...files, ...Array.from(e.target.files ?? [])])} />
           </label>

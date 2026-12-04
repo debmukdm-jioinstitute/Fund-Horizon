@@ -21,10 +21,10 @@ export default function AdminDashboardTab({ stats, onTabChange, onInspectPlan }:
       {/* 4 Stat KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Plans KPI */}
-        <div className="card-3d p-6 bg-white/75 backdrop-blur-md">
+        <div className="card-3d p-6 bg-terminal-surface/75 backdrop-blur-md">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Client Plans</span>
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-50 border border-teal-200/50 text-teal-700 text-sm shadow-sm">📋</span>
+            <span className="flex h-9 w-9 items-center justify-center  bg-teal-50 border border-teal-200/50 text-teal-700 text-sm shadow-sm">📋</span>
           </div>
           <p className="text-3xl md:text-4xl font-extrabold text-navy-950 mt-3">{stats.total_plans}</p>
           <div className="mt-3 flex items-center justify-between text-xs">
@@ -39,10 +39,10 @@ export default function AdminDashboardTab({ stats, onTabChange, onInspectPlan }:
         </div>
 
         {/* CAS Statements KPI */}
-        <div className="card-3d p-6 bg-white/75 backdrop-blur-md">
+        <div className="card-3d p-6 bg-terminal-surface/75 backdrop-blur-md">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500">CAS Statements</span>
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-50 border border-teal-200/50 text-teal-700 text-sm shadow-sm">📑</span>
+            <span className="flex h-9 w-9 items-center justify-center  bg-teal-50 border border-teal-200/50 text-teal-700 text-sm shadow-sm">📑</span>
           </div>
           <p className="text-3xl md:text-4xl font-extrabold text-navy-950 mt-3">{stats.total_cas_sessions}</p>
           <div className="mt-3 flex items-center justify-between text-xs">
@@ -57,10 +57,10 @@ export default function AdminDashboardTab({ stats, onTabChange, onInspectPlan }:
         </div>
 
         {/* Schemes Catalog KPI */}
-        <div className="card-3d p-6 bg-white/75 backdrop-blur-md">
+        <div className="card-3d p-6 bg-terminal-surface/75 backdrop-blur-md">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Mutual Fund Schemes</span>
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-50 border border-teal-200/50 text-teal-700 text-sm shadow-sm">📈</span>
+            <span className="flex h-9 w-9 items-center justify-center  bg-teal-50 border border-teal-200/50 text-teal-700 text-sm shadow-sm">📈</span>
           </div>
           <p className="text-3xl md:text-4xl font-extrabold text-navy-950 mt-3">{stats.total_schemes.toLocaleString()}</p>
           <div className="mt-3 flex items-center justify-between text-xs">
@@ -77,10 +77,10 @@ export default function AdminDashboardTab({ stats, onTabChange, onInspectPlan }:
         </div>
 
         {/* Database Backend KPI */}
-        <div className="card-3d p-6 bg-white/75 backdrop-blur-md">
+        <div className="card-3d p-6 bg-terminal-surface/75 backdrop-blur-md">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Storage Backend</span>
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-50 border border-teal-200/50 text-teal-700 text-sm shadow-sm">🗄️</span>
+            <span className="flex h-9 w-9 items-center justify-center  bg-teal-50 border border-teal-200/50 text-teal-700 text-sm shadow-sm">🗄️</span>
           </div>
           <div className="flex items-center gap-2 mt-3">
             <span className="text-2xl md:text-3xl font-extrabold text-navy-950">{db.provider}</span>
@@ -102,8 +102,8 @@ export default function AdminDashboardTab({ stats, onTabChange, onInspectPlan }:
 
       {/* Architecture & Engine Status Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="p-5 rounded-2xl border border-white/80 bg-white/70 shadow-glass backdrop-blur-md flex items-start gap-3.5">
-          <div className="p-2.5 rounded-xl bg-teal-50 border border-teal-200/60 text-teal-800 font-bold text-xs mt-0.5">MATH</div>
+        <div className="p-5  border border-white/80 bg-terminal-surface/70 shadow-glass backdrop-blur-md flex items-start gap-3.5">
+          <div className="p-2.5  bg-teal-50 border border-teal-200/60 text-teal-800 font-bold text-xs mt-0.5">MATH</div>
           <div>
             <h3 className="text-sm font-bold text-navy-950">Deterministic Math Engine</h3>
             <p className="text-xs text-slate-600 mt-0.5">100% Python analytics (Monte Carlo, XIRR, Glidepath)</p>
@@ -113,8 +113,8 @@ export default function AdminDashboardTab({ stats, onTabChange, onInspectPlan }:
           </div>
         </div>
 
-        <div className="p-5 rounded-2xl border border-white/80 bg-white/70 shadow-glass backdrop-blur-md flex items-start gap-3.5">
-          <div className="p-2.5 rounded-xl bg-navy-50 border border-navy-200/60 text-navy-800 font-bold text-xs mt-0.5">RAG</div>
+        <div className="p-5  border border-white/80 bg-terminal-surface/70 shadow-glass backdrop-blur-md flex items-start gap-3.5">
+          <div className="p-2.5  bg-navy-50 border border-navy-200/60 text-navy-800 font-bold text-xs mt-0.5">RAG</div>
           <div>
             <h3 className="text-sm font-bold text-navy-950">Vector Knowledge Base</h3>
             <p className="text-xs text-slate-600 mt-0.5">ChromaDB + ONNX FastEmbed (bge-small-en-v1.5)</p>
@@ -124,8 +124,8 @@ export default function AdminDashboardTab({ stats, onTabChange, onInspectPlan }:
           </div>
         </div>
 
-        <div className="p-5 rounded-2xl border border-white/80 bg-white/70 shadow-glass backdrop-blur-md flex items-start gap-3.5">
-          <div className="p-2.5 rounded-xl bg-teal-50 border border-teal-200/60 text-teal-800 font-bold text-xs mt-0.5">AI</div>
+        <div className="p-5  border border-white/80 bg-terminal-surface/70 shadow-glass backdrop-blur-md flex items-start gap-3.5">
+          <div className="p-2.5  bg-teal-50 border border-teal-200/60 text-teal-800 font-bold text-xs mt-0.5">AI</div>
           <div>
             <h3 className="text-sm font-bold text-navy-950">Explanation & Guardrails</h3>
             <p className="text-xs text-slate-600 mt-0.5">LiteLLM fallback (Groq → Gemini → OpenRouter → Ollama)</p>
@@ -139,7 +139,7 @@ export default function AdminDashboardTab({ stats, onTabChange, onInspectPlan }:
       {/* Recent Plans & Recent CAS Two-Column Section */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {/* Recent Plans */}
-        <div className="bg-white rounded-2xl border border-navy-100 shadow-sm p-6">
+        <div className="bg-terminal-surface  border border-navy-100 shadow-sm p-6">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h3 className="text-base font-bold text-navy-950">Recent Client Plans</h3>
@@ -154,7 +154,7 @@ export default function AdminDashboardTab({ stats, onTabChange, onInspectPlan }:
           </div>
 
           {stats.recent_plans.length === 0 ? (
-            <div className="p-8 text-center text-xs text-navy-500 bg-navy-50/50 rounded-xl">
+            <div className="p-8 text-center text-xs text-navy-500 bg-navy-50/50 ">
               No plans generated yet. Create a test plan in the client portal.
             </div>
           ) : (
@@ -162,7 +162,7 @@ export default function AdminDashboardTab({ stats, onTabChange, onInspectPlan }:
               {stats.recent_plans.map((p) => (
                 <div
                   key={p.id}
-                  className="p-3.5 rounded-xl border border-navy-100 hover:border-teal-500/40 bg-white hover:bg-teal-50/10 transition flex items-center justify-between gap-3"
+                  className="p-3.5  border border-navy-100 hover:border-teal-500/40 bg-terminal-surface hover:bg-teal-50/10 transition flex items-center justify-between gap-3"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
@@ -202,7 +202,7 @@ export default function AdminDashboardTab({ stats, onTabChange, onInspectPlan }:
         </div>
 
         {/* Recent CAS Statements */}
-        <div className="bg-white rounded-2xl border border-navy-100 shadow-sm p-6">
+        <div className="bg-terminal-surface  border border-navy-100 shadow-sm p-6">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h3 className="text-base font-bold text-navy-950">Recent CAS Portfolios</h3>
@@ -217,7 +217,7 @@ export default function AdminDashboardTab({ stats, onTabChange, onInspectPlan }:
           </div>
 
           {stats.recent_cas.length === 0 ? (
-            <div className="p-8 text-center text-xs text-navy-500 bg-navy-50/50 rounded-xl">
+            <div className="p-8 text-center text-xs text-navy-500 bg-navy-50/50 ">
               No CAS statements analyzed yet. Try uploading a sample CAS PDF.
             </div>
           ) : (
@@ -225,7 +225,7 @@ export default function AdminDashboardTab({ stats, onTabChange, onInspectPlan }:
               {stats.recent_cas.map((s) => (
                 <div
                   key={s.session_id}
-                  className="p-3.5 rounded-xl border border-navy-100 bg-white flex items-center justify-between gap-3"
+                  className="p-3.5  border border-navy-100 bg-terminal-surface flex items-center justify-between gap-3"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">

@@ -215,7 +215,7 @@ export default function HoldingsCard({
   };
 
   if (error) return <p role="alert" className={errCls}>{error}</p>;
-  if (!data && loading) return <div role="status" aria-busy="true" aria-label="Loading" className="h-20 rounded bg-[#E5E5E5]/70 dark:bg-[#2B3644]/70 animate-pulse" />;
+  if (!data && loading) return <div role="status" aria-busy="true" aria-label="Loading" className="h-20 rounded bg-[#E5E5E5]/70  animate-pulse" />;
   if (!data) return null;
 
   const direct = data.direct_plan_holdings.length;
@@ -236,7 +236,7 @@ export default function HoldingsCard({
                 setShowAddModal(true);
                 setFormError(null);
               }}
-              className="inline-flex items-center gap-1 rounded-md bg-[#0176D3] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#015db0] transition-colors shadow-sm"
+              className="inline-flex items-center gap-1  bg-terminal-accent px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#015db0] transition-colors shadow-sm"
             >
               <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
@@ -252,7 +252,7 @@ export default function HoldingsCard({
                 setImportError(null);
                 setImportSuccess(null);
               }}
-              className="inline-flex items-center gap-1 rounded-md border border-[#D8DDE6] dark:border-[#3E4F63] bg-white dark:bg-[#171E27] px-2.5 py-1 text-xs font-semibold text-[#181818] dark:text-[#EDF2F7] hover:bg-[#F3F4F6] dark:hover:bg-[#202936] transition-colors"
+              className="inline-flex items-center gap-1  border border-[#D8DDE6] dark:border-[#3E4F63] bg-terminal-surface  px-2.5 py-1 text-xs font-semibold text-terminal-primary  hover:bg-[#F3F4F6]  transition-colors"
             >
               <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
@@ -263,7 +263,7 @@ export default function HoldingsCard({
         )}
       </div>
 
-      <p className="mt-1 text-2xl font-bold text-[#181818] dark:text-[#EDF2F7]" aria-label="Assets under management">{rupees(data.aum_paise)}</p>
+      <p className="mt-1 text-2xl font-bold text-terminal-primary " aria-label="Assets under management">{rupees(data.aum_paise)}</p>
       <p className={`text-xs ${mutedCls}`}>
         Cost {rupees(data.cost_paise)} · {data.holdings.length} position{data.holdings.length === 1 ? "" : "s"}
         {data.unvalued > 0 && ` · ${data.unvalued} without a NAV (not counted)`}
@@ -276,8 +276,8 @@ export default function HoldingsCard({
       )}
 
       {data.holdings.length === 0 ? (
-        <div className="mt-3 rounded-lg border border-dashed border-[#E5E5E5] dark:border-[#2B3644] p-5 text-center">
-          <p className="text-xs font-semibold text-[#181818] dark:text-[#EDF2F7]">No holdings recorded yet</p>
+        <div className="mt-3  border border-dashed border-terminal-border  p-5 text-center">
+          <p className="text-xs font-semibold text-terminal-primary ">No holdings recorded yet</p>
           <p className={`text-xs mt-1 mb-3 ${mutedCls}`}>Add positions directly from the CRM or upload a PDF, Excel, or CAS file.</p>
           {canWrite && (
             <div className="flex flex-wrap items-center justify-center gap-2">
@@ -287,7 +287,7 @@ export default function HoldingsCard({
                   setShowAddModal(true);
                   setFormError(null);
                 }}
-                className="inline-flex items-center gap-1 rounded bg-[#0176D3] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#015db0] transition-colors shadow-sm"
+                className="inline-flex items-center gap-1 rounded bg-terminal-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#015db0] transition-colors shadow-sm"
               >
                 <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
@@ -303,7 +303,7 @@ export default function HoldingsCard({
                   setImportError(null);
                   setImportSuccess(null);
                 }}
-                className="inline-flex items-center gap-1 rounded border border-[#E5E5E5] dark:border-[#2B3644] bg-white dark:bg-[#171E27] px-3 py-1.5 text-xs font-semibold text-[#181818] dark:text-[#EDF2F7] hover:bg-[#F3F4F6] dark:hover:bg-[#202936] transition-colors"
+                className="inline-flex items-center gap-1 rounded border border-terminal-border  bg-terminal-surface  px-3 py-1.5 text-xs font-semibold text-terminal-primary  hover:bg-[#F3F4F6]  transition-colors"
               >
                 <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
@@ -317,7 +317,7 @@ export default function HoldingsCard({
         <div className="overflow-x-auto mt-3">
           <table className="w-full text-xs">
             <thead>
-              <tr className="border-b border-[#E5E5E5] dark:border-[#2B3644]">
+              <tr className="border-b border-terminal-border ">
                 <th className={thCls}>Scheme</th>
                 {householdId && <th className={thCls}>Holder</th>}
                 <th className={thCls}>Folio</th>
@@ -329,9 +329,9 @@ export default function HoldingsCard({
             </thead>
             <tbody>
               {data.holdings.map((h) => (
-                <tr key={h.id} className="border-b border-[#E5E5E5]/60 dark:border-[#2B3644]/60 hover:bg-[#F8FAFC] dark:hover:bg-[#151D27]/50 transition-colors">
+                <tr key={h.id} className="border-b border-terminal-border/60  hover:bg-terminal-surface dark:hover:bg-[#151D27]/50 transition-colors">
                   <td className={tdCls}>
-                    <div className="font-medium text-[#181818] dark:text-[#EDF2F7]">
+                    <div className="font-medium text-terminal-primary ">
                       {h.scheme_name ?? h.scheme_code}
                       {h.is_direct && <span className="ml-1 rounded bg-[#FFF1D6] dark:bg-[#40300E] px-1 text-[10px] font-semibold text-[#8A5A00] dark:text-[#FFD27A]">Direct</span>}
                     </div>
@@ -359,7 +359,7 @@ export default function HoldingsCard({
                           <button
                             type="button"
                             onClick={() => setDeletingId(null)}
-                            className="rounded bg-[#ECEBEA] dark:bg-[#24303E] px-1.5 py-0.5 text-[10px] text-[#181818] dark:text-[#EDF2F7]"
+                            className="rounded bg-[#ECEBEA]  px-1.5 py-0.5 text-[10px] text-terminal-primary "
                           >
                             No
                           </button>
@@ -388,16 +388,16 @@ export default function HoldingsCard({
       {/* Add Holding Modal */}
       {showAddModal && (
         <div className="fixed inset-0 z-50 bg-[#181818]/50 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Add holding directly">
-          <div className="bg-white dark:bg-[#10151C] rounded-2xl border border-[#E5E5E5] dark:border-[#2B3644] shadow-2xl w-full max-w-lg p-5 space-y-4">
-            <div className="flex items-center justify-between border-b border-[#E5E5E5] dark:border-[#2B3644] pb-3">
+          <div className="bg-terminal-surface   border border-terminal-border  shadow-2xl w-full max-w-lg p-5 space-y-4">
+            <div className="flex items-center justify-between border-b border-terminal-border  pb-3">
               <div>
-                <h3 className="text-base font-bold text-[#181818] dark:text-[#EDF2F7]">Add Holding Directly</h3>
+                <h3 className="text-base font-bold text-terminal-primary ">Add Holding Directly</h3>
                 <p className={`text-xs ${mutedCls}`}>Create or update a position in this client&apos;s book</p>
               </div>
               <button
                 type="button"
                 onClick={() => setShowAddModal(false)}
-                className="rounded p-1 text-[#706E6B] dark:text-[#A8B4C4] hover:bg-[#F3F4F6] dark:hover:bg-[#202936]"
+                className="rounded p-1 text-terminal-secondary  hover:bg-[#F3F4F6] "
               >
                 <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -414,7 +414,7 @@ export default function HoldingsCard({
             <form onSubmit={handleSaveHolding} className="space-y-3">
               {householdId && (
                 <div>
-                  <label htmlFor="holding-holder" className="block text-xs font-semibold text-[#181818] dark:text-[#EDF2F7] mb-1">
+                  <label htmlFor="holding-holder" className="block text-xs font-semibold text-terminal-primary  mb-1">
                     Account Holder *
                   </label>
                   <select
@@ -439,13 +439,13 @@ export default function HoldingsCard({
                 <label className={`block text-[11px] font-semibold ${mutedCls} mb-1`}>
                   Popular funds (click to auto-fill)
                 </label>
-                <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto p-1 border border-[#E5E5E5] dark:border-[#2B3644] rounded-lg">
+                <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto p-1 border border-terminal-border  ">
                   {POPULAR_FUNDS.map((f) => (
                     <button
                       key={f.code}
                       type="button"
                       onClick={() => handleQuickFund(f.code, f.name)}
-                      className="rounded bg-[#F0F4F8] dark:bg-[#1D2733] hover:bg-[#E2ECF7] dark:hover:bg-[#283749] px-2 py-1 text-[11px] font-medium text-[#181818] dark:text-[#EDF2F7] transition-colors text-left truncate max-w-full"
+                      className="rounded bg-[#F0F4F8]  hover:bg-[#E2ECF7] dark:hover:bg-[#283749] px-2 py-1 text-[11px] font-medium text-terminal-primary  transition-colors text-left truncate max-w-full"
                     >
                       {f.name.split(" - ")[0]} ({f.code})
                     </button>
@@ -455,7 +455,7 @@ export default function HoldingsCard({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="holding-scheme-code" className="block text-xs font-semibold text-[#181818] dark:text-[#EDF2F7] mb-1">
+                  <label htmlFor="holding-scheme-code" className="block text-xs font-semibold text-terminal-primary  mb-1">
                     Scheme / AMFI Code *
                   </label>
                   <input
@@ -468,7 +468,7 @@ export default function HoldingsCard({
                   />
                 </div>
                 <div>
-                  <label htmlFor="holding-scheme-name" className="block text-xs font-semibold text-[#181818] dark:text-[#EDF2F7] mb-1">
+                  <label htmlFor="holding-scheme-name" className="block text-xs font-semibold text-terminal-primary  mb-1">
                     Scheme Name (optional)
                   </label>
                   <input
@@ -483,7 +483,7 @@ export default function HoldingsCard({
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label htmlFor="holding-folio" className="block text-xs font-semibold text-[#181818] dark:text-[#EDF2F7] mb-1">
+                  <label htmlFor="holding-folio" className="block text-xs font-semibold text-terminal-primary  mb-1">
                     Folio Number *
                   </label>
                   <input
@@ -496,7 +496,7 @@ export default function HoldingsCard({
                   />
                 </div>
                 <div>
-                  <label htmlFor="holding-units" className="block text-xs font-semibold text-[#181818] dark:text-[#EDF2F7] mb-1">
+                  <label htmlFor="holding-units" className="block text-xs font-semibold text-terminal-primary  mb-1">
                     Units *
                   </label>
                   <input
@@ -512,7 +512,7 @@ export default function HoldingsCard({
                   />
                 </div>
                 <div>
-                  <label htmlFor="holding-cost" className="block text-xs font-semibold text-[#181818] dark:text-[#EDF2F7] mb-1">
+                  <label htmlFor="holding-cost" className="block text-xs font-semibold text-terminal-primary  mb-1">
                     Invested Cost (₹)
                   </label>
                   <input
@@ -529,7 +529,7 @@ export default function HoldingsCard({
               </div>
 
               <div>
-                <label htmlFor="holding-asof" className="block text-xs font-semibold text-[#181818] dark:text-[#EDF2F7] mb-1">
+                <label htmlFor="holding-asof" className="block text-xs font-semibold text-terminal-primary  mb-1">
                   As Of Date
                 </label>
                 <input
@@ -541,18 +541,18 @@ export default function HoldingsCard({
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E5E5E5] dark:border-[#2B3644]">
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-terminal-border ">
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="px-3.5 py-1.5 text-xs font-semibold rounded-lg border border-[#E5E5E5] dark:border-[#2B3644] text-[#181818] dark:text-[#EDF2F7] hover:bg-[#F0F4F8] dark:hover:bg-[#1D2733]"
+                  className="px-3.5 py-1.5 text-xs font-semibold  border border-terminal-border  text-terminal-primary  hover:bg-[#F0F4F8] "
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-4 py-1.5 text-xs font-bold rounded-lg bg-[#0176D3] text-white hover:bg-[#015db0] transition-colors shadow-sm disabled:opacity-50"
+                  className="px-4 py-1.5 text-xs font-bold  bg-terminal-accent text-white hover:bg-[#015db0] transition-colors shadow-sm disabled:opacity-50"
                 >
                   {saving ? "Saving holding..." : "Save holding"}
                 </button>
@@ -565,16 +565,16 @@ export default function HoldingsCard({
       {/* Import CAS / PDF / Excel Modal */}
       {showImportModal && (
         <div className="fixed inset-0 z-50 bg-[#181818]/50 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Import Statement or File">
-          <div className="bg-white dark:bg-[#10151C] rounded-2xl border border-[#E5E5E5] dark:border-[#2B3644] shadow-2xl w-full max-w-lg p-5 space-y-4">
-            <div className="flex items-center justify-between border-b border-[#E5E5E5] dark:border-[#2B3644] pb-3">
+          <div className="bg-terminal-surface   border border-terminal-border  shadow-2xl w-full max-w-lg p-5 space-y-4">
+            <div className="flex items-center justify-between border-b border-terminal-border  pb-3">
               <div>
-                <h3 className="text-base font-bold text-[#181818] dark:text-[#EDF2F7]">Import Holdings Statement</h3>
+                <h3 className="text-base font-bold text-terminal-primary ">Import Holdings Statement</h3>
                 <p className={`text-xs ${mutedCls}`}>Upload PDF, Excel, or CSV statement to import positions</p>
               </div>
               <button
                 type="button"
                 onClick={() => setShowImportModal(false)}
-                className="rounded p-1 text-[#706E6B] dark:text-[#A8B4C4] hover:bg-[#F3F4F6] dark:hover:bg-[#202936]"
+                className="rounded p-1 text-terminal-secondary  hover:bg-[#F3F4F6] "
               >
                 <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -597,7 +597,7 @@ export default function HoldingsCard({
             <form onSubmit={handleImportSubmit} className="space-y-3.5">
               {householdId && (
                 <div>
-                  <label htmlFor="import-holder" className="block text-xs font-semibold text-[#181818] dark:text-[#EDF2F7] mb-1">
+                  <label htmlFor="import-holder" className="block text-xs font-semibold text-terminal-primary  mb-1">
                     Assign To Member (Optional)
                   </label>
                   <select
@@ -618,24 +618,24 @@ export default function HoldingsCard({
 
               {/* Supported formats pills */}
               <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                <span className="font-semibold text-[#706E6B] dark:text-[#A8B4C4]">Supported:</span>
-                <span className="rounded bg-[#EAF5FE] dark:bg-[#102B47] px-2 py-0.5 font-medium text-[#0176D3] dark:text-[#1B96FF]">PDF (CAMS / KFin CAS)</span>
+                <span className="font-semibold text-terminal-secondary ">Supported:</span>
+                <span className="rounded bg-terminal-accentBg dark:bg-[#102B47] px-2 py-0.5 font-medium text-terminal-accent ">PDF (CAMS / KFin CAS)</span>
                 <span className="rounded bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 font-medium text-emerald-700 dark:text-emerald-400">Excel (.xlsx, .xls)</span>
                 <span className="rounded bg-amber-50 dark:bg-amber-950/50 px-2 py-0.5 font-medium text-amber-800 dark:text-amber-400">CSV</span>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#181818] dark:text-[#EDF2F7] mb-1">
+                <label className="block text-xs font-semibold text-terminal-primary  mb-1">
                   Select Statement File (PDF / Excel / CSV)
                 </label>
                 <input
                   type="file"
                   accept=".pdf,.xlsx,.xls,.csv,text/csv,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
                   onChange={handleFileChange}
-                  className="block w-full text-xs text-[#706E6B] dark:text-[#A8B4C4] file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#0176D3]/10 file:text-[#0176D3] hover:file:bg-[#0176D3]/20"
+                  className="block w-full text-xs text-terminal-secondary  file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-terminal-accent/10 file:text-terminal-accent hover:file:bg-terminal-accent/20"
                 />
                 {selectedFile && (
-                  <p className="mt-1 text-[11px] text-[#0176D3] dark:text-[#1B96FF] font-medium">
+                  <p className="mt-1 text-[11px] text-terminal-accent  font-medium">
                     Selected: {selectedFile.name} ({(selectedFile.size / 1024).toFixed(1)} KB)
                   </p>
                 )}
@@ -643,7 +643,7 @@ export default function HoldingsCard({
 
               {/* If PDF, show password input */}
               {isPdfSelected && (
-                <div className="rounded-lg border border-amber-200 dark:border-amber-900/60 bg-amber-50/70 dark:bg-[#40300E]/40 p-3 space-y-1">
+                <div className=" border border-amber-200 dark:border-amber-900/60 bg-amber-50/70 dark:bg-[#40300E]/40 p-3 space-y-1">
                   <label htmlFor="pdf-pass" className="block text-xs font-semibold text-amber-900 dark:text-[#FFD27A]">
                     PDF Password (if password protected)
                   </label>
@@ -662,7 +662,7 @@ export default function HoldingsCard({
               )}
 
               <div>
-                <label htmlFor="import-csv-text" className="block text-xs font-semibold text-[#181818] dark:text-[#EDF2F7] mb-1">
+                <label htmlFor="import-csv-text" className="block text-xs font-semibold text-terminal-primary  mb-1">
                   Or Paste CSV Text (Optional)
                 </label>
                 <textarea
@@ -678,18 +678,18 @@ export default function HoldingsCard({
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E5E5E5] dark:border-[#2B3644]">
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-terminal-border ">
                 <button
                   type="button"
                   onClick={() => setShowImportModal(false)}
-                  className="px-3.5 py-1.5 text-xs font-semibold rounded-lg border border-[#E5E5E5] dark:border-[#2B3644] text-[#181818] dark:text-[#EDF2F7] hover:bg-[#F0F4F8] dark:hover:bg-[#1D2733]"
+                  className="px-3.5 py-1.5 text-xs font-semibold  border border-terminal-border  text-terminal-primary  hover:bg-[#F0F4F8] "
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={importing}
-                  className="px-4 py-1.5 text-xs font-bold rounded-lg bg-[#0176D3] text-white hover:bg-[#015db0] transition-colors shadow-sm disabled:opacity-50"
+                  className="px-4 py-1.5 text-xs font-bold  bg-terminal-accent text-white hover:bg-[#015db0] transition-colors shadow-sm disabled:opacity-50"
                 >
                   {importing ? "Processing file..." : "Import Statement"}
                 </button>

@@ -70,7 +70,7 @@ export default function AdminRmView({ me }: { me: MeUser }) {
 
   return (
     <div className="space-y-6">
-      <div className="bg-white p-5 rounded-2xl border border-navy-100 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-terminal-surface p-5  border border-navy-100 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h2 className="text-lg font-bold text-navy-950">My customers</h2>
           <p className="text-xs text-navy-500">
@@ -80,19 +80,19 @@ export default function AdminRmView({ me }: { me: MeUser }) {
         </div>
         <button
           onClick={load}
-          className="px-3 py-2 text-xs font-semibold bg-navy-50 hover:bg-navy-100 text-navy-700 rounded-xl transition self-start md:self-auto"
+          className="px-3 py-2 text-xs font-semibold bg-navy-50 hover:bg-navy-100 text-navy-700  transition self-start md:self-auto"
         >
           Refresh
         </button>
       </div>
 
       {error && (
-        <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs font-medium text-rose-700">
+        <div className="p-4  bg-rose-50 border border-rose-200 text-xs font-medium text-rose-700">
           {error}
         </div>
       )}
 
-      <div className="bg-white rounded-2xl border border-navy-100 shadow-sm overflow-hidden">
+      <div className="bg-terminal-surface  border border-navy-100 shadow-sm overflow-hidden">
         {loading ? (
           <div className="p-12 text-center text-xs text-navy-500">Loading your customers...</div>
         ) : customers.length === 0 ? (
@@ -146,7 +146,7 @@ export default function AdminRmView({ me }: { me: MeUser }) {
                           {plans.map((p) => (
                             <li
                               key={p.id}
-                              className="flex items-center justify-between gap-3 bg-white border border-navy-100 rounded-xl px-4 py-3"
+                              className="flex items-center justify-between gap-3 bg-terminal-surface border border-navy-100  px-4 py-3"
                             >
                               <div className="min-w-0">
                                 <div className="text-xs font-bold text-navy-950 truncate">
@@ -161,7 +161,7 @@ export default function AdminRmView({ me }: { me: MeUser }) {
                               <Link
                                 href={`/portal/${p.id}`}
                                 target="_blank"
-                                className="px-3 py-1.5 text-xs font-semibold bg-teal-50 hover:bg-teal-100 text-teal-800 rounded-lg transition shrink-0"
+                                className="px-3 py-1.5 text-xs font-semibold bg-teal-50 hover:bg-teal-100 text-teal-800  transition shrink-0"
                               >
                                 Open portal
                               </Link>

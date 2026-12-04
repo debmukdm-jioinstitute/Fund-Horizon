@@ -58,7 +58,7 @@ export default function AdminHeader({
 
           <div className="flex items-center gap-3">
             {/* DB status pill */}
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-navy-900/90 border border-navy-800 text-xs text-navy-200 backdrop-blur-sm">
+            <div className="flex items-center gap-2 px-3 py-1.5  bg-navy-900/90 border border-navy-800 text-xs text-navy-200 backdrop-blur-sm">
               <span className={`inline-block h-2 w-2 rounded-full ${isDbConnected ? "bg-teal-400 animate-pulse shadow-glow-teal" : "bg-rose-400"}`} />
               <span className="font-semibold text-white">{databaseProvider}</span>
               <span className="text-navy-600">({isDbConnected ? "Active" : "Offline"})</span>
@@ -66,7 +66,7 @@ export default function AdminHeader({
 
             <Link
               href="/"
-              className="px-3.5 py-1.5 rounded-xl bg-navy-850 hover:bg-navy-800 text-xs text-navy-100 hover:text-white font-semibold transition inline-flex items-center gap-1.5 border border-navy-700 shadow-sm"
+              className="px-3.5 py-1.5  bg-navy-850 hover:bg-navy-800 text-xs text-navy-100 hover:text-white font-semibold transition inline-flex items-center gap-1.5 border border-navy-700 shadow-sm"
             >
               <span>Client Portal</span>
               <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -84,7 +84,7 @@ export default function AdminHeader({
               <button
                 key={tab.id}
                 onClick={() => onTabChange(tab.id)}
-                className={`flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-xl transition whitespace-nowrap ${
+                className={`flex items-center gap-2 px-4 py-2 text-xs font-bold  transition whitespace-nowrap ${
                   isActive
                     ? "bg-gradient-to-r from-teal-600 to-teal-500 text-white shadow-3d-btn-accent"
                     : "text-navy-300 hover:bg-navy-900/80 hover:text-white"

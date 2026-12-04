@@ -2,13 +2,13 @@
 
 import React from "react";
 
-export const card = "rounded-[10px] border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A]";
-export const muted = "text-[#667085] dark:text-[#9AA6B8]";
+export const card = " border border-terminal-border  bg-terminal-surface ";
+export const muted = "text-terminal-secondary ";
 export const blue = "text-[#175CD3] dark:text-[#7FB0FF]";
-export const btn = "inline-flex items-center gap-1.5 rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-3 py-1.5 text-[12.5px] font-semibold text-[#172033] dark:text-[#EDF1F6] hover:border-[#175CD3] hover:text-[#175CD3] disabled:opacity-40 disabled:pointer-events-none";
-export const btnPrimary = "inline-flex items-center gap-1.5 rounded-lg bg-[#175CD3] px-3 py-1.5 text-[12.5px] font-semibold text-white hover:bg-[#1249A8] disabled:opacity-40 disabled:pointer-events-none";
-export const input = "w-full rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-2.5 py-1.5 text-[13px]";
-export const th = "px-2 py-1.5 text-left text-[11px] font-semibold uppercase tracking-wide text-[#667085] dark:text-[#9AA6B8] border-b border-[#CBD3DF] dark:border-[#2B3644]";
+export const btn = "inline-flex items-center gap-1.5  border border-terminal-border  bg-terminal-surface  px-3 py-1.5 text-[12.5px] font-semibold text-terminal-primary  hover:border-[#175CD3] hover:text-[#175CD3] disabled:opacity-40 disabled:pointer-events-none";
+export const btnPrimary = "inline-flex items-center gap-1.5  bg-[#175CD3] px-3 py-1.5 text-[12.5px] font-semibold text-white hover:bg-[#1249A8] disabled:opacity-40 disabled:pointer-events-none";
+export const input = "w-full  border border-terminal-border  bg-terminal-surface  px-2.5 py-1.5 text-[13px]";
+export const th = "px-2 py-1.5 text-left text-[11px] font-semibold uppercase tracking-wide text-terminal-secondary  border-b border-[#CBD3DF] ";
 export const td = "px-2 py-1.5 text-[12.5px] border-b border-[#EEF1F5] dark:border-[#232D3B] align-top";
 
 const NA = "Not available";
@@ -24,7 +24,7 @@ const TONES: Record<string, string> = {
   warn: "text-[#9A6700] bg-[#FFF6E0] dark:bg-[#332A10] dark:text-[#F5C451]",
   bad: "text-[#B42318] bg-[#FEECEB] dark:bg-[#3A1517] dark:text-[#FF7D86]",
   info: "text-[#175CD3] bg-[#EAF1FE] dark:bg-[#16294D] dark:text-[#7FB0FF]",
-  none: "text-[#667085] bg-[#F2F4F7] dark:bg-[#232D3B] dark:text-[#9AA6B8]",
+  none: "text-terminal-secondary bg-terminal-surface dark:bg-[#232D3B] ",
 };
 const STATUS_TONE: Record<string, string> = {
   approved: "good", clean: "good", passed: "good", extracted: "good", resolved: "info", overridden: "warn", warnings: "warn", warning: "warn",
@@ -35,12 +35,12 @@ export function Badge({ status, label }: { status: string; label?: string }) {
 }
 
 export function Notice({ tone, children }: { tone: "warn" | "bad" | "info" | "good"; children: React.ReactNode }) {
-  return <div role={tone === "bad" ? "alert" : "status"} className={`rounded-lg px-3 py-2 text-[12.5px] ${TONES[tone]}`}>{children}</div>;
+  return <div role={tone === "bad" ? "alert" : "status"} className={` px-3 py-2 text-[12.5px] ${TONES[tone]}`}>{children}</div>;
 }
 
 export function Stat({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
-    <div className="border-l border-[#CBD3DF] dark:border-[#2B3644] pl-3">
+    <div className="border-l border-[#CBD3DF]  pl-3">
       <div className={`text-[11px] uppercase tracking-wide ${muted}`}>{label}</div>
       <div className="text-[17px] font-semibold tabular-nums">{value}</div>
       {note && <div className={`text-[11px] ${muted}`}>{note}</div>}
@@ -50,7 +50,7 @@ export function Stat({ label, value, note }: { label: string; value: string; not
 
 export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { id: T; label: string }[]; value: T; onChange: (t: T) => void }) {
   return (
-    <div role="tablist" className="flex gap-4 border-b border-[#E4E9EF] dark:border-[#2B3644]">
+    <div role="tablist" className="flex gap-4 border-b border-terminal-border ">
       {tabs.map((t) => (
         <button key={t.id} role="tab" aria-selected={value === t.id} onClick={() => onChange(t.id)}
           className={`-mb-px border-b-2 px-1 pb-2 text-[13px] font-semibold ${value === t.id ? "border-[#175CD3] text-[#175CD3] dark:text-[#7FB0FF]" : `border-transparent ${muted}`}`}>{t.label}</button>

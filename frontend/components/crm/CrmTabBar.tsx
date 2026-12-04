@@ -67,7 +67,7 @@ export default function CrmTabBar({ tab }: { tab: string }) {
     nav.current?.querySelector<HTMLElement>("[data-active]")?.scrollIntoView({ inline: "nearest", block: "nearest" });
   }, [tab]);
   return (
-    <nav ref={nav} aria-label="CRM sections" className="overflow-x-auto overscroll-x-contain rounded-lg border border-[#C5DDF7] dark:border-[#1F4A74] border-t-4 border-t-[#0176D3] bg-[#F3F9FE] dark:bg-[#0F2A45]">
+    <nav ref={nav} aria-label="CRM sections" className="overflow-x-auto overscroll-x-contain  border border-[#C5DDF7] dark:border-[#1F4A74] border-t-4 border-t-[#0176D3] bg-terminal-accentBg dark:bg-[#0F2A45]">
       <div className="flex min-w-max justify-between gap-1 p-1.5">
         {CRM_TABS.map(([id, label]) => {
           const on = tab === id;
@@ -77,9 +77,9 @@ export default function CrmTabBar({ tab }: { tab: string }) {
               href={tabHref(id)}
               aria-current={on ? "page" : undefined}
               data-active={on || undefined}
-              className={`relative flex min-w-[72px] flex-1 flex-col items-center gap-1 rounded-md px-3 py-2 text-[12px] font-semibold transition-colors ${
+              className={`relative flex min-w-[72px] flex-1 flex-col items-center gap-1  px-3 py-2 text-[12px] font-semibold transition-colors ${
                 on
-                  ? "bg-[#0176D3] text-white shadow-[0_3px_0_#014486]"
+                  ? "bg-terminal-accent text-white shadow-[0_3px_0_#014486]"
                   : "text-[#014486] dark:text-[#CFE6FC] hover:bg-[#E3F0FB] dark:hover:bg-[#17406A]"
               }`}
             >
@@ -90,7 +90,7 @@ export default function CrmTabBar({ tab }: { tab: string }) {
               {!on && newCounts[id] > 0 && (
                 <span
                   aria-label={`${newCounts[id]} new`} title={`${newCounts[id]} new since you last opened ${label}`}
-                  className="absolute right-2 top-1 min-w-[20px] rounded-full bg-[#0176D3] px-1.5 text-center text-[11px] font-bold leading-5 text-white ring-2 ring-[#F3F9FE] dark:bg-[#1B96FF] dark:text-[#0B1B2E] dark:ring-[#0F2A45]"
+                  className="absolute right-2 top-1 min-w-[20px] rounded-full bg-terminal-accent px-1.5 text-center text-[11px] font-bold leading-5 text-white ring-2 ring-[#F3F9FE]  dark:text-[#0B1B2E] dark:ring-[#0F2A45]"
                 >
                   {newCounts[id] > 99 ? "99+" : newCounts[id]}
                 </span>

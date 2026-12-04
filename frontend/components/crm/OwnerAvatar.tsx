@@ -34,7 +34,7 @@ export const initials = (name: string): string =>
 
 export default function OwnerAvatar({ ownerId, showName = true }: { ownerId: string | null | undefined; showName?: boolean }) {
   const owners = useOwners();
-  if (!ownerId) return <span className="text-[#706E6B] dark:text-[#A8B4C4]">Unassigned</span>;
+  if (!ownerId) return <span className="text-terminal-secondary ">Unassigned</span>;
   const owner = owners.find((o) => o.id === ownerId);
   const name = owner?.name ?? "…";
   const swatch = SWATCHES[ownerId.split("").reduce((a, c) => a + c.charCodeAt(0), 0) % SWATCHES.length];

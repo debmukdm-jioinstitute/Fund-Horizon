@@ -66,7 +66,7 @@ export default function AdminFundsTab() {
   return (
     <div className="space-y-6">
       {/* Search & Filter Bar */}
-      <div className="bg-white p-5 rounded-2xl border border-navy-100 shadow-sm space-y-4">
+      <div className="bg-terminal-surface p-5  border border-navy-100 shadow-sm space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
             <h2 className="text-lg font-bold text-navy-950">Mutual Fund Master Catalog</h2>
@@ -85,7 +85,7 @@ export default function AdminFundsTab() {
                 setOrder("asc");
                 setPage(0);
               }}
-              className="px-3 py-1.5 text-xs text-navy-600 hover:text-navy-900 border border-navy-200 rounded-lg hover:bg-navy-50"
+              className="px-3 py-1.5 text-xs text-navy-600 hover:text-navy-900 border border-navy-200  hover:bg-navy-50"
             >
               Reset Filters
             </button>
@@ -104,7 +104,7 @@ export default function AdminFundsTab() {
                 setPage(0);
               }}
               placeholder="Search scheme name or code..."
-              className="w-full pl-9 pr-3 py-2 text-xs border border-navy-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 text-navy-900"
+              className="w-full pl-9 pr-3 py-2 text-xs border border-navy-200  focus:outline-none focus:ring-2 focus:ring-teal-500 text-navy-900"
             />
             <svg
               className="w-4 h-4 text-navy-600 absolute left-3 top-2.5"
@@ -124,7 +124,7 @@ export default function AdminFundsTab() {
                 setSelectedAmc(e.target.value);
                 setPage(0);
               }}
-              className="w-full px-3 py-2 text-xs border border-navy-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 text-navy-900 bg-white"
+              className="w-full px-3 py-2 text-xs border border-navy-200  focus:outline-none focus:ring-2 focus:ring-teal-500 text-navy-900 bg-terminal-surface"
             >
               <option value="">All AMCs ({amcs.length})</option>
               {amcs.map((a) => (
@@ -143,7 +143,7 @@ export default function AdminFundsTab() {
                 setSelectedCat(e.target.value);
                 setPage(0);
               }}
-              className="w-full px-3 py-2 text-xs border border-navy-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 text-navy-900 bg-white"
+              className="w-full px-3 py-2 text-xs border border-navy-200  focus:outline-none focus:ring-2 focus:ring-teal-500 text-navy-900 bg-terminal-surface"
             >
               <option value="">All Categories ({categories.length})</option>
               {categories.map((c) => (
@@ -162,7 +162,7 @@ export default function AdminFundsTab() {
                 setSelectedPlan(e.target.value);
                 setPage(0);
               }}
-              className="w-full px-3 py-2 text-xs border border-navy-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 text-navy-900 bg-white"
+              className="w-full px-3 py-2 text-xs border border-navy-200  focus:outline-none focus:ring-2 focus:ring-teal-500 text-navy-900 bg-terminal-surface"
             >
               <option value="">All Plans</option>
               <option value="Regular">Regular Only</option>
@@ -173,7 +173,7 @@ export default function AdminFundsTab() {
       </div>
 
       {/* Schemes Table */}
-      <div className="bg-white rounded-2xl border border-navy-100 shadow-sm overflow-hidden">
+      <div className="bg-terminal-surface  border border-navy-100 shadow-sm overflow-hidden">
         {loading ? (
           <div className="p-12 text-center text-xs text-navy-500">Loading scheme directory...</div>
         ) : schemes.length === 0 ? (
@@ -321,7 +321,7 @@ export default function AdminFundsTab() {
             <button
               onClick={() => setPage((p) => Math.max(0, p - 1))}
               disabled={page === 0}
-              className="px-3 py-1 rounded bg-white border border-navy-200 disabled:opacity-50 hover:bg-navy-50 font-medium"
+              className="px-3 py-1 rounded bg-terminal-surface border border-navy-200 disabled:opacity-50 hover:bg-navy-50 font-medium"
             >
               Previous
             </button>
@@ -331,7 +331,7 @@ export default function AdminFundsTab() {
             <button
               onClick={() => setPage((p) => p + 1)}
               disabled={(page + 1) * limit >= total}
-              className="px-3 py-1 rounded bg-white border border-navy-200 disabled:opacity-50 hover:bg-navy-50 font-medium"
+              className="px-3 py-1 rounded bg-terminal-surface border border-navy-200 disabled:opacity-50 hover:bg-navy-50 font-medium"
             >
               Next
             </button>

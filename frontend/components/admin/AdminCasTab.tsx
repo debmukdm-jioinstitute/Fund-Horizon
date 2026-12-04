@@ -31,7 +31,7 @@ export default function AdminCasTab() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="bg-white p-5 rounded-2xl border border-navy-100 shadow-sm flex items-center justify-between">
+      <div className="bg-terminal-surface p-5  border border-navy-100 shadow-sm flex items-center justify-between">
         <div>
           <h2 className="text-lg font-bold text-navy-950">CAS Portfolio Statements</h2>
           <p className="text-xs text-navy-500">
@@ -40,14 +40,14 @@ export default function AdminCasTab() {
         </div>
         <button
           onClick={loadSessions}
-          className="px-3 py-2 text-xs font-semibold bg-navy-50 hover:bg-navy-100 text-navy-700 rounded-xl transition"
+          className="px-3 py-2 text-xs font-semibold bg-navy-50 hover:bg-navy-100 text-navy-700  transition"
         >
           Refresh
         </button>
       </div>
 
       {/* CAS Table */}
-      <div className="bg-white rounded-2xl border border-navy-100 shadow-sm overflow-hidden">
+      <div className="bg-terminal-surface  border border-navy-100 shadow-sm overflow-hidden">
         {loading ? (
           <div className="p-12 text-center text-xs text-navy-500">Loading CAS statement sessions...</div>
         ) : sessions.length === 0 ? (
@@ -146,7 +146,7 @@ export default function AdminCasTab() {
       {/* CAS Session Details Modal */}
       {inspectSession && (
         <div className="fixed inset-0 z-50 overflow-hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl">
+          <div className="bg-terminal-surface  max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl">
             <div className="p-5 border-b border-navy-100 flex items-center justify-between bg-navy-950 text-white rounded-t-2xl">
               <div>
                 <h3 className="font-bold text-lg">{inspectSession.investor_name} - Portfolio Breakdown</h3>
@@ -160,7 +160,7 @@ export default function AdminCasTab() {
               </button>
             </div>
             <div className="p-6 overflow-y-auto space-y-4 text-xs">
-              <div className="grid grid-cols-2 gap-3 p-3 bg-navy-50 rounded-xl">
+              <div className="grid grid-cols-2 gap-3 p-3 bg-navy-50 ">
                 <div>
                   <span className="text-navy-500">Calculated Portfolio XIRR</span>
                   <p className="font-bold text-sm text-teal-800">
@@ -187,7 +187,7 @@ export default function AdminCasTab() {
                     value?: number;
                     plan?: string;
                   }>) || []).map((h, i) => (
-                    <div key={i} className="p-3 border border-navy-100 rounded-lg flex justify-between items-center">
+                    <div key={i} className="p-3 border border-navy-100  flex justify-between items-center">
                       <div>
                         <p className="font-bold text-navy-950">{h.scheme_name || h.name}</p>
                         <p className="text-xs text-navy-500">

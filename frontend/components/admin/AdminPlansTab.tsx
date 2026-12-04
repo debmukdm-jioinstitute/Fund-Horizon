@@ -59,7 +59,7 @@ export default function AdminPlansTab({ onInspectPlan }: AdminPlansTabProps) {
   return (
     <div className="space-y-6">
       {/* Header & Search Bar */}
-      <div className="bg-white p-5 rounded-2xl border border-navy-100 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-terminal-surface p-5  border border-navy-100 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h2 className="text-lg font-bold text-navy-950">Client Planning Repository</h2>
           <p className="text-xs text-navy-500">
@@ -77,7 +77,7 @@ export default function AdminPlansTab({ onInspectPlan }: AdminPlansTabProps) {
                 setPage(0);
               }}
               placeholder="Search by client name or ID..."
-              className="w-full pl-9 pr-4 py-2 rounded-xl text-xs border border-navy-200 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent text-navy-900"
+              className="w-full pl-9 pr-4 py-2  text-xs border border-navy-200 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent text-navy-900"
             />
             <svg
               className="w-4 h-4 text-navy-600 absolute left-3 top-2.5"
@@ -96,7 +96,7 @@ export default function AdminPlansTab({ onInspectPlan }: AdminPlansTabProps) {
 
           <button
             onClick={loadPlans}
-            className="px-3 py-2 text-xs font-semibold bg-navy-50 hover:bg-navy-100 text-navy-700 rounded-xl transition"
+            className="px-3 py-2 text-xs font-semibold bg-navy-50 hover:bg-navy-100 text-navy-700  transition"
           >
             Refresh
           </button>
@@ -113,7 +113,7 @@ export default function AdminPlansTab({ onInspectPlan }: AdminPlansTabProps) {
             className={`px-3 py-1 rounded-full text-xs font-semibold transition ${
               selectedBand === band
                 ? "bg-navy-900 text-white shadow-sm"
-                : "bg-white border border-navy-200 text-navy-700 hover:bg-navy-50"
+                : "bg-terminal-surface border border-navy-200 text-navy-700 hover:bg-navy-50"
             }`}
           >
             {band}
@@ -122,7 +122,7 @@ export default function AdminPlansTab({ onInspectPlan }: AdminPlansTabProps) {
       </div>
 
       {/* Plans Table */}
-      <div className="bg-white rounded-2xl border border-navy-100 shadow-sm overflow-hidden">
+      <div className="bg-terminal-surface  border border-navy-100 shadow-sm overflow-hidden">
         {loading ? (
           <div className="p-12 text-center text-xs text-navy-500">Loading client plans...</div>
         ) : filteredPlans.length === 0 ? (
@@ -246,7 +246,7 @@ export default function AdminPlansTab({ onInspectPlan }: AdminPlansTabProps) {
             <button
               onClick={() => setPage((p) => Math.max(0, p - 1))}
               disabled={page === 0}
-              className="px-3 py-1 rounded bg-white border border-navy-200 disabled:opacity-50 hover:bg-navy-50 font-medium"
+              className="px-3 py-1 rounded bg-terminal-surface border border-navy-200 disabled:opacity-50 hover:bg-navy-50 font-medium"
             >
               Previous
             </button>
@@ -254,7 +254,7 @@ export default function AdminPlansTab({ onInspectPlan }: AdminPlansTabProps) {
             <button
               onClick={() => setPage((p) => p + 1)}
               disabled={(page + 1) * limit >= total}
-              className="px-3 py-1 rounded bg-white border border-navy-200 disabled:opacity-50 hover:bg-navy-50 font-medium"
+              className="px-3 py-1 rounded bg-terminal-surface border border-navy-200 disabled:opacity-50 hover:bg-navy-50 font-medium"
             >
               Next
             </button>

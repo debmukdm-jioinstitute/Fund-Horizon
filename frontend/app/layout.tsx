@@ -8,6 +8,7 @@ import GlobalFooter from "@/components/terminal/GlobalFooter";
 import TableResizer from "@/components/TableResizer";
 import SelectMenu from "@/components/SelectMenu";
 import MotionFx from "@/components/MotionFx";
+import PlaceholderTyper from "@/components/PlaceholderTyper";
 import { siteUrl } from "@/lib/site";
 import { BRAND } from "@/lib/brand";
 
@@ -55,6 +56,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <TableResizer />
             <SelectMenu />
             <MotionFx />
+            <PlaceholderTyper />
           </AuthProvider>
         </ThemeProvider>
       </body>

@@ -392,7 +392,6 @@ export default function HoldingsCard({
             <div className="flex items-center justify-between border-b border-terminal-border  pb-3">
               <div>
                 <h3 className="text-base font-bold text-terminal-primary ">Add Holding Directly</h3>
-                <p className={`text-xs ${mutedCls}`}>Create or update a position in this client&apos;s book</p>
               </div>
               <button
                 type="button"
@@ -569,7 +568,6 @@ export default function HoldingsCard({
             <div className="flex items-center justify-between border-b border-terminal-border  pb-3">
               <div>
                 <h3 className="text-base font-bold text-terminal-primary ">Import Holdings Statement</h3>
-                <p className={`text-xs ${mutedCls}`}>Upload PDF, Excel, or CSV statement to import positions</p>
               </div>
               <button
                 type="button"

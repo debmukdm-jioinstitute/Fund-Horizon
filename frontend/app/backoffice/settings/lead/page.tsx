@@ -42,7 +42,6 @@ export default function LeadSettingsPage() {
       <div className="flex items-center justify-between pb-2 border-b border-terminal-border ">
         <div>
           <h2 className="text-[18px] font-semibold text-terminal-primary ">Lead generation</h2>
-          <p className="text-[12px] text-terminal-secondary  mt-0.5">Two ways to bring new enquiries into your CRM.</p>
         </div>
         <Link
           href="/backoffice/crm?tab=leads"

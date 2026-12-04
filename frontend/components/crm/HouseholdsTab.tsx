@@ -35,7 +35,6 @@ export default function HouseholdsTab() {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-lg font-bold text-terminal-primary ">Households</h2>
-          <p className="text-xs text-terminal-secondary ">One family, one record. Members are added from the household page.</p>
         </div>
         {canWrite && <button
           type="button"

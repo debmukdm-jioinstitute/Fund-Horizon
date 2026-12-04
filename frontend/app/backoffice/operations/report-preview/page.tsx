@@ -281,7 +281,6 @@ export default function ReportPreview() {
         <section className={`${panel} min-w-0`} aria-label="Document preview">
           <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1 px-4 pb-3 pt-4">
             <h2 className={`text-[16px] font-bold ${ink}`}>Document preview</h2>
-            <p className={`text-[13px] ${mute}`}>Portfolio valuation · Consolidated &amp; folio wise</p>
           </div>
           <div className={`flex flex-wrap items-center gap-x-5 gap-y-2 border-y ${line} bg-[#FAFCFE] dark:bg-[#131A25] px-4 py-2`}>
             <label className={`flex cursor-pointer items-center gap-3 text-[13px] ${ink}`}>
@@ -342,7 +341,6 @@ export default function ReportPreview() {
         <section className={panel} aria-label="Report settings">
           <div className={`border-b ${line} px-4 pb-3 pt-4`}>
             <h2 className={`text-[16px] font-bold ${ink}`}>Report settings</h2>
-            <p className={`mt-1 text-[13px] ${mute}`}>Formatting and report text</p>
           </div>
           <div className={`border-b ${line} px-4 py-4`}>
             <button type="button" aria-expanded={layoutOpen} onClick={() => setLayoutOpen((v) => !v)} className="flex w-full items-center justify-between">

@@ -245,7 +245,6 @@ function TasksTab({ forms, filings, jobId, setJobId, hhName, member, pan4, fillL
       <div>
         <div className="mb-3 flex flex-wrap items-baseline gap-2.5">
           <h2 className={`text-[19px] font-bold tracking-tight ${ink}`}>What are you doing today?</h2>
-          <p className={`text-[13.5px] ${muted}`}>Pick a job — we show the forms it needs, the RTA common form first.</p>
         </div>
         <div className="grid grid-cols-1 gap-3 min-[520px]:grid-cols-2 lg:grid-cols-4">
           {JOBS.map((j) => (
@@ -255,7 +254,6 @@ function TasksTab({ forms, filings, jobId, setJobId, hhName, member, pan4, fillL
                 <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d={j.icon} /></svg>
               </span>
               <h3 className={`text-[15.5px] font-bold leading-tight ${ink}`}>{j.title}</h3>
-              <p className={`flex-1 text-[13px] ${muted}`}>{j.desc}</p>
               <span className={`text-[12px] font-bold ${teal}`}>{forms.filter(j.match).length} forms →</span>
             </button>
           ))}

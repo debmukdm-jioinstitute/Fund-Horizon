@@ -88,7 +88,6 @@ function CalcPanel({ calc, client, initial, onSaved }: { calc: Calculator; clien
     <section className="min-w-0 space-y-4" aria-labelledby="calc-title">
       <form onSubmit={run} noValidate className={`${card} p-5`}>
         <h2 id="calc-title" className={`text-lg font-bold ${ink}`}>{calc.title}</h2>
-        <p className={`mb-4 text-[13.5px] ${muted}`}>{calc.blurb}</p>
         {calc.presets && (
           <div className="mb-4 grid gap-2 sm:grid-cols-3" role="group" aria-label="Fee plan presets">
             {calc.presets.map((p) => {

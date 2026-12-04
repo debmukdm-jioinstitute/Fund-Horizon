@@ -222,7 +222,6 @@ export default function StaffPermissionsPage() {
         <div className="flex items-center justify-between pb-2 border-b border-terminal-border ">
           <div>
             <h2 className="text-[18px] font-semibold text-terminal-primary ">Staff &amp; permissions</h2>
-            <p className={`text-[12px] ${mutedCls}`}>Manage your team and their access.</p>
           </div>
         </div>
         <p className="terminal-panel p-4 text-[13px] text-terminal-primary ">
@@ -237,7 +236,6 @@ export default function StaffPermissionsPage() {
       <div className="flex flex-wrap items-start justify-between gap-3 pb-2 border-b border-terminal-border ">
         <div>
           <h2 className="text-[18px] font-semibold text-terminal-primary ">Staff &amp; permissions</h2>
-          <p className={`text-[12px] ${mutedCls}`}>Manage your team and their access.</p>
         </div>
         <button type="button" onClick={() => setDrawer({ mode: "create" })} className="terminal-btn-accent">
           + Add staff

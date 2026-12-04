@@ -716,7 +716,6 @@ export default function HrmsPage() {
             {/* Department Breakdown */}
             <div className={`${CARD_CLS} p-5`}>
               <h3 className={`text-base font-semibold ${INK_CLS}`}>Department Distribution</h3>
-              <p className={`text-xs ${MUTED_CLS} mb-4`}>Headcount by operational division</p>
               <div className="space-y-3">
                 {Object.entries(stats?.departments || {}).map(([dept, count]) => {
                   const pct = Math.round((count / (employees.length || 1)) * 100);
@@ -742,7 +741,6 @@ export default function HrmsPage() {
               <div className="flex items-center justify-between mb-4">
                 <div>
                   <h3 className={`text-base font-semibold ${INK_CLS}`}>Monthly Payroll Runs</h3>
-                  <p className={`text-xs ${MUTED_CLS}`}>Status of monthly disbursements</p>
                 </div>
                 <button onClick={() => setTab("payroll")} className={SEC_BTN}>
                   View All Runs
@@ -1320,7 +1318,6 @@ export default function HrmsPage() {
             {/* Daily Attendance Grid (7 cols) */}
             <div className={`lg:col-span-7 ${CARD_CLS} p-5`}>
               <h3 className={`text-base font-semibold ${INK_CLS} mb-1`}>Daily Punch Register</h3>
-              <p className={`text-xs ${MUTED_CLS} mb-4`}>Attendance records for {attDate}</p>
 
               <div className="space-y-2">
                 {employees.map((emp) => {
@@ -1366,7 +1363,6 @@ export default function HrmsPage() {
             {/* Leave Requests Pipeline (5 cols) */}
             <div className={`lg:col-span-5 ${CARD_CLS} p-5`}>
               <h3 className={`text-base font-semibold ${INK_CLS} mb-1`}>Leave Requests</h3>
-              <p className={`text-xs ${MUTED_CLS} mb-4`}>Approve or reject leave applications</p>
 
               {leaves.length === 0 ? (
                 <div className={`p-8 text-center text-xs ${MUTED_CLS}`}>No leave requests submitted.</div>

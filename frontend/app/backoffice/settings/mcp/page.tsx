@@ -47,7 +47,6 @@ export default function McpSettingsPage() {
     <div className="space-y-5">
       <div className="pb-2 border-b border-terminal-border ">
         <h2 className="text-[18px] font-semibold text-terminal-primary ">Claude connection (MCP)</h2>
-        <p className={`text-[12px] ${muted} mt-0.5`}>Create a personal token to use Fund Horizon inside Claude.</p>
       </div>
 
       {msg && <p role={msg.ok ? "status" : "alert"} className={` border p-3 text-[15px] ${msg.ok ? "border-[#2E844A] text-[#1B5E20] dark:text-[#A5D6A7]" : "border-[#B42332] text-[#B42332] dark:text-[#FF7D86]"}`}>{msg.text}</p>}

@@ -42,7 +42,6 @@ function BarCard({ title, sub, data, money = true, colors }: { title: string; su
   return (
     <section className={cardCls} aria-label={title}>
       <h3 className={headCls}>{title}</h3>
-      <p className={`mb-2 text-xs ${mutedCls}`}>{sub}</p>
       {empty ? (
         <p className={`py-8 text-center text-xs ${mutedCls}`}>No data yet.</p>
       ) : (
@@ -102,7 +101,6 @@ export default function CrmHome() {
       <UniversalSearch heading={false} modules={CRM_TABS.map(([id, label]) => ({ href: `/backoffice/crm?tab=${id}`, label: `CRM: ${label}`, description: "CRM section" }))} />
       <div>
         <h2 className={headCls}>CRM overview</h2>
-        <p className={`text-xs ${mutedCls}`}>Your book as of {data.as_of}. Every number opens the list it counts.</p>
       </div>
 
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">

@@ -670,7 +670,6 @@ function MfResearch() {
             <div ref={universeRef} className="rounded-lg border border-[#E5E5E5] dark:border-[#2B3644] bg-white dark:bg-[#171E27] p-4 space-y-3">
               <div>
                 <h2 className="text-[20px] font-bold text-[#181818] dark:text-[#EDF2F7]">Fund universe</h2>
-                <p className="text-[13px] text-[#706E6B] dark:text-[#A8B4C4]">Find and filter mutual funds</p>
               </div>
               <div className="relative">
                 <svg aria-hidden className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#706E6B] dark:text-[#A8B4C4]" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path strokeLinecap="round" d="M20 20l-3.5-3.5" /></svg>

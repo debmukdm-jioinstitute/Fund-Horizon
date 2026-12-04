@@ -344,27 +344,39 @@
     },
     {
       "parameters": {
-        "resource": "message",
-        "operation": "send",
-        "sendTo": "={{ $env.FH_OWNER_EMAIL }}",
-        "subject": "=Fund Horizon report held: gates failed for {{ $('Build report').first().json._file }}",
-        "emailType": "text",
-        "message": "=Monthly report run held. {{ $json.reason }} File: {{ $('Build report').first().json._file }}. No PDF was made and no client was emailed. Open the client report page to fix it."
+        "method": "POST",
+        "url": "={{ $env.FH_API_URL }}/api/backoffice/client-report/owner-alert",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ subject: 'Fund Horizon report held: gates failed for ' + $('Build report').first().json._file, message: 'Monthly report run held. ' + $json.reason + ' File: ' + $('Build report').first().json._file + '. No PDF was made and no client was emailed. Open the client report page to fix it.' }) }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.FH_API_TOKEN }}"
+            }
+          ]
+        }
       },
       "id": "cec7e86c-e08b-40cd-a768-8b85441fb684",
       "name": "Alert owner",
-      "type": "n8n-nodes-base.gmail",
-      "typeVersion": 2.1,
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
       "position": [
         2880,
         120
       ],
-      "credentials": {
-        "gmailOAuth2": {
-          "id": null,
-          "name": "Fund Horizon Gmail"
-        }
-      }
+      "continueOnFail": true
     },
     {
       "parameters": {
@@ -381,47 +393,39 @@
     },
     {
       "parameters": {
-        "resource": "sheet",
-        "operation": "append",
-        "documentId": {
-          "__rl": true,
-          "value": "={{ $env.FH_RUN_LOG_SHEET_ID }}",
-          "mode": "url"
+        "method": "POST",
+        "url": "={{ $env.FH_API_URL }}/api/backoffice/client-report/log-run",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ file: $('Prepare log').first().json._file, gates_passed: $('Prepare log').first().json.gatesPassed, emailed: $('Prepare log').first().json.emailed }) }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
         },
-        "sheetName": {
-          "__rl": true,
-          "value": "Runs",
-          "mode": "list",
-          "cachedResultName": "Runs"
-        },
-        "columns": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "Date": "={{ $now.toISO() }}",
-            "File": "={{ $('Prepare log').first().json._file }}",
-            "Gates passed": "={{ $('Prepare log').first().json.gatesPassed }}",
-            "Emailed": "={{ $('Prepare log').first().json.emailed }}"
-          },
-          "matchingColumns": [
-            "Date"
-          ],
-          "schema": []
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.FH_API_TOKEN }}"
+            }
+          ]
         }
       },
       "id": "4508dc19-577b-49cf-8157-f8dc38120bed",
       "name": "Log run",
-      "type": "n8n-nodes-base.googleSheets",
-      "typeVersion": 4.5,
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
       "position": [
         3120,
         0
       ],
-      "credentials": {
-        "googleSheetsOAuth2": {
-          "id": null,
-          "name": "Fund Horizon Google Sheets"
-        }
-      }
+      "continueOnFail": true
     },
     {
       "parameters": {

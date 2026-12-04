@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import urllib.error
 import urllib.request
@@ -347,6 +348,86 @@ async def run_monthly_now(me: Me):
     if status == 404:
         return {"started": False, "error": "n8n did not accept the run. The workflow may not be active yet."}
     return {"started": False, "error": "n8n did not answer" if status == 0 else f"n8n returned {status}"}
+
+
+class OwnerAlertIn(BaseModel):
+    subject: str = Field(max_length=200)
+    message: str = Field(max_length=5000)
+
+
+class LogRunIn(BaseModel):
+    file: str = Field(default="", max_length=200)
+    gates_passed: bool = False
+    emailed: bool = False
+
+
+_N8N_RUN_LOG_SCHEMA = """CREATE TABLE IF NOT EXISTS n8n_run_log (
+    id TEXT PRIMARY KEY, created_at TEXT NOT NULL, created_by TEXT,
+    file TEXT NOT NULL, gates_passed INTEGER NOT NULL, emailed INTEGER NOT NULL)"""
+
+
+def _owner_email() -> str:
+    """Owner address for alerts: FH_OWNER_EMAIL when set, else the first admin account's email.
+
+    The backend has no owner-email constant of its own; the first admin is the same
+    account n8n's service token is minted for (deploy/n8n-deploy.sh).
+    """
+    env = os.environ.get("FH_OWNER_EMAIL", "").strip()
+    if env:
+        return env
+    try:
+        conn = sqlite.get_default_connection()
+        try:
+            row = conn.execute(
+                "SELECT email FROM customers WHERE role='admin' AND email != '' "
+                "ORDER BY created_at LIMIT 1").fetchone()
+        finally:
+            conn.close()
+        return (row["email"] if row else "") or ""
+    except Exception:
+        return ""
+
+
+@router.post("/owner-alert")
+def owner_alert(body: OwnerAlertIn, me: Me):
+    """n8n owner alert without Gmail: the website mailer emails the owner."""
+    to = _owner_email()
+    if not to:
+        raise HTTPException(503, "Owner email is not configured.")
+    try:
+        send_email(to, body.subject, body.message)
+    except MailerError as e:
+        raise HTTPException(503 if not e.configured else 502, str(e)) from e
+    return {"ok": True}
+
+
+@router.post("/log-run")
+def log_run(body: LogRunIn, me: Me):
+    """n8n run log without Google Sheets: stored in the website's own database."""
+    rid, now = uuid.uuid4().hex, datetime.now(UTC).isoformat()
+    conn = sqlite.get_default_connection()
+    try:
+        with conn:
+            conn.execute(_N8N_RUN_LOG_SCHEMA)
+            conn.execute("INSERT INTO n8n_run_log VALUES (?,?,?,?,?,?)",
+                         (rid, now, me["id"], body.file, int(body.gates_passed), int(body.emailed)))
+    finally:
+        conn.close()
+    return {"ok": True, "id": rid}
+
+
+@router.get("/n8n-runs")
+def n8n_runs(me: Me, limit: int = 100):
+    """Recent monthly-run log entries, newest first."""
+    conn = sqlite.get_default_connection()
+    try:
+        conn.execute(_N8N_RUN_LOG_SCHEMA)
+        rows = conn.execute("SELECT id, created_at, created_by, file, gates_passed, emailed "
+                            "FROM n8n_run_log ORDER BY created_at DESC LIMIT ?",
+                            (max(1, min(limit, 500)),)).fetchall()
+    finally:
+        conn.close()
+    return [dict(r) for r in rows]
 
 
 @router.post("/n8n-upload")

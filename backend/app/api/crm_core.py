@@ -741,82 +741,13 @@ def public_risk_link(token: str, request: Request):
     return {"name": lead["name"], "email": lead.get("email") or "", "mobile": lead.get("mobile") or ""}
 
 
-class PublicRiskProfile(BaseModel):
-    token: str = Field(max_length=200)
-    name: str = Field(min_length=2, max_length=200)
-    email: str = Field(min_length=3, max_length=255)
-    phone: str = Field(min_length=8, max_length=20)
-    consent: bool
-    age: int = Field(ge=18, le=80)
-    employment_type: str
-    dependents: int = Field(0, ge=0, le=15)
-    monthly_income: int = Field(gt=0)
-    monthly_expenses: int = Field(0, ge=0)
-    monthly_emi: int = Field(0, ge=0)
-    liquid_assets: int = Field(0, ge=0)
-    investments: int = Field(0, ge=0)
-    liabilities: int = Field(0, ge=0)
-    term_cover: int = Field(0, ge=0)
-    health_cover: int = Field(0, ge=0)
-    retirement_age: int = Field(60, ge=40, le=80)
-    answers: dict[str, int]
-
-
-@router.post("/public/risk-profile")
-def public_risk_profile(body: PublicRiskProfile, request: Request):
-    """Client-facing risk profiling, only through an advisor's one-off link: scores the client, fills in their CRM lead,
-    records the suitability result and returns the PDF. Single use; no portal login is created for the client."""
-    from app.api.backoffice import BackofficeRiskProfileRequest, risk_profile_report
-    from app.api.crm_products import _ensure_schema, _store
-
-    _check_auth_rate_limit(request)
-    lead = _risk_link_lead(body.token)
-    if not body.consent:
-        raise HTTPException(422, "Consent is required.")
-    if len(body.answers) != 10 or any(not 0 <= v <= 4 for v in body.answers.values()):
-        raise HTTPException(422, "Answer all 10 questions.")
-    name, email = body.name.strip(), _check_email(body.email)
-    mobile = _check_mobile(re.sub(r"[^\d+]", "", body.phone.strip()))
-    if sqlite.get_customer_by_email(email) or sqlite.get_customer_by_mobile(mobile):
-        raise HTTPException(409, "These details are already registered with us. Please contact your advisor.")
-    rm_id = lead["assigned_rm_id"]
-
-    profile, pdf = risk_profile_report(BackofficeRiskProfileRequest(
-        **body.model_dump(exclude={"name", "email", "phone", "consent", "token"}), first_name=name,
-    ))
-    repo = get_crm_repository()
-    repo.update_lead(lead["id"], {"name": name, "email": email, "mobile": mobile}, actor_id="risk_profile_link")
-    try:
-        res = repo.convert_lead(
-            lead["id"], actor_id="risk_profile_link", owner_rm_id=rm_id, password_hash=_hash_password(secrets.token_urlsafe(32)),
-        )
-    except CrmCoreError as e:
-        raise HTTPException(409, str(e)) from e
-    _ensure_schema()
-    band = profile["band"]
-    _store().create_suitability({
-        "customer_id": res["customer_id"], "risk_band": band, "recorded_by_rm_id": rm_id, "objectives": "Client risk profiling via advisor link",
-        "financial_status": f"Monthly income Rs {body.monthly_income:,}; capacity {profile['capacity']['score']}/100",
-        "investment_experience": None, "score": profile["tolerance"], "answers": json.dumps(body.answers),
-        "review_due": (datetime.now(IST).date() + timedelta(days=365)).isoformat(), "max_riskometer": p3.BAND_MAX_RISKOMETER[band],
-    })
-    repo.create_activity(
-        kind="review", subject=f"Risk profile completed: {name} ({band})",
-        body=f"Tolerance {profile['tolerance']}, capacity {profile['capacity']['score']}/100. Follow up with suitable products.",
-        lead_id=lead["id"], assigned_rm_id=rm_id, actor_id="risk_profile_link",
-    )
-    return Response(
-        content=pdf, media_type="application/pdf",
-        headers={"Content-Disposition": 'attachment; filename="risk-profile.pdf"'},
-    )
-
-
 class PublicPlanLead(BaseModel):
     name: str = Field(min_length=2, max_length=200)
     email: str = Field(min_length=3, max_length=255)
     phone: str = Field(min_length=8, max_length=20)
     consent: bool
     ref: str | None = Field(None, max_length=64)
+    token: str | None = Field(None, max_length=200, description="Advisor risk-link token: fills that lead instead of creating one")
     plan: dict[str, str] = Field(default_factory=dict, max_length=16)
     recorded: bool = Field(False, description="Lead and activity already saved by an earlier call; only email now")
     pdf_base64: str | None = Field(None, max_length=4_200_000)
@@ -841,15 +772,20 @@ def public_plan_lead(body: PublicPlanLead, request: Request):
             raise HTTPException(422, "Invalid PDF.") from e
         if not pdf.startswith(b"%PDF") or len(pdf) > 3_000_000:
             raise HTTPException(422, "Invalid PDF.")
+    link = _risk_link_lead(body.token) if body.token else None  # 410 for a forged/expired link, before anything is saved
     if not body.recorded:
-        rm_id = body.ref if body.ref and (sqlite.get_customer_by_id(body.ref) or {}).get("role") in ("rm", "admin") else None
         repo = get_crm_repository()
-        sqlite.get_customer_by_email(email)  # opens the customers table that find_duplicates reads
-        known = [d["id"] for d in find_duplicates(name=name, email=email, mobile=mobile, pan_last4=None, viewer_rm_id=None) if d["type"] == "lead" and d["id"]]
-        lead_id = known[0] if known else repo.create_lead(
-            name=name, email=email, mobile=mobile, source="website", status="new", assigned_rm_id=rm_id,
-            notes=f"Goal plan via risk profiling page. {summary}", actor_id="risk_profile_link",
-        )["id"]
+        if link:
+            rm_id, lead_id = link["assigned_rm_id"], link["id"]
+            repo.update_lead(lead_id, {"name": name, "email": email, "mobile": mobile, "notes": f"Client completed the plan via advisor link. {summary}"}, actor_id="risk_profile_link")
+        else:
+            rm_id = body.ref if body.ref and (sqlite.get_customer_by_id(body.ref) or {}).get("role") in ("rm", "admin") else None
+            sqlite.get_customer_by_email(email)  # opens the customers table that find_duplicates reads
+            known = [d["id"] for d in find_duplicates(name=name, email=email, mobile=mobile, pan_last4=None, viewer_rm_id=None) if d["type"] == "lead" and d["id"]]
+            lead_id = known[0] if known else repo.create_lead(
+                name=name, email=email, mobile=mobile, source="website", status="new", assigned_rm_id=rm_id,
+                notes=f"Goal plan via risk profiling page. {summary}", actor_id="risk_profile_link",
+            )["id"]
         repo.create_activity(kind="review", subject=f"Risk profiling: {name}", body=summary, lead_id=lead_id, assigned_rm_id=rm_id, actor_id="risk_profile_link")
     error = None
     if pdf:

@@ -35,7 +35,7 @@ export default function RiskClientLink() {
     setCopied(true);
   };
   const first = f.name.trim().split(" ")[0];
-  const msg = `Hi ${first}, please complete your short risk profile for Fund Horizon here: ${made?.url ?? ""} (link works once, valid ${made?.days ?? 14} days).`;
+  const msg = `Hi ${first}, please complete your short risk profile for Fund Horizon here: ${made?.url ?? ""} (link valid ${made?.days ?? 14} days).`;
   const wa = `https://wa.me/${f.mobile.replace(/\D/g, "").replace(/^(\d{10})$/, "91$1")}?text=${encodeURIComponent(msg)}`;
   const label = "block text-xs font-medium";
 
@@ -44,7 +44,7 @@ export default function RiskClientLink() {
       <div>
         <h2 className="text-base font-semibold">Send to client</h2>
         <p className="text-xs text-terminal-secondary">
-          A fresh link for each client. They see only the risk profile page; their answers and details are saved to your CRM as a lead with a follow-up.
+          A fresh link for each client. They get this same planner and nothing else; their details and plan are saved to your CRM as a lead with a follow-up.
         </p>
       </div>
       <form onSubmit={generate} className="grid gap-3 sm:grid-cols-[1.4fr_1fr_1.4fr_auto] sm:items-end">
@@ -62,7 +62,7 @@ export default function RiskClientLink() {
             <a href={wa} target="_blank" rel="noreferrer" className="terminal-btn h-9 px-3 text-sm">WhatsApp</a>
             <Link href={`/backoffice/crm/leads/${made.leadId}`} className="terminal-btn h-9 px-3 text-sm">Open lead in CRM</Link>
           </div>
-          <p className="text-xs text-terminal-secondary">Works once and expires in {made.days} days. Create a new link to resend.</p>
+          <p className="text-xs text-terminal-secondary">Expires in {made.days} days. Create a new link for each client.</p>
         </div>
       )}
     </section>

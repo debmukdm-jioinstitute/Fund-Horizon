@@ -7,15 +7,6 @@ def _fresh_rate_limit():
     _AUTH_ATTEMPTS.clear()  # these tests make many anonymous calls from one IP
 
 
-def _body(token, **over):
-    b = {
-        "token": token, "name": "Asha Rao", "email": "asha@example.com", "phone": "9876543210", "consent": True,
-        "age": 35, "employment_type": "salaried_private", "monthly_income": 120000, "monthly_expenses": 50000,
-        "answers": {f"q{i}": 2 for i in range(1, 11)},
-    }
-    return {**b, **over}
-
-
 def _staff_link(client, monkeypatch, **over):
     """Sign in as an RM and make a client link; returns (token, lead_id, rm_id)."""
     import hashlib, secrets
@@ -32,31 +23,32 @@ def _staff_link(client, monkeypatch, **over):
     return r.json()["path"].split("t=")[1], r.json()["lead_id"], rm["id"]
 
 
-def test_risk_link_flow_fills_crm_and_is_single_use(client, monkeypatch):
+def _plan(token, **over):
+    b = {"name": "Asha Rao", "email": "asha@example.com", "phone": "9876543210", "consent": True, "token": token, "plan": {"Style": "Moderate", "Goal": "Education"}}
+    return {**b, **over}
+
+
+def test_risk_link_plan_fills_the_senders_lead(client, monkeypatch):
     from app.repo_crm_core import get_crm_repository
-    token, lead_id, rm_id = _staff_link(client, monkeypatch, mobile="9876543210")
+    token, lead_id, rm_id = _staff_link(client, monkeypatch, mobile="9810000009")
     assert client.get(f"/api/crm/public/risk-link/{token}").json()["name"] == "Asha Rao"
-    r = client.post("/api/crm/public/risk-profile", json=_body(token))
-    assert r.status_code == 200, r.text
-    assert r.headers["content-type"] == "application/pdf" and r.content.startswith(b"%PDF")
+    assert client.post("/api/crm/public/plan-lead", json=_plan(token)).json() == {"emailed": False, "error": None}
     repo = get_crm_repository()
     lead = repo.get_lead(lead_id)
-    assert lead["status"] == "converted" and lead["assigned_rm_id"] == rm_id and lead["email"] == "asha@example.com"
-    kinds = [a["kind"] for a in repo.list_activities(lead_id=lead_id)] if hasattr(repo, "list_activities") else []
-    assert "review" in kinds
-    assert client.post("/api/crm/public/risk-profile", json=_body(token)).status_code == 410  # link is single use
-    assert client.get(f"/api/crm/public/risk-link/{token}").status_code == 410
+    assert lead["email"] == "asha@example.com" and lead["mobile"] == "9876543210" and "Moderate" in lead["notes"]
+    assert lead["assigned_rm_id"] == rm_id
+    assert len(repo.list_leads()) == 1  # filled in, not duplicated
+    subjects = [a["subject"] for a in repo.list_activities(lead_id=lead_id)]
+    assert any(x.startswith("Risk profiling:") for x in subjects)
 
 
-def test_risk_link_rejects_forged_expired_and_bad_input(client, monkeypatch):
+def test_risk_link_rejects_forged_and_expired(client, monkeypatch):
     token, lead_id, _ = _staff_link(client, monkeypatch)
-    assert client.post("/api/crm/public/risk-profile", json=_body(token[:-1] + ("0" if token[-1] != "0" else "1"))).status_code == 410
-    assert client.post("/api/crm/public/risk-profile", json=_body("junk")).status_code == 410
-    assert client.post("/api/crm/public/risk-profile", json=_body(token, consent=False)).status_code == 422
-    assert client.post("/api/crm/public/risk-profile", json=_body(token, answers={"q1": 1})).status_code == 422
-    exp = 1  # long past; sign it properly so only expiry is at fault
     from app.api.crm_core import _risk_link_sig
-    assert client.get(f"/api/crm/public/risk-link/{lead_id}.{exp}.{_risk_link_sig(lead_id, exp)}").status_code == 410
+    bad = token[:-1] + ("0" if token[-1] != "0" else "1")
+    assert client.post("/api/crm/public/plan-lead", json=_plan(bad)).status_code == 410
+    assert client.get("/api/crm/public/risk-link/junk").status_code == 410
+    assert client.get(f"/api/crm/public/risk-link/{lead_id}.1.{_risk_link_sig(lead_id, 1)}").status_code == 410  # signed but long expired
 
 
 def test_risk_links_need_staff_session_and_a_secret(client, monkeypatch):

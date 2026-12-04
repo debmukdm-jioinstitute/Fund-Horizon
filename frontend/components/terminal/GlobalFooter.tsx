@@ -7,6 +7,7 @@ import Logo from "@/components/Logo";
 
 export default function GlobalFooter() {
   const pathname = usePathname();
+  if (pathname.startsWith("/risk-profile")) return null; // client link page: no staff footer
 
   const kb = (
     <nav aria-label="Knowledge base" className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] font-medium">

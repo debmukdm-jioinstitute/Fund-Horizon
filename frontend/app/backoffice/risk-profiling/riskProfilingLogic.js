@@ -3,7 +3,8 @@ import { API_URL, resolveApiUrl } from "@/lib/api";
 import { pdfBlob, renderCard } from "@/lib/calcExport";
 import { rebalance, adjustedReturn, fundPcts, nudges, ASSET_KEYS } from "./allocEngine.mjs";
 
-export function initRiskProfiling() {
+export function initRiskProfiling(opts) {
+  var linkToken = opts && opts.token;
 /* ================= Data — FH Recommended List (Regular Plan, Growth) ================= */
       var FH_BY_CATEGORY = {
         "Large Cap": [
@@ -1410,7 +1411,7 @@ export function initRiskProfiling() {
         var cd = contactData(), f = planFacts();
         var body = {
           name: cd.name, email: email || cd.email, phone: cd.phone, consent: true, recorded: recorded,
-          ref: new URLSearchParams(window.location.search).get("ref") || undefined, pdf_base64: pdfB64 || undefined,
+          ref: linkToken ? undefined : new URLSearchParams(window.location.search).get("ref") || undefined, token: linkToken || undefined, pdf_base64: pdfB64 || undefined,
           plan: { Style: f.s.name, Goal: f.goal, Target: fmtShort(state.target), Years: String(state.years), "Monthly SIP": fmtINR(f.plan.sip), Route: f.route }
         };
         return fetch(resolveApiUrl(API_URL + "/api/crm/public/plan-lead"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })

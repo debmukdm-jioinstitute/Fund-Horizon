@@ -261,7 +261,5 @@ export const NAV_ITEMS: NavItem[] = [
 /** Pages a login may open. Empty/absent list = unrestricted. Admins are never restricted. */
 export function canAccessPage(pages: string[] | undefined, role: string | undefined, path: string): boolean {
   if (role === "admin" || !pages?.length) return true;
-  // The old chats URL is a redirect into CRM, so CRM access is what gates it.
-  if (path === "/backoffice/chats" && pages.includes("/backoffice/crm")) return true;
   return pages.some((p) => path === p || (p !== "/backoffice" && path.startsWith(`${p}/`)));
 }

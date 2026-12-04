@@ -29,7 +29,6 @@ const LeadsTab = dynamic(() => import("@/components/crm/LeadsTab"), { ssr: false
 const PipelinesTab = dynamic(() => import("@/components/crm/PipelinesTab"), { ssr: false, loading: () => <TabLoading /> });
 const ActivitiesTab = dynamic(() => import("@/components/crm/ActivitiesTab"), { ssr: false, loading: () => <TabLoading /> });
 const DeadlinesTab = dynamic(() => import("@/components/crm/DeadlinesTab"), { ssr: false, loading: () => <TabLoading /> });
-const ChatsTab = dynamic(() => import("@/components/crm/ChatsTab"), { ssr: false, loading: () => <TabLoading /> });
 
 class TabErrorBoundary extends React.Component<
   { children: React.ReactNode; tabName: string },
@@ -145,7 +144,6 @@ function OpportunitiesTab() {
 const TAB_TEXT: Record<string, [string, string]> = {
   households: ["Families and accounts", "Every household with members, holdings and relationship tier."],
   contacts: ["People · Add new", "Clients and prospects with their details and history."],
-  chats: ["Conversations · Inbox", "Client chats in one place."],
   leads: ["Pipeline · Intake", "New enquiries to qualify, as a table or board."],
   opportunities: ["Pipeline · Deals", "Open opportunities by stage, as a table or board."],
   activities: ["Work · Agenda", "Tasks and follow-ups due for you and the team."],
@@ -170,7 +168,6 @@ function CrmTabs() {
         <TabErrorBoundary key={tab} tabName={tab}>
         {tab === "households" && <HouseholdsTab />}
         {tab === "contacts" && <ContactsTab />}
-        {tab === "chats" && <ChatsTab />}
         {tab === "leads" && <TableOrBoard defaultView="table" boardLabel="Board & new lead" newLabel="New lead" table={<LeadsList />} board={<LeadsTab />} />}
         {tab === "opportunities" && <OpportunitiesTab />}
         {tab === "activities" && <TableOrBoard defaultView="table" boardLabel="Agenda & new task" newLabel="New task" table={<TasksList />} board={<ActivitiesTab />} />}

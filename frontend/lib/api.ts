@@ -343,8 +343,6 @@ export async function explainCas(casData: Record<string, unknown>): Promise<Expl
 
 
 
-
-
 export const getTaxCatalog = (params?: { q?: string; kind?: string }) => {
   const q = new URLSearchParams();
   if (params?.q) q.set("q", params.q);
@@ -398,7 +396,6 @@ export const getMyPlans = () =>
   );
 
 export interface ChatMessage { id: string; from_staff: number; body: string; created_at: string }
-export interface ChatThread { customer_id: string; name: string; email: string; last_at: string; unread: number; last_body: string }
 export interface MyCrm {
   households: { id: string; name: string; notes: string | null; rm_name: string | null }[];
   holdings: { scheme_name: string; folio: string; units: number; cost_paise: number; as_of: string | null }[];
@@ -410,13 +407,6 @@ export const getMyCrm = () => authedRequest<MyCrm>(`${API_URL}/api/me/crm`);
 export const getMyMessages = () => authedRequest<{ messages: ChatMessage[] }>(`${API_URL}/api/me/messages`);
 export const sendMyMessage = (body: string) =>
   authedRequest<ChatMessage>(`${API_URL}/api/me/messages`, { method: "POST", body: JSON.stringify({ body }) });
-export const getStaffChats = () => authedRequest<{ threads: ChatThread[] }>(`${API_URL}/api/staff/chats`);
-export const getStaffThread = (id: string) =>
-  authedRequest<{ messages: ChatMessage[] }>(`${API_URL}/api/staff/chats/${id}`);
-export const sendStaffReply = (id: string, body: string) =>
-  authedRequest<ChatMessage>(`${API_URL}/api/staff/chats/${id}`, { method: "POST", body: JSON.stringify({ body }) });
-export const deleteStaffChat = (id: string) =>
-  authedRequest<{ deleted: boolean; customer_id: string }>(`${API_URL}/api/staff/chats/${id}`, { method: "DELETE" });
 
 export type DownloadResult =
   | { status: "tunnel" | "redirect"; filename: string; file: string }

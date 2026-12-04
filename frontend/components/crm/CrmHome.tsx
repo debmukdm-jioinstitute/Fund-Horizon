@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { stageLabel } from "../../lib/crmProductsApi";
 import { fetchReportsDashboard, linkHref, type Dashboard, type WidgetLink } from "../../lib/crmReportsApi";
 import { shortInr } from "../../lib/format";
 import { useTheme } from "../terminal/ThemeContext";
@@ -97,8 +96,6 @@ export default function CrmHome() {
     : { bar: "#0176D3", grid: "#E5E5E5", text: "#706E6B", tip: "#FFFFFF" };
 
   const tiers: Datum[] = data.aum_by_tier.map((t) => ({ name: `${TIER_LABEL[t.tier] ?? t.tier} (${t.households})`, value: t.aum_paise, count: t.households, link: t.link }));
-  const stages: Datum[] = data.pipeline_by_stage.filter((s) => s.count > 0).map((s) => ({ name: stageLabel(s.stage), value: s.value, count: s.count, link: s.link }));
-  const rms: Datum[] = data.pipeline_by_rm.map((r) => ({ name: r.rm_name || "Unassigned", value: r.value, count: r.count, link: r.link }));
 
   return (
     <div className="space-y-4">
@@ -112,30 +109,11 @@ export default function CrmHome() {
         <Kpi label="Won this month" value={String(data.won_this_month.count)} hint={rupees(data.won_this_month.value)} link={data.won_this_month.link} />
         <Kpi label="Overdue tasks" value={String(data.overdue_tasks.count)} hint="Open, due before today" link={data.overdue_tasks.link} tone={data.overdue_tasks.count ? "warn" : undefined} />
         <Kpi label="Policy renewals" value={String(data.renewals.count)} hint={`Next ${data.renewals.days} days`} link={data.renewals.link} />
-        <Kpi label="FD maturities" value={String(data.maturities.count)} hint={`Next ${data.maturities.days} days`} link={data.maturities.link} />
         <Kpi label="Open pipeline" value={shortInr(data.pipeline_open.value / 100)} hint={`${data.pipeline_open.count} opportunities`} link={{ tab: "opportunities", params: { open: "true" } }} />
       </div>
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
         <BarCard title="AUM by household tier" sub={`Total ${rupees(data.aum_total_paise)}. Platinum ≥ ₹1 Cr, Gold ≥ ₹25 L, Silver ≥ ₹5 L.`} data={tiers} colors={colors} />
-        <BarCard title="Pipeline by stage" sub="Open opportunities only; stages with none are hidden, won and lost are excluded." data={stages} colors={colors} />
-        <BarCard title="Pipeline by RM" sub="Open opportunity value per owner." data={rms} colors={colors} />
-        <section className={cardCls} aria-label="Top trail earners">
-          <div className="flex items-baseline justify-between">
-            <h3 className={headCls}>Top trail earners</h3>
-          </div>
-          <p className={`mb-2 text-xs ${mutedCls}`}>{data.top_trail.month ? `Households by brokerage in ${data.top_trail.month}.` : "No brokerage data uploaded yet."}</p>
-          <ol className="space-y-1.5">
-            {data.top_trail.rows.map((r, i) => (
-              <li key={r.household_id} className="flex items-center justify-between text-xs">
-                <Link href={`/backoffice/crm/households/${r.household_id}`} className="text-terminal-primary  hover:underline">
-                  <span className={`mr-2 tabular-nums ${mutedCls}`}>{i + 1}.</span>{r.household_name ?? "Household"}
-                </Link>
-                <span className="font-semibold tabular-nums text-terminal-primary ">{rupees(r.amount_paise)}</span>
-              </li>
-            ))}
-          </ol>
-        </section>
       </div>
     </div>
   );

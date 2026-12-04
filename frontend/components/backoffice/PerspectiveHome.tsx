@@ -52,7 +52,7 @@ function Card({ v, n, big, newTab }: { v: HomeView; n: number; big?: boolean; ne
   const Cmp = v.href.startsWith("/") && !v.href.includes("#") ? Link : "a";
   if (big)
     return (
-      <Cmp href={v.href} {...props} className="flex flex-wrap items-center justify-between gap-6 border border-terminal-border bg-terminal-surface px-8 py-8 text-terminal-primary">
+      <Cmp href={v.href} {...props} data-tilt className="flex flex-wrap items-center justify-between gap-6 border border-terminal-border bg-terminal-surface px-8 py-8 text-terminal-primary">
         <div className="flex min-w-0 items-center gap-10">
           <span className="font-mono text-[44px]" style={{ color: LIME }}>{String(n).padStart(2, "0")}</span>
           <div className="min-w-0">
@@ -65,7 +65,7 @@ function Card({ v, n, big, newTab }: { v: HomeView; n: number; big?: boolean; ne
       </Cmp>
     );
   return (
-    <Cmp href={v.href} {...props} className="flex h-full min-h-[240px] flex-col border border-terminal-border bg-terminal-surface p-6 text-terminal-primary">
+    <Cmp href={v.href} {...props} data-tilt className="flex h-full min-h-[240px] flex-col border border-terminal-border bg-terminal-surface p-6 text-terminal-primary">
       <div className="flex justify-between font-mono text-[14px]" style={{ color: LIME }}><span>{String(n).padStart(2, "0")}</span><span aria-hidden>↗</span></div>
       <div className="mt-4 text-[26px]">{v.title}</div>
       <p className="mt-3 flex-1 text-[17px] leading-7 text-terminal-secondary">{v.text}</p>
@@ -130,7 +130,7 @@ export function ResearchFrame(p: { badge: string; title?: string; subtitle?: str
               ? <button type="button" onClick={p.back.onClick} className={`${label} hover:underline`} style={{ color: "var(--terminal-accent)" }}>← {p.back.label}</button>
               : <Link href={p.back.href} className={`${label} hover:underline`} style={{ color: "var(--terminal-accent)" }}>← {p.back.label}</Link>)}
             {p.kicker && <span className={label} style={{ color: "var(--terminal-accent)" }}>{p.kicker}</span>}
-            {p.title && <h1 className="mt-3 text-[30px] font-medium leading-tight tracking-tight sm:text-[40px]">{p.title}</h1>}
+            {p.title && <h1 className="mt-2 text-[24px] font-medium leading-tight tracking-tight sm:text-[30px]">{p.title}</h1>}
             {p.subtitle && <p className="mt-1 text-[17px] text-terminal-secondary">{p.subtitle}</p>}
           </div>
           {p.actions && <div className="flex flex-wrap gap-3">{p.actions}</div>}

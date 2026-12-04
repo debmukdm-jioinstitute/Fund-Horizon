@@ -30,9 +30,12 @@ from app.report.workbook_report import apply_workbook_fy, is_summary_workbook, p
 router = APIRouter(prefix="/api/backoffice/client-report", tags=["client-report"])
 MAX_FILES, MAX_BYTES = 20, 15 * 1024 * 1024
 
-# n8n runs on the same EC2 as this API, so the server reaches it on localhost.
-# The browser never talks to n8n directly; these endpoints are the only bridge.
-N8N_BASE = "http://127.0.0.1:5678"
+# n8n runs in its own container on the same EC2, on the same fhnet network
+# as this API container. 127.0.0.1 inside this container is this container
+# itself, not the EC2 host, so localhost never reaches n8n; use the
+# container name instead. The browser never talks to n8n directly; these
+# endpoints are the only bridge.
+N8N_BASE = "http://n8n:5678"
 N8N_WORKFLOW_ID = "c2180832-97f5-49e1-945d-359bd92f0fa3"
 N8N_WORKFLOW_NAME = "Monthly client report"
 
@@ -518,3 +521,4 @@ def stored_pdf(report_id: str, me: Me):
         raise HTTPException(404, "Report not found")
     _visible_customer(row["customer_id"], me)
     return Response(row["pdf"], media_type="application/pdf")
+

@@ -1539,8 +1539,20 @@ def _extract_universal_file(name: str, data: bytes, password: str = "", from_bun
         res["kind"] = "fundsindia_ledger"
         res["client"]["date"] = _fmt_date(max((h["nav_date"] for h in hs), default=""))
         res["client"]["name"] = hs[0]["member"] if hs else ""
+        members: dict[str, float] = {}
+        for h in hs:
+            members[h["member"]] = members.get(h["member"], 0.0) + h["value"]
+        if len(members) > 1:  # one file, more than one investor: say so instead of silently titling it with the first
+            res["warnings"].append(
+                "This statement covers more than one investor ("
+                + ", ".join(f"{m}: ₹{v:,.2f}" for m, v in sorted(members.items(), key=lambda kv: -kv[1]))
+                + "); the report is titled with the first and holds all of them. Split it per investor before sending.")
         for h in hs:
             inv = round(sum(a for _d, a in h["flows"]), 2)  # net investment: money in less money out (methodology step 10)
+            if any(a < 0 for _d, a in h["flows"]) and h.get("fifo_cost") is not None:
+                # money left this holding (redemption / switch out): invested is the cost of the units still held,
+                # not net cash. Net cash counts gains already switched out as if they were still in this fund.
+                inv = round(float(h["fifo_cost"]), 2)
             res["rows"].append(_make_row(
                 name=h["scheme"], folio=h["folio"] or "-", invested=inv, units=h["units"], nav=h["nav"], value=h["value"],
                 flows=h["flows"], lots=h["lots"], nav_date=h["nav_date"], source_file=name,

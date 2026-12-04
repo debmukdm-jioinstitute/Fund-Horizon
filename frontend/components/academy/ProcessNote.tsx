@@ -168,7 +168,7 @@ export function ProcessNote() {
                 <td className="py-3.5 px-4 font-semibold">Portfolio review and risk profile</td>
                 <td className="py-3.5 px-4">Check a client&apos;s holdings and match to their risk level</td>
                 <td className="py-3.5 px-4">
-                  <ToolBadge href="/backoffice/mutual-funds" label="Portfolio Screen" />
+                  <ToolBadge href="/backoffice/operations?tab=review" label="Portfolio Screen" />
                   <ToolBadge href="/backoffice/risk-profiling" label="Risk Questionnaire" />
                 </td>
               </tr>
@@ -507,7 +507,7 @@ export function ProcessNote() {
               task: "Conduct a practice portfolio review using the Risk Questionnaire and Portfolio Screen.",
               links: [
                 { label: "Risk Questionnaire", href: "/backoffice/risk-profiling" },
-                { label: "Portfolio Screen", href: "/backoffice/mutual-funds" },
+                { label: "Portfolio Screen", href: "/backoffice/operations?tab=review" },
               ],
             },
           ].map((item) => {

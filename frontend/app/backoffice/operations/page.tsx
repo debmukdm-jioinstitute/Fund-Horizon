@@ -423,20 +423,23 @@ export default function OperationsPage() {
   const [showArchives, setShowArchives] = useUrlFlag("archives");
 
   useEffect(() => {
-    const sync = () => {
+    const sync = (first = false) => {
       const h = window.location.hash.slice(1);
       if (h === "forms" || h === "tasks" || h === "report" || h === "report2" || h === "review" || h === "history") {
         setInitialTab(h === "forms" ? "updates" : h);
         setView("forms");
       } else if (h === "download") {
         setView("download");
+      } else if (first && /^(updates|tasks|library|register|report2?|review|history)$/.test(new URLSearchParams(window.location.search).get("tab") ?? "")) {
+        setView("forms"); // deep link /operations?tab=review (first load only, so "← Operations" still returns home)
       } else {
         setView("home");
       }
     };
-    sync();
-    window.addEventListener("hashchange", sync);
-    return () => window.removeEventListener("hashchange", sync);
+    const onHash = () => sync();
+    sync(true);
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
   const go = (next: "home" | "forms" | "download", tab: Tab = "updates") => {

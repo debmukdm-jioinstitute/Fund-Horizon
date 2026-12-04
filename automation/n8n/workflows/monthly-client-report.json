@@ -23,53 +23,82 @@
     },
     {
       "parameters": {
-        "resource": "file",
-        "operation": "getAll",
-        "query": "=mimeType != 'application/vnd.google-apps.folder' and '={{ $env.FH_DRIVE_FOLDER_ID }}' in parents and trashed = false",
+        "method": "GET",
+        "url": "={{ $env.FH_API_URL }}/api/backoffice/client-report/pending-statements",
         "options": {
-          "returnAll": false,
-          "limit": 50
+          "timeout": 60000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.FH_API_TOKEN }}"
+            }
+          ]
         }
       },
-      "id": "d0ea582e-290e-4c2a-a3a6-43c68136366e",
-      "name": "List statements",
-      "type": "n8n-nodes-base.googleDrive",
-      "typeVersion": 3,
+      "id": "d1e2f3a4-4444-4555-8666-777788889999",
+      "name": "List pending",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
       "position": [
         240,
         0
       ],
-      "credentials": {
-        "googleDriveOAuth2": {
-          "id": null,
-          "name": "Fund Horizon Google Drive"
-        }
-      }
+      "continueOnFail": true
     },
     {
       "parameters": {
-        "resource": "file",
-        "operation": "download",
-        "fileId": {
-          "__rl": true,
-          "value": "={{ $json.id }}",
-          "mode": "url"
-        }
+        "fieldToSplitOut": "files",
+        "options": {}
       },
-      "id": "cd649a29-794a-44a8-9745-1f0ba413bd17",
-      "name": "Download statement",
-      "type": "n8n-nodes-base.googleDrive",
-      "typeVersion": 3,
+      "id": "e2f3a4b5-5555-4666-8777-888899990000",
+      "name": "Split out files",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
       "position": [
         480,
         0
-      ],
-      "credentials": {
-        "googleDriveOAuth2": {
-          "id": null,
-          "name": "Fund Horizon Google Drive"
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.FH_API_URL }}{{ $json.download_url }}",
+        "options": {
+          "timeout": 120000,
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "data"
+            }
+          }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.FH_API_TOKEN }}"
+            }
+          ]
         }
-      }
+      },
+      "id": "f3a4b5c6-6666-4777-8888-999900001111",
+      "name": "Download statement",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        0
+      ],
+      "continueOnFail": true
     },
     {
       "parameters": {
@@ -100,7 +129,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        720,
+        960,
         0
       ],
       "continueOnFail": true
@@ -114,7 +143,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        960,
+        1200,
         0
       ]
     },
@@ -145,7 +174,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1200,
+        1440,
         0
       ],
       "continueOnFail": true
@@ -159,7 +188,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1440,
+        1680,
         0
       ]
     },
@@ -191,7 +220,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        1680,
+        1920,
         0
       ]
     },
@@ -227,7 +256,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1920,
+        2160,
         0
       ],
       "continueOnFail": true
@@ -241,7 +270,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2160,
+        2400,
         0
       ]
     },
@@ -273,7 +302,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        2400,
+        2640,
         0
       ]
     },
@@ -308,7 +337,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        2640,
+        2880,
         -120
       ],
       "continueOnFail": true
@@ -327,7 +356,7 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        2640,
+        2880,
         120
       ],
       "credentials": {
@@ -336,6 +365,19 @@
           "name": "Fund Horizon Gmail"
         }
       }
+    },
+    {
+      "parameters": {
+        "jsCode": "const build = $('Build report').first().json;\nlet gp = false, emailed = false;\ntry { gp = !!$('Gate check').first().json.gatesPassed; } catch (e) {}\ntry { emailed = !!$('Push report').first().json.emailed; } catch (e) {}\nreturn [{ json: { _file: build._file || '', gatesPassed: gp, emailed: emailed } }];"
+      },
+      "id": "a4b5c6d7-7777-4888-8999-000011112222",
+      "name": "Prepare log",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2880,
+        0
+      ]
     },
     {
       "parameters": {
@@ -356,9 +398,9 @@
           "mappingMode": "defineBelow",
           "value": {
             "Date": "={{ $now.toISO() }}",
-            "File": "={{ $('Build report').first().json._file }}",
-            "Gates passed": "={{ $('Gate check').first().json.gatesPassed }}",
-            "Emailed": "={{ $('Push report').first().json.emailed || false }}"
+            "File": "={{ $('Prepare log').first().json._file }}",
+            "Gates passed": "={{ $('Prepare log').first().json.gatesPassed }}",
+            "Emailed": "={{ $('Prepare log').first().json.emailed }}"
           },
           "matchingColumns": [
             "Date"
@@ -371,7 +413,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        2880,
+        3120,
         0
       ],
       "credentials": {
@@ -388,14 +430,25 @@
       "main": [
         [
           {
-            "node": "List statements",
+            "node": "List pending",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "List statements": {
+    "List pending": {
+      "main": [
+        [
+          {
+            "node": "Split out files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split out files": {
       "main": [
         [
           {
@@ -523,7 +576,7 @@
       "main": [
         [
           {
-            "node": "Log run",
+            "node": "Prepare log",
             "type": "main",
             "index": 0
           }
@@ -531,6 +584,17 @@
       ]
     },
     "Alert owner": {
+      "main": [
+        [
+          {
+            "node": "Prepare log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare log": {
       "main": [
         [
           {

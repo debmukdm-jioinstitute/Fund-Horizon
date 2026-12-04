@@ -30,7 +30,7 @@ export const SignedValue: React.FC<SignedValueProps> = ({
 }) => {
   if (value === null || value === undefined || isNaN(value)) {
     return (
-      <span className={`text-[#536176] dark:text-[#A8B4C4] font-normal ${className}`} title="Data not available">
+      <span className={`text-[#6B7064] dark:text-[#A8B4C4] font-normal ${className}`} title="Data not available">
         —
       </span>
     );
@@ -48,7 +48,7 @@ export const SignedValue: React.FC<SignedValueProps> = ({
 
   const isZero = Math.abs(value) < 1e-7;
 
-  let colorClass = "text-[#172033] dark:text-[#EDF2F7]";
+  let colorClass = "text-[#0E110D] dark:text-[#EDF2F7]";
   if (!neutral && !isZero) {
     if (value > 0) {
       colorClass = "text-[#087744] dark:text-[#58D6A0]";

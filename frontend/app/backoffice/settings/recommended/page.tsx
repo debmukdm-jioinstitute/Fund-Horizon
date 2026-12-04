@@ -53,26 +53,26 @@ export default function RecommendedSettingsPage() {
 
   return (
     <div className="terminal-panel p-4 space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E5E5E5] dark:border-[#2B3644]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#D9DDD3] dark:border-[#2B3644]">
         <div>
-          <div className="text-[16px] font-semibold text-[#181818] dark:text-[#EDF2F7] flex items-center gap-1.5">
+          <div className="text-[16px] font-semibold text-[#0E110D] dark:text-[#EDF2F7] flex items-center gap-1.5">
             <span>★</span>
             <span>FH Recommended Picks ({currentRecList.length} {recKind === "mf" ? "Funds" : "Strategies"})</span>
           </div>
-          <div className="text-[12px] text-[#706E6B] dark:text-[#A8B4C4] mt-0.5">
+          <div className="text-[12px] text-[#6B7064] dark:text-[#A8B4C4] mt-0.5">
             Curated shortlist of top-performing Mutual Funds and PMS strategies highlighted across the terminal.
           </div>
         </div>
 
         {/* Toggle MF vs PMS */}
-        <div className="inline-flex rounded-lg border border-[#E5E5E5] dark:border-[#2B3644] p-0.5 bg-[#F3F3F3] dark:bg-[#111722] shrink-0">
+        <div className="inline-flex  border border-[#D9DDD3] dark:border-[#2B3644] p-0.5 bg-[#F3F5EE] dark:bg-[#111722] shrink-0">
           <button
             type="button"
             onClick={() => setRecKind("mf")}
-            className={`px-3 py-1.5 text-[11px] font-medium rounded-md transition ${
+            className={`px-3 py-1.5 text-[11px] font-medium  transition ${
               recKind === "mf"
-                ? "bg-[#0176D3] text-white dark:bg-[#1B96FF] dark:text-[#10151C] shadow-sm"
-                : "text-[#706E6B] dark:text-[#A8B4C4] hover:text-[#181818] dark:hover:text-[#EDF2F7]"
+                ? "bg-[#0E110D] text-white dark:bg-[#1B96FF] dark:text-[#10151C] shadow-sm"
+                : "text-[#6B7064] dark:text-[#A8B4C4] hover:text-[#0E110D] dark:hover:text-[#EDF2F7]"
             }`}
           >
             Mutual Funds ({Object.keys(rec.mfMap).length})
@@ -80,10 +80,10 @@ export default function RecommendedSettingsPage() {
           <button
             type="button"
             onClick={() => setRecKind("pms")}
-            className={`px-3 py-1.5 text-[11px] font-medium rounded-md transition ${
+            className={`px-3 py-1.5 text-[11px] font-medium  transition ${
               recKind === "pms"
-                ? "bg-[#0176D3] text-white dark:bg-[#1B96FF] dark:text-[#10151C] shadow-sm"
-                : "text-[#706E6B] dark:text-[#A8B4C4] hover:text-[#181818] dark:hover:text-[#EDF2F7]"
+                ? "bg-[#0E110D] text-white dark:bg-[#1B96FF] dark:text-[#10151C] shadow-sm"
+                : "text-[#6B7064] dark:text-[#A8B4C4] hover:text-[#0E110D] dark:hover:text-[#EDF2F7]"
             }`}
           >
             PMS Strategies ({Object.keys(rec.pmsMap).length})
@@ -92,7 +92,7 @@ export default function RecommendedSettingsPage() {
       </div>
 
       {recSuccess && (
-        <div className="text-[12px] p-2.5 rounded-lg bg-[#EAF5FE] dark:bg-[#10372A] text-[#0176D3] dark:text-[#7FE0B5] border border-[#C5DDF7] dark:border-[#1F4A74]">
+        <div className="text-[12px] p-2.5  bg-[#F3F5EE] dark:bg-[#10372A] text-[#6B8A12] dark:text-[#7FE0B5] border border-[#C5DDF7] dark:border-[#1F4A74]">
           {recSuccess}
         </div>
       )}
@@ -100,7 +100,7 @@ export default function RecommendedSettingsPage() {
       {/* Add Recommended Form */}
       <form onSubmit={handleAddRecommended} className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div>
-          <label className="text-[11px] font-medium text-[#706E6B] dark:text-[#A8B4C4] block mb-1">
+          <label className="text-[11px] font-medium text-[#6B7064] dark:text-[#A8B4C4] block mb-1">
             {recKind === "mf" ? "AMFI Scheme Code" : "APMI Strategy ID"}
           </label>
           <input
@@ -113,7 +113,7 @@ export default function RecommendedSettingsPage() {
           />
         </div>
         <div className="sm:col-span-2">
-          <label className="text-[11px] font-medium text-[#706E6B] dark:text-[#A8B4C4] block mb-1">
+          <label className="text-[11px] font-medium text-[#6B7064] dark:text-[#A8B4C4] block mb-1">
             {recKind === "mf" ? "Fund / Scheme Name" : "PMS Strategy Name"}
           </label>
           <div className="flex gap-2">
@@ -127,7 +127,7 @@ export default function RecommendedSettingsPage() {
             <button
               type="submit"
               disabled={savingRec}
-              className="terminal-btn text-[12px] py-1.5 px-4 bg-[#0176D3] text-white border-[#0176D3] dark:bg-[#1B96FF] dark:text-[#10151C] dark:border-[#1B96FF] font-medium shrink-0"
+              className="terminal-btn text-[12px] py-1.5 px-4 bg-[#0E110D] text-white border-[#0E110D] dark:bg-[#1B96FF] dark:text-[#10151C] dark:border-[#1B96FF] font-medium shrink-0"
             >
               {savingRec ? "Saving…" : "+ Add Recommended"}
             </button>
@@ -138,7 +138,7 @@ export default function RecommendedSettingsPage() {
       {/* Table of Recommended Picks */}
       <div className="terminal-panel overflow-hidden mt-3 max-h-96 overflow-y-auto">
         <table className="terminal-table">
-          <thead className="sticky top-0 z-10 bg-[#F3F3F3] dark:bg-[#171E27]">
+          <thead className="sticky top-0 z-10 bg-[#F3F5EE] dark:bg-[#171E27]">
             <tr>
               <th className="w-[20%]">{recKind === "mf" ? "Code" : "APMI ID"}</th>
               <th className="w-[60%]">{recKind === "mf" ? "Fund Name" : "Strategy Name"}</th>
@@ -148,15 +148,15 @@ export default function RecommendedSettingsPage() {
           <tbody>
             {currentRecList.length === 0 ? (
               <tr>
-                <td colSpan={3} className="py-8 text-center text-[#706E6B] dark:text-[#A8B4C4]">
+                <td colSpan={3} className="py-8 text-center text-[#6B7064] dark:text-[#A8B4C4]">
                   No {recKind === "mf" ? "mutual funds" : "PMS strategies"} marked as recommended.
                 </td>
               </tr>
             ) : (
               currentRecList.map((item) => (
                 <tr key={item.id}>
-                  <td className="font-mono text-[12px] text-[#0176D3] dark:text-[#1B96FF] font-medium">{item.id}</td>
-                  <td className="font-medium text-[#181818] dark:text-[#EDF2F7]">{item.name}</td>
+                  <td className="font-mono text-[12px] text-[#6B8A12] dark:text-[#1B96FF] font-medium">{item.id}</td>
+                  <td className="font-medium text-[#0E110D] dark:text-[#EDF2F7]">{item.name}</td>
                   <td className="text-right">
                     <button
                       type="button"

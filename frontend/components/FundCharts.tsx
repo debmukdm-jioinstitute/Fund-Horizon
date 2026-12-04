@@ -69,14 +69,14 @@ export function NavChart({ navs }: { navs: FundNavPoint[] }) {
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <div className="flex gap-1 rounded-lg bg-blue-50/60 dark:bg-slate-800 p-0.5 text-xs font-medium border border-blue-100 dark:border-slate-700" role="tablist" aria-label="Chart mode">
+          <div className="flex gap-1  bg-blue-50/60 dark:bg-slate-800 p-0.5 text-xs font-medium border border-blue-100 dark:border-slate-700" role="tablist" aria-label="Chart mode">
             <button
               type="button"
               role="tab"
               aria-selected={chartView === "nav"}
               onClick={() => setChartView("nav")}
-              className={`rounded-md px-2.5 py-1 transition-colors ${
-                chartView === "nav" ? "bg-white dark:bg-slate-900 text-[#0176D3] dark:text-[#8AB8FF] shadow-sm font-semibold" : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
+              className={` px-2.5 py-1 transition-colors ${
+                chartView === "nav" ? "bg-white dark:bg-slate-900 text-[#6B8A12] dark:text-[#8AB8FF] shadow-sm font-semibold" : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
               }`}
             >
               NAV Trend
@@ -86,7 +86,7 @@ export function NavChart({ navs }: { navs: FundNavPoint[] }) {
               role="tab"
               aria-selected={chartView === "drawdown"}
               onClick={() => setChartView("drawdown")}
-              className={`rounded-md px-2.5 py-1 transition-colors ${
+              className={` px-2.5 py-1 transition-colors ${
                 chartView === "drawdown" ? "bg-white dark:bg-slate-900 text-rose-700 dark:text-rose-400 shadow-sm font-semibold" : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
               }`}
             >
@@ -95,14 +95,14 @@ export function NavChart({ navs }: { navs: FundNavPoint[] }) {
           </div>
         </div>
 
-        <div className="flex gap-1 rounded-lg bg-blue-50/60 dark:bg-slate-800 p-0.5 text-xs font-medium border border-blue-100 dark:border-slate-700" role="group" aria-label="Time horizon">
+        <div className="flex gap-1  bg-blue-50/60 dark:bg-slate-800 p-0.5 text-xs font-medium border border-blue-100 dark:border-slate-700" role="group" aria-label="Time horizon">
           {(["1y", "3y", "5y", "all"] as const).map((r) => (
             <button
               key={r}
               type="button"
               onClick={() => setRange(r)}
-              className={`rounded-md px-2.5 py-1 uppercase transition-colors ${
-                range === r ? "bg-white dark:bg-slate-900 text-[#0176D3] dark:text-[#8AB8FF] shadow-sm font-semibold" : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
+              className={` px-2.5 py-1 uppercase transition-colors ${
+                range === r ? "bg-white dark:bg-slate-900 text-[#6B8A12] dark:text-[#8AB8FF] shadow-sm font-semibold" : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
               }`}
             >
               {r}
@@ -181,7 +181,7 @@ export function DrawdownEpisodesTable({
   if (!episodes || !episodes.length) return null;
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white/70 dark:bg-slate-900/40">
+    <div className="overflow-x-auto  border border-slate-200/80 dark:border-slate-800 bg-white/70 dark:bg-slate-900/40">
       <table className="min-w-full text-left text-xs">
         <thead className="border-b border-slate-200/80 dark:border-slate-800 bg-blue-50/40 dark:bg-slate-900/60 font-semibold text-slate-800 dark:text-slate-200">
           <tr>
@@ -205,7 +205,7 @@ export function DrawdownEpisodesTable({
               <td className="px-3 py-2 text-rose-700 dark:text-rose-400 font-medium">
                 {ep.trough_date} <span className="text-slate-400 font-mono">(₹{ep.trough_nav.toFixed(2)})</span>
               </td>
-              <td className="px-3 py-2 text-[#0176D3] dark:text-[#8AB8FF] font-medium">
+              <td className="px-3 py-2 text-[#6B8A12] dark:text-[#8AB8FF] font-medium">
                 {ep.recovery_date ? (
                   <>
                     {ep.recovery_date} <span className="text-slate-400 font-mono">(₹{ep.recovery_nav?.toFixed(2)})</span>
@@ -250,30 +250,30 @@ export function RollingDistributionCard({
   }
 
   return (
-    <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white/70 dark:bg-slate-900/40 p-3 text-sm">
+    <div className=" border border-slate-200/80 dark:border-slate-800 bg-white/70 dark:bg-slate-900/40 p-3 text-sm">
       <div className="flex items-center justify-between">
         <span className="font-semibold text-slate-900 dark:text-slate-100 inline-flex items-center gap-1">
           <span>{title}</span>
           {metric && <InfoTip metric={metric} meta={meta} />}
         </span>
         {stats.pct_positive !== null && (
-          <span className="rounded-md bg-blue-50 px-2 py-0.5 text-xs font-medium text-[#0176D3] border border-blue-200/60 dark:bg-blue-950/50 dark:text-[#8AB8FF] dark:border-blue-800/50">
+          <span className=" bg-blue-50 px-2 py-0.5 text-xs font-medium text-[#6B8A12] border border-blue-200/60 dark:bg-blue-950/50 dark:text-[#8AB8FF] dark:border-blue-800/50">
             {pct(stats.pct_positive, 0)} positive
           </span>
         )}
       </div>
       <dl className="mt-2 grid grid-cols-3 gap-2 text-center text-xs">
-        <div className="rounded-lg bg-blue-50/30 dark:bg-slate-900/40 border border-slate-200/60 dark:border-slate-800/60 p-1.5">
+        <div className=" bg-blue-50/30 dark:bg-slate-900/40 border border-slate-200/60 dark:border-slate-800/60 p-1.5">
           <dt className="text-slate-500 dark:text-slate-400">Min</dt>
           <dd className="font-bold text-rose-700 dark:text-rose-400">{pct(stats.min)}</dd>
         </div>
-        <div className="rounded-lg bg-blue-50/60 dark:bg-blue-950/30 border border-blue-200/60 dark:border-blue-900/40 p-1.5">
+        <div className=" bg-blue-50/60 dark:bg-blue-950/30 border border-blue-200/60 dark:border-blue-900/40 p-1.5">
           <dt className="text-slate-600 dark:text-slate-400">Median</dt>
-          <dd className="font-bold text-[#0176D3] dark:text-[#8AB8FF]">{pct(stats.median)}</dd>
+          <dd className="font-bold text-[#6B8A12] dark:text-[#8AB8FF]">{pct(stats.median)}</dd>
         </div>
-        <div className="rounded-lg bg-blue-50/30 dark:bg-slate-900/40 border border-slate-200/60 dark:border-slate-800/60 p-1.5">
+        <div className=" bg-blue-50/30 dark:bg-slate-900/40 border border-slate-200/60 dark:border-slate-800/60 p-1.5">
           <dt className="text-slate-500 dark:text-slate-400">Max</dt>
-          <dd className="font-bold text-[#0176D3] dark:text-[#8AB8FF]">{pct(stats.max)}</dd>
+          <dd className="font-bold text-[#6B8A12] dark:text-[#8AB8FF]">{pct(stats.max)}</dd>
         </div>
       </dl>
     </div>
@@ -297,7 +297,7 @@ export function CaptureRatioBarChart({
       metric: "Up-Market Capture",
       value: upCapture !== null ? Number(upCapture.toFixed(1)) : 0,
       description: "Higher is better (participates in category gains)",
-      color: "#0176D3",
+      color: "#6B8A12",
     },
     {
       metric: "Down-Market Capture",

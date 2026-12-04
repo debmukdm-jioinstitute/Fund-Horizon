@@ -119,11 +119,11 @@ const LEGEND = [
 
 function ChartIcon() {
   return (
-    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#EAF3FF] dark:bg-[#1E3247]" aria-hidden="true">
+    <span className="flex h-10 w-10 shrink-0 items-center justify-center  bg-[#EAF3FF] dark:bg-[#1E3247]" aria-hidden="true">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <rect x="3" y="14" width="4" height="7" rx="1" fill="#0176D3" />
-        <rect x="10" y="10" width="4" height="11" rx="1" fill="#0176D3" opacity="0.75" />
-        <rect x="17" y="3" width="4" height="18" rx="1" fill="#0176D3" opacity="0.5" />
+        <rect x="3" y="14" width="4" height="7" rx="1" fill="#6B8A12" />
+        <rect x="10" y="10" width="4" height="11" rx="1" fill="#6B8A12" opacity="0.75" />
+        <rect x="17" y="3" width="4" height="18" rx="1" fill="#6B8A12" opacity="0.5" />
       </svg>
     </span>
   );
@@ -149,14 +149,14 @@ export default function FundQuartile({ name, cat, plan }: { name: string; cat?: 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [label, catKey, peerPlan, name]);
 
-  const note = "text-[12px] text-[#706E6B] dark:text-[#A8B4C4]";
+  const note = "text-[12px] text-[#6B7064] dark:text-[#A8B4C4]";
   const cardShell = "rounded-[20px] border border-[#DCE6F5] dark:border-[#2B3644] bg-white dark:bg-[#1B2637] shadow-sm p-4 sm:p-5 space-y-4";
   const header = (
     <div className="flex items-start gap-3">
       <ChartIcon />
       <div>
-        <div className="text-[20px] leading-tight font-semibold text-[#181818] dark:text-[#EDF2F7]">Quartile rankings</div>
-        <div className="text-[13px] text-[#706E6B] dark:text-[#A8B4C4]">Computed within category and plan peers</div>
+        <div className="text-[20px] leading-tight font-semibold text-[#0E110D] dark:text-[#EDF2F7]">Quartile rankings</div>
+        <div className="text-[13px] text-[#6B7064] dark:text-[#A8B4C4]">Computed within category and plan peers</div>
       </div>
     </div>
   );
@@ -202,12 +202,12 @@ export default function FundQuartile({ name, cat, plan }: { name: string; cat?: 
     <div className={cardShell}>
       {header}
       {computedCount === 4 && (
-        <div className="rounded-lg border border-[#D3E3F8] dark:border-[#2B4A6B] bg-[#EAF3FF] dark:bg-[#1E3247] px-3 py-2 text-[13px] text-[#1F3A5F] dark:text-[#C9D9EE]" role="note">
+        <div className=" border border-[#D3E3F8] dark:border-[#2B4A6B] bg-[#EAF3FF] dark:bg-[#1E3247] px-3 py-2 text-[13px] text-[#1F3A5F] dark:text-[#C9D9EE]" role="note">
           <span aria-hidden="true">ⓘ&nbsp;</span>Advisorkhoj ranking unavailable; computed quartiles shown below.
         </div>
       )}
       {computedCount > 0 && computedCount < 4 && (
-        <div className="rounded-lg border border-[#D3E3F8] dark:border-[#2B4A6B] bg-[#EAF3FF] dark:bg-[#1E3247] px-3 py-2 text-[13px] text-[#1F3A5F] dark:text-[#C9D9EE]" role="note">
+        <div className=" border border-[#D3E3F8] dark:border-[#2B4A6B] bg-[#EAF3FF] dark:bg-[#1E3247] px-3 py-2 text-[13px] text-[#1F3A5F] dark:text-[#C9D9EE]" role="note">
           <span aria-hidden="true">ⓘ&nbsp;</span>Advisorkhoj ranking unavailable for some periods; those cards use computed quartiles.
         </div>
       )}
@@ -215,29 +215,29 @@ export default function FundQuartile({ name, cat, plan }: { name: string; cat?: 
         {PERIODS.map((p) => {
           const v = d.cards[p.key];
           return (
-            <div key={p.key} className="rounded-xl border border-[#E5E7EB] dark:border-[#2B3644] bg-white dark:bg-[#202936] p-3 text-center">
+            <div key={p.key} className=" border border-[#E5E7EB] dark:border-[#2B3644] bg-white dark:bg-[#202936] p-3 text-center">
               <div className="text-left text-[13px] font-medium text-[#5B6472] dark:text-[#A8B4C4]">{p.label}</div>
               {v.q ? (
                 <>
-                  <div className="py-1 text-[20px] font-bold text-[#181818] dark:text-[#EDF2F7]">Quartile {v.q}</div>
+                  <div className="py-1 text-[20px] font-bold text-[#0E110D] dark:text-[#EDF2F7]">Quartile {v.q}</div>
                   <div className="flex justify-center gap-1.5" role="img" aria-label={`Quartile ${v.q} of 4`}>
                     {[1, 2, 3, 4].map((n) => (
                       <span
                         key={n}
                         aria-hidden="true"
-                        className={`rounded-md px-2.5 py-1 text-[13px] font-semibold ${n === v.q ? "bg-[#0176D3] text-white dark:bg-[#1B96FF] dark:text-[#10151C]" : "bg-[#EEF1F5] text-[#5B6472] dark:bg-[#2B3644] dark:text-[#A8B4C4]"}`}
+                        className={` px-2.5 py-1 text-[13px] font-semibold ${n === v.q ? "bg-[#0E110D] text-white dark:bg-[#1B96FF] dark:text-[#10151C]" : "bg-[#EEF1F5] text-[#5B6472] dark:bg-[#2B3644] dark:text-[#A8B4C4]"}`}
                       >
                         Q{n}
                       </span>
                     ))}
                   </div>
                   <div className="pt-2 text-[13px] text-[#5B6472] dark:text-[#A8B4C4]">{BAND[v.q]}</div>
-                  {v.source === "computed" && <div className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4]">Computed from peers</div>}
+                  {v.source === "computed" && <div className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4]">Computed from peers</div>}
                 </>
               ) : (
                 <>
-                  <div className="py-1 text-[16px] font-semibold text-[#706E6B] dark:text-[#A8B4C4]">Unavailable</div>
-                  <div className="py-1 text-[12px] text-[#706E6B] dark:text-[#A8B4C4]">No ranking available</div>
+                  <div className="py-1 text-[16px] font-semibold text-[#6B7064] dark:text-[#A8B4C4]">Unavailable</div>
+                  <div className="py-1 text-[12px] text-[#6B7064] dark:text-[#A8B4C4]">No ranking available</div>
                 </>
               )}
             </div>
@@ -254,18 +254,18 @@ export default function FundQuartile({ name, cat, plan }: { name: string; cat?: 
       </div>
       {d.years.length > 0 && (
         <details className="text-[12px]">
-          <summary className="cursor-pointer font-medium text-[#181818] dark:text-[#EDF2F7]">Calendar years</summary>
+          <summary className="cursor-pointer font-medium text-[#0E110D] dark:text-[#EDF2F7]">Calendar years</summary>
           <div className="flex flex-wrap gap-3 pt-2">
             {d.years.map(([y, v]) => (
-              <span key={y} className="text-[#706E6B] dark:text-[#A8B4C4]">
-                {y}: <span className="font-medium text-[#181818] dark:text-[#EDF2F7]">{short(v)}</span>
+              <span key={y} className="text-[#6B7064] dark:text-[#A8B4C4]">
+                {y}: <span className="font-medium text-[#0E110D] dark:text-[#EDF2F7]">{short(v)}</span>
               </span>
             ))}
           </div>
           <div className={note}>Calendar-year quartiles: Advisorkhoj.</div>
         </details>
       )}
-      <div className="flex flex-wrap justify-between gap-2 border-t border-[#E5E7EB] dark:border-[#2B3644] pt-3 text-[12px] text-[#706E6B] dark:text-[#A8B4C4]">
+      <div className="flex flex-wrap justify-between gap-2 border-t border-[#E5E7EB] dark:border-[#2B3644] pt-3 text-[12px] text-[#6B7064] dark:text-[#A8B4C4]">
         <span>{sourceLeft}</span>
         <span>{sourceRight}</span>
       </div>

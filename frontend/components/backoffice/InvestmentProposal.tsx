@@ -12,12 +12,12 @@ const MODES = [["lumpsum", "Lumpsum"], ["lumpsum_custom", "Lumpsum Custom"], ["s
 type Mode = (typeof MODES)[number][0];
 const HAS_LUMP: Mode[] = ["lumpsum", "lumpsum_custom", "stp", "swp", "lumpsum_sip"];
 const HAS_SIP: Mode[] = ["sip", "sip_custom", "lumpsum_sip"];
-const field = "w-full rounded-lg border-2 border-[#C9D1DB] dark:border-[#3A4656] bg-white dark:bg-[#171E2A] px-3 py-2.5 text-[14px] outline-none focus:border-[#006F64]";
-const card = "rounded-[10px] border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A]";
-const cell = "w-full rounded border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-2 py-1.5 text-[13px] tabular-nums";
-const btn = "inline-flex items-center gap-1.5 rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-3 py-1.5 text-[12.5px] font-semibold hover:border-[#006F64] disabled:opacity-40";
-const btnPrimary = "inline-flex items-center gap-1.5 rounded-lg bg-[#006F64] px-3 py-1.5 text-[12.5px] font-semibold text-white hover:bg-[#00554D] disabled:opacity-40";
-const hint = "text-[11.5px] font-normal text-[#667085] dark:text-[#9AA3B2]";
+const field = "w-full  border-2 border-[#C9D1DB] dark:border-[#3A4656] bg-white dark:bg-[#171E2A] px-3 py-2.5 text-[14px] outline-none focus:border-[#0E110D]";
+const card = " border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A]";
+const cell = "w-full rounded border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-2 py-1.5 text-[13px] tabular-nums";
+const btn = "inline-flex items-center gap-1.5  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-3 py-1.5 text-[12.5px] font-semibold hover:border-[#0E110D] disabled:opacity-40";
+const btnPrimary = "inline-flex items-center gap-1.5  bg-[#0E110D] px-3 py-1.5 text-[12.5px] font-semibold text-white hover:bg-[#1B2417] disabled:opacity-40";
+const hint = "text-[11.5px] font-normal text-[#6B7064] dark:text-[#9AA3B2]";
 const th = "px-2 py-1.5 text-left text-[11.5px] font-semibold whitespace-nowrap";
 const td = "px-2 py-1.5 text-[12.5px] tabular-nums";
 
@@ -61,7 +61,7 @@ const kpiText = (k: Kpi) => (k.fmt === "inr" ? `Rs. ${inr(k.value as number)}` :
 function Box({ label, addon, children }: { label: string; addon?: string; children: React.ReactNode }) {
   return (
     <div className="relative">
-      <span className="pointer-events-none absolute -top-2.5 left-3 z-10 bg-white px-1.5 text-[12px] font-medium text-[#006F64] dark:bg-[#171E2A] dark:text-[#4FD1C5]">{label}</span>
+      <span className="pointer-events-none absolute -top-2.5 left-3 z-10 bg-white px-1.5 text-[12px] font-medium text-[#6B8A12] dark:bg-[#171E2A] dark:text-[#4FD1C5]">{label}</span>
       <div className="flex">{children}{addon && <span className="flex items-center rounded-r-lg border-2 border-l-0 border-[#C9D1DB] bg-[#F5F7FB] px-3 text-[13px] font-semibold dark:border-[#3A4656] dark:bg-[#1B2433]">{addon}</span>}</div>
     </div>
   );
@@ -72,7 +72,7 @@ function Table({ head, rows, right = 1 }: { head: string[]; rows: React.ReactNod
     <div className="overflow-x-auto">
       <table className="w-full border-collapse">
         <thead><tr className="bg-[#183883] text-white">{head.map((h, i) => <th key={h + i} className={`${th} ${i >= right ? "text-right" : ""}`}>{h}</th>)}</tr></thead>
-        <tbody>{rows.slice(0, DEFAULT_PAGE_SIZE).map((r, i) => <tr key={i} className="border-b border-[#E4E9EF] dark:border-[#2B3644] odd:bg-[#F5F7FB] dark:odd:bg-[#1B2433]">{r.map((c, j) => <td key={j} className={`${td} ${j >= right ? "text-right" : ""}`}>{c}</td>)}</tr>)}</tbody>
+        <tbody>{rows.slice(0, DEFAULT_PAGE_SIZE).map((r, i) => <tr key={i} className="border-b border-[#D9DDD3] dark:border-[#2B3644] odd:bg-[#F5F7FB] dark:odd:bg-[#1B2433]">{r.map((c, j) => <td key={j} className={`${td} ${j >= right ? "text-right" : ""}`}>{c}</td>)}</tr>)}</tbody>
       </table>
     </div>
   );
@@ -195,7 +195,7 @@ export default function InvestmentProposal() {
       <div className={`${card} space-y-5 p-5`}>
         <div>
           <h2 className="text-lg font-bold">Investment proposal — {MODES.find((m) => m[0] === mode)![1]}</h2>
-          <p className="mt-1 text-[13.5px] text-[#667085] dark:text-[#9AA3B2]">Pick the investment option, then enter the client&apos;s details. Fund Horizon suggests a category mix and the top-scored scheme in each category (custom options let you pick every scheme); change any scheme, amount or expected return, then show the result or download the client PDF.</p>
+          <p className="mt-1 text-[13.5px] text-[#6B7064] dark:text-[#9AA3B2]">Pick the investment option, then enter the client&apos;s details. Fund Horizon suggests a category mix and the top-scored scheme in each category (custom options let you pick every scheme); change any scheme, amount or expected return, then show the result or download the client PDF.</p>
         </div>
         <div className="grid gap-x-4 gap-y-5 pt-1 sm:grid-cols-2 lg:grid-cols-4">
           <Box label="Select Investment Option:"><select className={field} value={mode} onChange={(e) => pickMode(e.target.value as Mode)}>{MODES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></Box>
@@ -211,7 +211,7 @@ export default function InvestmentProposal() {
           <div className="flex items-center gap-3"><button type="button" className={btnPrimary} onClick={submit} disabled={!!busy}>{busy === "suggest" ? "Suggesting…" : "Submit"}</button></div>
         </div>
         <p className={hint}>{isCustom ? "Submit opens an empty scheme table — add the schemes yourself." : "Submit replaces the scheme table below with a fresh suggestion."}</p>
-        {err && <p role="alert" className="rounded-lg bg-[#FDECEC] px-3 py-2 text-[13px] font-medium text-[#B42318] dark:bg-[#3A1C1C] dark:text-[#FDA29B]">{err}</p>}
+        {err && <p role="alert" className=" bg-[#FDECEC] px-3 py-2 text-[13px] font-medium text-[#B42318] dark:bg-[#3A1C1C] dark:text-[#FDA29B]">{err}</p>}
       </div>
 
       {(rows.length > 0 || started) && (
@@ -224,7 +224,7 @@ export default function InvestmentProposal() {
               <thead><tr className="bg-[#183883] text-white"><th className={th}>Scheme</th><th className={th}>Category</th>{hasLump && <th className={`${th} text-right`}>{mode === "swp" ? "Corpus (Rs.)" : "Amount (Rs.)"}</th>}{hasSip && <th className={`${th} text-right`}>SIP (Rs./month)</th>}<th className={`${th} text-right`}>Expected return (%)</th><th className={th}><span className="sr-only">Remove</span></th></tr></thead>
               <tbody>
                 {rows.map((r, i) => (
-                  <tr key={r.code} className="border-b border-[#E4E9EF] dark:border-[#2B3644]">
+                  <tr key={r.code} className="border-b border-[#D9DDD3] dark:border-[#2B3644]">
                     <td className="px-2 py-1.5 text-[12.5px]">{r.name} <span className={hint}>· {r.code}</span></td>
                     <td className="px-2 py-1.5 text-[12.5px] whitespace-nowrap">{r.category}</td>
                     {hasLump && <td className="px-2 py-1.5"><input aria-label={`Amount for ${r.name}`} className={`${cell} w-32 text-right`} inputMode="numeric" value={r.amount} onChange={(e) => { const d = digits(e.target.value); setRow(i, { amount: d ? inr(Number(d)) : "" }); }} /></td>}
@@ -253,7 +253,7 @@ export default function InvestmentProposal() {
           <h3 className="text-[15px] font-bold">Investment proposal — {res.title}</h3>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {res.kpis.map((k) => (
-              <div key={k.label} className="rounded-lg bg-[#F5F7FB] dark:bg-[#1B2433] p-3"><div className={hint}>{k.label}</div><div className="text-[18px] font-bold tabular-nums">{kpiText(k)}</div></div>
+              <div key={k.label} className=" bg-[#F5F7FB] dark:bg-[#1B2433] p-3"><div className={hint}>{k.label}</div><div className="text-[18px] font-bold tabular-nums">{kpiText(k)}</div></div>
             ))}
           </div>
           <div>

@@ -497,7 +497,7 @@ function MfResearch() {
     ...(filters.plan.length < PLANS.length ? filters.plan.map((p) => ({ key: `plan:${p}`, label: p, onRemove: () => setFilters((f) => ({ ...f, plan: f.plan.filter((x) => x !== p) })) })) : []),
     ...(ageRange && (ageRange.min || ageRange.max) ? [{ key: "age", label: `Age: ${ageSummary}`, onRemove: clearAge }] : []),
   ];
-  const summaryBtn = "flex items-center gap-1.5 rounded-lg border border-[#E5E5E5] dark:border-[#2B3644] bg-white dark:bg-[#171E27] px-3 py-2 text-[13px] text-[#181818] dark:text-[#EDF2F7]";
+  const summaryBtn = "flex items-center gap-1.5  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E27] px-3 py-2 text-[13px] text-[#0E110D] dark:text-[#EDF2F7]";
   const visibleCols = ALL_COLUMNS.filter((c) => columns.includes(c.key));
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
   const page = Math.floor(offset / pageSize);
@@ -557,9 +557,9 @@ function MfResearch() {
     const dispMin = bounds ? (minNum === undefined ? bounds.lo : Math.min(Math.max(minNum, bounds.lo), bounds.hi)) : 0;
     const dispMax = bounds ? (maxNum === undefined ? bounds.hi : Math.min(Math.max(maxNum, bounds.lo), bounds.hi)) : 0;
     const pct = bounds ? (v: number) => ((v - bounds.lo) / (bounds.hi - bounds.lo)) * 100 : () => 0;
-    const thumbCls = "absolute inset-x-0 top-1/2 -translate-y-1/2 w-full appearance-none bg-transparent pointer-events-none [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-[#0176D3] [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:shadow [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-[#0176D3] [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-white";
+    const thumbCls = "absolute inset-x-0 top-1/2 -translate-y-1/2 w-full appearance-none bg-transparent pointer-events-none [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-[#0E110D] [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:shadow [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-[#0E110D] [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-white";
     return (
-      <div key={key} className="text-[12px] text-[#706E6B] dark:text-[#A8B4C4]">
+      <div key={key} className="text-[12px] text-[#6B7064] dark:text-[#A8B4C4]">
         <div className="mb-1">{label}</div>
         <div className="flex gap-1.5">
           {(["min", "max"] as const).map((side) => (
@@ -573,7 +573,7 @@ function MfResearch() {
           <div className="mt-1.5">
             <div className="relative h-5">
               <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-1.5 rounded bg-[#E5E5E5] dark:bg-[#2B3644]" />
-              <div className="absolute top-1/2 -translate-y-1/2 h-1.5 rounded bg-[#0176D3]" style={{ left: `${pct(dispMin)}%`, right: `${100 - pct(dispMax)}%` }} />
+              <div className="absolute top-1/2 -translate-y-1/2 h-1.5 rounded bg-[#0E110D]" style={{ left: `${pct(dispMin)}%`, right: `${100 - pct(dispMax)}%` }} />
               <input type="range" min={bounds.lo} max={bounds.hi} step={bounds.step} value={dispMin} aria-label={`${label} minimum`}
                 onChange={(e) => setRange(key, "min", String(Math.min(Number(e.target.value), maxNum ?? bounds.hi)))}
                 className={thumbCls} />
@@ -581,7 +581,7 @@ function MfResearch() {
                 onChange={(e) => setRange(key, "max", String(Math.max(Number(e.target.value), minNum ?? bounds.lo)))}
                 className={thumbCls} />
             </div>
-            <div className="flex justify-between text-[11px] text-[#706E6B] dark:text-[#A8B4C4]">
+            <div className="flex justify-between text-[11px] text-[#6B7064] dark:text-[#A8B4C4]">
               <span>{bounds.lo}</span>
               <span>{minNum !== undefined || maxNum !== undefined ? `${minNum ?? "—"} – ${maxNum ?? "—"}` : "drag either thumb"}</span>
               <span>{bounds.hi}</span>
@@ -595,14 +595,14 @@ function MfResearch() {
   return (
     <ResearchFrame badge="Mutual funds" title="MF Research" back={{ label: "Mutual funds", href: "/backoffice/mutual-funds" }}>
     <div className={`space-y-4 ${compare.selectedIds.length ? "pb-[88px]" : ""}`}>
-      <div className="pb-3 border-b border-[#E5E5E5] dark:border-[#2B3644]">
-        <p className="text-[12px] text-[#706E6B] dark:text-[#A8B4C4] mt-0.5">
+      <div className="pb-3 border-b border-[#D9DDD3] dark:border-[#2B3644]">
+        <p className="text-[12px] text-[#6B7064] dark:text-[#A8B4C4] mt-0.5">
           {universeLine} · {loading && tab !== "managers" && tab !== "shortlist" ? "Loading…" : `${total.toLocaleString("en-IN")} funds`}
         </p>
-        <p className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4] mt-0.5">
+        <p className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4] mt-0.5">
           Freshness — NAV: {fmtAsOf(fresh.nav_as_of)} · AUM: {fmtAsOf(fresh.aum_as_of)} · Expense ratio: {fmtAsOf(fresh.ter_as_of)} · Managers: {fmtAsOf(fresh.managers_as_of)} · Quartile (computed): {fmtAsOf(fresh.quartile_as_of)}
         </p>
-        <p className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4] mt-0.5">Past performance is not a guide to future returns. FH Star Rating is our own risk-adjusted rank, not Morningstar&apos;s. Alpha, beta and Treynor are vs category median; the separate &ldquo;vs index TRI&rdquo; columns stay empty until a real total-return index series is ingested, and are never filled with the tracker-fund proxy.</p>
+        <p className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4] mt-0.5">Past performance is not a guide to future returns. FH Star Rating is our own risk-adjusted rank, not Morningstar&apos;s. Alpha, beta and Treynor are vs category median; the separate &ldquo;vs index TRI&rdquo; columns stay empty until a real total-return index series is ingested, and are never filled with the tracker-fund proxy.</p>
       </div>
 
       <div role="tablist" className="flex flex-wrap gap-1">
@@ -618,7 +618,7 @@ function MfResearch() {
         <div role="dialog" aria-label="Add to shortlist" className="terminal-panel p-3 space-y-2">
           <div className="text-[13px] font-semibold">Add to shortlist — {shortlistDialog.name}</div>
           <label className="block text-[12px]">
-            <span className="text-[#706E6B] dark:text-[#A8B4C4]">Why does this fund belong on the shortlist? (optional)</span>
+            <span className="text-[#6B7064] dark:text-[#A8B4C4]">Why does this fund belong on the shortlist? (optional)</span>
             <input aria-label="Shortlist reason" value={shortlistReason} onChange={(e) => setShortlistReason(e.target.value)}
               placeholder="e.g. Consistent top-quartile returns, low TER" className="terminal-input w-full text-[12px] py-1 px-2 mt-1" />
           </label>
@@ -659,21 +659,21 @@ function MfResearch() {
                 }}>Delete this watchlist</button>
             )}
           </div>
-          {wlMsg && <div className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4]">{wlMsg}</div>}
-          {!wlId && <div className="text-[12px] text-[#706E6B] dark:text-[#A8B4C4]">Create a watchlist, then add funds from any fund page or from the Research tab (☆ Watchlist). Everything below (filters, quartile and FSR rankings, scores, all columns, CSV) works on the selected list and refreshes every minute.</div>}
+          {wlMsg && <div className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4]">{wlMsg}</div>}
+          {!wlId && <div className="text-[12px] text-[#6B7064] dark:text-[#A8B4C4]">Create a watchlist, then add funds from any fund page or from the Research tab (☆ Watchlist). Everything below (filters, quartile and FSR rankings, scores, all columns, CSV) works on the selected list and refreshes every minute.</div>}
         </div>
       )}
 
       {(tab === "research" || (tab === "watchlists" && wlId)) && (
         <>
           <div className="terminal-panel p-2.5 space-y-3">
-            <div ref={universeRef} className="rounded-lg border border-[#E5E5E5] dark:border-[#2B3644] bg-white dark:bg-[#171E27] p-4 space-y-3">
+            <div ref={universeRef} className=" border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E27] p-4 space-y-3">
               <div>
-                <h2 className="text-[20px] font-bold text-[#181818] dark:text-[#EDF2F7]">Fund universe</h2>
-                <p className="text-[13px] text-[#706E6B] dark:text-[#A8B4C4]">Find and filter mutual funds</p>
+                <h2 className="text-[20px] font-bold text-[#0E110D] dark:text-[#EDF2F7]">Fund universe</h2>
+                <p className="text-[13px] text-[#6B7064] dark:text-[#A8B4C4]">Find and filter mutual funds</p>
               </div>
               <div className="relative">
-                <svg aria-hidden className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#706E6B] dark:text-[#A8B4C4]" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path strokeLinecap="round" d="M20 20l-3.5-3.5" /></svg>
+                <svg aria-hidden className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#6B7064] dark:text-[#A8B4C4]" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path strokeLinecap="round" d="M20 20l-3.5-3.5" /></svg>
                 <input type="text" value={query} onChange={(e) => setQuery(e.target.value)}
                   placeholder="Search funds or AMCs" aria-label="Search funds or AMCs"
                   className="terminal-input w-full py-2.5 pl-9 pr-3 text-[13px]" />
@@ -689,80 +689,80 @@ function MfResearch() {
                   const selected = filters.plan.includes(p);
                   return (
                     <button key={p} type="button" aria-pressed={selected}
-                      className={`rounded-lg border px-3 py-2 text-[13px] ${selected ? "border-[#0176D3] bg-[#EAF5FE] dark:bg-[#11304F] text-[#0176D3] dark:text-[#1B96FF] font-semibold" : "border-[#E5E5E5] dark:border-[#2B3644] bg-white dark:bg-[#171E27] text-[#181818] dark:text-[#EDF2F7]"}`}
+                      className={` border px-3 py-2 text-[13px] ${selected ? "border-[#0E110D] bg-[#F3F5EE] dark:bg-[#11304F] text-[#6B8A12] dark:text-[#1B96FF] font-semibold" : "border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E27] text-[#0E110D] dark:text-[#EDF2F7]"}`}
                       onClick={() => setFilters((f) => ({ ...f, plan: toggle(f.plan, p) }))}>{selected ? "✓ " : ""}{p}</button>
                   );
                 })}
-                <button type="button" className="ml-auto text-[13px] font-medium text-[#0176D3] dark:text-[#1B96FF]" onClick={resetUniverse}>Reset filters</button>
+                <button type="button" className="ml-auto text-[13px] font-medium text-[#6B8A12] dark:text-[#1B96FF]" onClick={resetUniverse}>Reset filters</button>
               </div>
               {universePanel === "category" && (
-                <div className="rounded-lg border border-[#E5E5E5] dark:border-[#2B3644] bg-white dark:bg-[#171E27]">
+                <div className=" border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E27]">
                   <div className="flex flex-col sm:flex-row">
-                    <div className="shrink-0 sm:w-44 border-b sm:border-b-0 sm:border-r border-[#E5E5E5] dark:border-[#2B3644] p-1.5 space-y-0.5">
+                    <div className="shrink-0 sm:w-44 border-b sm:border-b-0 sm:border-r border-[#D9DDD3] dark:border-[#2B3644] p-1.5 space-y-0.5">
                       {groups.map((g) => (
                         <button key={g.group} type="button" onClick={() => setUniverseGroup(g.group)}
-                          className={`block w-full text-left rounded px-3 py-2 text-[13px] ${activeGroup?.group === g.group ? "bg-[#EAF5FE] dark:bg-[#11304F] text-[#0176D3] dark:text-[#1B96FF] font-semibold" : "text-[#181818] dark:text-[#EDF2F7] hover:bg-[#F5F5F5] dark:hover:bg-[#202936]"}`}>{g.group}</button>
+                          className={`block w-full text-left rounded px-3 py-2 text-[13px] ${activeGroup?.group === g.group ? "bg-[#F3F5EE] dark:bg-[#11304F] text-[#6B8A12] dark:text-[#1B96FF] font-semibold" : "text-[#0E110D] dark:text-[#EDF2F7] hover:bg-[#F5F5F5] dark:hover:bg-[#202936]"}`}>{g.group}</button>
                       ))}
-                      {groups.length === 0 && <div className="text-[12px] text-[#706E6B] dark:text-[#A8B4C4] px-3 py-2">Loading categories…</div>}
+                      {groups.length === 0 && <div className="text-[12px] text-[#6B7064] dark:text-[#A8B4C4] px-3 py-2">Loading categories…</div>}
                     </div>
                     <div className="flex-1 p-3">
                       <div className="flex items-center justify-between mb-2">
-                        <span className="font-semibold text-[14px] text-[#181818] dark:text-[#EDF2F7]">{activeGroup?.group ?? "Categories"}</span>
-                        <button type="button" disabled={!activeGroup} className="text-[13px] font-medium text-[#0176D3] dark:text-[#1B96FF] disabled:opacity-50"
+                        <span className="font-semibold text-[14px] text-[#0E110D] dark:text-[#EDF2F7]">{activeGroup?.group ?? "Categories"}</span>
+                        <button type="button" disabled={!activeGroup} className="text-[13px] font-medium text-[#6B8A12] dark:text-[#1B96FF] disabled:opacity-50"
                           onClick={() => activeGroup && setFilters((f) => ({ ...f, category: Array.from(new Set([...f.category, ...activeGroup.categories.map((c) => c.key)])) }))}>Select all</button>
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5 text-[13px]">
                         {(activeGroup?.categories ?? []).map((c) => (
-                          <label key={c.key} className="flex items-center gap-1.5 cursor-pointer text-[#181818] dark:text-[#EDF2F7]">
-                            <input type="checkbox" className="h-4 w-4 shrink-0 accent-[#0176D3]" checked={filters.category.includes(c.key)}
+                          <label key={c.key} className="flex items-center gap-1.5 cursor-pointer text-[#0E110D] dark:text-[#EDF2F7]">
+                            <input type="checkbox" className="h-4 w-4 shrink-0 accent-[#0E110D]" checked={filters.category.includes(c.key)}
                               onChange={() => setFilters((f) => ({ ...f, category: toggle(f.category, c.key) }))} />
-                            {c.label} <span className="text-[#706E6B] dark:text-[#A8B4C4]">({c.count})</span>
+                            {c.label} <span className="text-[#6B7064] dark:text-[#A8B4C4]">({c.count})</span>
                           </label>
                         ))}
                       </div>
                     </div>
                   </div>
-                  <div className="flex items-center justify-between border-t border-[#E5E5E5] dark:border-[#2B3644] px-3 py-2">
-                    <span className="text-[12px] text-[#706E6B] dark:text-[#A8B4C4]">Choose one or more categories</span>
+                  <div className="flex items-center justify-between border-t border-[#D9DDD3] dark:border-[#2B3644] px-3 py-2">
+                    <span className="text-[12px] text-[#6B7064] dark:text-[#A8B4C4]">Choose one or more categories</span>
                     <button type="button" className="terminal-btn-accent text-[13px] py-1.5 px-4" onClick={() => setUniversePanel(null)}>Done</button>
                   </div>
                 </div>
               )}
               {universePanel === "amc" && (
-                <div className="rounded-lg border border-[#E5E5E5] dark:border-[#2B3644] bg-white dark:bg-[#171E27] p-3">
+                <div className=" border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E27] p-3">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="font-semibold text-[14px] text-[#181818] dark:text-[#EDF2F7]">Fund houses</span>
-                    <button type="button" disabled={amcs.length === 0} className="text-[13px] font-medium text-[#0176D3] dark:text-[#1B96FF] disabled:opacity-50"
+                    <span className="font-semibold text-[14px] text-[#0E110D] dark:text-[#EDF2F7]">Fund houses</span>
+                    <button type="button" disabled={amcs.length === 0} className="text-[13px] font-medium text-[#6B8A12] dark:text-[#1B96FF] disabled:opacity-50"
                       onClick={() => setFilters((f) => ({ ...f, amc: [...amcs] }))}>Select all</button>
                   </div>
-                  {amcs.length === 0 && <div className="text-[12px] text-[#706E6B] dark:text-[#A8B4C4]">Loading fund houses…</div>}
+                  {amcs.length === 0 && <div className="text-[12px] text-[#6B7064] dark:text-[#A8B4C4]">Loading fund houses…</div>}
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5 text-[13px]">
                     {amcs.map((a) => (
-                      <label key={a} className="flex items-center gap-1.5 cursor-pointer text-[#181818] dark:text-[#EDF2F7]">
-                        <input type="checkbox" className="h-4 w-4 shrink-0 accent-[#0176D3]" checked={filters.amc.includes(a)}
+                      <label key={a} className="flex items-center gap-1.5 cursor-pointer text-[#0E110D] dark:text-[#EDF2F7]">
+                        <input type="checkbox" className="h-4 w-4 shrink-0 accent-[#0E110D]" checked={filters.amc.includes(a)}
                           onChange={() => setFilters((f) => ({ ...f, amc: toggle(f.amc, a) }))} /> {normalizeDisplayName(a)}
                       </label>
                     ))}
                   </div>
-                  <div className="flex items-center justify-between border-t border-[#E5E5E5] dark:border-[#2B3644] mt-3 pt-2">
-                    <span className="text-[12px] text-[#706E6B] dark:text-[#A8B4C4]">Choose one or more fund houses</span>
+                  <div className="flex items-center justify-between border-t border-[#D9DDD3] dark:border-[#2B3644] mt-3 pt-2">
+                    <span className="text-[12px] text-[#6B7064] dark:text-[#A8B4C4]">Choose one or more fund houses</span>
                     <button type="button" className="terminal-btn-accent text-[13px] py-1.5 px-4" onClick={() => setUniversePanel(null)}>Done</button>
                   </div>
                 </div>
               )}
               {universePanel === "age" && (
-                <div className="rounded-lg border border-[#E5E5E5] dark:border-[#2B3644] bg-white dark:bg-[#171E27] p-1.5">
+                <div className=" border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E27] p-1.5">
                   {AGE_BANDS.map((b) => (
                     <button key={b.id} type="button" onClick={() => { setFilters((f) => ({ ...f, ranges: { ...f.ranges, history_years: { ...b.range } } })); setUniversePanel(null); }}
-                      className={`block w-full text-left rounded px-3 py-2 text-[13px] ${ageBandId === b.id ? "bg-[#EAF5FE] dark:bg-[#11304F] text-[#0176D3] dark:text-[#1B96FF] font-semibold" : "text-[#181818] dark:text-[#EDF2F7] hover:bg-[#F5F5F5] dark:hover:bg-[#202936]"}`}>{ageBandId === b.id ? "✓ " : ""}{b.label}</button>
+                      className={`block w-full text-left rounded px-3 py-2 text-[13px] ${ageBandId === b.id ? "bg-[#F3F5EE] dark:bg-[#11304F] text-[#6B8A12] dark:text-[#1B96FF] font-semibold" : "text-[#0E110D] dark:text-[#EDF2F7] hover:bg-[#F5F5F5] dark:hover:bg-[#202936]"}`}>{ageBandId === b.id ? "✓ " : ""}{b.label}</button>
                   ))}
                 </div>
               )}
               {universeChips.length > 0 && (
                 <div className="flex flex-wrap items-center gap-1.5 text-[12px]">
-                  <span className="text-[#706E6B] dark:text-[#A8B4C4]">Active filters:</span>
+                  <span className="text-[#6B7064] dark:text-[#A8B4C4]">Active filters:</span>
                   {universeChips.map((chip) => (
-                    <span key={chip.key} className="flex items-center gap-1 rounded-full border border-[#B9DCF7] dark:border-[#2B4A66] bg-[#EAF5FE] dark:bg-[#11304F] px-2 py-0.5 text-[#032D60] dark:text-[#CFE6FC]">
+                    <span key={chip.key} className="flex items-center gap-1 rounded-full border border-[#B9DCF7] dark:border-[#2B4A66] bg-[#F3F5EE] dark:bg-[#11304F] px-2 py-0.5 text-[#032D60] dark:text-[#CFE6FC]">
                       {chip.label}
                       <button type="button" aria-label={`Remove ${chip.label}`} onClick={chip.onRemove} className="font-bold">×</button>
                     </span>
@@ -772,7 +772,7 @@ function MfResearch() {
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
                 {rangeField("history_years", "Fund age (years) — exact range")}
               </div>
-              <p className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4]">The Fund age dropdown is a shortcut; the range above (with its slider) keeps exact entry.</p>
+              <p className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4]">The Fund age dropdown is a shortcut; the range above (with its slider) keeps exact entry.</p>
             </div>
 
             <div>
@@ -786,7 +786,7 @@ function MfResearch() {
                 <span className="font-medium">Quartile (computed, category + plan peers):</span>
                 {[1, 2, 3, 4].map((q) => (
                   <label key={q} className="flex items-center gap-1 cursor-pointer">
-                    <input type="checkbox" className="h-4 w-4 accent-[#0176D3]" checked={filters.quartile.includes(q)}
+                    <input type="checkbox" className="h-4 w-4 accent-[#0E110D]" checked={filters.quartile.includes(q)}
                       onChange={() => setFilters((f) => ({ ...f, quartile: toggleNum(f.quartile, q) }))} /> Q{q}
                   </label>
                 ))}
@@ -797,7 +797,7 @@ function MfResearch() {
                   </select>
                 </label>
                 <label className="flex items-center gap-1.5 cursor-pointer">
-                  <input type="checkbox" className="h-4 w-4 accent-[#0176D3]" checked={filters.includeUnavailable}
+                  <input type="checkbox" className="h-4 w-4 accent-[#0E110D]" checked={filters.includeUnavailable}
                     onChange={(e) => setFilters((f) => ({ ...f, includeUnavailable: e.target.checked }))} />
                   Include unavailable (shown as Unavailable)
                 </label>
@@ -830,7 +830,7 @@ function MfResearch() {
                   }))}>
                   Up &gt; 100% and down &lt; 100%
                 </button>
-                <span className="text-[#706E6B] dark:text-[#A8B4C4]">No capture filter is applied unless you set one.</span>
+                <span className="text-[#6B7064] dark:text-[#A8B4C4]">No capture filter is applied unless you set one.</span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 mt-2">
                 {rangeField(`cap_up_${filters.capturePeriod}`, `Up capture ${filters.capturePeriod.toUpperCase()} min %`)}
@@ -846,20 +846,20 @@ function MfResearch() {
                 {rangeField("ter_gap_pp", "TER gap vs category + plan median (%)")}
                 {rangeField("aum_cr", "AUM (Rs cr)")}
               </div>
-              <p className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4] mt-1">TER gap = a fund&apos;s expense ratio minus the median expense ratio of its category + plan, in percentage points.</p>
+              <p className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4] mt-1">TER gap = a fund&apos;s expense ratio minus the median expense ratio of its category + plan, in percentage points.</p>
             </div>
 
             <div>
               <div className="text-[12px] font-semibold mb-1.5">Portfolio — holdings and sector</div>
               {coverage && coverage.schemes_covered > 0 ? (
-                <p className="text-[12px] text-[#706E6B] dark:text-[#A8B4C4]">
+                <p className="text-[12px] text-[#6B7064] dark:text-[#A8B4C4]">
                   Holdings on file for {coverage.schemes_covered} funds ({coverage.amcs.join(", ")}, as of {fmtAsOf(coverage.as_of)}),
                   from those fund houses&apos; monthly portfolio disclosures. Funds from other fund houses have no snapshot yet, so their
                   holdings and sector data stay unavailable — never estimated. Market-cap mix, turnover and style are not in the
                   monthly disclosure, so they stay unavailable everywhere. Open any fund dialog for the per-fund portfolio status.
                 </p>
               ) : (
-                <p className="text-[12px] text-[#706E6B] dark:text-[#A8B4C4]">
+                <p className="text-[12px] text-[#6B7064] dark:text-[#A8B4C4]">
                   No portfolio holdings snapshot is on file yet. AMFI monthly portfolio disclosures live on each fund house&apos;s
                   website in its own format; until a fund house&apos;s format is ingested, its funds&apos; holdings, sector
                   percentages, concentration and fund-to-fund overlap are shown as unavailable — never estimated. Open any fund
@@ -887,7 +887,7 @@ function MfResearch() {
                     </select>
                   )}
                 </label>
-                <span className="text-[#706E6B] dark:text-[#A8B4C4]">
+                <span className="text-[#6B7064] dark:text-[#A8B4C4]">
                   {filters.sector
                     ? "Showing only funds with a holdings snapshot holding this sector. Funds without a snapshot are left out of a sector-filtered list, never silently included."
                     : "A sector filter only matches funds with a holdings snapshot on file."}
@@ -907,7 +907,7 @@ function MfResearch() {
                     className="terminal-input w-20 py-1 px-2" />
                 </label>
                 <label className="flex items-center gap-1.5 cursor-pointer">
-                  <input type="checkbox" className="h-4 w-4 accent-[#0176D3]" checked={filters.includeUnknown}
+                  <input type="checkbox" className="h-4 w-4 accent-[#0E110D]" checked={filters.includeUnknown}
                     onChange={(e) => setFilters((f) => ({ ...f, includeUnknown: e.target.checked }))} />
                   Include unknown manager (shown as Unknown)
                 </label>
@@ -934,7 +934,7 @@ function MfResearch() {
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-1.5 text-[12px]">
                 {ALL_COLUMNS.map((c) => (
                   <label key={c.key} className="flex items-center gap-1.5 cursor-pointer">
-                    <input type="checkbox" className="h-4 w-4 accent-[#0176D3]" checked={columns.includes(c.key)}
+                    <input type="checkbox" className="h-4 w-4 accent-[#0E110D]" checked={columns.includes(c.key)}
                       onChange={() => setColumns((prev) => {
                         const next = prev.includes(c.key) ? prev.filter((x) => x !== c.key) : [...prev, c.key];
                         try { localStorage.setItem(COLUMNS_KEY, JSON.stringify(next)); } catch { /* private mode */ }
@@ -973,9 +973,9 @@ function MfResearch() {
                 }}>
                 Delete preset
               </button>
-              {presetMsg && <span className="text-[#706E6B] dark:text-[#A8B4C4]">{presetMsg}</span>}
+              {presetMsg && <span className="text-[#6B7064] dark:text-[#A8B4C4]">{presetMsg}</span>}
             </div>
-            <p className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4]">
+            <p className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4]">
               Presets are shared with the screening funnel: a preset saved here appears there and vice versa. What the funnel carries over:
               category (one or several), fund house (one or several), search, quartile period and quartile set, manager name search,
               minimum manager tenure, and bounds for Sharpe, Sortino, up/down capture, capture spread, TER gap (funnel: vs category
@@ -986,7 +986,7 @@ function MfResearch() {
               table ranks per category + plan from computed returns, and the funnel always retains Q1 funds even when a preset&apos;s
               quartile set excludes Q1, so a funnel run may include Q1 funds the research filter left out.
             </p>
-            <p className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4]">
+            <p className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4]">
               Missing values show as —, never 0. Quartile values here are computed in-house (category + plan peers); the screener&apos;s Quartile Rankings tab
               uses Advisorkhoj figures and is a separate cross-check.
             </p>
@@ -1002,7 +1002,7 @@ function MfResearch() {
           <div className="terminal-panel overflow-hidden">
             <div className="overflow-x-auto overflow-y-auto max-h-[calc(100vh-270px)] min-h-[420px]">
               <table className="terminal-table">
-                <thead className="sticky top-0 z-10 bg-[#F3F3F3] dark:bg-[#171E27]">
+                <thead className="sticky top-0 z-10 bg-[#F3F5EE] dark:bg-[#171E27]">
                   <tr>
                     <th className="w-[40px]" aria-label="Compare" />
                     <th className="min-w-[240px]">
@@ -1023,7 +1023,7 @@ function MfResearch() {
                 </thead>
                 <tbody>
                   {!loading && rows.length === 0 && (
-                    <tr><td colSpan={visibleCols.length + 2} className="py-8 text-center text-[#706E6B] dark:text-[#A8B4C4]">No funds match the current filters.</td></tr>
+                    <tr><td colSpan={visibleCols.length + 2} className="py-8 text-center text-[#6B7064] dark:text-[#A8B4C4]">No funds match the current filters.</td></tr>
                   )}
                   {rows.map((r) => {
                     const cid = mfCompareId({ scheme_code: r.code });
@@ -1034,7 +1034,7 @@ function MfResearch() {
                       <tr key={r.code} className={loading ? "opacity-50" : ""}>
                         <td className="text-center align-middle">
                           <input type="checkbox" checked={checked} disabled={!checked && compare.maxSelected}
-                            aria-label={`Compare ${r.name}`} className="h-4 w-4 accent-[#0176D3]"
+                            aria-label={`Compare ${r.name}`} className="h-4 w-4 accent-[#0E110D]"
                             onChange={() => compare.toggle(cid, r.name)} />
                         </td>
                         {visibleCols.map((c) => {
@@ -1042,13 +1042,13 @@ function MfResearch() {
                             return (
                               <td key={c.key}>
                                 <button type="button" onClick={() => openFund(toItem(r))}
-                                  className="text-left font-medium text-[#0176D3] dark:text-[#1B96FF] hover:underline cursor-pointer leading-snug">
+                                  className="text-left font-medium text-[#6B8A12] dark:text-[#1B96FF] hover:underline cursor-pointer leading-snug">
                                   {shortDisplayName(r.name)}
                                 </button>
                                 {(r.is_fh_recommended || rec.isMfRecommended(r.code)) && (
-                                  <span className="ml-2 text-[10px] uppercase px-1.5 py-0.5 rounded bg-[#0176D3] text-white align-middle">★ FH</span>
+                                  <span className="ml-2 text-[10px] uppercase px-1.5 py-0.5 rounded bg-[#0E110D] text-white align-middle">★ FH</span>
                                 )}
-                                <div className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4]">{r.amc ? normalizeDisplayName(r.amc) : "—"} · {r.plan}</div>
+                                <div className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4]">{r.amc ? normalizeDisplayName(r.amc) : "—"} · {r.plan}</div>
                               </td>
                             );
                           }
@@ -1059,14 +1059,14 @@ function MfResearch() {
                             return (
                               <td
                                 key={c.key}
-                                className="text-right whitespace-nowrap cursor-pointer hover:bg-[#EAF5FE] dark:hover:bg-[#10243A] transition-colors"
+                                className="text-right whitespace-nowrap cursor-pointer hover:bg-[#F3F5EE] dark:hover:bg-[#10243A] transition-colors"
                                 title="Click to view full FH Checklist scoring methodology and pillar breakdown"
                                 onClick={() => setExplain({ metric: { key: "score", label: c.label }, row: r })}
                               >
-                                <span className="font-semibold text-[#0176D3] dark:text-[#1B96FF] tabular-nums hover:underline">
+                                <span className="font-semibold text-[#6B8A12] dark:text-[#1B96FF] tabular-nums hover:underline">
                                   {scoreVal !== null ? scoreVal : "—"}
                                 </span>
-                                <span className="text-[10px] text-[#706E6B] dark:text-[#A8B4C4]"> / 100</span>
+                                <span className="text-[10px] text-[#6B7064] dark:text-[#A8B4C4]"> / 100</span>
                               </td>
                             );
                           }
@@ -1075,7 +1075,7 @@ function MfResearch() {
                             return (
                               <td
                                 key={c.key}
-                                className="text-right whitespace-nowrap cursor-pointer hover:bg-[#EAF5FE] dark:hover:bg-[#10243A] text-[#B45309] dark:text-[#FBBF24]"
+                                className="text-right whitespace-nowrap cursor-pointer hover:bg-[#F3F5EE] dark:hover:bg-[#10243A] text-[#B45309] dark:text-[#FBBF24]"
                                 title={n ? `${n} of 5 (FH rating). Click for methodology breakdown` : "Not rated: click for breakdown"}
                                 onClick={() => setExplain({ metric: { key: "stars", label: c.label }, row: r })}
                               >
@@ -1095,7 +1095,7 @@ function MfResearch() {
                             return (
                               <td key={c.key} className="text-right whitespace-nowrap">
                                 <span
-                                  className="inline-flex items-center text-[10px] uppercase px-1.5 py-0.5 rounded bg-[#F3F3F3] dark:bg-[#171E27] text-[#706E6B] dark:text-[#A8B4C4] border border-[#E5E5E5] dark:border-[#2B3644] cursor-help"
+                                  className="inline-flex items-center text-[10px] uppercase px-1.5 py-0.5 rounded bg-[#F3F5EE] dark:bg-[#171E27] text-[#6B7064] dark:text-[#A8B4C4] border border-[#D9DDD3] dark:border-[#2B3644] cursor-help"
                                   title={reason.tooltip}
                                 >
                                   {reason.short}
@@ -1107,12 +1107,12 @@ function MfResearch() {
                             return (
                               <td key={c.key} className="whitespace-nowrap">
                                 {mgr ? (
-                                  <button type="button" className="text-[#0176D3] dark:text-[#1B96FF] hover:underline"
+                                  <button type="button" className="text-[#6B8A12] dark:text-[#1B96FF] hover:underline"
                                     onClick={() => setMgrDrawer({ manager_name: mgr })}>{normalizeDisplayName(mgr)}</button>
                                 ) : (
-                                  <span className="text-[10px] uppercase px-1.5 py-0.5 rounded bg-[#F3F3F3] dark:bg-[#171E27] text-[#706E6B] dark:text-[#A8B4C4]">Unknown</span>
+                                  <span className="text-[10px] uppercase px-1.5 py-0.5 rounded bg-[#F3F5EE] dark:bg-[#171E27] text-[#6B7064] dark:text-[#A8B4C4]">Unknown</span>
                                 )}
-                                {typeof r.manager_tenure_years === "number" && <span className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4]"> · {r.manager_tenure_years.toFixed(1)} yrs</span>}
+                                {typeof r.manager_tenure_years === "number" && <span className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4]"> · {r.manager_tenure_years.toFixed(1)} yrs</span>}
                               </td>
                             );
                           }
@@ -1123,13 +1123,13 @@ function MfResearch() {
                               <td key={c.key} className="text-right whitespace-nowrap">
                                 {reason.short !== "—" ? (
                                   <span
-                                    className="inline-flex items-center text-[10px] uppercase px-1.5 py-0.5 rounded bg-[#F8F9FA] dark:bg-[#171E27] text-[#706E6B] dark:text-[#A8B4C4] border border-dashed border-[#E5E5E5] dark:border-[#2B3644] cursor-help"
+                                    className="inline-flex items-center text-[10px] uppercase px-1.5 py-0.5 rounded bg-[#F7F8F4] dark:bg-[#171E27] text-[#6B7064] dark:text-[#A8B4C4] border border-dashed border-[#D9DDD3] dark:border-[#2B3644] cursor-help"
                                     title={reason.tooltip}
                                   >
                                     {reason.short}
                                   </span>
                                 ) : (
-                                  <span className="text-[#706E6B] dark:text-[#A8B4C4]" title={reason.tooltip}>
+                                  <span className="text-[#6B7064] dark:text-[#A8B4C4]" title={reason.tooltip}>
                                     —
                                   </span>
                                 )}
@@ -1153,7 +1153,7 @@ function MfResearch() {
                 </tbody>
               </table>
             </div>
-            <div className="px-3 py-2 border-t border-[#E5E5E5] dark:border-[#2B3644] text-[11px] text-[#706E6B] dark:text-[#A8B4C4] flex flex-wrap items-center justify-between gap-2">
+            <div className="px-3 py-2 border-t border-[#D9DDD3] dark:border-[#2B3644] text-[11px] text-[#6B7064] dark:text-[#A8B4C4] flex flex-wrap items-center justify-between gap-2">
               <label className="flex items-center gap-1.5">
                 Rows
                 <select value={pageSize} onChange={(e) => setPageSize(Number(e.target.value))} className="terminal-input text-[11px] py-0.5 px-1.5">
@@ -1180,7 +1180,7 @@ function MfResearch() {
               <input type="number" inputMode="decimal" value={mgrMinTenure} onChange={(e) => setMgrMinTenure(e.target.value)} className="terminal-input w-20 py-1 px-2" />
               <input type="range" min={0} max={30} step={0.5} aria-label="Minimum tenure slider (years)"
                 value={mgrMinTenure.trim() === "" || !Number.isFinite(Number(mgrMinTenure)) ? 0 : Math.min(Math.max(Number(mgrMinTenure), 0), 30)}
-                onChange={(e) => setMgrMinTenure(e.target.value)} className="w-[120px] accent-[#0176D3]" />
+                onChange={(e) => setMgrMinTenure(e.target.value)} className="w-[120px] accent-[#0E110D]" />
             </label>
             <label className="flex items-center gap-1.5">
               Sort
@@ -1194,7 +1194,7 @@ function MfResearch() {
             <button type="button" className="terminal-btn text-[12px] py-1 px-2" onClick={() => setMgrOrder((o) => (o === "asc" ? "desc" : "asc"))}>
               {mgrOrder === "desc" ? "Descending ▼" : "Ascending ▲"}
             </button>
-            <span className="text-[#706E6B] dark:text-[#A8B4C4]">{mgrLoading ? "Loading…" : `${mgrTotal.toLocaleString("en-IN")} managers`}</span>
+            <span className="text-[#6B7064] dark:text-[#A8B4C4]">{mgrLoading ? "Loading…" : `${mgrTotal.toLocaleString("en-IN")} managers`}</span>
           </div>
           <div className="terminal-panel overflow-hidden">
             <div className="overflow-x-auto">
@@ -1212,20 +1212,20 @@ function MfResearch() {
                 </thead>
                 <tbody>
                   {!mgrLoading && mgrRows.length === 0 && (
-                    <tr><td colSpan={7} className="py-8 text-center text-[#706E6B] dark:text-[#A8B4C4]">No managers match the current filters.</td></tr>
+                    <tr><td colSpan={7} className="py-8 text-center text-[#6B7064] dark:text-[#A8B4C4]">No managers match the current filters.</td></tr>
                   )}
                   {mgrRows.map((m, i) => (
                     <tr key={m.manager_name ?? `unknown-${i}`} className={mgrLoading ? "opacity-50" : ""}>
                       <td>
                         {m.manager_name ? (
                           <button type="button" onClick={() => setMgrDrawer({ manager_name: m.manager_name as string })}
-                            className="text-left font-medium text-[#0176D3] dark:text-[#1B96FF] hover:underline">
+                            className="text-left font-medium text-[#6B8A12] dark:text-[#1B96FF] hover:underline">
                             {normalizeDisplayName(m.manager_name)}
                           </button>
                         ) : (
                           <span className="font-medium">Unknown manager</span>
                         )}
-                        <div className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4]">
+                        <div className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4]">
                           {m.needs_data ? "Needs data: a scheme has no start date. " : ""}
                           {m.aum_incomplete ? "AUM incomplete: a portfolio has no AUM." : ""}
                         </div>
@@ -1251,7 +1251,7 @@ function MfResearch() {
                 </tbody>
               </table>
             </div>
-            <div className="px-3 py-2 border-t border-[#E5E5E5] dark:border-[#2B3644] text-[11px] text-[#706E6B] dark:text-[#A8B4C4] flex flex-wrap items-center justify-between gap-2">
+            <div className="px-3 py-2 border-t border-[#D9DDD3] dark:border-[#2B3644] text-[11px] text-[#6B7064] dark:text-[#A8B4C4] flex flex-wrap items-center justify-between gap-2">
               <label className="flex items-center gap-1.5">
                 Rows
                 <select value={mgrPageSize} onChange={(e) => setMgrPageSize(Number(e.target.value))} className="terminal-input text-[11px] py-0.5 px-1.5">
@@ -1265,7 +1265,7 @@ function MfResearch() {
               </div>
             </div>
           </div>
-          <p className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4]">AUM estimate sums AUM over distinct portfolios (Regular and Direct rows of one fund count once), so it is an estimate, never an audited total. Funds with no manager on file are listed under Unknown manager with their count, never dropped.</p>
+          <p className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4]">AUM estimate sums AUM over distinct portfolios (Regular and Direct rows of one fund count once), so it is an estimate, never an audited total. Funds with no manager on file are listed under Unknown manager with their count, never dropped.</p>
         </div>
       )}
 
@@ -1275,7 +1275,7 @@ function MfResearch() {
             <span>{shortLoading ? "Loading…" : `${shortlist.length} funds on the shortlist`}</span>
             <a href={mfShortlistCsvUrl()} download className="terminal-btn text-[12px] py-1 px-3 no-underline">Export CSV</a>
             <button type="button" className="terminal-btn text-[12px] py-1 px-3" onClick={loadShortlist}>Refresh</button>
-            {shortMsg && <span className="text-[#706E6B] dark:text-[#A8B4C4]">{shortMsg}</span>}
+            {shortMsg && <span className="text-[#6B7064] dark:text-[#A8B4C4]">{shortMsg}</span>}
           </div>
           <div className="terminal-panel overflow-hidden">
             <div className="overflow-x-auto">
@@ -1300,7 +1300,7 @@ function MfResearch() {
                 </thead>
                 <tbody>
                   {!shortLoading && shortlist.length === 0 && (
-                    <tr><td colSpan={14} className="py-8 text-center text-[#706E6B] dark:text-[#A8B4C4]">Nothing on the shortlist yet. Add a fund from the Research tab or from a fund dialog.</td></tr>
+                    <tr><td colSpan={14} className="py-8 text-center text-[#6B7064] dark:text-[#A8B4C4]">Nothing on the shortlist yet. Add a fund from the Research tab or from a fund dialog.</td></tr>
                   )}
                   {shortlist.map((item) => {
                     const r = shortlistRow(item);
@@ -1310,27 +1310,27 @@ function MfResearch() {
                       <tr key={String(item.id ?? item.scheme_code)}>
                         <td>
                           <button type="button" onClick={() => openFund(shortlistItem(r))}
-                            className="text-left font-medium text-[#0176D3] dark:text-[#1B96FF] hover:underline leading-snug">
+                            className="text-left font-medium text-[#6B8A12] dark:text-[#1B96FF] hover:underline leading-snug">
                             {shortDisplayName(r.name)}
                           </button>
                         </td>
                         <td>{catLabel(r.cat) || "—"}</td>
                         <td>{r.plan}</td>
                         <td
-                          className="text-right tabular-nums cursor-pointer hover:bg-[#EAF5FE] dark:hover:bg-[#10243A] transition-colors"
+                          className="text-right tabular-nums cursor-pointer hover:bg-[#F3F5EE] dark:hover:bg-[#10243A] transition-colors"
                           title="Click to view full FH Checklist scoring methodology and pillar breakdown"
                           onClick={() => setExplain({ metric: { key: "score", label: "FH Checklist Score / 100" }, row: r })}
                         >
-                          <span className="font-semibold text-[#0176D3] dark:text-[#1B96FF] hover:underline">
+                          <span className="font-semibold text-[#6B8A12] dark:text-[#1B96FF] hover:underline">
                             {fmt(r.score, 0)}
                           </span>
-                          <span className="text-[10px] text-[#706E6B] dark:text-[#A8B4C4]"> / 100</span>
+                          <span className="text-[10px] text-[#6B7064] dark:text-[#A8B4C4]"> / 100</span>
                         </td>
                         <td className="text-right tabular-nums whitespace-nowrap">
                           {typeof r.ret_1y === "number" ? (
                             `${fmt(r.ret_1y)}%`
                           ) : (
-                            <span className="inline-flex items-center text-[10px] uppercase px-1.5 py-0.5 rounded bg-[#F8F9FA] dark:bg-[#171E27] text-[#706E6B] dark:text-[#A8B4C4] border border-dashed border-[#E5E5E5] dark:border-[#2B3644] cursor-help" title={getMfMissingReason("ret_1y", r.history_years as number).tooltip}>
+                            <span className="inline-flex items-center text-[10px] uppercase px-1.5 py-0.5 rounded bg-[#F7F8F4] dark:bg-[#171E27] text-[#6B7064] dark:text-[#A8B4C4] border border-dashed border-[#D9DDD3] dark:border-[#2B3644] cursor-help" title={getMfMissingReason("ret_1y", r.history_years as number).tooltip}>
                               {getMfMissingReason("ret_1y", r.history_years as number).short}
                             </span>
                           )}
@@ -1339,7 +1339,7 @@ function MfResearch() {
                           {typeof r.cagr_3y === "number" ? (
                             `${fmt(r.cagr_3y)}%`
                           ) : (
-                            <span className="inline-flex items-center text-[10px] uppercase px-1.5 py-0.5 rounded bg-[#F8F9FA] dark:bg-[#171E27] text-[#706E6B] dark:text-[#A8B4C4] border border-dashed border-[#E5E5E5] dark:border-[#2B3644] cursor-help" title={getMfMissingReason("cagr_3y", r.history_years as number).tooltip}>
+                            <span className="inline-flex items-center text-[10px] uppercase px-1.5 py-0.5 rounded bg-[#F7F8F4] dark:bg-[#171E27] text-[#6B7064] dark:text-[#A8B4C4] border border-dashed border-[#D9DDD3] dark:border-[#2B3644] cursor-help" title={getMfMissingReason("cagr_3y", r.history_years as number).tooltip}>
                               {getMfMissingReason("cagr_3y", r.history_years as number).short}
                             </span>
                           )}
@@ -1348,7 +1348,7 @@ function MfResearch() {
                           {typeof r.cagr_5y === "number" ? (
                             `${fmt(r.cagr_5y)}%`
                           ) : (
-                            <span className="inline-flex items-center text-[10px] uppercase px-1.5 py-0.5 rounded bg-[#F8F9FA] dark:bg-[#171E27] text-[#706E6B] dark:text-[#A8B4C4] border border-dashed border-[#E5E5E5] dark:border-[#2B3644] cursor-help" title={getMfMissingReason("cagr_5y", r.history_years as number).tooltip}>
+                            <span className="inline-flex items-center text-[10px] uppercase px-1.5 py-0.5 rounded bg-[#F7F8F4] dark:bg-[#171E27] text-[#6B7064] dark:text-[#A8B4C4] border border-dashed border-[#D9DDD3] dark:border-[#2B3644] cursor-help" title={getMfMissingReason("cagr_5y", r.history_years as number).tooltip}>
                               {getMfMissingReason("cagr_5y", r.history_years as number).short}
                             </span>
                           )}
@@ -1357,7 +1357,7 @@ function MfResearch() {
                           {typeof r.sharpe_3y === "number" ? (
                             fmt(r.sharpe_3y)
                           ) : (
-                            <span className="inline-flex items-center text-[10px] uppercase px-1.5 py-0.5 rounded bg-[#F8F9FA] dark:bg-[#171E27] text-[#706E6B] dark:text-[#A8B4C4] border border-dashed border-[#E5E5E5] dark:border-[#2B3644] cursor-help" title={getMfMissingReason("sharpe_3y", r.history_years as number).tooltip}>
+                            <span className="inline-flex items-center text-[10px] uppercase px-1.5 py-0.5 rounded bg-[#F7F8F4] dark:bg-[#171E27] text-[#6B7064] dark:text-[#A8B4C4] border border-dashed border-[#D9DDD3] dark:border-[#2B3644] cursor-help" title={getMfMissingReason("sharpe_3y", r.history_years as number).tooltip}>
                               {getMfMissingReason("sharpe_3y", r.history_years as number).short}
                             </span>
                           )}
@@ -1366,7 +1366,7 @@ function MfResearch() {
                           {typeof r.cap_spread_3y === "number" ? (
                             fmt(r.cap_spread_3y)
                           ) : (
-                            <span className="inline-flex items-center text-[10px] uppercase px-1.5 py-0.5 rounded bg-[#F8F9FA] dark:bg-[#171E27] text-[#706E6B] dark:text-[#A8B4C4] border border-dashed border-[#E5E5E5] dark:border-[#2B3644] cursor-help" title={getMfMissingReason("cap_spread_3y", r.history_years as number).tooltip}>
+                            <span className="inline-flex items-center text-[10px] uppercase px-1.5 py-0.5 rounded bg-[#F7F8F4] dark:bg-[#171E27] text-[#6B7064] dark:text-[#A8B4C4] border border-dashed border-[#D9DDD3] dark:border-[#2B3644] cursor-help" title={getMfMissingReason("cap_spread_3y", r.history_years as number).tooltip}>
                               {getMfMissingReason("cap_spread_3y", r.history_years as number).short}
                             </span>
                           )}
@@ -1375,7 +1375,7 @@ function MfResearch() {
                           {typeof qv === "number" ? (
                             `Q${qv}`
                           ) : (
-                            <span className="inline-flex items-center text-[10px] uppercase px-1.5 py-0.5 rounded bg-[#F3F3F3] dark:bg-[#171E27] text-[#706E6B] dark:text-[#A8B4C4] border border-[#E5E5E5] dark:border-[#2B3644] cursor-help" title={getMfMissingReason("quartile_period", r.history_years as number, "2y").tooltip}>
+                            <span className="inline-flex items-center text-[10px] uppercase px-1.5 py-0.5 rounded bg-[#F3F5EE] dark:bg-[#171E27] text-[#6B7064] dark:text-[#A8B4C4] border border-[#D9DDD3] dark:border-[#2B3644] cursor-help" title={getMfMissingReason("quartile_period", r.history_years as number, "2y").tooltip}>
                               {getMfMissingReason("quartile_period", r.history_years as number, "2y").short}
                             </span>
                           )}
@@ -1407,11 +1407,11 @@ function MfResearch() {
               </table>
             </div>
           </div>
-          <p className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4]">Adding to or removing from the shortlist never changes FH Recommended status. Marking FH Recommended is a separate, explicit action above.</p>
+          <p className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4]">Adding to or removing from the shortlist never changes FH Recommended status. Marking FH Recommended is a separate, explicit action above.</p>
         </div>
       )}
 
-      <p className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4]">Past performance is not a guide to future returns.</p>
+      <p className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4]">Past performance is not a guide to future returns.</p>
 
       <CompareTray
         labels={compare.selectedIds.map((id) => ({ id, name: compare.resolveLabel(id) }))}

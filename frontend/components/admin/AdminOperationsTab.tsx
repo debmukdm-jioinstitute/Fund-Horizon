@@ -70,7 +70,7 @@ export default function AdminOperationsTab({ initialHealth }: AdminOperationsTab
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="bg-white p-5 rounded-2xl border border-navy-100 shadow-sm flex items-center justify-between">
+      <div className="bg-white p-5  border border-navy-100 shadow-sm flex items-center justify-between">
         <div>
           <h2 className="text-lg font-bold text-navy-950">Operations & System Diagnostics</h2>
           <p className="text-xs text-navy-500">
@@ -80,7 +80,7 @@ export default function AdminOperationsTab({ initialHealth }: AdminOperationsTab
         <button
           onClick={checkHealth}
           disabled={checkingHealth}
-          className="px-3 py-1.5 text-xs font-semibold bg-navy-50 hover:bg-navy-100 text-navy-700 rounded-xl transition"
+          className="px-3 py-1.5 text-xs font-semibold bg-navy-50 hover:bg-navy-100 text-navy-700  transition"
         >
           {checkingHealth ? "Pinging..." : "Ping System"}
         </button>
@@ -88,22 +88,22 @@ export default function AdminOperationsTab({ initialHealth }: AdminOperationsTab
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Database Diagnostics Card */}
-        <div className="bg-white p-6 rounded-2xl border border-navy-100 shadow-sm space-y-4">
+        <div className="bg-white p-6  border border-navy-100 shadow-sm space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold text-navy-950 flex items-center gap-2">
               <span>🗄️</span> Database Engine Diagnostics
             </h3>
-            <span className="inline-block h-2.5 w-2.5 rounded-full bg-teal-500 animate-pulse" />
+            <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#0E110D] animate-pulse" />
           </div>
 
-          <div className="p-3.5 bg-navy-50/60 rounded-xl space-y-2 text-xs font-mono text-navy-800">
+          <div className="p-3.5 bg-navy-50/60  space-y-2 text-xs font-mono text-navy-800">
             <div className="flex justify-between">
               <span className="text-navy-500 font-sans">Provider:</span>
               <span className="font-bold">{String(health?.database?.provider || "SQLite")}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-navy-500 font-sans">Connection Status:</span>
-              <span className="text-teal-700 font-bold">Connected (Active)</span>
+              <span className="text-[#6B8A12] font-bold">Connected (Active)</span>
             </div>
             {Boolean(health?.database?.path) && (
               <div className="flex justify-between truncate">
@@ -122,13 +122,13 @@ export default function AdminOperationsTab({ initialHealth }: AdminOperationsTab
 
           </div>
 
-          <div className="text-xs text-navy-600 bg-teal-50/50 p-3 rounded-lg border border-teal-100">
-            <strong>Managed PostgreSQL Ready:</strong> Configure <code className="text-teal-900 bg-white px-1 py-0.5 rounded border border-teal-200">DATABASE_URL</code> in environment to activate connection-pooled Supabase (port 6543) or Neon.
+          <div className="text-xs text-navy-600 bg-[#F3F5EE]/50 p-3  border border-[#D9DDD3]">
+            <strong>Managed PostgreSQL Ready:</strong> Configure <code className="text-[#6B8A12] bg-white px-1 py-0.5 rounded border border-[#D9DDD3]">DATABASE_URL</code> in environment to activate connection-pooled Supabase (port 6543) or Neon.
           </div>
         </div>
 
         {/* Data Refresh Orchestrator Card */}
-        <div className="bg-white p-6 rounded-2xl border border-navy-100 shadow-sm space-y-4">
+        <div className="bg-white p-6  border border-navy-100 shadow-sm space-y-4">
           <h3 className="text-sm font-bold text-navy-950 flex items-center gap-2">
             <span>🔄</span> Daily Data Synchronization
           </h3>
@@ -142,7 +142,7 @@ export default function AdminOperationsTab({ initialHealth }: AdminOperationsTab
                 type="checkbox"
                 checked={refreshDryRun}
                 onChange={(e) => setRefreshDryRun(e.target.checked)}
-                className="rounded border-navy-300 text-teal-600 focus:ring-teal-500"
+                className="rounded border-navy-300 text-[#6B8A12] focus:ring-[#6B8A12]"
               />
               <span>Dry Run Simulation (no database writes)</span>
             </label>
@@ -151,7 +151,7 @@ export default function AdminOperationsTab({ initialHealth }: AdminOperationsTab
           <button
             onClick={handleRefresh}
             disabled={refreshing}
-            className="w-full py-2.5 px-4 rounded-xl text-xs font-semibold text-white bg-teal-600 hover:bg-teal-700 transition disabled:opacity-50 flex items-center justify-center gap-2"
+            className="w-full py-2.5 px-4  text-xs font-semibold text-white bg-[#0E110D] hover:bg-[#0E110D] transition disabled:opacity-50 flex items-center justify-center gap-2"
           >
             {refreshing ? (
               <>
@@ -167,10 +167,10 @@ export default function AdminOperationsTab({ initialHealth }: AdminOperationsTab
           </button>
 
           {refreshResult && (
-            <div className="p-3 bg-teal-50 border border-teal-200 rounded-xl text-xs text-teal-900 space-y-1">
+            <div className="p-3 bg-[#F3F5EE] border border-[#D9DDD3]  text-xs text-[#6B8A12] space-y-1">
               <p className="font-bold">Sync Completed!</p>
               <p>{refreshResult.message}</p>
-              <p className="text-xs text-teal-700">
+              <p className="text-xs text-[#6B8A12]">
                 Processed {refreshResult.funds_processed} funds and {refreshResult.metrics_processed} metric sets.
               </p>
             </div>
@@ -178,7 +178,7 @@ export default function AdminOperationsTab({ initialHealth }: AdminOperationsTab
         </div>
 
         {/* Vector Knowledge Base Card */}
-        <div className="bg-white p-6 rounded-2xl border border-navy-100 shadow-sm space-y-4">
+        <div className="bg-white p-6  border border-navy-100 shadow-sm space-y-4">
           <h3 className="text-sm font-bold text-navy-950 flex items-center gap-2">
             <span>🧠</span> ChromaDB Vector Store
           </h3>
@@ -186,7 +186,7 @@ export default function AdminOperationsTab({ initialHealth }: AdminOperationsTab
             Local ONNX fastembed vector embeddings for scheme facts and RAG retrieval.
           </p>
 
-          <div className="p-3.5 bg-navy-50/60 rounded-xl space-y-2 text-xs font-mono text-navy-800">
+          <div className="p-3.5 bg-navy-50/60  space-y-2 text-xs font-mono text-navy-800">
             <div className="flex justify-between">
               <span className="text-navy-500 font-sans">Model:</span>
               <span className="font-semibold">BAAI/bge-small-en-v1.5</span>
@@ -197,7 +197,7 @@ export default function AdminOperationsTab({ initialHealth }: AdminOperationsTab
             </div>
             <div className="flex justify-between">
               <span className="text-navy-500 font-sans">Collection Status:</span>
-              <span className="text-teal-700 font-bold">
+              <span className="text-[#6B8A12] font-bold">
                 {String(health?.rag?.status || "Ready")}
               </span>
             </div>
@@ -205,7 +205,7 @@ export default function AdminOperationsTab({ initialHealth }: AdminOperationsTab
         </div>
 
         {/* Export & Data Backup Card */}
-        <div className="bg-white p-6 rounded-2xl border border-navy-100 shadow-sm space-y-4">
+        <div className="bg-white p-6  border border-navy-100 shadow-sm space-y-4">
           <h3 className="text-sm font-bold text-navy-950 flex items-center gap-2">
             <span>💾</span> Data Exports & Backups
           </h3>
@@ -217,7 +217,7 @@ export default function AdminOperationsTab({ initialHealth }: AdminOperationsTab
             <button
               onClick={handleExportPlans}
               disabled={exporting}
-              className="w-full py-2 px-3 text-xs font-semibold rounded-lg bg-navy-50 hover:bg-navy-100 text-navy-900 border border-navy-200 transition text-left flex items-center justify-between"
+              className="w-full py-2 px-3 text-xs font-semibold  bg-navy-50 hover:bg-navy-100 text-navy-900 border border-navy-200 transition text-left flex items-center justify-between"
             >
               <span>Export Client Plans (JSON)</span>
               <span>↓</span>
@@ -226,7 +226,7 @@ export default function AdminOperationsTab({ initialHealth }: AdminOperationsTab
               href={`${API_URL}/api/meta`}
               target="_blank"
               rel="noreferrer"
-              className="w-full py-2 px-3 text-xs font-semibold rounded-lg bg-navy-50 hover:bg-navy-100 text-navy-900 border border-navy-200 transition text-left flex items-center justify-between block"
+              className="w-full py-2 px-3 text-xs font-semibold  bg-navy-50 hover:bg-navy-100 text-navy-900 border border-navy-200 transition text-left flex items-center justify-between block"
             >
               <span>Export Metadata & Questionnaire (JSON)</span>
               <span>↗</span>

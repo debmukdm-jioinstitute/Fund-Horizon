@@ -23,7 +23,7 @@ const SIGNAL: Record<string, string> = {
   Buy: "bg-[#E6F4EA] text-[#137333] dark:bg-[#0F2A1B] dark:text-[#7EE2A0]",
   Hold: "bg-[#FEF7E0] text-[#B06000] dark:bg-[#2D2006] dark:text-[#FDB022]",
   Sell: "bg-[#FCE8E6] text-[#B3261E] dark:bg-[#331114] dark:text-[#FDA29B]",
-  "Needs review": "bg-white/70 text-[#5B6B85] dark:bg-[#1D2939] dark:text-[#98A2B3]",
+  "Needs review": "bg-white/70 text-[#6B7064] dark:bg-[#1D2939] dark:text-[#98A2B3]",
 };
 const STATUS: Record<string, string> = {
   auto: "Recommended by score", qualifies: "Meets the score bar, but only the team adds funds to the list", manual_include: "On the FH Recommended list", manual_exclude: "Removed by the team",
@@ -46,7 +46,7 @@ function OutperfTable({ comps, bench }: { comps: FhFilter["components"]; bench?:
   return (
     <div>
       <p className={`mb-3 text-[13px] leading-6 ${MUTED}`}>Benchmark: {bench ?? "not available"}. A tick means the fund finished ahead.</p>
-      <div className="overflow-x-auto rounded-xl border border-white/70 dark:border-white/10">
+      <div className="overflow-x-auto  border border-white/70 dark:border-white/10">
         <table className="w-full min-w-[34rem] border-separate border-spacing-0 tabular-nums">
           <thead><tr className={`bg-[#DCE9FF]/70 dark:bg-[#1A73E8]/20 ${MUTED}`}><th className={th}>Period</th><th className={th}>This fund</th><th className={th}>Benchmark</th><th className={th}>Similar funds</th><th className={th}>Vs benchmark</th><th className={th}>Vs similar funds</th></tr></thead>
           <tbody>{periods.map((p) => { const b = get(p, "benchmark"), c = get(p, "similar funds"); return (
@@ -68,11 +68,11 @@ function Part({ fl, note, bench }: { fl: FhFilter; note?: string; bench?: string
           <span className="text-[16px]">{name}{fl.status === "insufficient" && <span className="ml-2 rounded-full bg-[#FEF7E0] px-2 py-0.5 text-[11px] text-[#B06000]">not enough data</span>}</span>
           <span className="text-[16px] tabular-nums">{f(fl.points)} <span className={MUTED}>of {fl.weight}</span></span>
         </div>
-        <div className="mt-3 h-2.5 rounded-full bg-[#CFE0FA]/70 dark:bg-[#2B3644]"><div className="h-2.5 rounded-full bg-gradient-to-r from-[#4C9AFF] to-[#1A73E8] shadow-[0_2px_8px_rgba(26,115,232,0.45)]" style={{ width: `${pct}%` }} /></div>
+        <div className="mt-3 h-2.5 rounded-full bg-[#CFE0FA]/70 dark:bg-[#2B3644]"><div className="h-2.5 rounded-full bg-gradient-to-r from-[#4C9AFF] to-[#0E110D] shadow-[0_2px_8px_rgba(26,115,232,0.45)]" style={{ width: `${pct}%` }} /></div>
         <p className={`mt-3 text-[13px] leading-6 ${MUTED}`}>{what} Data available: {f((fl.coverage ?? NaN) * 100, 0)}%.</p>
       </button>
       {open && (
-        <ul className="mt-4 space-y-3 rounded-2xl bg-white/60 dark:bg-white/5 p-5 text-[14px] leading-6">
+        <ul className="mt-4 space-y-3  bg-white/60 dark:bg-white/5 p-5 text-[14px] leading-6">
           {note && <li className={MUTED}>{note}</li>}
           {fl.key === "outperf" ? <li><OutperfTable comps={fl.components} bench={bench} /></li> : fl.key !== "ratios" && fl.components.map((c) => (
             <li key={c.label} className="flex justify-between gap-3"><span className={MUTED}>{c.label}{c.note ? `, ${c.note.toLowerCase()}` : ""}</span>
@@ -106,7 +106,7 @@ export default function FhScorePanel({ fh, row }: { fh: FhExplain; row: MfScreen
   const stars = shown.rating ? "★".repeat(shown.rating) + "☆".repeat(5 - shown.rating) : null;
 
   return (
-    <div className="grid grid-cols-1 gap-8 xl:grid-cols-12 text-[15px] text-[#1B2B45] dark:text-[#EDF2F7]">
+    <div className="grid grid-cols-1 gap-8 xl:grid-cols-12 text-[15px] text-[#0E110D] dark:text-[#EDF2F7]">
       <section className={`${BOX} xl:col-span-12`}>
         <div className="flex flex-wrap items-end gap-x-8 gap-y-3">
           <div><span className="text-[72px] leading-none font-extralight tabular-nums">{typeof shown.score === "number" ? <CountUp value={shown.score} fmt={(n) => n.toFixed(1)} /> : f(shown.score)}</span><span className={`ml-2 text-[16px] ${MUTED}`}>out of 100</span></div>
@@ -143,7 +143,7 @@ export default function FhScorePanel({ fh, row }: { fh: FhExplain; row: MfScreen
       {shown.signal_reasons && shown.signal_reasons.length > 0 && (
         <section className={`${BOX} xl:col-span-5 xl:self-start`}>
           <Title>Why this rating</Title>
-          <ul className="space-y-4 leading-7">{shown.signal_reasons.map((r, i) => <li key={i} className="flex gap-2.5"><span className="text-[#1A73E8]">•</span><span>{r}</span></li>)}</ul>
+          <ul className="space-y-4 leading-7">{shown.signal_reasons.map((r, i) => <li key={i} className="flex gap-2.5"><span className="text-[#6B8A12]">•</span><span>{r}</span></li>)}</ul>
         </section>
       )}
 

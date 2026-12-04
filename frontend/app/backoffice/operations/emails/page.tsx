@@ -5,8 +5,8 @@ import { useEffect, useState } from "react";
 import EmailDialog from "@/components/crm/EmailDialog";
 import { fetchOutbox, type OutboxRow } from "@/lib/crmEmail";
 
-const muted = "text-[#667085] dark:text-[#9AA6B8]";
-const ink = "text-[#172033] dark:text-[#EDF1F6]";
+const muted = "text-[#6B7064] dark:text-[#9AA6B8]";
+const ink = "text-[#0E110D] dark:text-[#EDF1F6]";
 const PAGE = 50;
 
 export default function SentEmailsPage() {
@@ -72,8 +72,8 @@ export default function SentEmailsPage() {
           aria-modal="true"
           aria-labelledby="email-view-title"
         >
-          <div className="w-full max-w-xl rounded-xl border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-5 shadow-2xl">
-            <div className="flex items-start justify-between gap-3 border-b border-[#E4E9EF] dark:border-[#2B3644] pb-3">
+          <div className="w-full max-w-xl  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-5 shadow-2xl">
+            <div className="flex items-start justify-between gap-3 border-b border-[#D9DDD3] dark:border-[#2B3644] pb-3">
               <div>
                 <h2 id="email-view-title" className={`text-lg font-bold ${ink}`}>{selected.subject || "(No subject)"}</h2>
                 <div className={`mt-1 text-xs ${muted}`}>
@@ -83,7 +83,7 @@ export default function SentEmailsPage() {
               <button
                 type="button"
                 onClick={() => setSelected(null)}
-                className={`rounded-lg p-1.5 text-sm font-bold ${muted} hover:bg-[#F2F4F7] dark:hover:bg-[#222C3D]`}
+                className={` p-1.5 text-sm font-bold ${muted} hover:bg-[#F7F8F4] dark:hover:bg-[#222C3D]`}
                 aria-label="Close"
               >
                 ✕
@@ -94,11 +94,11 @@ export default function SentEmailsPage() {
                 {selected.body || "No message content."}
               </div>
             </div>
-            <div className="mt-4 flex justify-end border-t border-[#E4E9EF] dark:border-[#2B3644] pt-3">
+            <div className="mt-4 flex justify-end border-t border-[#D9DDD3] dark:border-[#2B3644] pt-3">
               <button
                 type="button"
                 onClick={() => setSelected(null)}
-                className="rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] px-4 py-1.5 text-xs font-semibold hover:bg-[#F2F4F7] dark:hover:bg-[#222C3D]"
+                className=" border border-[#D9DDD3] dark:border-[#2B3644] px-4 py-1.5 text-xs font-semibold hover:bg-[#F7F8F4] dark:hover:bg-[#222C3D]"
               >
                 Close
               </button>

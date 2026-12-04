@@ -33,13 +33,13 @@ export default function SettingsIndexPage() {
   return (
     <Suspense
       fallback={
-        <div className="p-8 text-center text-[#706E6B] dark:text-[#A8B4C4] text-[13px]">
+        <div className="p-8 text-center text-[#6B7064] dark:text-[#A8B4C4] text-[13px]">
           Loading settings module…
         </div>
       }
     >
       <SettingsRedirect />
-      <div className="p-8 text-center text-[#706E6B] dark:text-[#A8B4C4] text-[13px]">
+      <div className="p-8 text-center text-[#6B7064] dark:text-[#A8B4C4] text-[13px]">
         Loading settings module…
       </div>
     </Suspense>

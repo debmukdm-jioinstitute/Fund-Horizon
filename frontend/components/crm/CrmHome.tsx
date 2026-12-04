@@ -20,10 +20,10 @@ function Kpi({ label, value, hint, link, tone }: { label: string; value: string;
   return (
     <Link
       href={linkHref(link)}
-      className={`${cardCls} block hover:border-[#0176D3] dark:hover:border-[#1B96FF] transition focus:outline-none focus:ring-2 focus:ring-[#0176D3]`}
+      className={`${cardCls} block hover:border-[#0E110D] dark:hover:border-[#1B96FF] transition focus:outline-none focus:ring-2 focus:ring-[#6B8A12]`}
     >
       <div className={`text-[11px] font-semibold uppercase tracking-wider ${mutedCls}`}>{label}</div>
-      <div className={`mt-1 text-2xl font-bold tabular-nums ${tone === "warn" ? "text-amber-700 dark:text-amber-300" : "text-[#181818] dark:text-[#EDF2F7]"}`}>{value}</div>
+      <div className={`mt-1 text-2xl font-bold tabular-nums ${tone === "warn" ? "text-amber-700 dark:text-amber-300" : "text-[#0E110D] dark:text-[#EDF2F7]"}`}>{value}</div>
       {hint && <div className={`mt-1 text-xs ${mutedCls}`}>{hint}</div>}
     </Link>
   );
@@ -70,7 +70,7 @@ function BarCard({ title, sub, data, money = true, colors }: { title: string; su
       <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
         {data.filter((d) => d.link).map((d) => (
           <li key={d.name} className="text-xs">
-            <Link href={linkHref(d.link!)} className="text-[#0176D3] dark:text-[#1B96FF] hover:underline">{d.name}</Link>
+            <Link href={linkHref(d.link!)} className="text-[#6B8A12] dark:text-[#1B96FF] hover:underline">{d.name}</Link>
             <span className={mutedCls}> · {d.count}{money ? ` · ${shortInr(d.value / 100)}` : ""}</span>
           </li>
         ))}
@@ -93,8 +93,8 @@ export default function CrmHome() {
 
   const dark = theme === "dark";
   const colors = dark
-    ? { bar: "#1B96FF", grid: "#2B3644", text: "#A8B4C4", tip: "#171E27" }
-    : { bar: "#0176D3", grid: "#E5E5E5", text: "#706E6B", tip: "#FFFFFF" };
+    ? { bar: "#6B8A12", grid: "#2B3644", text: "#A8B4C4", tip: "#171E27" }
+    : { bar: "#6B8A12", grid: "#E5E5E5", text: "#706E6B", tip: "#FFFFFF" };
 
   const tiers: Datum[] = data.aum_by_tier.map((t) => ({ name: `${TIER_LABEL[t.tier] ?? t.tier} (${t.households})`, value: t.aum_paise, count: t.households, link: t.link }));
   const stages: Datum[] = data.pipeline_by_stage.filter((s) => s.count > 0).map((s) => ({ name: stageLabel(s.stage), value: s.value, count: s.count, link: s.link }));
@@ -128,10 +128,10 @@ export default function CrmHome() {
           <ol className="space-y-1.5">
             {data.top_trail.rows.map((r, i) => (
               <li key={r.household_id} className="flex items-center justify-between text-xs">
-                <Link href={`/backoffice/crm/households/${r.household_id}`} className="text-[#181818] dark:text-[#EDF2F7] hover:underline">
+                <Link href={`/backoffice/crm/households/${r.household_id}`} className="text-[#0E110D] dark:text-[#EDF2F7] hover:underline">
                   <span className={`mr-2 tabular-nums ${mutedCls}`}>{i + 1}.</span>{r.household_name ?? "Household"}
                 </Link>
-                <span className="font-semibold tabular-nums text-[#181818] dark:text-[#EDF2F7]">{rupees(r.amount_paise)}</span>
+                <span className="font-semibold tabular-nums text-[#0E110D] dark:text-[#EDF2F7]">{rupees(r.amount_paise)}</span>
               </li>
             ))}
           </ol>

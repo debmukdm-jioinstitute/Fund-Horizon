@@ -131,7 +131,7 @@ export default function PmsStrategyDrawer({ strategy, onClose, onSelectSibling, 
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
-          <div className="p-4 sm:p-5 border-b border-[#E5E5E5] dark:border-[#2B3644] flex items-start justify-between gap-3 bg-[#F3F3F3] dark:bg-[#171E27]">
+          <div className="p-4 sm:p-5 border-b border-[#D9DDD3] dark:border-[#2B3644] flex items-start justify-between gap-3 bg-[#F3F5EE] dark:bg-[#171E27]">
             <div>
               <div className="flex flex-wrap items-center gap-1.5 mb-1.5">
                 {strategy.ia_id && (
@@ -140,33 +140,33 @@ export default function PmsStrategyDrawer({ strategy, onClose, onSelectSibling, 
                     onClick={() => strategy.ia_id && rec.togglePms(strategy.ia_id, strategy.strategy_name)}
                     className={`text-[10px] font-mono uppercase px-2 py-0.5 rounded border transition-colors cursor-pointer ${
                       rec.isPmsRecommended(strategy.ia_id)
-                        ? "bg-[#0176D3] text-white border-[#0176D3] dark:bg-[#1B96FF] dark:text-[#10151C] dark:border-[#1B96FF] font-semibold"
-                        : "bg-[#F0F3F6] dark:bg-[#202936] text-[#706E6B] dark:text-[#A8B4C4] border-[#E5E5E5] dark:border-[#2B3644] hover:border-[#0176D3]"
+                        ? "bg-[#0E110D] text-white border-[#0E110D] dark:bg-[#1B96FF] dark:text-[#10151C] dark:border-[#1B96FF] font-semibold"
+                        : "bg-[#F0F3F6] dark:bg-[#202936] text-[#6B7064] dark:text-[#A8B4C4] border-[#D9DDD3] dark:border-[#2B3644] hover:border-[#0E110D]"
                     }`}
                     title="Click to toggle FH Recommended status"
                   >
                     ★ {rec.isPmsRecommended(strategy.ia_id) ? "FH Recommended" : "Mark Recommended"}
                   </button>
                 )}
-                <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-[#0176D3]/10 dark:bg-[#1B96FF]/15 text-[#0176D3] dark:text-[#1B96FF] font-semibold border border-[#0176D3]/20 dark:border-[#1B96FF]/30">
+                <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-[#0E110D]/10 dark:bg-[#1B96FF]/15 text-[#6B8A12] dark:text-[#1B96FF] font-semibold border border-[#0E110D]/20 dark:border-[#1B96FF]/30">
                   PMS Strategy
                 </span>
-                <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-[#F0F3F6] dark:bg-[#202936] text-[#706E6B] dark:text-[#A8B4C4] border border-[#E5E5E5] dark:border-[#2B3644]">
+                <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-[#F0F3F6] dark:bg-[#202936] text-[#6B7064] dark:text-[#A8B4C4] border border-[#D9DDD3] dark:border-[#2B3644]">
                   {normalizeApproach(strategy.investment_approach || strategy.strategy_type) || "—"}
                 </span>
                 {strategy.service_type && (
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#F0F3F6] dark:bg-[#202936] text-[#706E6B] dark:text-[#A8B4C4] border border-[#E5E5E5] dark:border-[#2B3644]">
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#F0F3F6] dark:bg-[#202936] text-[#6B7064] dark:text-[#A8B4C4] border border-[#D9DDD3] dark:border-[#2B3644]">
                     {strategy.service_type}
                   </span>
                 )}
               </div>
               <h2
                 id="pms-drawer-title"
-                className="text-[17px] sm:text-[19px] font-medium text-[#181818] dark:text-[#EDF2F7] leading-snug"
+                className="text-[17px] sm:text-[19px] font-medium text-[#0E110D] dark:text-[#EDF2F7] leading-snug"
               >
                 {strategy.strategy_name}
               </h2>
-              <p className="text-[12px] text-[#706E6B] dark:text-[#A8B4C4] mt-1 font-medium flex items-center gap-2">
+              <p className="text-[12px] text-[#6B7064] dark:text-[#A8B4C4] mt-1 font-medium flex items-center gap-2">
                 <PmsLogo firm={strategy.provider_name} className="h-7 min-w-7" />
                 {normalizeProviderName(strategy.provider_name) || strategy.provider_name}
               </p>
@@ -174,7 +174,7 @@ export default function PmsStrategyDrawer({ strategy, onClose, onSelectSibling, 
             <button
               type="button"
               onClick={onClose}
-              className="text-[#706E6B] dark:text-[#A8B4C4] hover:text-[#181818] dark:hover:text-[#EDF2F7] p-2.5 rounded-md hover:bg-[#E5E5E5] dark:hover:bg-[#2B3644] transition shrink-0"
+              className="text-[#6B7064] dark:text-[#A8B4C4] hover:text-[#0E110D] dark:hover:text-[#EDF2F7] p-2.5  hover:bg-[#E5E5E5] dark:hover:bg-[#2B3644] transition shrink-0"
               aria-label="Close"
             >
               <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -191,10 +191,10 @@ export default function PmsStrategyDrawer({ strategy, onClose, onSelectSibling, 
               </div>
             )}
             {/* Screening Signal & Score Banner */}
-            <div className="terminal-panel p-3.5 space-y-2 bg-[#F8FAFC] dark:bg-[#131B26]">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E5E5] dark:border-[#2B3644] pb-2">
+            <div className="terminal-panel p-3.5 space-y-2 bg-[#F7F8F4] dark:bg-[#131B26]">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D9DDD3] dark:border-[#2B3644] pb-2">
                 <div className="flex items-center gap-2">
-                  <span className="text-[12px] font-bold uppercase tracking-wider text-[#706E6B] dark:text-[#A8B4C4]">
+                  <span className="text-[12px] font-bold uppercase tracking-wider text-[#6B7064] dark:text-[#A8B4C4]">
                     FH Screening Signal:
                   </span>
                   <span
@@ -205,7 +205,7 @@ export default function PmsStrategyDrawer({ strategy, onClose, onSelectSibling, 
                         ? "bg-[#FFFAEB] text-[#B54708] dark:bg-[#2D2006] dark:text-[#FDB022] border border-[#FEDF89] dark:border-[#4E370B]"
                         : strategy.fh_signal === "Sell"
                         ? "bg-[#FEF3F2] text-[#B42318] dark:bg-[#331114] dark:text-[#FDA29B] border border-[#FECDCA] dark:border-[#7A271A]"
-                        : "bg-[#F2F4F7] text-[#475467] dark:bg-[#1D2939] dark:text-[#98A2B3] border border-[#D0D5DD] dark:border-[#344054]"
+                        : "bg-[#F7F8F4] text-[#6B7064] dark:bg-[#1D2939] dark:text-[#98A2B3] border border-[#D9DDD3] dark:border-[#344054]"
                     }`}
                   >
                     <span className="h-1.5 w-1.5 rounded-full bg-current" />
@@ -213,8 +213,8 @@ export default function PmsStrategyDrawer({ strategy, onClose, onSelectSibling, 
                   </span>
                 </div>
                 <div className="flex items-center gap-2 text-[12px]">
-                  <span className="text-[#706E6B] dark:text-[#A8B4C4]">Score:</span>
-                  <span className="font-bold tabular-nums text-[#181818] dark:text-[#EDF2F7]">
+                  <span className="text-[#6B7064] dark:text-[#A8B4C4]">Score:</span>
+                  <span className="font-bold tabular-nums text-[#0E110D] dark:text-[#EDF2F7]">
                     {strategy.fh_score != null ? `${strategy.fh_score} / 100` : "—"}
                   </span>
                   {strategy.fh_rating != null && (
@@ -225,7 +225,7 @@ export default function PmsStrategyDrawer({ strategy, onClose, onSelectSibling, 
                   <button
                     type="button"
                     onClick={() => setMethodologyOpen(true)}
-                    className="ml-2 text-[11px] font-medium text-[#0176D3] dark:text-[#1B96FF] hover:underline cursor-pointer"
+                    className="ml-2 text-[11px] font-medium text-[#6B8A12] dark:text-[#1B96FF] hover:underline cursor-pointer"
                     title="Click to view formulas & step-by-step mathematical calculations"
                   >
                     View Calculation →
@@ -235,13 +235,13 @@ export default function PmsStrategyDrawer({ strategy, onClose, onSelectSibling, 
 
               {strategy.fh_signal_reasons && strategy.fh_signal_reasons.length > 0 && (
                 <div className="space-y-1">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-[#706E6B] dark:text-[#A8B4C4]">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-[#6B7064] dark:text-[#A8B4C4]">
                     Evidence-Based Assessment
                   </div>
-                  <ul className="space-y-0.5 text-[12px] text-[#344054] dark:text-[#D0D5DD]">
+                  <ul className="space-y-0.5 text-[12px] text-[#6B7064] dark:text-[#D0D5DD]">
                     {strategy.fh_signal_reasons.map((r, i) => (
                       <li key={i} className="flex items-start gap-1.5">
-                        <span className="text-[#0176D3] dark:text-[#1B96FF] mt-0.5">•</span>
+                        <span className="text-[#6B8A12] dark:text-[#1B96FF] mt-0.5">•</span>
                         <span>{r}</span>
                       </li>
                     ))}
@@ -253,29 +253,29 @@ export default function PmsStrategyDrawer({ strategy, onClose, onSelectSibling, 
             {/* Quick Stats Grid */}
             <div className="grid grid-cols-2 gap-2.5">
               <div className="terminal-panel p-3">
-                <div className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4] font-medium">AUM (₹ Crore)</div>
-                <div className="text-[16px] font-mono font-medium text-[#181818] dark:text-[#EDF2F7] mt-0.5">
+                <div className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4] font-medium">AUM (₹ Crore)</div>
+                <div className="text-[16px] font-mono font-medium text-[#0E110D] dark:text-[#EDF2F7] mt-0.5">
                   {strategy.aum_crore != null && strategy.aum_crore > 0 ? formatCrore(strategy.aum_crore) : "Not Disclosed"}
                 </div>
               </div>
 
               <div className="terminal-panel p-3">
-                <div className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4] font-medium">Benchmark</div>
-                <div className="text-[13px] font-medium text-[#181818] dark:text-[#EDF2F7] mt-0.5 truncate" title={sourceBenchmark(strategy.benchmark_name) || sourceBenchmark(detail?.profile?.benchmark) || "BSE 500 TRI"}>
+                <div className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4] font-medium">Benchmark</div>
+                <div className="text-[13px] font-medium text-[#0E110D] dark:text-[#EDF2F7] mt-0.5 truncate" title={sourceBenchmark(strategy.benchmark_name) || sourceBenchmark(detail?.profile?.benchmark) || "BSE 500 TRI"}>
                   {sourceBenchmark(strategy.benchmark_name) || sourceBenchmark(detail?.profile?.benchmark) || (detailLoading ? "Loading…" : "BSE 500 TRI")}
                 </div>
               </div>
 
               <div className="terminal-panel p-3">
-                <div className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4] font-medium">Min Investment</div>
-                <div className="text-[14px] font-mono font-medium text-[#181818] dark:text-[#EDF2F7] mt-0.5">
+                <div className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4] font-medium">Min Investment</div>
+                <div className="text-[14px] font-mono font-medium text-[#0E110D] dark:text-[#EDF2F7] mt-0.5">
                   {strategy.min_investment ?? (detail?.profile?.min_investment_inr ? `₹${detail.profile.min_investment_inr.toLocaleString("en-IN")}` : "₹50,00,000 (SEBI min)")}
                 </div>
               </div>
 
               <div className="terminal-panel p-3">
-                <div className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4] font-medium">Inception Date</div>
-                <div className="text-[13px] font-medium text-[#181818] dark:text-[#EDF2F7] mt-0.5">
+                <div className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4] font-medium">Inception Date</div>
+                <div className="text-[13px] font-medium text-[#0E110D] dark:text-[#EDF2F7] mt-0.5">
                   {strategy.inception_date ?? detail?.profile?.inception_date ?? "Not disclosed in APMI"}
                   {detail?.profile?.age ? ` · ${detail.profile.age}` : ""}
                 </div>
@@ -283,15 +283,15 @@ export default function PmsStrategyDrawer({ strategy, onClose, onSelectSibling, 
 
               {(strategy.principal_officer || detail?.profile?.fund_manager) && (
                 <div className="terminal-panel p-3 col-span-2">
-                  <div className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4] font-medium">
+                  <div className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4] font-medium">
                     {strategy.principal_officer ? "Principal Officer" : "Fund Manager"}
                   </div>
-                  <div className="text-[13px] font-medium text-[#181818] dark:text-[#EDF2F7] mt-0.5">
+                  <div className="text-[13px] font-medium text-[#0E110D] dark:text-[#EDF2F7] mt-0.5">
                     {onSelectManager ? (
                       <button
                         type="button"
                         onClick={() => onSelectManager((strategy.principal_officer ?? detail?.profile?.fund_manager) as string, strategy.provider_name)}
-                        className="text-[#0176D3] dark:text-[#1B96FF] hover:underline text-left"
+                        className="text-[#6B8A12] dark:text-[#1B96FF] hover:underline text-left"
                       >
                         {strategy.principal_officer ?? detail?.profile?.fund_manager}
                       </button>
@@ -306,15 +306,15 @@ export default function PmsStrategyDrawer({ strategy, onClose, onSelectSibling, 
               )}
 
               <div className="terminal-panel p-3">
-                <div className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4] font-medium">Report As-Of Month</div>
-                <div className="text-[13px] font-mono text-[#181818] dark:text-[#EDF2F7] mt-0.5">
+                <div className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4] font-medium">Report As-Of Month</div>
+                <div className="text-[13px] font-mono text-[#0E110D] dark:text-[#EDF2F7] mt-0.5">
                   {strategy.report_month ? formatISTDate(strategy.report_month) : "Latest Disclosure"}
                 </div>
               </div>
 
               <div className="terminal-panel p-3">
-                <div className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4] font-medium">Approach / Category</div>
-                <div className="text-[13px] font-mono text-[#181818] dark:text-[#EDF2F7] mt-0.5 truncate" title={normalizeApproach(strategy.investment_approach || strategy.strategy_type) || "—"}>
+                <div className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4] font-medium">Approach / Category</div>
+                <div className="text-[13px] font-mono text-[#0E110D] dark:text-[#EDF2F7] mt-0.5 truncate" title={normalizeApproach(strategy.investment_approach || strategy.strategy_type) || "—"}>
                   {normalizeApproach(strategy.investment_approach || strategy.strategy_type) || "—"}
                 </div>
               </div>
@@ -322,11 +322,11 @@ export default function PmsStrategyDrawer({ strategy, onClose, onSelectSibling, 
 
             {/* Performance Horizon Table */}
             <div className="terminal-panel overflow-hidden">
-              <div className="p-3 border-b border-[#E5E5E5] dark:border-[#2B3644] flex items-center justify-between">
-                <div className="text-[12px] font-medium text-[#181818] dark:text-[#EDF2F7]">
+              <div className="p-3 border-b border-[#D9DDD3] dark:border-[#2B3644] flex items-center justify-between">
+                <div className="text-[12px] font-medium text-[#0E110D] dark:text-[#EDF2F7]">
                   Performance Horizons (APMI Standard)
                 </div>
-                <div className="text-[11px] font-mono text-[#706E6B] dark:text-[#A8B4C4]">
+                <div className="text-[11px] font-mono text-[#6B7064] dark:text-[#A8B4C4]">
                   XIRR / CAGR
                 </div>
               </div>
@@ -362,16 +362,16 @@ export default function PmsStrategyDrawer({ strategy, onClose, onSelectSibling, 
                       : null;
                     return (
                       <tr key={i}>
-                        <td className="font-medium text-[#181818] dark:text-[#EDF2F7]">{h.label}</td>
-                        <td className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4]">{h.period}</td>
+                        <td className="font-medium text-[#0E110D] dark:text-[#EDF2F7]">{h.label}</td>
+                        <td className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4]">{h.period}</td>
                         <td className="text-right font-medium">
                           {isMissing ? (
                             <span
-                              className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4] font-normal cursor-help inline-flex items-center gap-1 justify-end"
+                              className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4] font-normal cursor-help inline-flex items-center gap-1 justify-end"
                               title={missingReason?.tooltip}
                             >
                               {missingReason?.short && missingReason.short !== "—" ? (
-                                <span className="px-1.5 py-0.5 rounded bg-[#F0F3F6] dark:bg-[#202936] text-[10px] font-medium border border-[#E5E5E5] dark:border-[#2B3644]">
+                                <span className="px-1.5 py-0.5 rounded bg-[#F0F3F6] dark:bg-[#202936] text-[10px] font-medium border border-[#D9DDD3] dark:border-[#2B3644]">
                                   {missingReason.short}
                                 </span>
                               ) : (
@@ -392,11 +392,11 @@ export default function PmsStrategyDrawer({ strategy, onClose, onSelectSibling, 
             {/* APMI profile: fees, turnover, approach (fetched per strategy) */}
             {iaId && (
               <div className="terminal-panel overflow-hidden">
-                <div className="p-3 border-b border-[#E5E5E5] dark:border-[#2B3644] text-[12px] font-medium text-[#181818] dark:text-[#EDF2F7]">
+                <div className="p-3 border-b border-[#D9DDD3] dark:border-[#2B3644] text-[12px] font-medium text-[#0E110D] dark:text-[#EDF2F7]">
                   Fees, Turnover &amp; Approach (APMI)
                 </div>
                 {detailLoading && !detail ? (
-                  <div className="p-3 text-[12px] text-[#706E6B] dark:text-[#A8B4C4]">Loading APMI profile…</div>
+                  <div className="p-3 text-[12px] text-[#6B7064] dark:text-[#A8B4C4]">Loading APMI profile…</div>
                 ) : detail?.profile ? (
                   <div className="p-3 space-y-3">
                     <dl className="grid grid-cols-2 gap-x-3 gap-y-2.5 text-[12px]">
@@ -412,22 +412,22 @@ export default function PmsStrategyDrawer({ strategy, onClose, onSelectSibling, 
                         ],
                       ].map(([k, v]) => (
                         <div key={k as string}>
-                          <dt className="text-[#706E6B] dark:text-[#A8B4C4]">{k}</dt>
-                          <dd className="font-medium text-[#181818] dark:text-[#EDF2F7] break-words whitespace-pre-line">{v}</dd>
+                          <dt className="text-[#6B7064] dark:text-[#A8B4C4]">{k}</dt>
+                          <dd className="font-medium text-[#0E110D] dark:text-[#EDF2F7] break-words whitespace-pre-line">{v}</dd>
                         </div>
                       ))}
                     </dl>
                     {detail.profile.purpose && (
                       <div>
-                        <div className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4] font-medium mb-0.5">Investment approach</div>
-                        <p className="text-[12px] leading-relaxed text-[#181818] dark:text-[#EDF2F7] whitespace-pre-line">
+                        <div className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4] font-medium mb-0.5">Investment approach</div>
+                        <p className="text-[12px] leading-relaxed text-[#0E110D] dark:text-[#EDF2F7] whitespace-pre-line">
                           {detail.profile.purpose}
                         </p>
                       </div>
                     )}
                   </div>
                 ) : (
-                  <div className="p-3 text-[12px] text-[#706E6B] dark:text-[#A8B4C4]">
+                  <div className="p-3 text-[12px] text-[#6B7064] dark:text-[#A8B4C4]">
                     {detail?.profile_error ?? "APMI profile is not available right now."}
                   </div>
                 )}
@@ -437,7 +437,7 @@ export default function PmsStrategyDrawer({ strategy, onClose, onSelectSibling, 
             {/* Monthly history from stored APMI snapshots */}
             {detail && detail.history.length > 0 && (
               <div className="terminal-panel overflow-hidden">
-                <div className="p-3 border-b border-[#E5E5E5] dark:border-[#2B3644] text-[12px] font-medium text-[#181818] dark:text-[#EDF2F7] flex items-center justify-between gap-2">
+                <div className="p-3 border-b border-[#D9DDD3] dark:border-[#2B3644] text-[12px] font-medium text-[#0E110D] dark:text-[#EDF2F7] flex items-center justify-between gap-2">
                   <span>History</span>
                   <div className="flex gap-1">
                     {(["monthly", "quarterly", "yearly"] as const).map((v) => (
@@ -490,19 +490,19 @@ export default function PmsStrategyDrawer({ strategy, onClose, onSelectSibling, 
             {/* Same provider's other strategies */}
             {detail && detail.siblings.length > 0 && (
               <div className="terminal-panel overflow-hidden">
-                <div className="p-3 border-b border-[#E5E5E5] dark:border-[#2B3644] text-[12px] font-medium text-[#181818] dark:text-[#EDF2F7]">
+                <div className="p-3 border-b border-[#D9DDD3] dark:border-[#2B3644] text-[12px] font-medium text-[#0E110D] dark:text-[#EDF2F7]">
                   More from this provider ({detail.siblings.length})
                 </div>
-                <ul className="divide-y divide-[#E5E5E5] dark:divide-[#2B3644]">
+                <ul className="divide-y divide-[#D9DDD3] dark:divide-[#2B3644]">
                   {detail.siblings.map((x, i) => (
                     <li key={`${x.ia_id ?? x.strategy_name}-${i}`}>
                       <button
                         type="button"
                         onClick={() => x.ia_id && onSelectSibling?.(x.ia_id)}
-                        className="w-full text-left p-3 text-[12px] hover:bg-[#F3F3F3] dark:hover:bg-[#171E27] transition"
+                        className="w-full text-left p-3 text-[12px] hover:bg-[#F3F5EE] dark:hover:bg-[#171E27] transition"
                       >
-                        <div className="font-medium text-[#181818] dark:text-[#EDF2F7]">{x.strategy_name}</div>
-                        <div className="font-mono text-[#706E6B] dark:text-[#A8B4C4]">
+                        <div className="font-medium text-[#0E110D] dark:text-[#EDF2F7]">{x.strategy_name}</div>
+                        <div className="font-mono text-[#6B7064] dark:text-[#A8B4C4]">
                           {formatCrore(x.aum_crore)} · 1Y{" "}
                           <SignedValue value={x.r1y} unit="%" /> · 3Y <SignedValue value={x.r3y} unit="%" />
                         </div>
@@ -514,8 +514,8 @@ export default function PmsStrategyDrawer({ strategy, onClose, onSelectSibling, 
             )}
 
             {/* Regulatory & Methodology Note */}
-            <div className="terminal-panel p-3 bg-[#F3F3F3] dark:bg-[#171E27] border border-[#E5E5E5] dark:border-[#2B3644] text-[11px] text-[#706E6B] dark:text-[#A8B4C4] space-y-1 leading-relaxed">
-              <div className="font-medium text-[#181818] dark:text-[#EDF2F7]">APMI Verification & Compliance</div>
+            <div className="terminal-panel p-3 bg-[#F3F5EE] dark:bg-[#171E27] border border-[#D9DDD3] dark:border-[#2B3644] text-[11px] text-[#6B7064] dark:text-[#A8B4C4] space-y-1 leading-relaxed">
+              <div className="font-medium text-[#0E110D] dark:text-[#EDF2F7]">APMI Verification & Compliance</div>
               <div>
                 Data sourced from official monthly Association of Portfolio Managers in India (APMI) performance disclosures under SEBI Portfolio Managers Regulations. Returns for &gt; 1 year are annualized (CAGR).
               </div>
@@ -523,7 +523,7 @@ export default function PmsStrategyDrawer({ strategy, onClose, onSelectSibling, 
           </div>
 
           {/* Footer Actions */}
-          <div className="p-4 border-t border-[#E5E5E5] dark:border-[#2B3644] bg-[#F3F3F3] dark:bg-[#171E27] flex flex-wrap items-center justify-between gap-2">
+          <div className="p-4 border-t border-[#D9DDD3] dark:border-[#2B3644] bg-[#F3F5EE] dark:bg-[#171E27] flex flex-wrap items-center justify-between gap-2">
             <button
               type="button"
               onClick={handleCopy}
@@ -538,7 +538,7 @@ export default function PmsStrategyDrawer({ strategy, onClose, onSelectSibling, 
                 </>
               ) : (
                 <>
-                  <svg className="w-3.5 h-3.5 text-[#706E6B] dark:text-[#A8B4C4]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-3.5 h-3.5 text-[#6B7064] dark:text-[#A8B4C4]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
                   </svg>
                   <span>Copy Details</span>
@@ -551,7 +551,7 @@ export default function PmsStrategyDrawer({ strategy, onClose, onSelectSibling, 
                 href={detail?.source_url ?? "https://www.apmiindia.org"}
                 target="_blank"
                 rel="noreferrer"
-                className="terminal-btn text-[12px] py-1.5 px-3 bg-[#0176D3] text-white border-[#0176D3] dark:bg-[#1B96FF] dark:text-[#10151C] dark:border-[#1B96FF] font-medium"
+                className="terminal-btn text-[12px] py-1.5 px-3 bg-[#0E110D] text-white border-[#0E110D] dark:bg-[#1B96FF] dark:text-[#10151C] dark:border-[#1B96FF] font-medium"
               >
                 APMI Portal ↗
               </a>

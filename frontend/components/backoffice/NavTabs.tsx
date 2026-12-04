@@ -27,7 +27,7 @@ function DropdownTab({ tab, on, isActive, pathname }: { tab: NavTab; on: boolean
   const menu = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ left: number; top: number; width: number } | null>(null);
   const Icon = tab.icon;
-  const base = "relative flex min-w-[76px] shrink-0 flex-col items-center justify-center gap-1 rounded-lg px-3 py-2 text-[12px] font-semibold whitespace-nowrap transition-colors";
+  const base = "relative flex min-w-[76px] shrink-0 flex-col items-center justify-center gap-1  px-3 py-2 text-[12px] font-semibold whitespace-nowrap transition-colors";
   useEffect(() => { setOpen(false); }, [pathname]);
   // The menu used to be an absolutely-positioned div inside the tab bar's
   // overflow-x-auto scroller: a non-visible overflow on one axis forces the
@@ -71,7 +71,7 @@ function DropdownTab({ tab, on, isActive, pathname }: { tab: NavTab; on: boolean
       if (e.key === "ArrowDown") { e.preventDefault(); if (!open) setOpen(true); else moveFocus(1); }
       if (e.key === "ArrowUp") { e.preventDefault(); if (open) moveFocus(-1); }
     }}>
-      <div ref={tile} className={`flex items-stretch rounded-lg ${on ? "bg-gradient-to-b from-[#1B96FF] to-[#0176D3] text-white shadow-[0_3px_0_#00A1E0]" : "text-[#032D60] dark:text-[#CFE6FC] hover:bg-[#EAF5FE] dark:hover:bg-[#11304F]"}`}>
+      <div ref={tile} className={`flex items-stretch  ${on ? "bg-gradient-to-b from-[#0E110D] to-[#0E110D] text-white shadow-[0_3px_0_#00A1E0]" : "text-[#032D60] dark:text-[#CFE6FC] hover:bg-[#F3F5EE] dark:hover:bg-[#11304F]"}`}>
         <Link href={tab.href} aria-current={on ? "page" : undefined} data-active={on || undefined} className={`${base} pr-1`}>
           {Icon && <Icon className="h-6 w-6" />}
           {tab.label}
@@ -87,14 +87,14 @@ function DropdownTab({ tab, on, isActive, pathname }: { tab: NavTab; on: boolean
       </div>
       {open && pos && createPortal(
         <div ref={menu} role="menu" style={{ position: "fixed", left: pos.left, top: pos.top, width: pos.width, zIndex: 100 }}
-          className="rounded-lg border border-[#E5E5E5] dark:border-[#2B3644] bg-white dark:bg-[#171E27] p-1 shadow-xl">
+          className=" border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E27] p-1 shadow-xl">
           {(tab.children ?? []).map((c) => {
             const active = isActive(c.href);
             return (
               <Link
                 key={c.href} href={c.href} data-child role="menuitem" aria-current={active ? "page" : undefined}
                 onClick={() => setOpen(false)}
-                className={`block rounded px-3 py-2 text-[13px] font-medium ${active ? "bg-[#0176D3] text-white" : "text-[#181818] dark:text-[#EDF2F7] hover:bg-[#EAF5FE] dark:hover:bg-[#11304F]"}`}
+                className={`block rounded px-3 py-2 text-[13px] font-medium ${active ? "bg-[#0E110D] text-white" : "text-[#0E110D] dark:text-[#EDF2F7] hover:bg-[#F3F5EE] dark:hover:bg-[#11304F]"}`}
               >
                 {c.label}
               </Link>
@@ -119,7 +119,7 @@ function readOrder(): string[] {
 function SortableTab({ tab, on, editing }: { tab: NavTab; on: boolean; editing: boolean }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: tab.href, disabled: !editing });
   const Icon = tab.icon;
-  const base = "relative flex min-w-[76px] shrink-0 flex-col items-center justify-center gap-1 rounded-lg px-3 py-2 text-[12px] font-semibold whitespace-nowrap transition-colors";
+  const base = "relative flex min-w-[76px] shrink-0 flex-col items-center justify-center gap-1  px-3 py-2 text-[12px] font-semibold whitespace-nowrap transition-colors";
   const style = { transform: CSS.Transform.toString(transform), transition, touchAction: editing ? "none" : undefined } as const;
   const body = (
     <>
@@ -131,7 +131,7 @@ function SortableTab({ tab, on, editing }: { tab: NavTab; on: boolean; editing: 
     return (
       <div
         ref={setNodeRef} style={style} {...attributes} {...listeners}
-        className={`${base} cursor-grab select-none border border-dashed border-[#0176D3] bg-[#EAF5FE] dark:bg-[#11304F] text-[#0176D3] dark:text-[#1B96FF] ${isDragging ? "z-10 shadow-lg" : ""}`}
+        className={`${base} cursor-grab select-none border border-dashed border-[#0E110D] bg-[#F3F5EE] dark:bg-[#11304F] text-[#6B8A12] dark:text-[#1B96FF] ${isDragging ? "z-10 shadow-lg" : ""}`}
       >
         {body}
       </div>
@@ -140,7 +140,7 @@ function SortableTab({ tab, on, editing }: { tab: NavTab; on: boolean; editing: 
   return (
     <Link
       ref={setNodeRef} style={style} href={tab.href} aria-current={on ? "page" : undefined} data-active={on || undefined}
-      className={`${base} ${on ? "bg-gradient-to-b from-[#1B96FF] to-[#0176D3] text-white shadow-[0_3px_0_#00A1E0]" : "text-[#032D60] dark:text-[#CFE6FC] hover:bg-[#EAF5FE] dark:hover:bg-[#11304F]"}`}
+      className={`${base} ${on ? "bg-gradient-to-b from-[#0E110D] to-[#0E110D] text-white shadow-[0_3px_0_#00A1E0]" : "text-[#032D60] dark:text-[#CFE6FC] hover:bg-[#F3F5EE] dark:hover:bg-[#11304F]"}`}
     >
       {body}
     </Link>
@@ -207,7 +207,7 @@ export default function NavTabs({ items, pathname, isActive }: { items: NavTab[]
     const hrefs = ordered.map((t) => t.href);
     persist(arrayMove(hrefs, hrefs.indexOf(String(active.id)), hrefs.indexOf(String(over.id))));
   };
-  const btn = "flex min-w-[64px] shrink-0 flex-col items-center justify-center gap-1 rounded-lg px-3 py-2 text-[12px] font-semibold hover:bg-[#EAF5FE] dark:hover:bg-[#11304F]";
+  const btn = "flex min-w-[64px] shrink-0 flex-col items-center justify-center gap-1  px-3 py-2 text-[12px] font-semibold hover:bg-[#F3F5EE] dark:hover:bg-[#11304F]";
 
   return (
     <>
@@ -221,7 +221,7 @@ export default function NavTabs({ items, pathname, isActive }: { items: NavTab[]
         </DndContext>
       </div>
       {editing && (
-        <button type="button" onClick={() => persist([])} className={`${btn} text-[#706E6B] dark:text-[#A8B4C4]`}>
+        <button type="button" onClick={() => persist([])} className={`${btn} text-[#6B7064] dark:text-[#A8B4C4]`}>
           <svg className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M4 4v6h6M20 20v-6h-6M5.6 15A8 8 0 0018.4 9M18.4 9L20 10M5.6 15L4 14" /></svg>
           Reset
         </button>
@@ -229,7 +229,7 @@ export default function NavTabs({ items, pathname, isActive }: { items: NavTab[]
       <button
         type="button" onClick={() => setEditing((e) => !e)} aria-pressed={editing}
         aria-label={editing ? "Done reordering tabs" : "Reorder tabs"} title={editing ? "Done" : "Reorder tabs"}
-        className={`${btn} ${editing ? "bg-[#0176D3] text-white hover:bg-[#014486] dark:hover:bg-[#014486]" : "text-[#032D60] dark:text-[#CFE6FC]"}`}
+        className={`${btn} ${editing ? "bg-[#0E110D] text-white hover:bg-[#1B2417] dark:hover:bg-[#014486]" : "text-[#032D60] dark:text-[#CFE6FC]"}`}
       >
         {editing ? (
           <>

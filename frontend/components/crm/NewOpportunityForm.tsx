@@ -92,7 +92,7 @@ export default function NewOpportunityForm({ householdId, onCreated }: { househo
     return (
       <div className="space-y-2">
         <button type="button" className={btnCls} onClick={() => setOpen(true)}>New opportunity</button>
-        {notice && <p role="status" className="text-xs font-medium text-[#0176D3] dark:text-[#1B96FF]">{notice}</p>}
+        {notice && <p role="status" className="text-xs font-medium text-[#6B8A12] dark:text-[#1B96FF]">{notice}</p>}
       </div>
     );
   }

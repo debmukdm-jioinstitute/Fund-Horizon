@@ -80,13 +80,13 @@ const ENTITY_NAMES: Record<ListEntity, { singular: string; plural: string }> = {
 };
 
 const PAGE_SIZES = [10, 25, 50, 100];
-const surface = "bg-white dark:bg-[#10151C] border-[#E5E5E5] dark:border-[#2B3644]";
-const muted = "text-[#706E6B] dark:text-[#A8B4C4]";
-const ctlBase = "px-2.5 py-1.5 text-xs rounded border focus:outline-none focus:ring-2 focus:ring-[#0176D3]";
+const surface = "bg-white dark:bg-[#10151C] border-[#D9DDD3] dark:border-[#2B3644]";
+const muted = "text-[#6B7064] dark:text-[#A8B4C4]";
+const ctlBase = "px-2.5 py-1.5 text-xs rounded border focus:outline-none focus:ring-2 focus:ring-[#6B8A12]";
 // Colour variants must not share bg/text classes with each other: Tailwind picks by stylesheet order, not class order.
-const ctl = `${ctlBase} bg-white dark:bg-[#171E27] border-[#B8C0CC] dark:border-[#3B4A5E] text-[#181818] dark:text-[#EDF2F7]`;
-const ctlPrimary = `${ctlBase} bg-[#0176D3] border-[#0176D3] text-white font-medium hover:bg-[#014486]`;
-const ctlDanger = `${ctlBase} bg-[#B42332] border-[#B42332] text-white font-medium hover:bg-[#8F1B28] disabled:cursor-not-allowed disabled:bg-[#E5E5E5] disabled:border-[#C9C9C9] disabled:text-[#706E6B] dark:disabled:bg-[#2B3644] dark:disabled:border-[#3B4A5E] dark:disabled:text-[#A8B4C4]`;
+const ctl = `${ctlBase} bg-white dark:bg-[#171E27] border-[#B8C0CC] dark:border-[#3B4A5E] text-[#0E110D] dark:text-[#EDF2F7]`;
+const ctlPrimary = `${ctlBase} bg-[#0E110D] border-[#0E110D] text-white font-medium hover:bg-[#1B2417]`;
+const ctlDanger = `${ctlBase} bg-[#B42332] border-[#B42332] text-white font-medium hover:bg-[#8F1B28] disabled:cursor-not-allowed disabled:bg-[#E5E5E5] disabled:border-[#C9C9C9] disabled:text-[#6B7064] dark:disabled:bg-[#2B3644] dark:disabled:border-[#3B4A5E] dark:disabled:text-[#A8B4C4]`;
 
 export default function ListView<T extends { id: string }>({
   entity, columns, filters = [], rowHref, searchPlaceholder = "Search…", emptyText = "Nothing matches these filters.", reloadKey = 0,
@@ -328,7 +328,7 @@ export default function ListView<T extends { id: string }>({
     );
 
   return (
-    <section className={`rounded-lg border ${surface} p-4 space-y-3`} aria-label={`${entity} list`}>
+    <section className={` border ${surface} p-4 space-y-3`} aria-label={`${entity} list`}>
       <div className="flex flex-wrap items-center gap-2">
         <label className="sr-only" htmlFor={`${entity}-view`}>List view</label>
         <select
@@ -346,15 +346,15 @@ export default function ListView<T extends { id: string }>({
         </select>
         {activeView && !activeView.builtin && (
           <>
-            <button type="button" onClick={updateView} className={`${ctl} hover:bg-[#F3F3F3] dark:hover:bg-[#1D2733]`}>Update view</button>
-            <button type="button" onClick={toggleDefault} className={`${ctl} hover:bg-[#F3F3F3] dark:hover:bg-[#1D2733]`}>
+            <button type="button" onClick={updateView} className={`${ctl} hover:bg-[#F3F5EE] dark:hover:bg-[#1D2733]`}>Update view</button>
+            <button type="button" onClick={toggleDefault} className={`${ctl} hover:bg-[#F3F5EE] dark:hover:bg-[#1D2733]`}>
               {activeView.is_default ? "Unset default" : "Make default"}
             </button>
             <button type="button" onClick={removeView} className={`${ctl} text-rose-700 dark:text-rose-300`}>Delete view</button>
           </>
         )}
         {savingName === null ? (
-          <button type="button" onClick={() => setSavingName("")} className={`${ctl} hover:bg-[#F3F3F3] dark:hover:bg-[#1D2733]`}>
+          <button type="button" onClick={() => setSavingName("")} className={`${ctl} hover:bg-[#F3F5EE] dark:hover:bg-[#1D2733]`}>
             Save as view…
           </button>
         ) : (
@@ -394,8 +394,8 @@ export default function ListView<T extends { id: string }>({
               </div>
             )}
           </div>
-          <button type="button" onClick={() => exportAs("csv")} className={`${ctl} hover:bg-[#F3F3F3] dark:hover:bg-[#1D2733]`}>Export CSV</button>
-          <button type="button" onClick={() => exportAs("xlsx")} className={`${ctl} hover:bg-[#F3F3F3] dark:hover:bg-[#1D2733]`}>Export Excel</button>
+          <button type="button" onClick={() => exportAs("csv")} className={`${ctl} hover:bg-[#F3F5EE] dark:hover:bg-[#1D2733]`}>Export CSV</button>
+          <button type="button" onClick={() => exportAs("xlsx")} className={`${ctl} hover:bg-[#F3F5EE] dark:hover:bg-[#1D2733]`}>Export Excel</button>
         </span>
       </div>
 
@@ -470,7 +470,7 @@ export default function ListView<T extends { id: string }>({
       </div>
 
       {isAdmin && bulkEntity && selectedIds.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 rounded border border-[#0176D3]/40 bg-[#E6F4F2] dark:bg-[#0F2A27] px-3 py-2 text-xs">
+        <div className="flex flex-wrap items-center gap-2 rounded border border-[#0E110D]/40 bg-[#E6F4F2] dark:bg-[#0F2A27] px-3 py-2 text-xs">
           <strong>{selectedIds.length} selected</strong>
           {["households", "leads", "opportunities", "activities"].includes(entity) && (
             <>
@@ -503,14 +503,14 @@ export default function ListView<T extends { id: string }>({
         />
       )}
 
-      {notice && <p role="status" className="text-xs font-medium text-[#0176D3] dark:text-[#1B96FF]">{notice}</p>}
+      {notice && <p role="status" className="text-xs font-medium text-[#6B8A12] dark:text-[#1B96FF]">{notice}</p>}
       {error && <p role="alert" className="rounded border border-rose-300 bg-rose-50 dark:bg-rose-950/40 px-3 py-2 text-xs font-medium text-rose-700 dark:text-rose-300">{error}</p>}
 
       <div className="overflow-x-auto" aria-busy={loading}>
         <table className="w-full text-left text-xs">
           <thead>
             {table.getHeaderGroups().map((hg) => (
-              <tr key={hg.id} className="border-b border-[#E5E5E5] dark:border-[#2B3644]">
+              <tr key={hg.id} className="border-b border-[#D9DDD3] dark:border-[#2B3644]">
                 {hg.headers.map((h) => {
                   const sortKey = (h.column.columnDef.meta as { sortKey?: string } | undefined)?.sortKey;
                   const dir = sort === sortKey ? "ascending" : sort === `-${sortKey}` ? "descending" : "none";
@@ -522,7 +522,7 @@ export default function ListView<T extends { id: string }>({
                       className={`px-2 py-2 font-semibold whitespace-nowrap ${muted}`}
                     >
                       {sortKey ? (
-                        <button type="button" onClick={() => toggleSort(sortKey)} className="inline-flex items-center gap-1 hover:text-[#181818] dark:hover:text-[#EDF2F7]">
+                        <button type="button" onClick={() => toggleSort(sortKey)} className="inline-flex items-center gap-1 hover:text-[#0E110D] dark:hover:text-[#EDF2F7]">
                           {flexRender(h.column.columnDef.header, h.getContext())}
                           <span aria-hidden="true">{dir === "ascending" ? "▲" : dir === "descending" ? "▼" : ""}</span>
                         </button>
@@ -550,11 +550,11 @@ export default function ListView<T extends { id: string }>({
               </tr>
             ) : (
               table.getRowModel().rows.map((row) => (
-                <tr key={row.id} className="border-b border-[#E5E5E5]/70 dark:border-[#2B3644]/70 hover:bg-[#F3F3F3] dark:hover:bg-[#171E27]">
+                <tr key={row.id} className="border-b border-[#D9DDD3]/70 dark:border-[#2B3644]/70 hover:bg-[#F3F5EE] dark:hover:bg-[#171E27]">
                   {row.getVisibleCells().map((cell, i, cells) => (
-                    <td key={cell.id} className="px-2 py-2 align-middle text-[#181818] dark:text-[#EDF2F7]">
+                    <td key={cell.id} className="px-2 py-2 align-middle text-[#0E110D] dark:text-[#EDF2F7]">
                       {rowHref && i === linkCellIndex(cells.map((c) => c.column.id)) ? (
-                        <Link href={rowHref(row.original)} className="font-semibold hover:underline text-[#0176D3] dark:text-[#1B96FF]">
+                        <Link href={rowHref(row.original)} className="font-semibold hover:underline text-[#6B8A12] dark:text-[#1B96FF]">
                           {flexRender(cell.column.columnDef.cell, cell.getContext())}
                         </Link>
                       ) : (

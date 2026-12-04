@@ -16,7 +16,7 @@ import InfoTip from "@/components/InfoTip";
 import { FundQuartiles, getFundQuartiles } from "@/lib/api";
 
 import { useUrlState } from "@/lib/useUrlState";
-const CHART_COLORS = ["#0176D3", "#2170E4", "#D97706", "#7C3AED"];
+const CHART_COLORS = ["#6B8A12", "#2170E4", "#D97706", "#7C3AED"];
 
 type Period = "1Y" | "3Y" | "5Y" | "Max";
 
@@ -260,12 +260,12 @@ export default function CompareView({ open, type, ids, onClose, onRemoveId, reso
   return createPortal(
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm" role="dialog" aria-modal="true" onClick={onClose}>
       <div
-        className="absolute inset-y-0 right-0 flex w-full max-w-[min(1200px,100vw)] flex-col border-l border-[#E4E9EF] bg-[#FFFFFF] shadow-2xl dark:border-[#2B3644] dark:bg-[#10151C]"
+        className="absolute inset-y-0 right-0 flex w-full max-w-[min(1200px,100vw)] flex-col border-l border-[#D9DDD3] bg-[#FFFFFF] shadow-2xl dark:border-[#2B3644] dark:bg-[#10151C]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="sticky top-0 z-10 border-b border-[#E4E9EF] bg-[#F7F9FB] p-6 dark:border-[#2B3644] dark:bg-[#171E27]">
+        <div className="sticky top-0 z-10 border-b border-[#D9DDD3] bg-[#F7F8F4] p-6 dark:border-[#2B3644] dark:bg-[#171E27]">
           <div className="mb-4 flex items-start justify-between gap-3">
-            <h2 className="text-[18px] font-medium text-[#172033] dark:text-[#EDF2F7]">Compare</h2>
+            <h2 className="text-[18px] font-medium text-[#0E110D] dark:text-[#EDF2F7]">Compare</h2>
             <button type="button" className="terminal-btn text-[12px] py-1 px-2" onClick={onClose} aria-label="Close">
               ✕
             </button>
@@ -278,10 +278,10 @@ export default function CompareView({ open, type, ids, onClose, onRemoveId, reso
               <div key={id} className="terminal-panel p-3">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <div className="truncate text-[13px] font-medium text-[#172033] dark:text-[#EDF2F7]">
+                    <div className="truncate text-[13px] font-medium text-[#0E110D] dark:text-[#EDF2F7]">
                       {resolveLabel(id)}
                     </div>
-                    <div className="text-[11px] text-[#536176] dark:text-[#A8B4C4] truncate">{id}</div>
+                    <div className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4] truncate">{id}</div>
                   </div>
                   <button type="button" className="shrink-0 text-[12px]" onClick={() => onRemoveId(id)} aria-label="Remove">
                     ✕
@@ -295,8 +295,8 @@ export default function CompareView({ open, type, ids, onClose, onRemoveId, reso
         <div className="flex-1 overflow-y-auto p-6">
           {loading && (
             <div className="space-y-3 animate-pulse">
-              <div className="h-80 rounded-lg bg-[#F0F3F6] dark:bg-[#202936]" />
-              <div className="h-48 rounded-lg bg-[#F0F3F6] dark:bg-[#202936]" />
+              <div className="h-80  bg-[#F0F3F6] dark:bg-[#202936]" />
+              <div className="h-48  bg-[#F0F3F6] dark:bg-[#202936]" />
             </div>
           )}
           {error && (
@@ -310,8 +310,8 @@ export default function CompareView({ open, type, ids, onClose, onRemoveId, reso
           {payload && !loading && (
             <>
               <div className="mt-6 flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-[14px] font-medium text-[#172033] dark:text-[#EDF2F7]">Growth (rebased to 100)</h3>
-                <div className="flex gap-1 rounded border border-[#E4E9EF] bg-[#F0F3F6] p-0.5 dark:border-[#2B3644] dark:bg-[#202936]">
+                <h3 className="text-[14px] font-medium text-[#0E110D] dark:text-[#EDF2F7]">Growth (rebased to 100)</h3>
+                <div className="flex gap-1 rounded border border-[#D9DDD3] bg-[#F0F3F6] p-0.5 dark:border-[#2B3644] dark:bg-[#202936]">
                   {(["1Y", "3Y", "5Y", "Max"] as Period[]).map((p) => (
                     <button
                       key={p}
@@ -319,8 +319,8 @@ export default function CompareView({ open, type, ids, onClose, onRemoveId, reso
                       onClick={() => setPeriod(p)}
                       className={`rounded px-2.5 py-1 text-[11px] font-medium ${
                         period === p
-                          ? "bg-white text-[#172033] shadow-sm dark:bg-[#10151C] dark:text-[#EDF2F7]"
-                          : "text-[#536176] dark:text-[#A8B4C4]"
+                          ? "bg-white text-[#0E110D] shadow-sm dark:bg-[#10151C] dark:text-[#EDF2F7]"
+                          : "text-[#6B7064] dark:text-[#A8B4C4]"
                       }`}
                     >
                       {p}
@@ -367,7 +367,7 @@ export default function CompareView({ open, type, ids, onClose, onRemoveId, reso
                 <table className="terminal-table min-w-full">
                   <thead>
                     <tr>
-                      <th className="sticky left-0 z-[1] bg-[#F7F9FB] dark:bg-[#171E27]">Metric</th>
+                      <th className="sticky left-0 z-[1] bg-[#F7F8F4] dark:bg-[#171E27]">Metric</th>
                       {payload.items.map((it) => (
                         <th key={it.id} className="text-right">
                           {it.name}
@@ -420,7 +420,7 @@ export default function CompareView({ open, type, ids, onClose, onRemoveId, reso
                           })}
                         {!collapsed[group.title] && type === "mf" && group.title === "Risk-adjusted" && (
                           <tr>
-                            <td colSpan={payload.items.length + 1} className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4] py-1.5 px-4">
+                            <td colSpan={payload.items.length + 1} className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4] py-1.5 px-4">
                               {(() => {
                                 // The dataset claim is only made when every item actually
                                 // reports it. An absent sharpe_source (e.g. a backend
@@ -465,21 +465,21 @@ export default function CompareView({ open, type, ids, onClose, onRemoveId, reso
 
               {type === "mf" && ids.length === 2 && (
                 <div className="mt-8">
-                  <h3 className="text-[14px] font-medium text-[#172033] dark:text-[#EDF2F7]">Shared holdings</h3>
+                  <h3 className="text-[14px] font-medium text-[#0E110D] dark:text-[#EDF2F7]">Shared holdings</h3>
                   {fundOverlapLoading && (
-                    <p className="mt-2 text-[13px] text-[#536176] dark:text-[#A8B4C4]">Loading shared holdings…</p>
+                    <p className="mt-2 text-[13px] text-[#6B7064] dark:text-[#A8B4C4]">Loading shared holdings…</p>
                   )}
                   {fundOverlapError && (
                     <p className="mt-2 text-[13px] text-[#B42332] dark:text-[#FF7D86]">{fundOverlapError}</p>
                   )}
                   {!fundOverlapLoading && !fundOverlapError && fundOverlap && !fundOverlap.portfolio_available && (
-                    <p className="mt-2 text-[13px] text-[#536176] dark:text-[#A8B4C4]">
+                    <p className="mt-2 text-[13px] text-[#6B7064] dark:text-[#A8B4C4]">
                       {fundOverlap.reason || fundOverlap.overlap?.reason || "No portfolio holdings snapshot on file for one or both funds, so shared holdings cannot be shown."}
                     </p>
                   )}
                   {!fundOverlapLoading && !fundOverlapError && fundOverlap && fundOverlap.portfolio_available && fundOverlap.overlap && (
                     <>
-                      <p className="mt-2 text-[13px] text-[#536176] dark:text-[#A8B4C4]">
+                      <p className="mt-2 text-[13px] text-[#6B7064] dark:text-[#A8B4C4]">
                         {fundOverlap.overlap.shared_count} shared holding{fundOverlap.overlap.shared_count === 1 ? "" : "s"} —{" "}
                         {fundOverlap.overlap.shared_weight_in_a_pct != null ? `${fundOverlap.overlap.shared_weight_in_a_pct.toFixed(2)}%` : "—"} of{" "}
                         {payload.items[0]?.name ?? resolveLabel(ids[0])} and{" "}
@@ -508,11 +508,11 @@ export default function CompareView({ open, type, ids, onClose, onRemoveId, reso
                           </table>
                         </div>
                       ) : (
-                        <p className="mt-2 text-[13px] text-[#536176] dark:text-[#A8B4C4]">
+                        <p className="mt-2 text-[13px] text-[#6B7064] dark:text-[#A8B4C4]">
                           {fundOverlap.overlap.reason ?? "These two funds share no non-cash holdings in their snapshots."}
                         </p>
                       )}
-                      <p className="mt-2 text-[11px] text-[#706E6B] dark:text-[#A8B4C4]">
+                      <p className="mt-2 text-[11px] text-[#6B7064] dark:text-[#A8B4C4]">
                         Source: monthly portfolio disclosure
                         {fundOverlap.as_of_a || fundOverlap.as_of_b
                           ? ` • As of ${fundOverlap.as_of_a ?? "—"} (${payload.items[0]?.name ?? resolveLabel(ids[0])}), ${fundOverlap.as_of_b ?? "—"} (${payload.items[1]?.name ?? resolveLabel(ids[1])})`
@@ -527,7 +527,7 @@ export default function CompareView({ open, type, ids, onClose, onRemoveId, reso
           )}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E4E9EF] p-4 text-[12px] text-[#536176] dark:border-[#2B3644] dark:text-[#A8B4C4]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#D9DDD3] p-4 text-[12px] text-[#6B7064] dark:border-[#2B3644] dark:text-[#A8B4C4]">
           <span>
             Data as of {fetchedIst} IST • Source{" "}
             <a href={sourceLink.href} target="_blank" rel="noreferrer" className="underline">

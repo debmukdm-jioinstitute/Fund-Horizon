@@ -148,10 +148,10 @@ export default function ReportPreview() {
   }, [pdf]);
 
   const ink = "text-[#16294F] dark:text-[#E6EDF7]", mute = "text-[#6B7686] dark:text-[#9AA3B2]", line = "border-[#D8E0EA] dark:border-[#2B3644]", link = "text-[#0B6FD1] dark:text-[#6CB4FF]";
-  const panel = `flex flex-col rounded-lg border ${line} bg-white dark:bg-[#171E2A]`;
-  const btn = `inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border ${line} bg-white dark:bg-[#171E2A] px-3 text-[13px] font-semibold ${link} hover:bg-[#F3F7FC] dark:hover:bg-[#1E2735] disabled:opacity-40`;
-  const btnPrimary = "inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[#0B6FD1] px-4 text-[13px] font-semibold text-white hover:bg-[#095CB0] disabled:opacity-40";
-  const field = `h-8 w-full rounded-lg border ${line} bg-white dark:bg-[#0F151F] px-2.5 text-[14px] ${ink}`;
+  const panel = `flex flex-col  border ${line} bg-white dark:bg-[#171E2A]`;
+  const btn = `inline-flex h-9 items-center justify-center gap-1.5  border ${line} bg-white dark:bg-[#171E2A] px-3 text-[13px] font-semibold ${link} hover:bg-[#F3F7FC] dark:hover:bg-[#1E2735] disabled:opacity-40`;
+  const btnPrimary = "inline-flex h-9 items-center justify-center gap-1.5  bg-[#0B6FD1] px-4 text-[13px] font-semibold text-white hover:bg-[#095CB0] disabled:opacity-40";
+  const field = `h-8 w-full  border ${line} bg-white dark:bg-[#0F151F] px-2.5 text-[14px] ${ink}`;
   const label = `mb-1.5 block text-[13px] ${mute}`;
   const eyebrow = `text-[11px] font-semibold uppercase tracking-[0.06em] ${mute}`;
   const box = "h-4 w-4 shrink-0 rounded-[3px] accent-[#0B6FD1]";
@@ -167,9 +167,9 @@ export default function ReportPreview() {
   const dis = !url || busy || !picked.size;
   const kebab = (which: "sections" | "preview", items: [string, () => void][]) => (
     <div className="relative">
-      <button type="button" aria-label="More actions" aria-expanded={menu === which} onClick={() => setMenu(menu === which ? "" : which)} className={`flex h-8 w-8 items-center justify-center rounded-md hover:bg-[#F3F7FC] dark:hover:bg-[#1E2735] ${ink}`}>⋮</button>
+      <button type="button" aria-label="More actions" aria-expanded={menu === which} onClick={() => setMenu(menu === which ? "" : which)} className={`flex h-8 w-8 items-center justify-center  hover:bg-[#F3F7FC] dark:hover:bg-[#1E2735] ${ink}`}>⋮</button>
       {menu === which && (
-        <div role="menu" className={`absolute right-0 top-9 z-20 min-w-[180px] rounded-md border ${line} bg-white dark:bg-[#171E2A] py-1 shadow-lg`}>
+        <div role="menu" className={`absolute right-0 top-9 z-20 min-w-[180px]  border ${line} bg-white dark:bg-[#171E2A] py-1 shadow-lg`}>
           {items.map(([t, fn]) => <button key={t} type="button" role="menuitem" className={`block w-full px-3 py-2 text-left text-[13px] hover:bg-[#F3F7FC] dark:hover:bg-[#1E2735] ${ink}`} onClick={() => { setMenu(""); fn(); }}>{t}</button>)}
         </div>
       )}
@@ -182,7 +182,7 @@ export default function ReportPreview() {
 
       <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
         <div className="flex items-start gap-3">
-          <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#E6F0FB] dark:bg-[#1B2A3F] text-[#0B6FD1]">{ico("M4 1.5h5.5L13 5v9.5H4zM9 1.5V5h4M6 8.5h5M6 11h5")}</span>
+          <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center  bg-[#E6F0FB] dark:bg-[#1B2A3F] text-[#0B6FD1]">{ico("M4 1.5h5.5L13 5v9.5H4zM9 1.5V5h4M6 8.5h5M6 11h5")}</span>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <h1 className={`text-[22px] font-bold leading-7 ${ink}`}>Portfolio valuation report</h1>
@@ -291,19 +291,19 @@ export default function ReportPreview() {
               </button>
             </label>
             <div className={`flex items-center gap-2 ${explainOn ? "pointer-events-none opacity-40" : ""}`} aria-disabled={explainOn}>
-              <button type="button" aria-label="Previous page" className={`h-8 w-8 rounded-md text-[18px] hover:bg-[#EEF3F9] dark:hover:bg-[#1E2735] disabled:opacity-30 ${ink}`} disabled={page <= 1} onClick={() => goPage(page - 1)}>‹</button>
-              <input aria-label="Page number" inputMode="numeric" className={`h-8 w-11 rounded-md border ${line} bg-white dark:bg-[#0F151F] text-center text-[13px] tabular-nums ${ink}`} value={page} onChange={(e) => goPage(Number(e.target.value.replace(/\D/g, "")))} />
+              <button type="button" aria-label="Previous page" className={`h-8 w-8  text-[18px] hover:bg-[#EEF3F9] dark:hover:bg-[#1E2735] disabled:opacity-30 ${ink}`} disabled={page <= 1} onClick={() => goPage(page - 1)}>‹</button>
+              <input aria-label="Page number" inputMode="numeric" className={`h-8 w-11  border ${line} bg-white dark:bg-[#0F151F] text-center text-[13px] tabular-nums ${ink}`} value={page} onChange={(e) => goPage(Number(e.target.value.replace(/\D/g, "")))} />
               <span className={`text-[13px] tabular-nums ${mute}`}>/ {pageCount}</span>
-              <button type="button" aria-label="Next page" className={`h-8 w-8 rounded-md text-[18px] hover:bg-[#EEF3F9] dark:hover:bg-[#1E2735] disabled:opacity-30 ${ink}`} disabled={pages !== null && page >= pages} onClick={() => goPage(page + 1)}>›</button>
+              <button type="button" aria-label="Next page" className={`h-8 w-8  text-[18px] hover:bg-[#EEF3F9] dark:hover:bg-[#1E2735] disabled:opacity-30 ${ink}`} disabled={pages !== null && page >= pages} onClick={() => goPage(page + 1)}>›</button>
             </div>
             <div className={`flex items-center gap-1 ${explainOn ? "pointer-events-none opacity-40" : ""}`}>
-              <button type="button" aria-label="Zoom out" className={`h-8 w-8 rounded-md text-[16px] hover:bg-[#EEF3F9] dark:hover:bg-[#1E2735] ${ink}`} onClick={() => stepZoom(-1)}>−</button>
-              <select aria-label="Zoom" value={zoom} onChange={(e) => setZoom(e.target.value)} className={`h-8 rounded-md bg-transparent px-1 text-[13px] ${ink}`}>{ZOOMS.map((z) => <option key={z} value={z}>{zoomLabel(z)}</option>)}</select>
-              <button type="button" aria-label="Zoom in" className={`h-8 w-8 rounded-md text-[16px] hover:bg-[#EEF3F9] dark:hover:bg-[#1E2735] ${ink}`} onClick={() => stepZoom(1)}>+</button>
-              <button type="button" aria-label="Fit page" className={`h-8 w-8 rounded-md hover:bg-[#EEF3F9] dark:hover:bg-[#1E2735] ${ink} ${zoom === "page-fit" ? "bg-[#E6F0FB] dark:bg-[#1B2A3F]" : ""}`} onClick={() => setZoom("page-fit")}>{ico("M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4")}</button>
+              <button type="button" aria-label="Zoom out" className={`h-8 w-8  text-[16px] hover:bg-[#EEF3F9] dark:hover:bg-[#1E2735] ${ink}`} onClick={() => stepZoom(-1)}>−</button>
+              <select aria-label="Zoom" value={zoom} onChange={(e) => setZoom(e.target.value)} className={`h-8  bg-transparent px-1 text-[13px] ${ink}`}>{ZOOMS.map((z) => <option key={z} value={z}>{zoomLabel(z)}</option>)}</select>
+              <button type="button" aria-label="Zoom in" className={`h-8 w-8  text-[16px] hover:bg-[#EEF3F9] dark:hover:bg-[#1E2735] ${ink}`} onClick={() => stepZoom(1)}>+</button>
+              <button type="button" aria-label="Fit page" className={`h-8 w-8  hover:bg-[#EEF3F9] dark:hover:bg-[#1E2735] ${ink} ${zoom === "page-fit" ? "bg-[#E6F0FB] dark:bg-[#1B2A3F]" : ""}`} onClick={() => setZoom("page-fit")}>{ico("M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4")}</button>
             </div>
             <div className="ml-auto flex items-center gap-1">
-              <button type="button" aria-label="Print" disabled={dis || explainOn} className={`flex h-8 w-8 items-center justify-center rounded-md hover:bg-[#EEF3F9] dark:hover:bg-[#1E2735] disabled:opacity-30 ${ink}`} onClick={print}>{ico("M4 6V2h8v4M4 11H2.5V6h11v5H12M4 9h8v5H4z")}</button>
+              <button type="button" aria-label="Print" disabled={dis || explainOn} className={`flex h-8 w-8 items-center justify-center  hover:bg-[#EEF3F9] dark:hover:bg-[#1E2735] disabled:opacity-30 ${ink}`} onClick={print}>{ico("M4 6V2h8v4M4 11H2.5V6h11v5H12M4 9h8v5H4z")}</button>
               {kebab("preview", [["Open in a new tab", () => url && window.open(url, "_blank")], ["Download PDF", () => { if (!url) return; const a = document.createElement("a"); a.href = url; a.download = fileName; a.click(); }]])}
             </div>
           </div>
@@ -326,7 +326,7 @@ export default function ReportPreview() {
             </ul>
           )}
           <div className="min-h-[60vh] bg-[#E7ECF3] dark:bg-[#0F151F] p-3 sm:p-6">
-            {err && <p role="alert" className="mb-3 rounded-lg bg-[#FDECEB] px-3 py-2 text-[13px] text-[#B42318]">{err}</p>}
+            {err && <p role="alert" className="mb-3  bg-[#FDECEB] px-3 py-2 text-[13px] text-[#B42318]">{err}</p>}
             {!picked.size ? <p className={`text-[13px] ${ink}`}>Tick at least one section.</p> : url ? (
               explainOn ? pdf && <ExplainViewer blob={pdf} id={url} ctx={{ fy: (report.matrices as { fy?: Ctx["fy"] } | undefined)?.fy, rows: report.rows as Ctx["rows"] }} />
                 : <iframe ref={frame} key={`${url}-${page}-${zoom}`} title="Consolidated PDF preview" src={`${url}#page=${page}&zoom=${zoom}&navpanes=0`} className="h-[78vh] w-full rounded border border-[#D8E0EA] dark:border-[#2B3644] bg-white shadow-sm" />
@@ -406,7 +406,7 @@ export default function ReportPreview() {
               </div>
             ))}
             <button type="button" className={`${btn} w-full`} onClick={() => change((f) => ({ ...f, edits: [...f.edits, ["", ""]] }))}>+ Add an edit</button>
-            <div className="mt-4 rounded-lg bg-[#F0F4FA] dark:bg-[#1B2433] p-4">
+            <div className="mt-4  bg-[#F0F4FA] dark:bg-[#1B2433] p-4">
               <p className={`text-[14px] font-bold ${ink}`}>Need context?</p>
               <p className={`mt-1.5 text-[13px] leading-[18px] ${mute}`}>Turn on Explain on hover to understand any box in the report.</p>
             </div>
@@ -414,7 +414,7 @@ export default function ReportPreview() {
         </section>
       </div>
 
-      <footer className={`flex flex-wrap items-center justify-between gap-x-6 gap-y-1 rounded-lg border ${line} bg-white dark:bg-[#171E2A] px-4 py-3 text-[13px] ${mute}`}>
+      <footer className={`flex flex-wrap items-center justify-between gap-x-6 gap-y-1  border ${line} bg-white dark:bg-[#171E2A] px-4 py-3 text-[13px] ${mute}`}>
         <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <span className={`flex items-center gap-2 font-semibold ${ink}`}><span aria-hidden className={`h-2 w-2 rounded-full ${status.c}`} />{status.t}</span>
           <span>{chosen.length} sections included <span className="px-1">·</span> {pageCount} pages <span className="px-1">·</span> A4 landscape</span>

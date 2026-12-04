@@ -10,9 +10,9 @@ interface Mandate { id: string; customer_id: string; umrn: string | null; bank_n
 interface Kyc { customer_id: string; pan_last4: string | null; kra_status: string; ckyc_id: string | null }
 interface Consent { customer_id: string; purpose: string; granted: boolean }
 
-const card = "rounded-lg border border-[#E5E5E5] dark:border-[#2B3644] bg-white dark:bg-[#10151C] p-4";
-const head = "text-sm font-bold text-[#181818] dark:text-[#EDF2F7] mb-2";
-const sub = "text-xs text-[#706E6B] dark:text-[#A8B4C4]";
+const card = " border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#10151C] p-4";
+const head = "text-sm font-bold text-[#0E110D] dark:text-[#EDF2F7] mb-2";
+const sub = "text-xs text-[#6B7064] dark:text-[#A8B4C4]";
 
 /** Mandates, KYC and consents for each household member (policies, FDs, PMS, opportunities and cases are
  *  shown by the household view itself). Endpoints a role cannot read are skipped, not fatal. */

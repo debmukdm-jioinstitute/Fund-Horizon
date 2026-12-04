@@ -315,7 +315,7 @@ export default function InfoTip({ metric, meta, className = "" }: InfoTipProps) 
           <div
             ref={popRef}
             style={{ top: pos?.top ?? 0, left: pos?.left ?? 0, maxHeight: pos?.maxH, visibility: pos ? "visible" : "hidden" }}
-            className={`hidden sm:block fixed overflow-y-auto z-50 ${def.method ? "w-[26rem]" : "w-80"} rounded-xl bg-white dark:bg-navy-900 border border-navy-200 dark:border-navy-800 p-4 shadow-xl space-y-2.5 text-left text-xs leading-normal`}>
+            className={`hidden sm:block fixed overflow-y-auto z-50 ${def.method ? "w-[26rem]" : "w-80"}  bg-white dark:bg-navy-900 border border-navy-200 dark:border-navy-800 p-4 shadow-xl space-y-2.5 text-left text-xs leading-normal`}>
             {/* 1. Label (unit) */}
             <div className="flex items-center justify-between border-b border-navy-100 dark:border-navy-800 pb-1.5">
               <span className="font-bold text-navy-900 dark:text-white">

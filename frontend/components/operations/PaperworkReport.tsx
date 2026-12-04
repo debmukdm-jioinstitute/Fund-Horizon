@@ -30,12 +30,12 @@ const MONTHS = ["january", "february", "march", "april", "may", "june", "july", 
 const CUSTOM = "__custom__";
 const PREFILL = "Valuation total (split into buckets)";
 const inr = (v: number, d = 0) => v.toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d });
-const cell = "w-full rounded border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-1.5 py-1 text-[12.5px] tabular-nums";
-const card = "rounded-[10px] border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A]";
-const btn = "inline-flex items-center gap-1.5 rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-3 py-1.5 text-[12.5px] font-semibold hover:border-[#006F64] disabled:opacity-40";
-const btnPrimary = "inline-flex items-center gap-1.5 rounded-lg bg-[#006F64] px-3 py-1.5 text-[12.5px] font-semibold text-white hover:bg-[#00554D] disabled:opacity-40";
-const muted = "text-[#667085] dark:text-[#9AA6B8]";
-const ink = "text-[#172033] dark:text-[#EDF1F6]";
+const cell = "w-full rounded border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-1.5 py-1 text-[12.5px] tabular-nums";
+const card = " border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A]";
+const btn = "inline-flex items-center gap-1.5  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-3 py-1.5 text-[12.5px] font-semibold hover:border-[#0E110D] disabled:opacity-40";
+const btnPrimary = "inline-flex items-center gap-1.5  bg-[#0E110D] px-3 py-1.5 text-[12.5px] font-semibold text-white hover:bg-[#1B2417] disabled:opacity-40";
+const muted = "text-[#6B7064] dark:text-[#9AA6B8]";
+const ink = "text-[#0E110D] dark:text-[#EDF1F6]";
 
 async function call<T>(path: string, init: RequestInit, blob = false): Promise<T> {
   const res = await fetch(resolveApiUrl(`${API_URL}/api/backoffice/monthly-report${path}`), { credentials: "include", ...init });
@@ -50,7 +50,7 @@ async function call<T>(path: string, init: RequestInit, blob = false): Promise<T
 function Tick({ on, onClick, what }: { on: boolean; onClick: () => void; what: string }) {
   return (
     <button type="button" onClick={onClick} aria-pressed={on} aria-label={`${on ? "Hide" : "Show"} ${what} in the PDF`} title={on ? "Shown in the PDF — click to hide" : "Hidden from the PDF — click to show"}
-      className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border text-[13px] font-bold ${on ? "border-[#006F64] bg-[#E6F4F1] text-[#006F64]" : "border-[#C9D2E3] bg-[#F3F6FC] text-[#B42318] dark:border-[#2B3644] dark:bg-[#1B2432]"}`}>
+      className={`inline-flex h-6 w-6 shrink-0 items-center justify-center  border text-[13px] font-bold ${on ? "border-[#0E110D] bg-[#E6F4F1] text-[#6B8A12]" : "border-[#D9DDD3] bg-[#F3F6FC] text-[#B42318] dark:border-[#2B3644] dark:bg-[#1B2432]"}`}>
       {on ? "✓" : "✕"}
     </button>
   );
@@ -366,16 +366,16 @@ export default function PaperworkReport() {
     <div className="space-y-4">
       <div className={`${card} p-5`}>
         <h2 className="text-lg font-bold">Paperwork Processing — monthly client report</h2>
-        <p className="mt-1 text-[13.5px] text-[#667085] dark:text-[#9AA3B2]">
+        <p className="mt-1 text-[13.5px] text-[#6B7064] dark:text-[#9AA3B2]">
           Stage PMS factsheets, FundsIndia or Proaffluence portfolio statements, a folio-wise valuation, or last month&apos;s monthly report, then parse
           them together. Text is read directly, or by built-in OCR for scans — each staged file shows
           whether it was read by OCR or from text. Check the tables, fix any value, then create the
           report: it downloads, is saved to the client CRM record, and can be emailed to the client.
         </p>
         <div className="mt-3 flex flex-wrap items-center gap-3">
-          <label htmlFor="ppClient" className="text-[12px] font-bold uppercase tracking-wider text-[#006F64] dark:text-[#75E1CE]">Client / Household</label>
+          <label htmlFor="ppClient" className="text-[12px] font-bold uppercase tracking-wider text-[#6B8A12] dark:text-[#75E1CE]">Client / Household</label>
           <select id="ppClient" value={hhId} onChange={(e) => setHhId(e.target.value)}
-            className="min-w-[220px] flex-1 rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-2.5 py-2 text-[14px] font-semibold">
+            className="min-w-[220px] flex-1  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-2.5 py-2 text-[14px] font-semibold">
             <option value="">Pick a client household</option>
             <option value={CUSTOM}>Custom client — enter details</option>
             {households.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}
@@ -403,7 +403,7 @@ export default function PaperworkReport() {
           <p className={`mt-2 text-[12.5px] ${muted}`}>A custom client becomes a CRM customer + household record (household named as entered, new customer as primary member). It does not get a portal login unless separately invited.</p>
         )}
         <div className="mt-3 flex flex-wrap items-center gap-3">
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border-[1.5px] border-dashed border-[#006F64] px-3.5 py-2 text-[13.5px] font-bold text-[#006F64] dark:text-[#75E1CE]">
+          <label className="inline-flex cursor-pointer items-center gap-2  border-[1.5px] border-dashed border-[#0E110D] px-3.5 py-2 text-[13.5px] font-bold text-[#6B8A12] dark:text-[#75E1CE]">
             {busy === "parse" ? "Reading…" : "⬆ Add files to stage"}
             <input type="file" multiple className="hidden" disabled={busy !== null} onChange={(e) => { addStaged(Array.from(e.target.files ?? [])); e.target.value = ""; }} />
           </label>
@@ -434,7 +434,7 @@ export default function PaperworkReport() {
           </ul>
         )}
         {warnings.length > 0 && (
-          <div role="alert" className="mt-3 rounded-xl border border-[#E8B84B] bg-[#FFF8E6] px-3.5 py-2.5 text-[13px] dark:border-[#8A6A1A] dark:bg-[#2A2210]">
+          <div role="alert" className="mt-3  border border-[#E8B84B] bg-[#FFF8E6] px-3.5 py-2.5 text-[13px] dark:border-[#8A6A1A] dark:bg-[#2A2210]">
             <b>Check these before creating the report:</b>
             <ul className="mt-1 list-disc space-y-0.5 pl-5">
               {warnings.map((w) => <li key={w}>{w}</li>)}
@@ -443,7 +443,7 @@ export default function PaperworkReport() {
         )}
         {msg && <p role="status" className={`mt-2 text-[13px] ${msg.ok ? "text-[#147A3D] dark:text-[#6EE7A0]" : "text-[#B42318] dark:text-[#FF7D86]"}`}>{msg.text}</p>}
         {statements.map((st) => (
-          <div key={st.file} className="mt-3 rounded-xl bg-[#F8FAFB] dark:bg-[#1B2432] px-3.5 py-2.5 text-[13px]">
+          <div key={st.file} className="mt-3  bg-[#F7F8F4] dark:bg-[#1B2432] px-3.5 py-2.5 text-[13px]">
             <b>{st.provider} statement</b> <span className={muted}>({st.file}{st.as_on ? `, as on ${st.as_on}` : ""})</span>
             <div className="mt-1">
               {st.client.name || "Name not found"} · {st.client.email || "no email found"} · {st.client.mobile || "no mobile found"}{st.client.pan ? ` · PAN ${st.client.pan}` : ""}
@@ -461,8 +461,8 @@ export default function PaperworkReport() {
                 </div>
                 {st.pms.returns.length > 0 && (
                   <table className="mt-1 min-w-[420px] border-collapse text-[12.5px] tabular-nums">
-                    <thead><tr className="bg-[#E8EEFB] dark:bg-[#1B2740]"><th className="border border-[#C9D2E3] dark:border-[#2B3644] px-1.5 py-1 text-left font-semibold">IRR %</th>{Object.keys(st.pms.returns[0].values).map((k) => <th key={k} className="border border-[#C9D2E3] dark:border-[#2B3644] px-1.5 py-1 text-right font-semibold">{k}</th>)}</tr></thead>
-                    <tbody>{st.pms.returns.map((r) => <tr key={r.name}><td className="border border-[#E4E9EF] dark:border-[#2B3644] px-1.5">{r.name}</td>{Object.entries(r.values).map(([k, v]) => <td key={k} className="border border-[#E4E9EF] dark:border-[#2B3644] px-1.5 text-right">{v}</td>)}</tr>)}</tbody>
+                    <thead><tr className="bg-[#E8EEFB] dark:bg-[#1B2740]"><th className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 py-1 text-left font-semibold">IRR %</th>{Object.keys(st.pms.returns[0].values).map((k) => <th key={k} className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 py-1 text-right font-semibold">{k}</th>)}</tr></thead>
+                    <tbody>{st.pms.returns.map((r) => <tr key={r.name}><td className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5">{r.name}</td>{Object.entries(r.values).map(([k, v]) => <td key={k} className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 text-right">{v}</td>)}</tr>)}</tbody>
                   </table>
                 )}
               </div>
@@ -470,24 +470,24 @@ export default function PaperworkReport() {
             {st.categories.length > 0 && (
               <div className="mt-2 overflow-x-auto">
                 <table className="w-full min-w-[640px] border-collapse text-[12.5px] tabular-nums">
-                  <thead><tr className="bg-[#E8EEFB] dark:bg-[#1B2740]">{["Category / fund", "Invested", "Current", "Gain / loss", "Ann. return %"].map((h) => <th key={h} className="border border-[#C9D2E3] dark:border-[#2B3644] px-1.5 py-1 text-left font-semibold">{h}</th>)}</tr></thead>
+                  <thead><tr className="bg-[#E8EEFB] dark:bg-[#1B2740]">{["Category / fund", "Invested", "Current", "Gain / loss", "Ann. return %"].map((h) => <th key={h} className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 py-1 text-left font-semibold">{h}</th>)}</tr></thead>
                   <tbody>
                     {st.categories.map((c) => (
                       <React.Fragment key={c.name}>
                         <tr className="bg-[#F3F6FC] dark:bg-[#1B2432] font-bold">
-                          <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-1.5">{c.name}{c.has_total ? "" : " (sum of funds read)"}</td>
-                          <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-1.5 text-right">{inr(c.invested)}</td>
-                          <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-1.5 text-right">{inr(c.current)}</td>
-                          <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-1.5 text-right">{inr(c.gain)}</td>
-                          <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-1.5 text-right">{c.ann_ret ?? "—"}</td>
+                          <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5">{c.name}{c.has_total ? "" : " (sum of funds read)"}</td>
+                          <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 text-right">{inr(c.invested)}</td>
+                          <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 text-right">{inr(c.current)}</td>
+                          <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 text-right">{inr(c.gain)}</td>
+                          <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 text-right">{c.ann_ret ?? "—"}</td>
                         </tr>
                         {c.funds.map((f, i) => (
                           <tr key={i}>
-                            <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-1.5 pl-4">{f.name}{f.check !== "ok" ? " ⚠ check" : ""}</td>
-                            <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-1.5 text-right">{inr(f.invested)}</td>
-                            <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-1.5 text-right">{inr(f.current)}</td>
-                            <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-1.5 text-right">{inr(f.gain)}</td>
-                            <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-1.5 text-right">{f.ann_ret ?? "—"}</td>
+                            <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 pl-4">{f.name}{f.check !== "ok" ? " ⚠ check" : ""}</td>
+                            <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 text-right">{inr(f.invested)}</td>
+                            <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 text-right">{inr(f.current)}</td>
+                            <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 text-right">{inr(f.gain)}</td>
+                            <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 text-right">{f.ann_ret ?? "—"}</td>
                           </tr>
                         ))}
                       </React.Fragment>
@@ -499,7 +499,7 @@ export default function PaperworkReport() {
           </div>
         ))}
         {valuation && (
-          <div className="mt-3 rounded-xl bg-[#F8FAFB] dark:bg-[#1B2432] px-3.5 py-2.5 text-[13px]">
+          <div className="mt-3  bg-[#F7F8F4] dark:bg-[#1B2432] px-3.5 py-2.5 text-[13px]">
             <b>Valuation cross-check</b> ({valuation.date}, {valuation.rows} funds): invested ₹{inr(valuation.invested, 2)} ·
             current ₹{inr(valuation.value, 2)} · XIRR {valuation.xirr ?? "—"}%. This total is not the report —
             it is shown so the difference against the buckets can be checked.
@@ -537,37 +537,37 @@ export default function PaperworkReport() {
 
           <div className="grid gap-2 sm:grid-cols-3">
             {([["Invested amount", `₹${inr(t.invested)}`], ["Current value", `₹${inr(t.current)}`], ["Gain / loss", `₹${inr(t.gain)}`]]).map(([k, v]) => (
-              <div key={k} className="rounded-xl bg-[#E8EEFB] dark:bg-[#1B2740] px-3.5 py-2.5"><div className="text-[11px] uppercase tracking-wide text-[#5B6577] dark:text-[#9AA3B2]">{k}</div><div className="text-[17px] font-bold tabular-nums">{v}</div></div>
+              <div key={k} className=" bg-[#E8EEFB] dark:bg-[#1B2740] px-3.5 py-2.5"><div className="text-[11px] uppercase tracking-wide text-[#5B6577] dark:text-[#9AA3B2]">{k}</div><div className="text-[17px] font-bold tabular-nums">{v}</div></div>
             ))}
           </div>
 
           <h3 className="text-[14px] font-bold">PORTFOLIO XIRR</h3>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px] border-collapse text-[12.5px]">
-              <thead><tr className="bg-[#E8EEFB] dark:bg-[#1B2740]">{["Bucket", "Invested amount", "Current value", "Gain / loss", "Weightage %", "XIRR %", ""].map((h) => <th key={h} className="border border-[#C9D2E3] dark:border-[#2B3644] px-1.5 py-1.5 text-center font-semibold">{h}</th>)}</tr></thead>
+              <thead><tr className="bg-[#E8EEFB] dark:bg-[#1B2740]">{["Bucket", "Invested amount", "Current value", "Gain / loss", "Weightage %", "XIRR %", ""].map((h) => <th key={h} className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 py-1.5 text-center font-semibold">{h}</th>)}</tr></thead>
               <tbody>
                 {report.buckets.map((b, i) => (
                   <tr key={i}>
-                    <td className="border border-[#E4E9EF] dark:border-[#2B3644] p-0.5"><input className={cell} value={b.name} onChange={(e) => patchBucket(i, { name: e.target.value })} /></td>
-                    <td className="border border-[#E4E9EF] dark:border-[#2B3644] p-0.5"><input className={`${cell} text-right`} inputMode="decimal" value={b.invested} onChange={(e) => patchBucket(i, { invested: num(e.target.value) })} /></td>
-                    <td className="border border-[#E4E9EF] dark:border-[#2B3644] p-0.5"><input className={`${cell} text-right`} inputMode="decimal" value={b.current} onChange={(e) => patchBucket(i, { current: num(e.target.value) })} /></td>
-                    <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-1.5 text-right tabular-nums">{inr(b.current - b.invested)}</td>
-                    <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-1.5 text-right tabular-nums">{t.weights[i].toFixed(2)}%</td>
-                    <td className="border border-[#E4E9EF] dark:border-[#2B3644] p-0.5"><input className={`${cell} text-right`} inputMode="decimal" value={b.xirr ?? ""} onChange={(e) => patchBucket(i, { xirr: e.target.value === "" || isNaN(+e.target.value) ? null : +e.target.value })} /></td>
-                    <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-1.5 text-center">
+                    <td className="border border-[#D9DDD3] dark:border-[#2B3644] p-0.5"><input className={cell} value={b.name} onChange={(e) => patchBucket(i, { name: e.target.value })} /></td>
+                    <td className="border border-[#D9DDD3] dark:border-[#2B3644] p-0.5"><input className={`${cell} text-right`} inputMode="decimal" value={b.invested} onChange={(e) => patchBucket(i, { invested: num(e.target.value) })} /></td>
+                    <td className="border border-[#D9DDD3] dark:border-[#2B3644] p-0.5"><input className={`${cell} text-right`} inputMode="decimal" value={b.current} onChange={(e) => patchBucket(i, { current: num(e.target.value) })} /></td>
+                    <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 text-right tabular-nums">{inr(b.current - b.invested)}</td>
+                    <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 text-right tabular-nums">{t.weights[i].toFixed(2)}%</td>
+                    <td className="border border-[#D9DDD3] dark:border-[#2B3644] p-0.5"><input className={`${cell} text-right`} inputMode="decimal" value={b.xirr ?? ""} onChange={(e) => patchBucket(i, { xirr: e.target.value === "" || isNaN(+e.target.value) ? null : +e.target.value })} /></td>
+                    <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 text-center">
                       <div className="flex items-center justify-center gap-2"><Tick on={b.show !== false} what={`bucket ${b.name}`} onClick={() => patchBucket(i, { show: b.show === false })} />
                       <button type="button" className="text-[12px] font-semibold text-[#B42318] dark:text-[#FF7D86] disabled:opacity-40" disabled={report.buckets.length <= 1} onClick={() => setReport({ ...report, buckets: report.buckets.filter((_, j) => j !== i) })}>Remove</button></div>
                     </td>
                   </tr>
                 ))}
                 <tr className="bg-[#F3F6FC] dark:bg-[#1B2432] font-bold">
-                  <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-1.5">Total</td>
-                  <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-1.5 text-right tabular-nums">{inr(t.invested)}</td>
-                  <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-1.5 text-right tabular-nums">{inr(t.current)}</td>
-                  <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-1.5 text-right tabular-nums">{inr(t.gain)}</td>
-                  <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-1.5 text-right tabular-nums">100.00%</td>
-                  <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-1.5 text-right tabular-nums">{report.total_xirr ?? "—"}</td>
-                  <td className="border border-[#E4E9EF] dark:border-[#2B3644]" />
+                  <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5">Total</td>
+                  <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 text-right tabular-nums">{inr(t.invested)}</td>
+                  <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 text-right tabular-nums">{inr(t.current)}</td>
+                  <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 text-right tabular-nums">{inr(t.gain)}</td>
+                  <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 text-right tabular-nums">100.00%</td>
+                  <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 text-right tabular-nums">{report.total_xirr ?? "—"}</td>
+                  <td className="border border-[#D9DDD3] dark:border-[#2B3644]" />
                 </tr>
               </tbody>
             </table>
@@ -577,31 +577,31 @@ export default function PaperworkReport() {
           <h3 className="text-[14px] font-bold">COMPLETE PORTFOLIO</h3>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px] border-collapse text-[12.5px]">
-              <thead><tr className="bg-[#E8EEFB] dark:bg-[#1B2740]">{["", "Invested amount", "Current value", "Gain / loss", "Weightage %", "XIRR %"].map((h) => <th key={h} className="border border-[#C9D2E3] dark:border-[#2B3644] px-1.5 py-1.5 text-center font-semibold">{h}</th>)}</tr></thead>
+              <thead><tr className="bg-[#E8EEFB] dark:bg-[#1B2740]">{["", "Invested amount", "Current value", "Gain / loss", "Weightage %", "XIRR %"].map((h) => <th key={h} className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 py-1.5 text-center font-semibold">{h}</th>)}</tr></thead>
               <tbody>
                 <tr>
-                  <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-1.5 font-semibold"><div className="flex items-center gap-1.5">Mutual funds <Tick on={report.show_mf !== false} what="Mutual funds row" onClick={() => setReport({ ...report, show_mf: report.show_mf === false })} /></div></td>
-                  <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-1.5 text-right tabular-nums">{inr(t.invested)}</td>
-                  <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-1.5 text-right tabular-nums">{inr(t.current)}</td>
-                  <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-1.5 text-right tabular-nums">{inr(t.gain)}</td>
-                  <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-1.5 text-right tabular-nums">{t.mfWeight.toFixed(2)}%</td>
-                  <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-1.5 text-right tabular-nums">{report.total_xirr ?? "—"}</td>
+                  <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 font-semibold"><div className="flex items-center gap-1.5">Mutual funds <Tick on={report.show_mf !== false} what="Mutual funds row" onClick={() => setReport({ ...report, show_mf: report.show_mf === false })} /></div></td>
+                  <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 text-right tabular-nums">{inr(t.invested)}</td>
+                  <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 text-right tabular-nums">{inr(t.current)}</td>
+                  <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 text-right tabular-nums">{inr(t.gain)}</td>
+                  <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 text-right tabular-nums">{t.mfWeight.toFixed(2)}%</td>
+                  <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 text-right tabular-nums">{report.total_xirr ?? "—"}</td>
                 </tr>
                 <tr>
-                  <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-1.5 font-semibold">PMS</td>
-                  <td className="border border-[#E4E9EF] dark:border-[#2B3644] p-0.5"><div className="flex items-center gap-1"><input className={`${cell} text-right`} inputMode="decimal" value={report.pms.invested} onChange={(e) => setReport({ ...report, pms: { ...report.pms, invested: num(e.target.value) } })} /><Tick on={!report.pms.hide?.includes("invested")} what="PMS invested" onClick={() => togglePms("invested")} /></div></td>
-                  <td className="border border-[#E4E9EF] dark:border-[#2B3644] p-0.5"><div className="flex items-center gap-1"><input className={`${cell} text-right`} inputMode="decimal" value={report.pms.current} onChange={(e) => setReport({ ...report, pms: { ...report.pms, current: num(e.target.value) } })} /><Tick on={!report.pms.hide?.includes("current")} what="PMS current" onClick={() => togglePms("current")} /></div></td>
-                  <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-1.5 text-right tabular-nums">{inr(t.pmsGain)}</td>
-                  <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-1.5 text-right tabular-nums">{t.pmsWeight.toFixed(2)}%</td>
-                  <td className="border border-[#E4E9EF] dark:border-[#2B3644] p-0.5"><div className="flex items-center gap-1"><input className={`${cell} text-right`} inputMode="decimal" value={report.pms.xirr ?? ""} onChange={(e) => setReport({ ...report, pms: { ...report.pms, xirr: e.target.value === "" || isNaN(+e.target.value) ? null : +e.target.value } })} /><Tick on={!report.pms.hide?.includes("xirr")} what="PMS xirr" onClick={() => togglePms("xirr")} /></div></td>
+                  <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 font-semibold">PMS</td>
+                  <td className="border border-[#D9DDD3] dark:border-[#2B3644] p-0.5"><div className="flex items-center gap-1"><input className={`${cell} text-right`} inputMode="decimal" value={report.pms.invested} onChange={(e) => setReport({ ...report, pms: { ...report.pms, invested: num(e.target.value) } })} /><Tick on={!report.pms.hide?.includes("invested")} what="PMS invested" onClick={() => togglePms("invested")} /></div></td>
+                  <td className="border border-[#D9DDD3] dark:border-[#2B3644] p-0.5"><div className="flex items-center gap-1"><input className={`${cell} text-right`} inputMode="decimal" value={report.pms.current} onChange={(e) => setReport({ ...report, pms: { ...report.pms, current: num(e.target.value) } })} /><Tick on={!report.pms.hide?.includes("current")} what="PMS current" onClick={() => togglePms("current")} /></div></td>
+                  <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 text-right tabular-nums">{inr(t.pmsGain)}</td>
+                  <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 text-right tabular-nums">{t.pmsWeight.toFixed(2)}%</td>
+                  <td className="border border-[#D9DDD3] dark:border-[#2B3644] p-0.5"><div className="flex items-center gap-1"><input className={`${cell} text-right`} inputMode="decimal" value={report.pms.xirr ?? ""} onChange={(e) => setReport({ ...report, pms: { ...report.pms, xirr: e.target.value === "" || isNaN(+e.target.value) ? null : +e.target.value } })} /><Tick on={!report.pms.hide?.includes("xirr")} what="PMS xirr" onClick={() => togglePms("xirr")} /></div></td>
                 </tr>
                 <tr className="bg-[#F3F6FC] dark:bg-[#1B2432] font-bold">
-                  <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-1.5">Total</td>
-                  <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-1.5 text-right tabular-nums">{inr(t.compInvested)}</td>
-                  <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-1.5 text-right tabular-nums">{inr(t.compCurrent)}</td>
-                  <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-1.5 text-right tabular-nums">{inr(t.compGain)}</td>
-                  <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-1.5 text-right tabular-nums">100.00%</td>
-                  <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-1.5 text-right tabular-nums">{report.total_xirr ?? "—"}</td>
+                  <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5">Total</td>
+                  <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 text-right tabular-nums">{inr(t.compInvested)}</td>
+                  <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 text-right tabular-nums">{inr(t.compCurrent)}</td>
+                  <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 text-right tabular-nums">{inr(t.compGain)}</td>
+                  <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 text-right tabular-nums">100.00%</td>
+                  <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 text-right tabular-nums">{report.total_xirr ?? "—"}</td>
                 </tr>
               </tbody>
             </table>
@@ -622,13 +622,13 @@ export default function PaperworkReport() {
           ))}
 
           {checks.length > 0 && (
-            <div className="rounded-lg border border-[#F5C451] bg-[#FFF8E1] dark:bg-[#332A10] px-3.5 py-2.5 text-[13px]">
+            <div className=" border border-[#F5C451] bg-[#FFF8E1] dark:bg-[#332A10] px-3.5 py-2.5 text-[13px]">
               <b>Check before creating:</b>
               <ul className="mt-1 list-disc pl-5">{checks.map((c, i) => <li key={i}>{c}</li>)}</ul>
             </div>
           )}
 
-          <div className="flex flex-wrap items-center gap-3 border-t border-[#E4E9EF] dark:border-[#2B3644] pt-3">
+          <div className="flex flex-wrap items-center gap-3 border-t border-[#D9DDD3] dark:border-[#2B3644] pt-3">
             <button type="button" className={btnPrimary} onClick={() => (email ? create(true) : setAskEmail(true))} disabled={busy !== null || !canCreate} title={canCreate ? undefined : isCustom ? "Enter a custom client name first" : "Pick a client household first"}>
               {busy === "create" ? "Creating…" : "Create Report"}
             </button>
@@ -659,7 +659,7 @@ export default function PaperworkReport() {
             <thead><tr>{["Month", "Value as on", "Emailed", "Saved"].map((h) => <th key={h} className={`px-2 py-1.5 text-[12px] font-bold uppercase tracking-wider ${muted}`}>{h}</th>)}</tr></thead>
             <tbody>
               {history.map((h) => (
-                <tr key={h.id} className="border-t border-[#E4E9EF] dark:border-[#2B3644]">
+                <tr key={h.id} className="border-t border-[#D9DDD3] dark:border-[#2B3644]">
                   <td className="px-2 py-2 font-semibold">{h.report_month}</td>
                   <td className="px-2 py-2">{h.value_as_on || "—"}</td>
                   <td className="px-2 py-2">{h.emailed_at ? "Yes" : "No"}</td>

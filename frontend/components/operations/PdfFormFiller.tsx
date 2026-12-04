@@ -27,11 +27,11 @@ const MAX_PAGES = 30;
 const MARKS: { tool: Tool; label: string }[] = [
   { tool: "check", label: "✓" }, { tool: "cross", label: "✗" }, { tool: "dot", label: "●" }, { tool: "circle", label: "○" },
 ];
-const COLORS = ["#0B2545", "#000000", "#B42332", "#006F64"];
+const COLORS = ["#6B8A12", "#000000", "#B42332", "#6B8A12"];
 const today = () => new Date().toLocaleDateString("en-GB").replace(/\//g, "-");
-const btn = "px-2.5 py-1.5 rounded-lg border text-[12px] font-semibold transition disabled:opacity-40";
-const idle = "border-[#E4E9EF] dark:border-[#2B3644] text-[#172033] dark:text-[#EDF2F7] hover:border-[#006F64]";
-const active = "border-[#006F64] bg-[#E7F5F2] dark:bg-[#1A3034] text-[#006F64] dark:text-[#75E1CE]";
+const btn = "px-2.5 py-1.5  border text-[12px] font-semibold transition disabled:opacity-40";
+const idle = "border-[#D9DDD3] dark:border-[#2B3644] text-[#0E110D] dark:text-[#EDF2F7] hover:border-[#0E110D]";
+const active = "border-[#0E110D] bg-[#E7F5F2] dark:bg-[#1A3034] text-[#6B8A12] dark:text-[#75E1CE]";
 
 function PageView({ doc, pageNo, zoom, children }: { doc: PDFDocumentProxy; pageNo: number; zoom: number; children: React.ReactNode }) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -253,12 +253,12 @@ export default function PdfFormFiller({ source, onClose, onDownloaded, prefill, 
       const fromFields: Omit<Item, "id">[] = [];
       for (const w of changed) {
         const v = values[w.name];
-        if (w.kind === "check" && v) fromFields.push({ page: w.page, type: "check", x: w.x, y: w.y, w: w.w, h: w.h, color: "#0B2545" });
-        else if (w.kind === "radio" && v === w.on) fromFields.push({ page: w.page, type: "dot", x: w.x, y: w.y, w: w.w, h: w.h, color: "#0B2545" });
+        if (w.kind === "check" && v) fromFields.push({ page: w.page, type: "check", x: w.x, y: w.y, w: w.w, h: w.h, color: "#6B8A12" });
+        else if (w.kind === "radio" && v === w.on) fromFields.push({ page: w.page, type: "dot", x: w.x, y: w.y, w: w.w, h: w.h, color: "#6B8A12" });
         else if ((w.kind === "text" || w.kind === "choice") && v) {
           fromFields.push({
             page: w.page, type: "field", x: w.x, y: w.y, w: w.w, h: w.h, text: String(v), size: w.fontSize || undefined,
-            align: w.align, comb: w.comb, multiline: w.multiline, color: "#0B2545",
+            align: w.align, comb: w.comb, multiline: w.multiline, color: "#6B8A12",
           });
         }
       }
@@ -298,8 +298,8 @@ export default function PdfFormFiller({ source, onClose, onDownloaded, prefill, 
 
   return (
     <div className="fixed inset-0 z-50 bg-[#F1F5F9] dark:bg-[#0B1017] flex flex-col" role="dialog" aria-label={`Fill ${source.title}`}>
-      <div className="flex flex-wrap items-center gap-2 px-3 py-2 border-b border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#10151C]">
-        <h2 className="text-[13px] font-bold text-[#172033] dark:text-[#EDF2F7] truncate max-w-[26ch]" title={source.title}>{source.title}</h2>
+      <div className="flex flex-wrap items-center gap-2 px-3 py-2 border-b border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#10151C]">
+        <h2 className="text-[13px] font-bold text-[#0E110D] dark:text-[#EDF2F7] truncate max-w-[26ch]" title={source.title}>{source.title}</h2>
         {tools.map((t) => (
           <button key={t.tool} type="button" onClick={() => choose(t.tool)} className={`${btn} ${tool === t.tool ? active : idle}`}>{t.label}</button>
         ))}
@@ -316,23 +316,23 @@ export default function PdfFormFiller({ source, onClose, onDownloaded, prefill, 
         <button type="button" className={`${btn} ${idle}`} onClick={undo} disabled={!past.length}>Undo</button>
         <button type="button" className={`${btn} ${idle}`} onClick={redo} disabled={!future.length}>Redo</button>
         <button type="button" className={`${btn} ${idle}`} onClick={() => setZoom((z) => Math.max(0.6, +(z - 0.15).toFixed(2)))}>−</button>
-        <span className="text-[12px] text-[#536176] dark:text-[#A8B4C4] w-10 text-center">{Math.round(zoom * 100)}%</span>
+        <span className="text-[12px] text-[#6B7064] dark:text-[#A8B4C4] w-10 text-center">{Math.round(zoom * 100)}%</span>
         <button type="button" className={`${btn} ${idle}`} onClick={() => setZoom((z) => Math.min(2.5, +(z + 0.15).toFixed(2)))}>+</button>
         <div className="ml-auto flex items-center gap-2">
-          <button type="button" className={`${btn} bg-[#006F64] border-[#006F64] text-white hover:bg-[#005a52]`} onClick={download} disabled={busy || !doc}>
+          <button type="button" className={`${btn} bg-[#0E110D] border-[#0E110D] text-white hover:bg-[#005a52]`} onClick={download} disabled={busy || !doc}>
             {busy ? "Building…" : "Download PDF"}
           </button>
           <button type="button" className={`${btn} ${idle}`} onClick={onClose}>Close</button>
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-3 px-3 py-1.5 border-b border-[#E4E9EF] dark:border-[#2B3644] bg-white/70 dark:bg-[#10151C]/70 text-[12px] text-[#536176] dark:text-[#A8B4C4]">
+      <div className="flex flex-wrap items-center gap-3 px-3 py-1.5 border-b border-[#D9DDD3] dark:border-[#2B3644] bg-white/70 dark:bg-[#10151C]/70 text-[12px] text-[#6B7064] dark:text-[#A8B4C4]">
         <span>{tool === "select" ? "Click a form field to fill it, or pick a tool and click the page." : tool === "whiteout" ? "Drag on the page to cover an area." : "Click the page to place. Esc cancels."}</span>
         <label className="flex items-center gap-1">Size
-          <input type="number" min={6} max={48} value={sel?.size ?? size} onChange={(e) => { const v = Math.min(48, Math.max(6, +e.target.value || 11)); if (sel && (sel.type === "text" || sel.type === "date")) patch(sel.id, { size: v }); else setSize(v); }} className="w-14 rounded border border-[#E4E9EF] dark:border-[#2B3644] bg-transparent px-1 py-0.5" />
+          <input type="number" min={6} max={48} value={sel?.size ?? size} onChange={(e) => { const v = Math.min(48, Math.max(6, +e.target.value || 11)); if (sel && (sel.type === "text" || sel.type === "date")) patch(sel.id, { size: v }); else setSize(v); }} className="w-14 rounded border border-[#D9DDD3] dark:border-[#2B3644] bg-transparent px-1 py-0.5" />
         </label>
         <span className="flex items-center gap-1">Colour
           {COLORS.map((c) => (
-            <button key={c} type="button" aria-label={`Colour ${c}`} onClick={() => (sel ? patch(sel.id, { color: c }) : setColor(c))} className={`h-4 w-4 rounded-full border ${(sel?.color ?? color) === c ? "ring-2 ring-[#006F64]" : "border-[#E4E9EF]"}`} style={{ background: c }} />
+            <button key={c} type="button" aria-label={`Colour ${c}`} onClick={() => (sel ? patch(sel.id, { color: c }) : setColor(c))} className={`h-4 w-4 rounded-full border ${(sel?.color ?? color) === c ? "ring-2 ring-[#6B8A12]" : "border-[#D9DDD3]"}`} style={{ background: c }} />
           ))}
         </span>
         {sel && (sel.type === "text" || sel.type === "date") && (
@@ -343,14 +343,14 @@ export default function PdfFormFiller({ source, onClose, onDownloaded, prefill, 
         {error && <span className="text-[#B42332] dark:text-[#FF7D86] font-semibold">{error}</span>}
       </div>
       <div className="flex-1 min-h-0 flex">
-        <aside className="hidden lg:block w-64 shrink-0 overflow-y-auto border-r border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#10151C] p-3 space-y-2">
-          <h3 className="text-[11px] font-bold uppercase tracking-wider text-[#536176] dark:text-[#A8B4C4]">Client details</h3>
-          <p className="text-[11px] text-[#536176] dark:text-[#A8B4C4]">Type once, then Place to drop a value onto the form.</p>
+        <aside className="hidden lg:block w-64 shrink-0 overflow-y-auto border-r border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#10151C] p-3 space-y-2">
+          <h3 className="text-[11px] font-bold uppercase tracking-wider text-[#6B7064] dark:text-[#A8B4C4]">Client details</h3>
+          <p className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4]">Type once, then Place to drop a value onto the form.</p>
           {details.map(([k, label]) => (
             <div key={k} className="space-y-0.5">
-              <label className="text-[11px] text-[#536176] dark:text-[#A8B4C4]" htmlFor={`cd-${k}`}>{label}</label>
+              <label className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4]" htmlFor={`cd-${k}`}>{label}</label>
               <div className="flex gap-1">
-                <input id={`cd-${k}`} value={client[k]} onChange={(e) => setClient({ ...client, [k]: e.target.value })} className="min-w-0 flex-1 rounded border border-[#E4E9EF] dark:border-[#2B3644] bg-transparent px-1.5 py-1 text-[12px]" />
+                <input id={`cd-${k}`} value={client[k]} onChange={(e) => setClient({ ...client, [k]: e.target.value })} className="min-w-0 flex-1 rounded border border-[#D9DDD3] dark:border-[#2B3644] bg-transparent px-1.5 py-1 text-[12px]" />
                 <button type="button" disabled={!client[k]} onClick={() => { setPending(client[k]); setTool("text"); }} className={`${btn} ${idle} px-2`}>Place</button>
               </div>
             </div>
@@ -358,13 +358,13 @@ export default function PdfFormFiller({ source, onClose, onDownloaded, prefill, 
         </aside>
         <main className="flex-1 overflow-auto p-4 space-y-4" onPointerDown={() => setSelected(null)}>
           {loadError && <p className="text-center text-[13px] text-[#B42332] dark:text-[#FF7D86]">{loadError}</p>}
-          {!doc && !loadError && <p className="text-center text-[13px] text-[#536176] dark:text-[#A8B4C4]">Loading the form…</p>}
+          {!doc && !loadError && <p className="text-center text-[13px] text-[#6B7064] dark:text-[#A8B4C4]">Loading the form…</p>}
           {doc && pageSizes.map((_, n) => (
             <PageView key={n} doc={doc} pageNo={n} zoom={zoom}>
               <div className="absolute inset-0" style={{ cursor: tool === "select" ? "default" : "crosshair" }} onPointerDown={(e) => { if (tool !== "select") { e.stopPropagation(); dragArea(e, n); } }}>
                 {widgets.filter((w) => w.page === n).map((w, i) => {
                   const pos = { left: w.x * zoom, top: w.y * zoom, width: w.w * zoom, height: w.h * zoom };
-                  const base = "absolute bg-[#BFDBFE]/50 hover:bg-[#BFDBFE]/80 focus:bg-[#BFDBFE]/90 outline-none border border-[#60A5FA]/60 text-[#0B2545]";
+                  const base = "absolute bg-[#BFDBFE]/50 hover:bg-[#BFDBFE]/80 focus:bg-[#BFDBFE]/90 outline-none border border-[#60A5FA]/60 text-[#6B8A12]";
                   const v = values[w.name];
                   const font = { fontSize: (w.fontSize || Math.min(11, Math.max(6, w.h * 0.7))) * zoom, textAlign: (["left", "center", "right"] as const)[w.align] ?? "left" };
                   if (w.kind === "check" || w.kind === "radio") {
@@ -385,7 +385,7 @@ export default function PdfFormFiller({ source, onClose, onDownloaded, prefill, 
                             <span key={k} style={{ width: cell, fontSize: Math.min(font.fontSize, cell * 0.9), lineHeight: `${w.h * zoom}px` }} className="text-center">{val[k] ?? ""}</span>
                           ))}
                         </div>
-                        <input aria-label={w.name} maxLength={w.comb} value={val} onChange={(e) => setValue(w.name, e.target.value)} className="absolute inset-0 h-full w-full bg-transparent outline-none text-transparent caret-[#0B2545]" style={{ fontSize: font.fontSize, paddingLeft: cell * 0.35 }} />
+                        <input aria-label={w.name} maxLength={w.comb} value={val} onChange={(e) => setValue(w.name, e.target.value)} className="absolute inset-0 h-full w-full bg-transparent outline-none text-transparent caret-[#6B8A12]" style={{ fontSize: font.fontSize, paddingLeft: cell * 0.35 }} />
                       </div>
                     );
                   }
@@ -397,7 +397,7 @@ export default function PdfFormFiller({ source, onClose, onDownloaded, prefill, 
                   const pos = { left: it.x * zoom, top: it.y * zoom, width: it.w * zoom, height: it.h * zoom };
                   const on = it.id === selected;
                   return (
-                    <div key={it.id} style={pos} className={`absolute ${on ? "outline outline-2 outline-[#006F64]" : "hover:outline hover:outline-1 hover:outline-[#006F64]/60"}`} onPointerDown={(e) => tool === "select" && startDrag(e, it, "move")}>
+                    <div key={it.id} style={pos} className={`absolute ${on ? "outline outline-2 outline-[#6B8A12]" : "hover:outline hover:outline-1 hover:outline-[#6B8A12]/60"}`} onPointerDown={(e) => tool === "select" && startDrag(e, it, "move")}>
                       {(it.type === "text" || it.type === "date") && (
                         <textarea
                           autoFocus={!it.text} value={it.text ?? ""} rows={Math.max(1, (it.text ?? "").split("\n").length)} wrap="off" aria-label="Text"
@@ -415,15 +415,15 @@ export default function PdfFormFiller({ source, onClose, onDownloaded, prefill, 
                       {it.type === "dot" && <svg viewBox="0 0 10 10" className="h-full w-full"><circle cx="5" cy="5" r="3" fill={it.color} /></svg>}
                       {it.type === "circle" && <svg viewBox="0 0 10 10" className="h-full w-full" fill="none" stroke={it.color} strokeWidth={0.9}><circle cx="5" cy="5" r="4.2" /></svg>}
                       {on && it.type !== "text" && it.type !== "date" && (
-                        <span onPointerDown={(e) => startDrag(e, it, "resize")} className="absolute -right-1.5 -bottom-1.5 h-3 w-3 rounded-sm bg-[#006F64] cursor-nwse-resize" />
+                        <span onPointerDown={(e) => startDrag(e, it, "resize")} className="absolute -right-1.5 -bottom-1.5 h-3 w-3 rounded-sm bg-[#0E110D] cursor-nwse-resize" />
                       )}
                       {on && (it.type === "text" || it.type === "date") && (
-                        <span onPointerDown={(e) => startDrag(e, it, "move")} className="absolute -left-1 -top-4 px-1 text-[10px] leading-4 rounded bg-[#006F64] text-white cursor-move select-none">Move</span>
+                        <span onPointerDown={(e) => startDrag(e, it, "move")} className="absolute -left-1 -top-4 px-1 text-[10px] leading-4 rounded bg-[#0E110D] text-white cursor-move select-none">Move</span>
                       )}
                     </div>
                   );
                 })}
-                {draft && draft.page === n && <div className="absolute border border-dashed border-[#006F64] bg-white/70" style={{ left: draft.x * zoom, top: draft.y * zoom, width: draft.w * zoom, height: draft.h * zoom }} />}
+                {draft && draft.page === n && <div className="absolute border border-dashed border-[#0E110D] bg-white/70" style={{ left: draft.x * zoom, top: draft.y * zoom, width: draft.w * zoom, height: draft.h * zoom }} />}
               </div>
             </PageView>
           ))}
@@ -431,11 +431,11 @@ export default function PdfFormFiller({ source, onClose, onDownloaded, prefill, 
       </div>
       {padFor && (
         <div className="fixed inset-0 z-[60] bg-black/40 flex items-center justify-center p-4" onPointerDown={() => setPadFor(null)}>
-          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#10151C] p-4 space-y-3" onPointerDown={(e) => e.stopPropagation()}>
+          <div className="w-full max-w-md  bg-white dark:bg-[#10151C] p-4 space-y-3" onPointerDown={(e) => e.stopPropagation()}>
             <SignaturePad label={padFor === "signature" ? "Create your signature" : "Create your initials"} signatureData={padFor === "signature" ? signature : initials} onChange={(d) => (padFor === "signature" ? setSignature(d) : setInitials(d))} />
             <div className="flex justify-end gap-2">
               <button type="button" className={`${btn} ${idle}`} onClick={() => setPadFor(null)}>Cancel</button>
-              <button type="button" className={`${btn} bg-[#006F64] border-[#006F64] text-white`} disabled={!(padFor === "signature" ? signature : initials)} onClick={() => setPadFor(null)}>Use it — then click the page</button>
+              <button type="button" className={`${btn} bg-[#0E110D] border-[#0E110D] text-white`} disabled={!(padFor === "signature" ? signature : initials)} onClick={() => setPadFor(null)}>Use it — then click the page</button>
             </div>
           </div>
         </div>

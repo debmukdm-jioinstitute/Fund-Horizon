@@ -17,8 +17,8 @@ const ist = (iso: string) => new Date(iso).toLocaleString("en-GB", { timeZone: "
 const dateOnly = (iso: string) => ist(iso).slice(0, 10);
 const deviceLine = (d?: Device) => [[d?.make, d?.model].filter(Boolean).join(" "), d?.os, d?.browser].filter(Boolean).join(" · ");
 const kb = (n: number) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
-const btn = "inline-flex items-center rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-3 py-1.5 text-[12.5px] font-semibold hover:border-[#006F64] disabled:opacity-40";
-const cell = "border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1.5";
+const btn = "inline-flex items-center  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-3 py-1.5 text-[12.5px] font-semibold hover:border-[#0E110D] disabled:opacity-40";
+const cell = "border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1.5";
 
 /** History / audit trail: every upload run with its stored input files, per-file parse result, warnings, totals, engine version and review. */
 export default function ReportAudit() {
@@ -55,7 +55,7 @@ export default function ReportAudit() {
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="text-[16px] font-bold">History &amp; audit trail</h2>
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search client or file name" aria-label="Search history"
-          className="rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-3 py-1.5 text-[13px]" />
+          className=" border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-3 py-1.5 text-[13px]" />
         <button type="button" className={btn} onClick={load}>Refresh</button>
         {msg && <span className="text-[12.5px] text-[#9A6700] dark:text-[#F5C451]">{msg}</span>}
       </div>
@@ -66,7 +66,7 @@ export default function ReportAudit() {
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-[12.5px]">
           <thead>
-            <tr className="bg-[#0B2545] text-white">
+            <tr className="bg-[#0E110D] text-white">
               {["When", "By", "Client", "Files", "Invested (₹)", "Current value (₹)", "XIRR", "Warnings", "Engine", "Review"].map((h) => <th key={h} className={`${cell} text-left`}>{h}</th>)}
             </tr>
           </thead>
@@ -95,7 +95,7 @@ export default function ReportAudit() {
                 </tr>
                 {open === r.id && (
                   <tr>
-                    <td colSpan={10} className={`${cell} bg-[#F8FAFC] dark:bg-[#111827]`}>
+                    <td colSpan={10} className={`${cell} bg-[#F7F8F4] dark:bg-[#111827]`}>
                       <div className="space-y-3">
                         <div>
                           <div className="font-bold">Input files (stored)</div>
@@ -122,7 +122,7 @@ export default function ReportAudit() {
                         )}
                         <div className="flex flex-wrap items-center gap-2">
                           <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Review note (what was right or wrong)" aria-label="Review note"
-                            className="min-w-[260px] flex-1 rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-3 py-1.5" />
+                            className="min-w-[260px] flex-1  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-3 py-1.5" />
                           <button type="button" className={btn} onClick={() => review(r.id, "correct")}>Mark correct</button>
                           <button type="button" className={btn} onClick={() => review(r.id, "incorrect")}>Mark incorrect</button>
                           <button type="button" className={btn} onClick={() => rerun(r.id)}>Re-run on current code</button>

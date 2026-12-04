@@ -45,14 +45,14 @@ export default function AdminConfigTab() {
   return (
     <div className="space-y-6">
       {/* Intro Header */}
-      <div className="bg-white p-5 rounded-2xl border border-navy-100 shadow-sm flex items-center justify-between">
+      <div className="bg-white p-5  border border-navy-100 shadow-sm flex items-center justify-between">
         <div>
           <h2 className="text-lg font-bold text-navy-950">Deterministic Model Assumptions & Allocation Rules</h2>
           <p className="text-xs text-navy-500">
             Transparent, zero-blackbox model parameters defined in YAML configurations.
           </p>
         </div>
-        <span className="text-xs bg-navy-50 border border-navy-200 text-navy-700 px-3 py-1 rounded-lg font-mono">
+        <span className="text-xs bg-navy-50 border border-navy-200 text-navy-700 px-3 py-1  font-mono">
           data_asof: {String(a.data_asof || "2026-10-09")}
         </span>
       </div>
@@ -60,7 +60,7 @@ export default function AdminConfigTab() {
       {/* Grid of Sections */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Asset Class Returns */}
-        <div className="bg-white p-6 rounded-2xl border border-navy-100 shadow-sm">
+        <div className="bg-white p-6  border border-navy-100 shadow-sm">
           <h3 className="text-sm font-bold text-navy-950 mb-3 flex items-center gap-2">
             <span>📈</span> Asset Class Expected Returns
           </h3>
@@ -77,7 +77,7 @@ export default function AdminConfigTab() {
         </div>
 
         {/* Macro & Planning Defaults */}
-        <div className="bg-white p-6 rounded-2xl border border-navy-100 shadow-sm">
+        <div className="bg-white p-6  border border-navy-100 shadow-sm">
           <h3 className="text-sm font-bold text-navy-950 mb-3 flex items-center gap-2">
             <span>🎯</span> Macro & Protection Assumptions
           </h3>
@@ -108,7 +108,7 @@ export default function AdminConfigTab() {
             </div>
             <div className="py-2.5 flex items-center justify-between">
               <span className="text-navy-600 font-medium">Monte Carlo Target Success Rate</span>
-              <span className="font-bold text-teal-800 bg-teal-50 px-2 py-0.5 rounded font-mono">
+              <span className="font-bold text-[#6B8A12] bg-[#F3F5EE] px-2 py-0.5 rounded font-mono">
                 {pct(typeof mc.target_success === "number" ? mc.target_success : 0.85)} ({String(mc.sims ?? 1000)} simulations)
               </span>
             </div>
@@ -117,7 +117,7 @@ export default function AdminConfigTab() {
         </div>
 
         {/* Risk Bands Matrix */}
-        <div className="bg-white p-6 rounded-2xl border border-navy-100 shadow-sm md:col-span-2">
+        <div className="bg-white p-6  border border-navy-100 shadow-sm md:col-span-2">
           <h3 className="text-sm font-bold text-navy-950 mb-3 flex items-center gap-2">
             <span>⚖️</span> Asset Allocation Risk Bands (Glide Paths)
           </h3>
@@ -138,7 +138,7 @@ export default function AdminConfigTab() {
                   <tr key={name} className="hover:bg-navy-50/50">
 
                     <td className="px-4 py-3 font-bold text-navy-950">{name}</td>
-                    <td className="px-4 py-3 font-semibold text-teal-700">{b.equity_pct}%</td>
+                    <td className="px-4 py-3 font-semibold text-[#6B8A12]">{b.equity_pct}%</td>
                     <td className="px-4 py-3 font-semibold text-navy-700">{b.debt_pct}%</td>
                     <td className="px-4 py-3 text-navy-600">{b.gold_pct || 0}%</td>
                     <td className="px-4 py-3 font-mono text-navy-500">
@@ -153,13 +153,13 @@ export default function AdminConfigTab() {
         </div>
 
         {/* Scoring Weights */}
-        <div className="bg-white p-6 rounded-2xl border border-navy-100 shadow-sm md:col-span-2">
+        <div className="bg-white p-6  border border-navy-100 shadow-sm md:col-span-2">
           <h3 className="text-sm font-bold text-navy-950 mb-3 flex items-center gap-2">
             <span>🏆</span> Fund Shortlist Ranking Weights (`scoring.yaml`)
           </h3>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
             {Object.entries(weights).map(([k, w]) => (
-              <div key={k} className="p-3 rounded-xl border border-navy-100 bg-navy-50/40 text-center">
+              <div key={k} className="p-3  border border-navy-100 bg-navy-50/40 text-center">
                 <span className="text-xs font-semibold text-navy-500 uppercase">{k.replace(/_/g, " ")}</span>
                 <p className="text-lg font-extrabold text-navy-950 mt-1 font-mono">
                   {typeof w === "number" ? `${(w * 100).toFixed(0)}%` : String(w)}

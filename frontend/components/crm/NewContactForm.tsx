@@ -48,12 +48,12 @@ export default function NewContactForm({ onCreated }: { onCreated: () => void })
     <div className="space-y-3">
       <div className="flex justify-end">
         <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open}
-          className="inline-flex items-center gap-1 rounded-lg bg-[#0176D3] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#014486] focus:outline-none focus:ring-2 focus:ring-[#0176D3]">
+          className="inline-flex items-center gap-1  bg-[#0E110D] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1B2417] focus:outline-none focus:ring-2 focus:ring-[#6B8A12]">
           <span aria-hidden className="text-base leading-none">{open ? "×" : "+"}</span> {open ? "Close" : "New contact"}
         </button>
       </div>
       {open && (
-        <form onSubmit={submit} aria-label="New contact" className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs rounded border border-[#E5E5E5] dark:border-[#2B3644] bg-white dark:bg-[#10151C] p-3">
+        <form onSubmit={submit} aria-label="New contact" className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs rounded border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#10151C] p-3">
           <label>Household<select value={f.household_id} onChange={set("household_id")} className={inputCls}><option value="">Select…</option>{households.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}</select></label>
           <label>Relation<select value={f.relation} onChange={set("relation")} className={inputCls}>{RELATIONS.map((r) => <option key={r}>{r}</option>)}</select></label>
           <label>Name<input value={f.name} onChange={set("name")} className={inputCls} /></label>

@@ -46,12 +46,12 @@ import {
 
 type HrmsTab = "overview" | "employees" | "letters" | "payroll" | "attendance" | "id_cards";
 
-const CARD_CLS = "rounded-[10px] border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A]";
-const SOFT_CLS = "bg-[#F8FAFB] dark:bg-[#1B2432]";
-const MUTED_CLS = "text-[#667085] dark:text-[#9AA6B8]";
-const INK_CLS = "text-[#172033] dark:text-[#EDF1F6]";
-const TEAL_BTN = "inline-flex items-center gap-1.5 rounded-lg bg-[#006F64] px-3.5 py-1.5 text-[12.5px] font-semibold text-white hover:bg-[#00554D] disabled:opacity-40 transition-colors";
-const SEC_BTN = "inline-flex items-center gap-1.5 rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-3.5 py-1.5 text-[12.5px] font-semibold text-[#172033] dark:text-[#EDF1F6] hover:border-[#006F64] hover:text-[#006F64] disabled:opacity-40 transition-colors";
+const CARD_CLS = " border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A]";
+const SOFT_CLS = "bg-[#F7F8F4] dark:bg-[#1B2432]";
+const MUTED_CLS = "text-[#6B7064] dark:text-[#9AA6B8]";
+const INK_CLS = "text-[#0E110D] dark:text-[#EDF1F6]";
+const TEAL_BTN = "inline-flex items-center gap-1.5  bg-[#0E110D] px-3.5 py-1.5 text-[12.5px] font-semibold text-white hover:bg-[#1B2417] disabled:opacity-40 transition-colors";
+const SEC_BTN = "inline-flex items-center gap-1.5  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-3.5 py-1.5 text-[12.5px] font-semibold text-[#0E110D] dark:text-[#EDF1F6] hover:border-[#0E110D] hover:text-[#6B8A12] disabled:opacity-40 transition-colors";
 
 const getErrMsg = (err: unknown): string => (err instanceof Error ? err.message : String(err));
 
@@ -537,7 +537,7 @@ export default function HrmsPage() {
       {/* Toast banner */}
       {actionMsg && (
         <div
-          className={`fixed bottom-6 right-6 z-50 rounded-lg px-4 py-2.5 text-sm font-medium shadow-lg transition-all ${
+          className={`fixed bottom-6 right-6 z-50  px-4 py-2.5 text-sm font-medium shadow-lg transition-all ${
             actionMsg.isError ? "bg-red-600 text-white" : "bg-emerald-600 text-white"
           }`}
         >
@@ -605,7 +605,7 @@ export default function HrmsPage() {
       </div>
 
       {/* Tabs */}
-      <div className="mb-6 flex border-b border-[#E4E9EF] dark:border-[#2B3644] overflow-x-auto">
+      <div className="mb-6 flex border-b border-[#D9DDD3] dark:border-[#2B3644] overflow-x-auto">
         {[
           { id: "overview", label: "Overview & KPIs" },
           { id: "employees", label: `Employees (${employees.length})` },
@@ -619,8 +619,8 @@ export default function HrmsPage() {
             onClick={() => setTab(t.id as HrmsTab)}
             className={`px-4 py-2.5 text-sm font-semibold transition-colors border-b-2 -mb-[2px] ${
               tab === t.id
-                ? "border-[#006F64] text-[#006F64] dark:text-[#75E1CE] dark:border-[#75E1CE]"
-                : `border-transparent ${MUTED_CLS} hover:text-[#172033] dark:hover:text-[#EDF1F6]`
+                ? "border-[#0E110D] text-[#6B8A12] dark:text-[#75E1CE] dark:border-[#75E1CE]"
+                : `border-transparent ${MUTED_CLS} hover:text-[#0E110D] dark:hover:text-[#EDF1F6]`
             }`}
           >
             {t.label}
@@ -638,7 +638,7 @@ export default function HrmsPage() {
             <div className={`${CARD_CLS} p-5`}>
               <div className="flex items-center justify-between">
                 <span className={`text-xs font-semibold uppercase tracking-wider ${MUTED_CLS}`}>Total Headcount</span>
-                <span className="rounded-full bg-blue-50 p-2 text-blue-600 dark:bg-blue-950 dark:text-blue-400">
+                <span className="rounded-full bg-[#F3F5EE] p-2 text-[#6B8A12] dark:bg-blue-950 dark:text-blue-400">
                   <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-4.13a4 4 0 100-8 4 4 0 000 8zm6 0a3 3 0 100-6M3 10a3 3 0 106 0" />
                   </svg>
@@ -668,7 +668,7 @@ export default function HrmsPage() {
             <div className={`${CARD_CLS} p-5`}>
               <div className="flex items-center justify-between">
                 <span className={`text-xs font-semibold uppercase tracking-wider ${MUTED_CLS}`}>Today&apos;s Attendance</span>
-                <span className="rounded-full bg-indigo-50 p-2 text-indigo-600 dark:bg-indigo-950 dark:text-indigo-400">
+                <span className="rounded-full bg-[#F3F5EE] p-2 text-[#6B8A12] dark:bg-indigo-950 dark:text-indigo-400">
                   <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
@@ -695,10 +695,10 @@ export default function HrmsPage() {
               <div className={`mt-1 text-xs ${MUTED_CLS}`}>Requires managerial review</div>
             </div>
 
-            <div className={`${CARD_CLS} p-5 cursor-pointer hover:border-[#006F64] transition-colors`} onClick={() => setTab("id_cards")}>
+            <div className={`${CARD_CLS} p-5 cursor-pointer hover:border-[#0E110D] transition-colors`} onClick={() => setTab("id_cards")}>
               <div className="flex items-center justify-between">
                 <span className={`text-xs font-semibold uppercase tracking-wider ${MUTED_CLS}`}>ID Cards & Badges</span>
-                <span className="rounded-full bg-teal-50 p-2 text-[#006F64] dark:bg-teal-950 dark:text-[#75E1CE]">
+                <span className="rounded-full bg-[#F3F5EE] p-2 text-[#6B8A12] dark:bg-teal-950 dark:text-[#75E1CE]">
                   <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2" />
                   </svg>
@@ -729,7 +729,7 @@ export default function HrmsPage() {
                         </span>
                       </div>
                       <div className="mt-1.5 h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800">
-                        <div className="h-1.5 rounded-full bg-[#006F64]" style={{ width: `${pct}%` }} />
+                        <div className="h-1.5 rounded-full bg-[#0E110D]" style={{ width: `${pct}%` }} />
                       </div>
                     </div>
                   );
@@ -750,14 +750,14 @@ export default function HrmsPage() {
               </div>
 
               {payrollRuns.length === 0 ? (
-                <div className={`rounded-lg border border-dashed border-[#E4E9EF] dark:border-[#2B3644] p-8 text-center text-sm ${MUTED_CLS}`}>
+                <div className={` border border-dashed border-[#D9DDD3] dark:border-[#2B3644] p-8 text-center text-sm ${MUTED_CLS}`}>
                   No payroll runs executed yet. Click &quot;Execute Monthly Payroll Run&quot; under Payroll tab.
                 </div>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className={`border-b border-[#E4E9EF] dark:border-[#2B3644] ${SOFT_CLS}`}>
+                      <tr className={`border-b border-[#D9DDD3] dark:border-[#2B3644] ${SOFT_CLS}`}>
                         <th className="py-2.5 px-3 font-semibold">Period</th>
                         <th className="py-2.5 px-3 font-semibold">Staff Count</th>
                         <th className="py-2.5 px-3 font-semibold">Gross Pay</th>
@@ -766,7 +766,7 @@ export default function HrmsPage() {
                         <th className="py-2.5 px-3 font-semibold">Status</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E4E9EF] dark:divide-[#2B3644]">
+                    <tbody className="divide-y divide-[#D9DDD3] dark:divide-[#2B3644]">
                       {payrollRuns.slice(0, 5).map((r) => (
                         <tr key={r.id}>
                           <td className={`py-2.5 px-3 font-semibold ${INK_CLS}`}>
@@ -781,7 +781,7 @@ export default function HrmsPage() {
                               className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold ${
                                 r.status === "completed"
                                   ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
-                                  : "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300"
+                                  : "bg-[#F3F5EE] text-[#6B8A12] dark:bg-blue-950 dark:text-blue-300"
                               }`}
                             >
                               {r.status.toUpperCase()}
@@ -811,12 +811,12 @@ export default function HrmsPage() {
                 placeholder="Search by name, code, designation or email..."
                 value={empSearch}
                 onChange={(e) => setEmpSearch(e.target.value)}
-                className={`w-full max-w-sm rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-3 py-1.5 text-xs ${INK_CLS} placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-[#006F64]`}
+                className={`w-full max-w-sm  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-3 py-1.5 text-xs ${INK_CLS} placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-[#6B8A12]`}
               />
               <select
                 value={empDeptFilter}
                 onChange={(e) => setEmpDeptFilter(e.target.value)}
-                className={`rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-3 py-1.5 text-xs ${INK_CLS} focus:outline-none`}
+                className={` border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-3 py-1.5 text-xs ${INK_CLS} focus:outline-none`}
               >
                 <option value="all">All Departments</option>
                 {uniqueDepartments.map((d) => (
@@ -858,7 +858,7 @@ export default function HrmsPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className={`border-b border-[#E4E9EF] dark:border-[#2B3644] ${SOFT_CLS}`}>
+                  <tr className={`border-b border-[#D9DDD3] dark:border-[#2B3644] ${SOFT_CLS}`}>
                     <th className="py-3 px-4 font-semibold">Emp Code</th>
                     <th className="py-3 px-4 font-semibold">Employee Details</th>
                     <th className="py-3 px-4 font-semibold">Department & Role</th>
@@ -868,7 +868,7 @@ export default function HrmsPage() {
                     <th className="py-3 px-4 font-semibold text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E4E9EF] dark:divide-[#2B3644]">
+                <tbody className="divide-y divide-[#D9DDD3] dark:divide-[#2B3644]">
                   {filteredEmployees.map((emp) => (
                     <tr key={emp.id} className="hover:bg-slate-50/50 dark:hover:bg-[#1B2432]/50">
                       <td className={`py-3 px-4 font-mono font-bold ${INK_CLS}`}>{emp.emp_code}</td>
@@ -904,7 +904,7 @@ export default function HrmsPage() {
                             setEditingEmp(emp);
                             setEmpModalOpen(true);
                           }}
-                          className="font-medium text-[#006F64] hover:underline"
+                          className="font-medium text-[#6B8A12] hover:underline"
                         >
                           Edit
                         </button>
@@ -924,7 +924,7 @@ export default function HrmsPage() {
                             setSelectedEmpIdForLetter(emp.id);
                             setTab("letters");
                           }}
-                          className="font-medium text-blue-600 hover:underline"
+                          className="font-medium text-[#6B8A12] hover:underline"
                         >
                           Letter
                         </button>
@@ -962,7 +962,7 @@ export default function HrmsPage() {
                 <select
                   value={selectedLetterType}
                   onChange={(e) => setSelectedLetterType(e.target.value)}
-                  className={`w-full rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 text-xs ${INK_CLS}`}
+                  className={`w-full  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 text-xs ${INK_CLS}`}
                 >
                   <option value="internship_offer">Internship Offer Letter (Sample Paper - Mr. Manohar)</option>
                   <option value="offer">Full-Time Offer of Employment (CTC Annexure A)</option>
@@ -980,7 +980,7 @@ export default function HrmsPage() {
                 <select
                   value={selectedEmpIdForLetter}
                   onChange={(e) => setSelectedEmpIdForLetter(e.target.value)}
-                  className={`w-full rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 text-xs ${INK_CLS}`}
+                  className={`w-full  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 text-xs ${INK_CLS}`}
                 >
                   <option value="">-- Choose Employee or Fill Below --</option>
                   {employees.map((e) => (
@@ -992,7 +992,7 @@ export default function HrmsPage() {
               </div>
 
               {/* Dynamic Placeholders */}
-              <div className="border-t border-[#E4E9EF] dark:border-[#2B3644] pt-3 space-y-3">
+              <div className="border-t border-[#D9DDD3] dark:border-[#2B3644] pt-3 space-y-3">
                 <span className={`text-xs font-semibold uppercase tracking-wider ${MUTED_CLS}`}>
                   Template Dynamic Placeholders
                 </span>
@@ -1007,7 +1007,7 @@ export default function HrmsPage() {
                       onChange={(e) =>
                         setLetterPlaceholders((prev) => ({ ...prev, [key]: e.target.value }))
                       }
-                      className={`mt-1 w-full rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-2.5 py-1.5 text-xs ${INK_CLS}`}
+                      className={`mt-1 w-full  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-2.5 py-1.5 text-xs ${INK_CLS}`}
                     />
                   </div>
                 ))}
@@ -1026,9 +1026,9 @@ export default function HrmsPage() {
             {/* Right Column: Live Letter Preview (7 cols) */}
             <div className={`lg:col-span-7 ${CARD_CLS} p-6 flex flex-col justify-between`}>
               <div>
-                <div className="flex items-center justify-between border-b border-[#E4E9EF] dark:border-[#2B3644] pb-4 mb-4">
+                <div className="flex items-center justify-between border-b border-[#D9DDD3] dark:border-[#2B3644] pb-4 mb-4">
                   <div>
-                    <span className="text-xs font-bold uppercase tracking-wider text-[#006F64]">Fund Horizon Official</span>
+                    <span className="text-xs font-bold uppercase tracking-wider text-[#6B8A12]">Fund Horizon Official</span>
                     <h4 className={`text-base font-bold ${INK_CLS}`}>
                       {templates[selectedLetterType]?.title || "Official Document"}
                     </h4>
@@ -1037,7 +1037,7 @@ export default function HrmsPage() {
                 </div>
 
                 <div className="space-y-3 text-xs leading-relaxed">
-                  <div className={`p-4 rounded-lg ${SOFT_CLS} border border-[#E4E9EF] dark:border-[#2B3644] font-mono text-[11px]`}>
+                  <div className={`p-4  ${SOFT_CLS} border border-[#D9DDD3] dark:border-[#2B3644] font-mono text-[11px]`}>
                     <p className="font-semibold text-slate-700 dark:text-slate-300">
                       To: {letterPlaceholders.employee_name || "Recipient Name"}
                     </p>
@@ -1052,19 +1052,19 @@ export default function HrmsPage() {
                     rows={12}
                     value={letterContent}
                     onChange={(e) => setLetterContent(e.target.value)}
-                    className={`w-full rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-3 text-xs ${INK_CLS} leading-relaxed focus:outline-none focus:ring-1 focus:ring-[#006F64]`}
+                    className={`w-full  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-3 text-xs ${INK_CLS} leading-relaxed focus:outline-none focus:ring-1 focus:ring-[#6B8A12]`}
                   />
 
                   {/* Annexure note if offer/promotion */}
                   {(selectedLetterType === "offer" || selectedLetterType === "promotion") && (
-                    <div className="rounded-lg bg-emerald-50 dark:bg-emerald-950/40 p-3 text-xs text-emerald-800 dark:text-emerald-300">
+                    <div className=" bg-emerald-50 dark:bg-emerald-950/40 p-3 text-xs text-emerald-800 dark:text-emerald-300">
                       <strong>Automatic Annexure A:</strong> The generated PDF will automatically append the official Indian Compensation Schedule table detailing Basic Pay (50%), HRA (25%), Special Allowance, EPF (12%), Professional Tax, and Net In-Hand salary based on CTC of ₹{letterPlaceholders.ctc || "0"}.
                     </div>
                   )}
                 </div>
               </div>
 
-              <div className="mt-4 pt-4 border-t border-[#E4E9EF] dark:border-[#2B3644] flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+              <div className="mt-4 pt-4 border-t border-[#D9DDD3] dark:border-[#2B3644] flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
                 <span>Signatory Authority: <b>Mr. Manohar Hemdev (Partner)</b> · Official Stamp & Signature Auto-Placed</span>
                 <span>Format: ISO A4 High-Resolution Vector PDF</span>
               </div>
@@ -1082,7 +1082,7 @@ export default function HrmsPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className={`border-b border-[#E4E9EF] dark:border-[#2B3644] ${SOFT_CLS}`}>
+                    <tr className={`border-b border-[#D9DDD3] dark:border-[#2B3644] ${SOFT_CLS}`}>
                       <th className="py-2.5 px-3 font-semibold">Date</th>
                       <th className="py-2.5 px-3 font-semibold">Recipient</th>
                       <th className="py-2.5 px-3 font-semibold">Document Title</th>
@@ -1091,7 +1091,7 @@ export default function HrmsPage() {
                       <th className="py-2.5 px-3 font-semibold text-right">PDF</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E4E9EF] dark:divide-[#2B3644]">
+                  <tbody className="divide-y divide-[#D9DDD3] dark:divide-[#2B3644]">
                     {letters.map((letRec) => (
                       <tr key={letRec.id}>
                         <td className="py-2.5 px-3">{new Date(letRec.created_at).toLocaleDateString()}</td>
@@ -1106,7 +1106,7 @@ export default function HrmsPage() {
                             href={getLetterPdfUrl(letRec.id)}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-1 font-semibold text-[#006F64] hover:underline"
+                            className="inline-flex items-center gap-1 font-semibold text-[#6B8A12] hover:underline"
                           >
                             <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
@@ -1145,7 +1145,7 @@ export default function HrmsPage() {
               <select
                 value={payMonth}
                 onChange={(e) => setPayMonth(Number(e.target.value))}
-                className={`rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-2.5 py-1.5 text-xs ${INK_CLS}`}
+                className={` border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-2.5 py-1.5 text-xs ${INK_CLS}`}
               >
                 {[
                   "January", "February", "March", "April", "May", "June",
@@ -1160,7 +1160,7 @@ export default function HrmsPage() {
               <select
                 value={payYear}
                 onChange={(e) => setPayYear(Number(e.target.value))}
-                className={`rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-2.5 py-1.5 text-xs ${INK_CLS}`}
+                className={` border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-2.5 py-1.5 text-xs ${INK_CLS}`}
               >
                 {[2024, 2025, 2026, 2027].map((y) => (
                   <option key={y} value={y}>
@@ -1187,7 +1187,7 @@ export default function HrmsPage() {
                 <select
                   value={selectedRunId}
                   onChange={(e) => handleSelectRun(e.target.value)}
-                  className={`rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-3 py-1.5 text-xs font-semibold ${INK_CLS}`}
+                  className={` border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-3 py-1.5 text-xs font-semibold ${INK_CLS}`}
                 >
                   {payrollRuns.map((r) => (
                     <option key={r.id} value={r.id}>
@@ -1200,7 +1200,7 @@ export default function HrmsPage() {
               {selectedRunId && (
                 <button
                   onClick={() => handleDispatchAll(selectedRunId)}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
+                  className="inline-flex items-center gap-1.5  bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
                 >
                   <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
@@ -1216,7 +1216,7 @@ export default function HrmsPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className={`border-b border-[#E4E9EF] dark:border-[#2B3644] ${SOFT_CLS}`}>
+                  <tr className={`border-b border-[#D9DDD3] dark:border-[#2B3644] ${SOFT_CLS}`}>
                     <th className="py-3 px-4 font-semibold">Employee</th>
                     <th className="py-3 px-4 font-semibold">Worked</th>
                     <th className="py-3 px-4 font-semibold">Basic (50%)</th>
@@ -1230,7 +1230,7 @@ export default function HrmsPage() {
                     <th className="py-3 px-4 font-semibold text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E4E9EF] dark:divide-[#2B3644]">
+                <tbody className="divide-y divide-[#D9DDD3] dark:divide-[#2B3644]">
                   {payslips.map((slip) => (
                     <tr key={slip.id} className="hover:bg-slate-50/50 dark:hover:bg-[#1B2432]/50">
                       <td className="py-3 px-4">
@@ -1265,14 +1265,14 @@ export default function HrmsPage() {
                           href={getPayslipPdfUrl(slip.id)}
                           target="_blank"
                           rel="noreferrer"
-                          className="font-medium text-[#006F64] hover:underline"
+                          className="font-medium text-[#6B8A12] hover:underline"
                         >
                           PDF
                         </a>
                         {slip.status !== "dispatched" && (
                           <button
                             onClick={() => handleDispatchSlip(slip.id)}
-                            className="font-medium text-blue-600 hover:underline"
+                            className="font-medium text-[#6B8A12] hover:underline"
                           >
                             Dispatch
                           </button>
@@ -1301,7 +1301,7 @@ export default function HrmsPage() {
                   type="date"
                   value={attDate}
                   onChange={(e) => setAttDate(e.target.value)}
-                  className={`mt-1 rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-2.5 py-1.5 text-xs ${INK_CLS}`}
+                  className={`mt-1  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-2.5 py-1.5 text-xs ${INK_CLS}`}
                 />
               </div>
               <div className="self-end">
@@ -1329,7 +1329,7 @@ export default function HrmsPage() {
                   return (
                     <div
                       key={emp.id}
-                      className={`flex items-center justify-between p-3 rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] ${SOFT_CLS}`}
+                      className={`flex items-center justify-between p-3  border border-[#D9DDD3] dark:border-[#2B3644] ${SOFT_CLS}`}
                     >
                       <div>
                         <div className={`text-xs font-semibold ${INK_CLS}`}>{emp.name}</div>
@@ -1346,11 +1346,11 @@ export default function HrmsPage() {
                                 ? st === "present"
                                   ? "bg-emerald-600 text-white"
                                   : st === "wfh"
-                                  ? "bg-blue-600 text-white"
+                                  ? "bg-[#0E110D] text-white"
                                   : st === "half_day"
                                   ? "bg-amber-600 text-white"
                                   : "bg-red-600 text-white"
-                                : "bg-white dark:bg-[#171E2A] text-slate-600 dark:text-slate-400 border border-[#E4E9EF] dark:border-[#2B3644] hover:bg-slate-100"
+                                : "bg-white dark:bg-[#171E2A] text-slate-600 dark:text-slate-400 border border-[#D9DDD3] dark:border-[#2B3644] hover:bg-slate-100"
                             }`}
                           >
                             {st === "half_day" ? "Half Day" : st.toUpperCase()}
@@ -1375,7 +1375,7 @@ export default function HrmsPage() {
                   {leaves.map((l) => (
                     <div
                       key={l.id}
-                      className={`p-3.5 rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] ${SOFT_CLS}`}
+                      className={`p-3.5  border border-[#D9DDD3] dark:border-[#2B3644] ${SOFT_CLS}`}
                     >
                       <div className="flex items-center justify-between">
                         <span className={`text-xs font-semibold ${INK_CLS}`}>{l.emp_name}</span>
@@ -1396,7 +1396,7 @@ export default function HrmsPage() {
                       </div>
                       <p className={`mt-2 text-xs italic ${INK_CLS}`}>&ldquo;{l.reason}&rdquo;</p>
 
-                      <div className="mt-3 flex items-center justify-end gap-2 border-t border-[#E4E9EF] dark:border-[#2B3644] pt-2">
+                      <div className="mt-3 flex items-center justify-end gap-2 border-t border-[#D9DDD3] dark:border-[#2B3644] pt-2">
                         {l.status === "pending" && (
                           <>
                           <button
@@ -1469,12 +1469,12 @@ export default function HrmsPage() {
                 placeholder="Search by card #, employee name, code, dept or QR code..."
                 value={idCardSearch}
                 onChange={(e) => setIdCardSearch(e.target.value)}
-                className={`w-full max-w-md rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-3 py-1.5 text-xs ${INK_CLS} placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-[#006F64]`}
+                className={`w-full max-w-md  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-3 py-1.5 text-xs ${INK_CLS} placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-[#6B8A12]`}
               />
               <select
                 value={idCardFilter}
                 onChange={(e) => setIdCardFilter(e.target.value)}
-                className={`rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-3 py-1.5 text-xs ${INK_CLS} focus:outline-none`}
+                className={` border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-3 py-1.5 text-xs ${INK_CLS} focus:outline-none`}
               >
                 <option value="all">All Statuses</option>
                 <option value="issued">Pending Dispatch (Issued)</option>
@@ -1517,7 +1517,7 @@ export default function HrmsPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className={`border-b border-[#E4E9EF] dark:border-[#2B3644] ${SOFT_CLS}`}>
+                    <tr className={`border-b border-[#D9DDD3] dark:border-[#2B3644] ${SOFT_CLS}`}>
                       <th className="py-3 px-4 font-semibold">Card #</th>
                       <th className="py-3 px-4 font-semibold">Employee</th>
                       <th className="py-3 px-4 font-semibold">Blood / Emergency</th>
@@ -1527,7 +1527,7 @@ export default function HrmsPage() {
                       <th className="py-3 px-4 font-semibold text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E4E9EF] dark:divide-[#2B3644]">
+                  <tbody className="divide-y divide-[#D9DDD3] dark:divide-[#2B3644]">
                     {filteredCards.map((card) => (
                       <tr key={card.id} className="hover:bg-slate-50/50 dark:hover:bg-[#1B2432]/50">
                         <td className="py-3 px-4">
@@ -1580,7 +1580,7 @@ export default function HrmsPage() {
                             href={`/verify/employee?code=${card.qr_verification_code}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 rounded bg-[#EBF6F4] dark:bg-[#163330] px-2 py-1 font-mono text-[11px] font-semibold text-[#006F64] dark:text-[#75E1CE] hover:underline"
+                            className="inline-flex items-center gap-1 rounded bg-[#EBF6F4] dark:bg-[#163330] px-2 py-1 font-mono text-[11px] font-semibold text-[#6B8A12] dark:text-[#75E1CE] hover:underline"
                             title="Open public verification page"
                           >
                             <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1596,7 +1596,7 @@ export default function HrmsPage() {
                               setPreviewSide("front");
                               setPreviewModalOpen(true);
                             }}
-                            className="font-medium text-[#006F64] hover:underline"
+                            className="font-medium text-[#6B8A12] hover:underline"
                           >
                             Preview
                           </button>
@@ -1604,7 +1604,7 @@ export default function HrmsPage() {
                             href={getIdCardPdfUrl(card.id, "cr80")}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="font-medium text-blue-600 hover:underline"
+                            className="font-medium text-[#6B8A12] hover:underline"
                             title="Standard 54x85.6mm PVC Badge PDF"
                           >
                             CR80 PDF
@@ -1654,7 +1654,7 @@ export default function HrmsPage() {
       {empModalOpen && editingEmp && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className={`w-full max-w-2xl max-h-[90vh] overflow-y-auto ${CARD_CLS} p-6 shadow-2xl`}>
-            <div className="flex items-center justify-between border-b border-[#E4E9EF] dark:border-[#2B3644] pb-3 mb-4">
+            <div className="flex items-center justify-between border-b border-[#D9DDD3] dark:border-[#2B3644] pb-3 mb-4">
               <h3 className={`text-lg font-bold ${INK_CLS}`}>
                 {editingEmp.id ? "Edit Employee Profile" : "Add New Employee"}
               </h3>
@@ -1675,7 +1675,7 @@ export default function HrmsPage() {
                     type="text"
                     value={editingEmp.emp_code || ""}
                     onChange={(e) => setEditingEmp({ ...editingEmp, emp_code: e.target.value })}
-                    className={`w-full rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 ${INK_CLS}`}
+                    className={`w-full  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 ${INK_CLS}`}
                   />
                 </div>
                 <div>
@@ -1684,7 +1684,7 @@ export default function HrmsPage() {
                     type="text"
                     value={editingEmp.name || ""}
                     onChange={(e) => setEditingEmp({ ...editingEmp, name: e.target.value })}
-                    className={`w-full rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 ${INK_CLS}`}
+                    className={`w-full  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 ${INK_CLS}`}
                   />
                 </div>
                 <div>
@@ -1693,7 +1693,7 @@ export default function HrmsPage() {
                     type="email"
                     value={editingEmp.email || ""}
                     onChange={(e) => setEditingEmp({ ...editingEmp, email: e.target.value })}
-                    className={`w-full rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 ${INK_CLS}`}
+                    className={`w-full  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 ${INK_CLS}`}
                   />
                 </div>
               </div>
@@ -1706,7 +1706,7 @@ export default function HrmsPage() {
                     type="text"
                     value={editingEmp.phone || ""}
                     onChange={(e) => setEditingEmp({ ...editingEmp, phone: e.target.value })}
-                    className={`w-full rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 ${INK_CLS}`}
+                    className={`w-full  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 ${INK_CLS}`}
                   />
                 </div>
                 <div>
@@ -1715,7 +1715,7 @@ export default function HrmsPage() {
                     type="text"
                     value={editingEmp.designation || ""}
                     onChange={(e) => setEditingEmp({ ...editingEmp, designation: e.target.value })}
-                    className={`w-full rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 ${INK_CLS}`}
+                    className={`w-full  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 ${INK_CLS}`}
                   />
                 </div>
                 <div>
@@ -1723,7 +1723,7 @@ export default function HrmsPage() {
                   <select
                     value={editingEmp.department || "Wealth Advisory"}
                     onChange={(e) => setEditingEmp({ ...editingEmp, department: e.target.value })}
-                    className={`w-full rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 ${INK_CLS}`}
+                    className={`w-full  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 ${INK_CLS}`}
                   >
                     <option value="Wealth Advisory">Wealth Advisory</option>
                     <option value="Research & Analytics">Research & Analytics</option>
@@ -1743,7 +1743,7 @@ export default function HrmsPage() {
                     type="date"
                     value={editingEmp.joining_date || ""}
                     onChange={(e) => setEditingEmp({ ...editingEmp, joining_date: e.target.value })}
-                    className={`w-full rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 ${INK_CLS}`}
+                    className={`w-full  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 ${INK_CLS}`}
                   />
                 </div>
                 <div>
@@ -1751,7 +1751,7 @@ export default function HrmsPage() {
                   <select
                     value={editingEmp.status || "active"}
                     onChange={(e) => setEditingEmp({ ...editingEmp, status: e.target.value as Employee["status"] })}
-                    className={`w-full rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 ${INK_CLS}`}
+                    className={`w-full  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 ${INK_CLS}`}
                   >
                     <option value="active">Active</option>
                     <option value="probation">Probation</option>
@@ -1766,7 +1766,7 @@ export default function HrmsPage() {
                     type="text"
                     value={editingEmp.manager_name || ""}
                     onChange={(e) => setEditingEmp({ ...editingEmp, manager_name: e.target.value })}
-                    className={`w-full rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 ${INK_CLS}`}
+                    className={`w-full  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 ${INK_CLS}`}
                   />
                 </div>
               </div>
@@ -1780,7 +1780,7 @@ export default function HrmsPage() {
                     value={editingEmp.pan || ""}
                     onChange={(e) => setEditingEmp({ ...editingEmp, pan: e.target.value.toUpperCase() })}
                     placeholder="ABCDE1234F"
-                    className={`w-full rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 font-mono ${INK_CLS}`}
+                    className={`w-full  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 font-mono ${INK_CLS}`}
                   />
                 </div>
                 <div>
@@ -1790,7 +1790,7 @@ export default function HrmsPage() {
                     value={editingEmp.uan || ""}
                     onChange={(e) => setEditingEmp({ ...editingEmp, uan: e.target.value })}
                     placeholder="100XXXXXXXXX"
-                    className={`w-full rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 font-mono ${INK_CLS}`}
+                    className={`w-full  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 font-mono ${INK_CLS}`}
                   />
                 </div>
                 <div>
@@ -1800,7 +1800,7 @@ export default function HrmsPage() {
                     value={editingEmp.bank_account || ""}
                     onChange={(e) => setEditingEmp({ ...editingEmp, bank_account: e.target.value })}
                     placeholder="50100XXXXXXX"
-                    className={`w-full rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 font-mono ${INK_CLS}`}
+                    className={`w-full  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 font-mono ${INK_CLS}`}
                   />
                 </div>
                 <div>
@@ -1810,7 +1810,7 @@ export default function HrmsPage() {
                     value={editingEmp.bank_ifsc || ""}
                     onChange={(e) => setEditingEmp({ ...editingEmp, bank_ifsc: e.target.value.toUpperCase() })}
                     placeholder="HDFC0000123"
-                    className={`w-full rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 font-mono ${INK_CLS}`}
+                    className={`w-full  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 font-mono ${INK_CLS}`}
                   />
                 </div>
               </div>
@@ -1822,7 +1822,7 @@ export default function HrmsPage() {
                   <select
                     value={editingEmp.blood_group || "O+"}
                     onChange={(e) => setEditingEmp({ ...editingEmp, blood_group: e.target.value })}
-                    className={`w-full rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 ${INK_CLS}`}
+                    className={`w-full  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 ${INK_CLS}`}
                   >
                     {["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].map((bg) => (
                       <option key={bg} value={bg}>
@@ -1838,24 +1838,24 @@ export default function HrmsPage() {
                     value={editingEmp.emergency_contact || ""}
                     onChange={(e) => setEditingEmp({ ...editingEmp, emergency_contact: e.target.value })}
                     placeholder="+91 98765 43210"
-                    className={`w-full rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 ${INK_CLS}`}
+                    className={`w-full  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 ${INK_CLS}`}
                   />
                 </div>
               </div>
 
               {/* Annual CTC Input & Live Calculator */}
-              <div className="border-t border-[#E4E9EF] dark:border-[#2B3644] pt-4">
+              <div className="border-t border-[#D9DDD3] dark:border-[#2B3644] pt-4">
                 <label className={`block font-bold text-sm ${INK_CLS} mb-1`}>Annual CTC (INR)</label>
                 <input
                   type="number"
                   step={50000}
                   value={editingEmp.ctc || 0}
                   onChange={(e) => setEditingEmp({ ...editingEmp, ctc: Number(e.target.value) })}
-                  className={`w-full max-w-xs rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 text-sm font-bold ${INK_CLS}`}
+                  className={`w-full max-w-xs  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 text-sm font-bold ${INK_CLS}`}
                 />
 
                 {/* Salary Breakdown Card */}
-                <div className="mt-3 p-4 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
+                <div className="mt-3 p-4  bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
                   <div className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
                     Auto-Computed Indian Monthly Payroll Schedule
                   </div>
@@ -1897,7 +1897,7 @@ export default function HrmsPage() {
               </div>
             </div>
 
-            <div className="mt-6 flex items-center justify-end gap-3 border-t border-[#E4E9EF] dark:border-[#2B3644] pt-4">
+            <div className="mt-6 flex items-center justify-end gap-3 border-t border-[#D9DDD3] dark:border-[#2B3644] pt-4">
               <button onClick={() => setEmpModalOpen(false)} className={SEC_BTN}>
                 Cancel
               </button>
@@ -1915,7 +1915,7 @@ export default function HrmsPage() {
       {leaveModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className={`w-full max-w-md ${CARD_CLS} p-6 shadow-2xl`}>
-            <div className="flex items-center justify-between border-b border-[#E4E9EF] dark:border-[#2B3644] pb-3 mb-4">
+            <div className="flex items-center justify-between border-b border-[#D9DDD3] dark:border-[#2B3644] pb-3 mb-4">
               <h3 className={`text-base font-bold ${INK_CLS}`}>Submit Leave Request</h3>
               <button
                 onClick={() => setLeaveModalOpen(false)}
@@ -1931,7 +1931,7 @@ export default function HrmsPage() {
                 <select
                   value={newLeave.employee_id}
                   onChange={(e) => setNewLeave({ ...newLeave, employee_id: e.target.value })}
-                  className={`w-full rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 ${INK_CLS}`}
+                  className={`w-full  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 ${INK_CLS}`}
                 >
                   <option value="">-- Choose Employee --</option>
                   {employees.map((e) => (
@@ -1947,7 +1947,7 @@ export default function HrmsPage() {
                 <select
                   value={newLeave.leave_type}
                   onChange={(e) => setNewLeave({ ...newLeave, leave_type: e.target.value })}
-                  className={`w-full rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 ${INK_CLS}`}
+                  className={`w-full  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 ${INK_CLS}`}
                 >
                   <option value="casual">Casual Leave (CL)</option>
                   <option value="sick">Sick Leave (SL)</option>
@@ -1963,7 +1963,7 @@ export default function HrmsPage() {
                     type="date"
                     value={newLeave.start_date}
                     onChange={(e) => setNewLeave({ ...newLeave, start_date: e.target.value })}
-                    className={`w-full rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 ${INK_CLS}`}
+                    className={`w-full  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 ${INK_CLS}`}
                   />
                 </div>
                 <div>
@@ -1972,7 +1972,7 @@ export default function HrmsPage() {
                     type="date"
                     value={newLeave.end_date}
                     onChange={(e) => setNewLeave({ ...newLeave, end_date: e.target.value })}
-                    className={`w-full rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 ${INK_CLS}`}
+                    className={`w-full  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 ${INK_CLS}`}
                   />
                 </div>
               </div>
@@ -1984,7 +1984,7 @@ export default function HrmsPage() {
                   min={1}
                   value={newLeave.days}
                   onChange={(e) => setNewLeave({ ...newLeave, days: Number(e.target.value) })}
-                  className={`w-full rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 ${INK_CLS}`}
+                  className={`w-full  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 ${INK_CLS}`}
                 />
               </div>
 
@@ -1995,12 +1995,12 @@ export default function HrmsPage() {
                   value={newLeave.reason}
                   onChange={(e) => setNewLeave({ ...newLeave, reason: e.target.value })}
                   placeholder="State reason for absence..."
-                  className={`w-full rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 ${INK_CLS}`}
+                  className={`w-full  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 ${INK_CLS}`}
                 />
               </div>
             </div>
 
-            <div className="mt-5 flex items-center justify-end gap-2 border-t border-[#E4E9EF] dark:border-[#2B3644] pt-3">
+            <div className="mt-5 flex items-center justify-end gap-2 border-t border-[#D9DDD3] dark:border-[#2B3644] pt-3">
               <button onClick={() => setLeaveModalOpen(false)} className={SEC_BTN}>
                 Cancel
               </button>
@@ -2018,7 +2018,7 @@ export default function HrmsPage() {
       {issueCardModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className={`w-full max-w-md ${CARD_CLS} p-6 shadow-2xl`}>
-            <div className="flex items-center justify-between border-b border-[#E4E9EF] dark:border-[#2B3644] pb-3 mb-4">
+            <div className="flex items-center justify-between border-b border-[#D9DDD3] dark:border-[#2B3644] pb-3 mb-4">
               <div>
                 <h3 className={`text-base font-bold ${INK_CLS}`}>Issue Official ID Card</h3>
               </div>
@@ -2044,7 +2044,7 @@ export default function HrmsPage() {
                       setCardEmergencyContact(emp.emergency_contact || emp.phone || "");
                     }
                   }}
-                  className={`w-full rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 ${INK_CLS}`}
+                  className={`w-full  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 ${INK_CLS}`}
                 >
                   <option value="">-- Choose Employee --</option>
                   {employees.map((e) => (
@@ -2061,7 +2061,7 @@ export default function HrmsPage() {
                   <select
                     value={cardBloodGroup}
                     onChange={(e) => setCardBloodGroup(e.target.value)}
-                    className={`w-full rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 ${INK_CLS}`}
+                    className={`w-full  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 ${INK_CLS}`}
                   >
                     {["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].map((bg) => (
                       <option key={bg} value={bg}>
@@ -2075,7 +2075,7 @@ export default function HrmsPage() {
                   <select
                     value={cardValidityYears}
                     onChange={(e) => setCardValidityYears(Number(e.target.value))}
-                    className={`w-full rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 ${INK_CLS}`}
+                    className={`w-full  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 ${INK_CLS}`}
                   >
                     <option value={1}>1 Year</option>
                     <option value={2}>2 Years</option>
@@ -2092,11 +2092,11 @@ export default function HrmsPage() {
                   value={cardEmergencyContact}
                   onChange={(e) => setCardEmergencyContact(e.target.value)}
                   placeholder="+91 98765 43210"
-                  className={`w-full rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 ${INK_CLS}`}
+                  className={`w-full  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 ${INK_CLS}`}
                 />
               </div>
 
-              <div className="rounded-lg bg-teal-50 dark:bg-teal-950/40 p-3 border border-teal-200 dark:border-teal-900/60 text-[11px] text-[#006F64] dark:text-[#75E1CE]">
+              <div className=" bg-[#F3F5EE] dark:bg-teal-950/40 p-3 border border-[#D9DDD3] dark:border-teal-900/60 text-[11px] text-[#6B8A12] dark:text-[#75E1CE]">
                 <div className="font-semibold mb-1">Standard Issue Specifications:</div>
                 <ul className="list-disc list-inside space-y-0.5 text-[10.5px]">
                   <li>Vertical CR80 54mm × 85.6mm PVC layout</li>
@@ -2106,7 +2106,7 @@ export default function HrmsPage() {
               </div>
             </div>
 
-            <div className="mt-5 flex items-center justify-end gap-2 border-t border-[#E4E9EF] dark:border-[#2B3644] pt-3">
+            <div className="mt-5 flex items-center justify-end gap-2 border-t border-[#D9DDD3] dark:border-[#2B3644] pt-3">
               <button onClick={() => setIssueCardModalOpen(false)} className={SEC_BTN}>
                 Cancel
               </button>
@@ -2124,7 +2124,7 @@ export default function HrmsPage() {
       {dispatchModalOpen && dispatchingCard && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className={`w-full max-w-md ${CARD_CLS} p-6 shadow-2xl`}>
-            <div className="flex items-center justify-between border-b border-[#E4E9EF] dark:border-[#2B3644] pb-3 mb-4">
+            <div className="flex items-center justify-between border-b border-[#D9DDD3] dark:border-[#2B3644] pb-3 mb-4">
               <div>
                 <h3 className={`text-base font-bold ${INK_CLS}`}>Dispatch Employee ID Card</h3>
                 <p className={`text-[11px] ${MUTED_CLS}`}>
@@ -2140,7 +2140,7 @@ export default function HrmsPage() {
             </div>
 
             <div className="space-y-3.5 text-xs">
-              <div className="rounded-lg bg-slate-50 dark:bg-slate-800/60 p-3 border border-slate-200 dark:border-slate-700">
+              <div className=" bg-slate-50 dark:bg-slate-800/60 p-3 border border-slate-200 dark:border-slate-700">
                 <div className="flex justify-between">
                   <span className={MUTED_CLS}>Card Number:</span>
                   <span className={`font-mono font-bold ${INK_CLS}`}>{dispatchingCard.card_number}</span>
@@ -2164,7 +2164,7 @@ export default function HrmsPage() {
                   value={dispatchTrackingNo}
                   onChange={(e) => setDispatchTrackingNo(e.target.value)}
                   placeholder="e.g. DTDC-884920492 / In-Hand Handover"
-                  className={`w-full rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 font-mono ${INK_CLS}`}
+                  className={`w-full  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 font-mono ${INK_CLS}`}
                 />
               </div>
 
@@ -2175,12 +2175,12 @@ export default function HrmsPage() {
                   value={dispatchNotes}
                   onChange={(e) => setDispatchNotes(e.target.value)}
                   placeholder="e.g. Dispatched via BlueDart Air to Bangalore office or handed over at Mumbai HQ"
-                  className={`w-full rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 ${INK_CLS}`}
+                  className={`w-full  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-2 ${INK_CLS}`}
                 />
               </div>
             </div>
 
-            <div className="mt-5 flex items-center justify-end gap-2 border-t border-[#E4E9EF] dark:border-[#2B3644] pt-3">
+            <div className="mt-5 flex items-center justify-end gap-2 border-t border-[#D9DDD3] dark:border-[#2B3644] pt-3">
               <button onClick={() => setDispatchModalOpen(false)} className={SEC_BTN}>
                 Cancel
               </button>
@@ -2199,7 +2199,7 @@ export default function HrmsPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 overflow-y-auto">
           <div className={`w-full max-w-lg ${CARD_CLS} p-6 shadow-2xl my-auto`}>
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-[#E4E9EF] dark:border-[#2B3644] pb-3 mb-4">
+            <div className="flex items-center justify-between border-b border-[#D9DDD3] dark:border-[#2B3644] pb-3 mb-4">
               <div>
                 <h3 className={`text-base font-bold ${INK_CLS}`}>ID Badge Preview</h3>
                 <p className={`text-[11px] ${MUTED_CLS}`}>
@@ -2216,12 +2216,12 @@ export default function HrmsPage() {
 
             {/* Front / Back Switch */}
             <div className="mb-4 flex justify-center">
-              <div className="inline-flex rounded-lg bg-slate-100 p-1 dark:bg-slate-800">
+              <div className="inline-flex  bg-slate-100 p-1 dark:bg-slate-800">
                 <button
                   onClick={() => setPreviewSide("front")}
-                  className={`rounded-md px-4 py-1.5 text-xs font-semibold transition-all ${
+                  className={` px-4 py-1.5 text-xs font-semibold transition-all ${
                     previewSide === "front"
-                      ? "bg-white text-[#006F64] shadow dark:bg-[#171E2A] dark:text-[#75E1CE]"
+                      ? "bg-white text-[#6B8A12] shadow dark:bg-[#171E2A] dark:text-[#75E1CE]"
                       : "text-slate-600 dark:text-slate-400"
                   }`}
                 >
@@ -2229,9 +2229,9 @@ export default function HrmsPage() {
                 </button>
                 <button
                   onClick={() => setPreviewSide("back")}
-                  className={`rounded-md px-4 py-1.5 text-xs font-semibold transition-all ${
+                  className={` px-4 py-1.5 text-xs font-semibold transition-all ${
                     previewSide === "back"
-                      ? "bg-white text-[#006F64] shadow dark:bg-[#171E2A] dark:text-[#75E1CE]"
+                      ? "bg-white text-[#6B8A12] shadow dark:bg-[#171E2A] dark:text-[#75E1CE]"
                       : "text-slate-600 dark:text-slate-400"
                   }`}
                 >
@@ -2242,13 +2242,13 @@ export default function HrmsPage() {
 
             {/* Simulated CR80 Card */}
             <div className="flex justify-center py-2">
-              <div className="relative w-[280px] h-[440px] rounded-2xl bg-white border border-slate-300 shadow-2xl overflow-hidden flex flex-col justify-between text-slate-900 select-none">
+              <div className="relative w-[280px] h-[440px]  bg-white border border-slate-300 shadow-2xl overflow-hidden flex flex-col justify-between text-slate-900 select-none">
                 {previewSide === "front" ? (
                   <>
                     {/* Top Navy Header */}
-                    <div className="bg-[#0B2545] p-3 text-white text-center border-b-2 border-[#BA791A]">
+                    <div className="bg-[#0E110D] p-3 text-white text-center border-b-2 border-[#BA791A]">
                       <div className="flex items-center justify-center gap-1.5">
-                        <div className="h-4 w-4 rounded-full bg-[#006F64] flex items-center justify-center text-[10px] font-bold text-white">
+                        <div className="h-4 w-4 rounded-full bg-[#0E110D] flex items-center justify-center text-[10px] font-bold text-white">
                           FH
                         </div>
                         <div className="font-bold tracking-tight text-sm">FUND HORIZON</div>
@@ -2260,22 +2260,22 @@ export default function HrmsPage() {
 
                     {/* Photo + Identity */}
                     <div className="flex-1 flex flex-col items-center justify-center p-3 text-center">
-                      <div className="w-20 h-24 rounded-lg bg-slate-100 border-2 border-dashed border-slate-300 flex flex-col items-center justify-center text-slate-400 mb-2">
+                      <div className="w-20 h-24  bg-slate-100 border-2 border-dashed border-slate-300 flex flex-col items-center justify-center text-slate-400 mb-2">
                         <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                         </svg>
                         <span className="text-[8px] font-semibold mt-1">STAFF PHOTO</span>
                       </div>
 
-                      <div className="font-bold text-base text-[#0B2545]">{previewCard.emp_name}</div>
-                      <div className="text-[11px] font-semibold text-[#006F64]">{previewCard.designation}</div>
+                      <div className="font-bold text-base text-[#6B8A12]">{previewCard.emp_name}</div>
+                      <div className="text-[11px] font-semibold text-[#6B8A12]">{previewCard.designation}</div>
                       <div className="text-[10px] text-slate-500">{previewCard.department}</div>
 
                       {/* Detail Pill Box */}
-                      <div className="w-full mt-3 grid grid-cols-2 gap-1.5 text-left bg-slate-50 rounded-lg p-2 border border-slate-200 text-[9.5px]">
+                      <div className="w-full mt-3 grid grid-cols-2 gap-1.5 text-left bg-slate-50  p-2 border border-slate-200 text-[9.5px]">
                         <div>
                           <span className="text-slate-400 block text-[8px] font-semibold">EMP ID</span>
-                          <span className="font-mono font-bold text-[#0B2545]">{previewCard.emp_code}</span>
+                          <span className="font-mono font-bold text-[#6B8A12]">{previewCard.emp_code}</span>
                         </div>
                         <div>
                           <span className="text-slate-400 block text-[8px] font-semibold">BLOOD GROUP</span>
@@ -2305,7 +2305,7 @@ export default function HrmsPage() {
                 ) : (
                   <>
                     {/* Back Header */}
-                    <div className="bg-[#0B2545] p-2 text-white text-center border-b-2 border-[#BA791A]">
+                    <div className="bg-[#0E110D] p-2 text-white text-center border-b-2 border-[#BA791A]">
                       <div className="font-bold tracking-wider text-xs">SECURITY & VERIFICATION</div>
                       <div className="text-[8px] text-slate-300">GOVERNMENT & REGULATORY COMPLIANT</div>
                     </div>
@@ -2317,15 +2317,15 @@ export default function HrmsPage() {
                       </div>
 
                       <div className="text-[8.5px] font-medium text-slate-700 bg-slate-50 p-1.5 rounded border border-slate-200 w-full text-left leading-tight">
-                        <div className="font-bold text-[#0B2545]">FUND HORIZON</div>
+                        <div className="font-bold text-[#6B8A12]">FUND HORIZON</div>
                         <div>104, 1st Floor, Chirag Infotech, Plot A-201, Road No 16, Wagle Estate, Thane - 400604</div>
-                        <div className="mt-0.5 text-[#006F64] font-semibold">Web: www.fundhorizon.website</div>
+                        <div className="mt-0.5 text-[#6B8A12] font-semibold">Web: www.fundhorizon.website</div>
                         <div>Emergency: {previewCard.emergency_contact || "+91 98765 43210"}</div>
                       </div>
 
                       {/* QR Box */}
                       <div className="flex flex-col items-center my-1">
-                        <div className="w-24 h-24 bg-white border-2 border-slate-800 rounded-lg p-1.5 flex flex-col items-center justify-center shadow-inner">
+                        <div className="w-24 h-24 bg-white border-2 border-slate-800  p-1.5 flex flex-col items-center justify-center shadow-inner">
                           {/* Mini QR representation */}
                           <div className="w-20 h-20 bg-slate-900 rounded grid grid-cols-5 gap-0.5 p-1">
                             {Array.from({ length: 25 }).map((_, i) => (
@@ -2340,7 +2340,7 @@ export default function HrmsPage() {
                             ))}
                           </div>
                         </div>
-                        <div className="mt-1 font-mono text-[9px] font-bold text-[#006F64] bg-[#EBF6F4] px-1.5 py-0.5 rounded">
+                        <div className="mt-1 font-mono text-[9px] font-bold text-[#6B8A12] bg-[#EBF6F4] px-1.5 py-0.5 rounded">
                           {previewCard.qr_verification_code}
                         </div>
                         <div className="text-[7.5px] text-slate-400 mt-0.5">
@@ -2359,12 +2359,12 @@ export default function HrmsPage() {
             </div>
 
             {/* Action Buttons */}
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#E4E9EF] dark:border-[#2B3644] pt-3">
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#D9DDD3] dark:border-[#2B3644] pt-3">
               <a
                 href={`/verify/employee?code=${previewCard.qr_verification_code}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[#006F64] dark:text-[#75E1CE] hover:underline"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#6B8A12] dark:text-[#75E1CE] hover:underline"
               >
                 <span>Verify Online Page ↗</span>
               </a>

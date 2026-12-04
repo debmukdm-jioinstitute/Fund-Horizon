@@ -5,8 +5,8 @@ import { createPortal } from "react-dom";
 import { getNextWaveDetail, type NwHistory, type NwPeerRow, type NwPeers } from "@/lib/backoffice";
 
 import { useUrlState } from "@/lib/useUrlState";
-const MUTED = "text-[#5B6B85] dark:text-[#A8B4C4]";
-const CARD = "rounded-3xl border border-white/70 bg-white/80 p-5 shadow-[0_10px_30px_-14px_rgba(26,115,232,0.28)] backdrop-blur dark:border-white/10 dark:bg-white/5 sm:p-6";
+const MUTED = "text-[#6B7064] dark:text-[#A8B4C4]";
+const CARD = " border border-white/70 bg-white/80 p-5 shadow-[0_10px_30px_-14px_rgba(26,115,232,0.28)] backdrop-blur dark:border-white/10 dark:bg-white/5 sm:p-6";
 const POS = "text-[#137333] dark:text-[#7EE2A0]";
 const NEG = "text-[#B3261E] dark:text-[#FDA29B]";
 const PART_NAMES: [string, string][] = [["quartile", "Quartile"], ["momentum", "Momentum"], ["acceleration", "Acceleration"], ["consistency", "Consistency"], ["risk", "Risk skill"], ["size", "Fund size"], ["cost", "Cost"]];
@@ -16,7 +16,7 @@ function Tiles({ items }: { items: { label: string; value: string; hint?: string
   return (
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       {items.map((t) => (
-        <div key={t.label} className="rounded-2xl bg-white/80 px-4 py-3 dark:bg-white/10">
+        <div key={t.label} className=" bg-white/80 px-4 py-3 dark:bg-white/10">
           <p className={`text-[12px] uppercase tracking-wide ${MUTED}`}>{t.label}</p>
           <p className="mt-0.5 text-[20px] font-medium leading-tight tabular-nums">{t.value}</p>
           {t.hint && <p className={`text-[13px] ${MUTED}`}>{t.hint}</p>}
@@ -42,7 +42,7 @@ function Chart({ chart }: { chart: NonNullable<NwHistory["chart"]> }) {
   const ticks = [0, 1, 2, 3, 4].map((k) => lo + ((hi - lo) * k) / 4);
   const labelEvery = Math.max(1, Math.ceil(N / 7));
   const bw = Math.max(1.5, ((W - L - R) / N) * 0.7);
-  const colors = ["#0176D3", "#E8A317"];
+  const colors = ["#6B8A12", "#E8A317"];
   const fmt = (v: number) => `${v.toLocaleString("en-IN", { maximumFractionDigits: 1 })}${chart.unit}`;
   const move = (e: React.PointerEvent<SVGRectElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -78,7 +78,7 @@ function Chart({ chart }: { chart: NonNullable<NwHistory["chart"]> }) {
           <polyline key={s.name} fill="none" stroke={colors[k]} strokeWidth={k === 0 ? 2.6 : 2} strokeDasharray={k === 0 ? undefined : "6 4"} strokeLinejoin="round" strokeLinecap="round"
             points={s.values.map((v, i) => `${X(i)},${on ? Y(v) : Y(lo)}`).join(" ")} style={{ transition: "all 800ms ease-out" }} />
         ))}
-        {hover != null && <line x1={X(hover)} x2={X(hover)} y1={T} y2={H - B} className="stroke-[#0176D3]" strokeWidth="1" strokeDasharray="3 3" />}
+        {hover != null && <line x1={X(hover)} x2={X(hover)} y1={T} y2={H - B} className="stroke-[#6B8A12]" strokeWidth="1" strokeDasharray="3 3" />}
         {hover != null && chart.kind === "lines" && chart.series.map((s, k) => <circle key={s.name} cx={X(hover)} cy={Y(s.values[hover])} r="4.5" fill={colors[k]} stroke="white" strokeWidth="1.5" />)}
         <rect x={L} y={T} width={W - L - R} height={H - T - B} fill="transparent" onPointerMove={move} onPointerDown={move} onPointerLeave={() => setHover(null)} />
       </svg>
@@ -95,7 +95,7 @@ function History({ d }: { d: NwHistory }) {
         <section className={`${CARD} xl:col-span-4`}>
           <h3 className="text-[18px] font-medium">What the history says</h3>
           <ul className="mt-3 space-y-3">
-            {(d.insights ?? []).map((t) => <li key={t} className="flex gap-2.5 text-[15px] leading-relaxed"><span aria-hidden className="mt-[0.6em] h-1.5 w-1.5 shrink-0 rounded-full bg-[#0176D3]" /><span>{t}</span></li>)}
+            {(d.insights ?? []).map((t) => <li key={t} className="flex gap-2.5 text-[15px] leading-relaxed"><span aria-hidden className="mt-[0.6em] h-1.5 w-1.5 shrink-0 rounded-full bg-[#0E110D]" /><span>{t}</span></li>)}
           </ul>
           <p className={`mt-4 border-t border-[#DCE6F5] pt-3 text-[13px] dark:border-white/10 ${MUTED}`}>{d.basis}</p>
         </section>
@@ -103,14 +103,14 @@ function History({ d }: { d: NwHistory }) {
           {d.chart && <section className={CARD}><Chart chart={d.chart} /></section>}
           {d.table && (
             <section className={CARD}>
-              <div className="max-h-[60vh] overflow-auto rounded-2xl border border-[#DCE6F5] dark:border-white/10">
+              <div className="max-h-[60vh] overflow-auto  border border-[#DCE6F5] dark:border-white/10">
                 <table className="w-full min-w-[34rem] border-collapse text-left text-[14px] tabular-nums">
                   <thead className="sticky top-0 z-[1] bg-[#EAF1FC] text-[12px] uppercase tracking-wide dark:bg-[#16263B]">
                     <tr>{d.table.columns.map((c, i) => <th key={c} className={`px-3 py-2.5 font-medium ${i ? "text-right" : "sticky left-0 bg-[#EAF1FC] dark:bg-[#16263B]"}`}>{c}</th>)}</tr>
                   </thead>
                   <tbody>
                     {d.table.rows.map((r, ri) => (
-                      <tr key={ri} className="border-t border-[#E6EEF9] odd:bg-white/50 hover:bg-[#EAF5FE] dark:border-white/5 dark:odd:bg-white/[0.03] dark:hover:bg-[#10243A]">
+                      <tr key={ri} className="border-t border-[#E6EEF9] odd:bg-white/50 hover:bg-[#F3F5EE] dark:border-white/5 dark:odd:bg-white/[0.03] dark:hover:bg-[#10243A]">
                         {r.map((c, ci) => {
                           const [txt, tone] = Array.isArray(c) ? c : [c, null];
                           return <td key={ci} className={`px-3 py-2 ${ci ? "text-right" : "sticky left-0 bg-inherit font-medium"} ${tone === "pos" ? POS : tone === "neg" ? NEG : ""}`}>{txt}</td>;
@@ -154,7 +154,7 @@ function Peers({ d, unit }: { d: NwPeers; unit: string }) {
         <div className="relative mt-6 h-12" aria-hidden>
           <div className="absolute left-0 right-0 top-1/2 h-1.5 -translate-y-1/2 rounded bg-[#DCE6F5] dark:bg-[#2B3644]" />
           {d.median != null && <div className="absolute top-1 h-10 w-0.5 bg-[#5B6B85]" style={{ left: `${pos(d.median)}%` }} />}
-          {d.rows.map((r) => <span key={r.code} title={`${r.name}: ${n1(r.value, 2)}${unit}`} className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full ${r.this ? "z-[2] h-5 w-5 bg-[#0176D3] ring-4 ring-[#0176D3]/25" : "h-2.5 w-2.5 bg-[#9BB3D6] dark:bg-[#6F86A8]"}`} style={{ left: `${pos(r.value)}%` }} />)}
+          {d.rows.map((r) => <span key={r.code} title={`${r.name}: ${n1(r.value, 2)}${unit}`} className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full ${r.this ? "z-[2] h-5 w-5 bg-[#0E110D] ring-4 ring-[#6B8A12]/25" : "h-2.5 w-2.5 bg-[#9BB3D6] dark:bg-[#6F86A8]"}`} style={{ left: `${pos(r.value)}%` }} />)}
         </div>
         <div className={`mt-1 flex justify-between text-[12px] tabular-nums ${MUTED}`}><span>{n1(lo, 1)}{unit}</span><span>{n1(hi, 1)}{unit}</span></div>
       </section>
@@ -163,11 +163,11 @@ function Peers({ d, unit }: { d: NwPeers; unit: string }) {
           <h3 className="text-[18px] font-medium">Peer ranking</h3>
           <div className="flex gap-1.5 rounded-full bg-white/80 p-1 dark:bg-white/10" role="tablist">
             {([["all", "All"], ["top", "Top 10"], ["near", "Around this fund"]] as const).map(([k, l]) => (
-              <button key={k} type="button" role="tab" aria-selected={view === k} onClick={() => setView(k)} className={`rounded-full px-3.5 py-1.5 text-[13px] transition-colors ${view === k ? "bg-[#0176D3] text-white" : MUTED + " hover:bg-white dark:hover:bg-white/10"}`}>{l}</button>
+              <button key={k} type="button" role="tab" aria-selected={view === k} onClick={() => setView(k)} className={`rounded-full px-3.5 py-1.5 text-[13px] transition-colors ${view === k ? "bg-[#0E110D] text-white" : MUTED + " hover:bg-white dark:hover:bg-white/10"}`}>{l}</button>
             ))}
           </div>
         </div>
-        <div className="mt-4 max-h-[65vh] overflow-auto rounded-2xl border border-[#DCE6F5] dark:border-white/10">
+        <div className="mt-4 max-h-[65vh] overflow-auto  border border-[#DCE6F5] dark:border-white/10">
           <table className="w-full min-w-[40rem] border-collapse text-left text-[14px] tabular-nums">
             <thead className="sticky top-0 z-[2] bg-[#EAF1FC] text-[12px] uppercase tracking-wide dark:bg-[#16263B]">
               <tr>
@@ -180,9 +180,9 @@ function Peers({ d, unit }: { d: NwPeers; unit: string }) {
             </thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={r.code} ref={r.this ? meRef : undefined} className={`border-t border-[#E6EEF9] dark:border-white/5 ${r.this ? "bg-[#DCEBFF] font-medium dark:bg-[#12335A]" : "odd:bg-white/50 hover:bg-[#EAF5FE] dark:odd:bg-white/[0.03] dark:hover:bg-[#10243A]"}`}>
+                <tr key={r.code} ref={r.this ? meRef : undefined} className={`border-t border-[#E6EEF9] dark:border-white/5 ${r.this ? "bg-[#F3F5EE] font-medium dark:bg-[#12335A]" : "odd:bg-white/50 hover:bg-[#F3F5EE] dark:odd:bg-white/[0.03] dark:hover:bg-[#10243A]"}`}>
                   <td className="px-3 py-2">{r.rank}</td>
-                  <td className="sticky left-0 max-w-[16rem] bg-inherit px-3 py-2"><span className="block truncate">{r.name.replace(/ - (Regular|Direct) Plan - Growth$/i, "")}{r.this && <span className="ml-2 rounded bg-[#0176D3] px-1.5 py-0.5 text-[10px] uppercase text-white">This fund</span>}</span>{r.amc && <span className={`block truncate text-[12px] font-normal ${MUTED}`}>{r.amc}</span>}<span className="block text-[13px] font-medium sm:hidden">{n1(r.value, 2)}{unit}{r.nw_score != null ? ` · Next Wave ${n1(r.nw_score)}` : ""}</span></td>
+                  <td className="sticky left-0 max-w-[16rem] bg-inherit px-3 py-2"><span className="block truncate">{r.name.replace(/ - (Regular|Direct) Plan - Growth$/i, "")}{r.this && <span className="ml-2 rounded bg-[#0E110D] px-1.5 py-0.5 text-[10px] uppercase text-white">This fund</span>}</span>{r.amc && <span className={`block truncate text-[12px] font-normal ${MUTED}`}>{r.amc}</span>}<span className="block text-[13px] font-medium sm:hidden">{n1(r.value, 2)}{unit}{r.nw_score != null ? ` · Next Wave ${n1(r.nw_score)}` : ""}</span></td>
                   <td className="px-3 py-2 text-right">{n1(r.value, 2)}{unit}</td>
                   <td className={`px-3 py-2 text-right ${r.this ? "" : diffTone(r)}`}>{r.this || !me ? "this fund" : `${r.value - me.value >= 0 ? "+" : ""}${n1(r.value - me.value, 2)}`}</td>
                   <td className="px-3 py-2 text-right">{r.nw_score != null ? n1(r.nw_score) : "n/a"}{r.nw_pass && <span className="ml-1.5 rounded bg-[#2E844A] px-1 py-0.5 text-[9px] uppercase text-white">NW</span>}</td>
@@ -225,22 +225,22 @@ export default function NextWaveDetail({ code, input, label, unit, fundName, ini
         <div className="mx-auto flex max-w-[110rem] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-8 lg:px-12">
           <div className="min-w-0">
             <p className={`text-[12px] uppercase tracking-wide ${MUTED}`}>FH Next Wave · {fundName}</p>
-            <h2 className="truncate text-[20px] font-medium text-[#1B2B45] dark:text-[#EDF2F7]">{label}</h2>
+            <h2 className="truncate text-[20px] font-medium text-[#0E110D] dark:text-[#EDF2F7]">{label}</h2>
           </div>
           <div className="flex items-center gap-2">
             <div className="flex gap-1 rounded-full bg-white/80 p-1 dark:bg-white/10" role="tablist">
               {([["history", "History"], ["peers", "Peers"]] as const).map(([k, l]) => (
-                <button key={k} type="button" role="tab" aria-selected={kind === k} onClick={() => setKind(k)} className={`rounded-full px-4 py-1.5 text-[14px] transition-colors ${kind === k ? "bg-[#0176D3] text-white" : MUTED + " hover:bg-white dark:hover:bg-white/10"}`}>{l}</button>
+                <button key={k} type="button" role="tab" aria-selected={kind === k} onClick={() => setKind(k)} className={`rounded-full px-4 py-1.5 text-[14px] transition-colors ${kind === k ? "bg-[#0E110D] text-white" : MUTED + " hover:bg-white dark:hover:bg-white/10"}`}>{l}</button>
               ))}
             </div>
-            <button type="button" aria-label="Close" onClick={onClose} className="rounded-lg border border-white/70 bg-white/80 px-4 py-2 text-[14px] shadow-sm hover:bg-white dark:border-white/10 dark:bg-white/10">Close ✕</button>
+            <button type="button" aria-label="Close" onClick={onClose} className=" border border-white/70 bg-white/80 px-4 py-2 text-[14px] shadow-sm hover:bg-white dark:border-white/10 dark:bg-white/10">Close ✕</button>
           </div>
         </div>
       </header>
-      <main className="mx-auto min-w-0 max-w-[110rem] px-4 py-6 text-[15px] text-[#1B2B45] dark:text-[#EDF2F7] sm:px-8 lg:px-12 lg:py-8">
+      <main className="mx-auto min-w-0 max-w-[110rem] px-4 py-6 text-[15px] text-[#0E110D] dark:text-[#EDF2F7] sm:px-8 lg:px-12 lg:py-8">
         {err && <div role="alert" className={`${CARD} text-[#B3261E]`}>{err}</div>}
         {!data && !err && (
-          <div className="space-y-5" aria-busy="true"><div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{[0, 1, 2, 3].map((i) => <div key={i} className="h-20 animate-pulse rounded-2xl bg-white/70 dark:bg-white/10" />)}</div><div className="h-72 animate-pulse rounded-3xl bg-white/70 dark:bg-white/10" /></div>
+          <div className="space-y-5" aria-busy="true"><div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{[0, 1, 2, 3].map((i) => <div key={i} className="h-20 animate-pulse  bg-white/70 dark:bg-white/10" />)}</div><div className="h-72 animate-pulse  bg-white/70 dark:bg-white/10" /></div>
         )}
         {data && kind === "history" && <History d={data as NwHistory} />}
         {data && kind === "peers" && <Peers d={data as NwPeers} unit={unit} />}

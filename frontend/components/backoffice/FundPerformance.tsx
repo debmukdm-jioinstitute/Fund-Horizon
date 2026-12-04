@@ -20,11 +20,11 @@ const LUMP_YEARS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20];
 type Tab = (typeof TABS)[number][0];
 const PERIODS = [["ytd", "YTD"], ["1w", "1 Week"], ["1m", "1 Month"], ["3m", "3 Months"], ["6m", "6 Months"], ["1y", "1 Year"], ["3y", "3 Years"], ["5y", "5 Years"], ["10y", "10 Years"], ["si", "Since launch"]];
 const SIZES = [10, 15, 25, 50, DEFAULT_PAGE_SIZE, 0];
-const card = "rounded-[10px] border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A]";
-const field = "rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-2.5 py-1.5 text-[13.5px]";
-const btn = "inline-flex items-center gap-1.5 rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-3 py-1.5 text-[12.5px] font-semibold hover:border-[#006F64] disabled:opacity-40";
-const btnPrimary = "inline-flex items-center gap-1.5 rounded-lg bg-[#006F64] px-4 py-2 text-[13.5px] font-semibold text-white hover:bg-[#00554D] disabled:opacity-40";
-const hint = "text-[12px] text-[#667085] dark:text-[#9AA3B2]";
+const card = " border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A]";
+const field = " border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-2.5 py-1.5 text-[13.5px]";
+const btn = "inline-flex items-center gap-1.5  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-3 py-1.5 text-[12.5px] font-semibold hover:border-[#0E110D] disabled:opacity-40";
+const btnPrimary = "inline-flex items-center gap-1.5  bg-[#0E110D] px-4 py-2 text-[13.5px] font-semibold text-white hover:bg-[#1B2417] disabled:opacity-40";
+const hint = "text-[12px] text-[#6B7064] dark:text-[#9AA3B2]";
 const lbl = "text-[12px] font-semibold";
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const today = iso(new Date());
@@ -36,7 +36,7 @@ export function FundPicker({ picks, setPicks, max }: { picks: Pick[]; setPicks: 
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap gap-2">
-        {picks.map((p) => <span key={p.code} className="inline-flex items-center gap-1.5 rounded-lg bg-[#E6F2F0] px-2.5 py-1 text-[12.5px] font-semibold text-[#006F64] dark:bg-[#0C2B28] dark:text-[#75E1CE]">{p.name}
+        {picks.map((p) => <span key={p.code} className="inline-flex items-center gap-1.5  bg-[#F3F5EE] px-2.5 py-1 text-[12.5px] font-semibold text-[#6B8A12] dark:bg-[#0C2B28] dark:text-[#75E1CE]">{p.name}
           <button type="button" aria-label={`Remove ${p.name}`} onClick={() => setPicks(picks.filter((x) => x.code !== p.code))}>×</button></span>)}
       </div>
       {max > 1
@@ -111,11 +111,11 @@ export function Result({ t }: { t: Table }) {
           </thead>
           <tbody>
             {shown.map((r, i) => (
-              <tr key={`${r.code ?? r.scheme}-${r.year ?? ""}-${i}`} className="border-b border-[#E4E9EF] dark:border-[#2B3644] odd:bg-[#F5F7FB] dark:odd:bg-[#1B2433]" title={typeof r.note === "string" ? r.note : undefined}>
+              <tr key={`${r.code ?? r.scheme}-${r.year ?? ""}-${i}`} className="border-b border-[#D9DDD3] dark:border-[#2B3644] odd:bg-[#F5F7FB] dark:odd:bg-[#1B2433]" title={typeof r.note === "string" ? r.note : undefined}>
                 {t.columns.map((c) => <td key={c.key} className={`px-2 py-1.5 text-[12.5px] tabular-nums ${c.key === "scheme" ? "text-left font-semibold" : "text-right"} ${tone(r[c.key], c.kind)}`}>{show(r[c.key])}</td>)}
               </tr>
             ))}
-            {!shown.length && <tr><td colSpan={t.columns.length} className="px-2 py-6 text-center text-[13px] text-[#667085]">{t.rows.length ? "Nothing matches the search." : "No schemes found for these choices."}</td></tr>}
+            {!shown.length && <tr><td colSpan={t.columns.length} className="px-2 py-6 text-center text-[13px] text-[#6B7064]">{t.rows.length ? "Nothing matches the search." : "No schemes found for these choices."}</td></tr>}
           </tbody>
         </table>
       </div>
@@ -217,11 +217,11 @@ export default function FundPerformance() {
       <div className={`${card} space-y-4 p-5`}>
         <div>
           <h2 className="text-lg font-bold">Fund performance</h2>
-          <p className="mt-1 text-[13.5px] text-[#667085] dark:text-[#9AA3B2]">Returns reports for clients and research. Category-wide averages are on <Link className="font-semibold text-[#006F64] hover:underline dark:text-[#75E1CE]" href="/backoffice/mutual-funds/category-returns">Category Returns</Link>.</p>
+          <p className="mt-1 text-[13.5px] text-[#6B7064] dark:text-[#9AA3B2]">Returns reports for clients and research. Category-wide averages are on <Link className="font-semibold text-[#6B8A12] hover:underline dark:text-[#75E1CE]" href="/backoffice/mutual-funds/category-returns">Category Returns</Link>.</p>
         </div>
         <div role="tablist" className="flex flex-wrap gap-2">
           {TABS.map(([k, l]) => <button key={k} role="tab" type="button" aria-selected={tab === k} onClick={() => choose(k)}
-            className={`rounded-lg px-3 py-1.5 text-[12.5px] font-semibold ${tab === k ? "bg-[#006F64] text-white" : "border border-[#E4E9EF] dark:border-[#2B3644] hover:border-[#006F64]"}`}>{l}</button>)}
+            className={` px-3 py-1.5 text-[12.5px] font-semibold ${tab === k ? "bg-[#0E110D] text-white" : "border border-[#D9DDD3] dark:border-[#2B3644] hover:border-[#0E110D]"}`}>{l}</button>)}
         </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {tab === "trailing" && <>{catSelect}<label className={lbl}>Period<select className={`${field} mt-1 w-full`} value={period} onChange={(e) => setPeriod(e.target.value)}><option value="gt1y">Greater than 1 year</option><option value="lt1y">Less than 1 year</option></select></label>
@@ -237,7 +237,7 @@ export default function FundPerformance() {
           {tab === "assets" && <>{funds(1)}{amountBox}<label className={lbl}>Start year<select className={`${field} mt-1 w-full`} value={startYear} onChange={(e) => setStartYear(e.target.value)}>{yearList.slice(1).map((y) => <option key={y}>{y}</option>)}</select></label></>}
           {tab === "monthly" && <>{catSelect}<label className={lbl}>Mode<select className={`${field} mt-1 w-full`} value={mode} onChange={(e) => setMode(e.target.value)}><option>Monthly</option><option>Quarterly</option></select></label>{planSelect}
             <fieldset className="sm:col-span-2 lg:col-span-3"><legend className={lbl}>Years <span className={hint}>(up to 3)</span></legend><div className="mt-1 flex flex-wrap gap-2">
-              {yearList.slice(0, 12).map((y) => <label key={y} className={`cursor-pointer rounded-lg border px-3 py-1 text-[12.5px] font-semibold ${years.includes(y) ? "border-[#006F64] bg-[#E6F2F0] text-[#006F64] dark:bg-[#0C2B28] dark:text-[#75E1CE]" : "border-[#E4E9EF] dark:border-[#2B3644]"}`}>
+              {yearList.slice(0, 12).map((y) => <label key={y} className={`cursor-pointer  border px-3 py-1 text-[12.5px] font-semibold ${years.includes(y) ? "border-[#0E110D] bg-[#F3F5EE] text-[#6B8A12] dark:bg-[#0C2B28] dark:text-[#75E1CE]" : "border-[#D9DDD3] dark:border-[#2B3644]"}`}>
                 <input type="checkbox" className="sr-only" checked={years.includes(y)} onChange={() => setYears(years.includes(y) ? years.filter((x) => x !== y) : years.length >= 3 ? years : [...years, y])} />{y}</label>)}</div></fieldset></>}
           {tab === "best" && <>{catSelect}<label className={lbl}>Period<select className={`${field} mt-1 w-full`} value={bestPeriod} onChange={(e) => setBestPeriod(e.target.value)}>{PERIODS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
             <label className={lbl}>Type<select className={`${field} mt-1 w-full`} value={ftype} onChange={(e) => setFtype(e.target.value)}><option value="Open">Open ended</option><option value="Close">Closed ended</option></select></label>{planSelect}
@@ -251,7 +251,7 @@ export default function FundPerformance() {
             {ranges.length < 5 && <button type="button" className={btn} onClick={() => setRanges([...ranges, [yearsAgo(1), today]])}>Add date range</button>}</div></>}
         </div>
         <div className="flex items-center gap-2"><button type="button" className={btnPrimary} onClick={run} disabled={loading}>{loading ? "Loading…" : "Submit"}</button></div>
-        {err && <p role="alert" className="rounded-lg bg-[#FDECEC] px-3 py-2 text-[13px] font-medium text-[#B42318] dark:bg-[#3A1C1C] dark:text-[#FDA29B]">{err}</p>}
+        {err && <p role="alert" className=" bg-[#FDECEC] px-3 py-2 text-[13px] font-medium text-[#B42318] dark:bg-[#3A1C1C] dark:text-[#FDA29B]">{err}</p>}
       </div>
       {table && <Result key={`${table.title}-${table.rows.length}-${table.as_of}-${table.columns.length}`} t={table} />}
     </div>

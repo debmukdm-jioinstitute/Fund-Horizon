@@ -57,15 +57,15 @@ function ReturnCell({
     const badge = reason && reason.short !== "—" ? reason.short : null;
     return (
       <span
-        className="text-[#706E6B] dark:text-[#A8B4C4] font-normal cursor-help inline-flex items-center justify-end"
+        className="text-[#6B7064] dark:text-[#A8B4C4] font-normal cursor-help inline-flex items-center justify-end"
         title={reason?.tooltip ?? "No data reported to APMI"}
       >
         {badge ? (
-          <span className="text-[10px] px-1 py-0.2 rounded bg-[#F0F3F6] dark:bg-[#202936] text-[#706E6B] dark:text-[#A8B4C4] border border-[#E5E5E5] dark:border-[#2B3644]">
+          <span className="text-[10px] px-1 py-0.2 rounded bg-[#F0F3F6] dark:bg-[#202936] text-[#6B7064] dark:text-[#A8B4C4] border border-[#D9DDD3] dark:border-[#2B3644]">
             {badge}
           </span>
         ) : (
-          <span className="text-[10px] px-1 rounded bg-[#F0F3F6] dark:bg-[#202936] border border-[#E5E5E5] dark:border-[#2B3644]">Not reported</span>
+          <span className="text-[10px] px-1 rounded bg-[#F0F3F6] dark:bg-[#202936] border border-[#D9DDD3] dark:border-[#2B3644]">Not reported</span>
         )}
       </span>
     );
@@ -112,7 +112,7 @@ function SortHeader({
         <button
           type="button"
           onClick={() => onSort(column)}
-          className={`inline-flex items-center gap-1 uppercase tracking-wider text-[#706E6B] dark:text-[#A8B4C4] hover:text-[#181818] dark:hover:text-[#EDF2F7]`}
+          className={`inline-flex items-center gap-1 uppercase tracking-wider text-[#6B7064] dark:text-[#A8B4C4] hover:text-[#0E110D] dark:hover:text-[#EDF2F7]`}
         >
           <span>{label}</span>
           <span className="font-mono text-[10px]" aria-hidden>
@@ -323,21 +323,21 @@ function PmsTracker() {
 
   return (
     <div className={`space-y-4 ${trayVisible ? "pb-[88px]" : ""}`}>
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-[#E5E5E5] dark:border-[#2B3644]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-[#D9DDD3] dark:border-[#2B3644]">
         <div>
           {params.get("full") === "1" && (
             <a
               href="/backoffice/pms"
-              className="mb-1.5 inline-flex items-center gap-1 text-[13px] font-medium text-[#1A73E8] dark:text-[#8AB8FF] hover:underline"
+              className="mb-1.5 inline-flex items-center gap-1 text-[13px] font-medium text-[#6B8A12] dark:text-[#8AB8FF] hover:underline"
             >
               <span aria-hidden>←</span> All views
             </a>
           )}
           <div className="flex items-center gap-2">
-            <h1 className="text-[20px] font-medium text-[#181818] dark:text-[#EDF2F7] tracking-tight leading-snug">
+            <h1 className="text-[20px] font-medium text-[#0E110D] dark:text-[#EDF2F7] tracking-tight leading-snug">
               PMS Performance &amp; Strategy Tracker
             </h1>
-            <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-[#F3F3F3] dark:bg-[#171E27] border border-[#E5E5E5] dark:border-[#2B3644] text-[#706E6B] dark:text-[#A8B4C4]">
+            <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-[#F3F5EE] dark:bg-[#171E27] border border-[#D9DDD3] dark:border-[#2B3644] text-[#6B7064] dark:text-[#A8B4C4]">
               APMI Standard
             </span>
           </div>
@@ -363,7 +363,7 @@ function PmsTracker() {
         )}
         <div className="terminal-panel relative z-50 p-3 space-y-3">
           {/* Top row: Primary Search, Categorization & Provenance */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-2.5 border-b border-[#E5E5E5]/70 dark:border-[#2B3644]/70">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-2.5 border-b border-[#D9DDD3]/70 dark:border-[#2B3644]/70">
             <div className="flex flex-wrap items-center gap-2 flex-1">
               <div className="relative flex-1 min-w-[220px] max-w-xs">
                 <input
@@ -377,7 +377,7 @@ function PmsTracker() {
                   <button
                     type="button"
                     onClick={() => setSearch("")}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-[11px] text-[#706E6B] hover:text-[#181818] dark:hover:text-[#EDF2F7] cursor-pointer"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-[11px] text-[#6B7064] hover:text-[#0E110D] dark:hover:text-[#EDF2F7] cursor-pointer"
                     title="Clear search"
                   >
                     ✕
@@ -402,7 +402,7 @@ function PmsTracker() {
               <button
                 type="button"
                 onClick={() => setCategoryFilter(categoryFilter === "fh-recommended" ? "all" : "fh-recommended")}
-                className={`text-[12px] py-1.5 px-3 flex items-center gap-1.5 font-medium transition cursor-pointer rounded-lg ${categoryFilter === "fh-recommended" ? "terminal-btn-accent shadow-sm" : "terminal-btn text-[#0176D3] dark:text-[#1B96FF]"
+                className={`text-[12px] py-1.5 px-3 flex items-center gap-1.5 font-medium transition cursor-pointer  ${categoryFilter === "fh-recommended" ? "terminal-btn-accent shadow-sm" : "terminal-btn text-[#6B8A12] dark:text-[#1B96FF]"
                   }`}
               >
                 <span className="text-[12px]">★</span>
@@ -413,14 +413,14 @@ function PmsTracker() {
                 <button
                   type="button"
                   onClick={clearFilters}
-                  className="text-[11px] font-medium text-[#706E6B] dark:text-[#A8B4C4] hover:text-[#B42332] dark:hover:text-[#FF7D86] underline py-1 px-2 cursor-pointer transition"
+                  className="text-[11px] font-medium text-[#6B7064] dark:text-[#A8B4C4] hover:text-[#B42332] dark:hover:text-[#FF7D86] underline py-1 px-2 cursor-pointer transition"
                 >
                   Clear filters
                 </button>
               )}
             </div>
 
-            <div className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4] font-mono shrink-0 text-left md:text-right flex md:flex-col items-center md:items-end justify-between md:justify-center gap-2 md:gap-0.5">
+            <div className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4] font-mono shrink-0 text-left md:text-right flex md:flex-col items-center md:items-end justify-between md:justify-center gap-2 md:gap-0.5">
               <div>{asOf ? `As of ${formatISTDate(asOf)}` : "As-of date not in this APMI snapshot"}</div>
               <div>
                 Source:{" "}
@@ -428,7 +428,7 @@ function PmsTracker() {
                   href="https://www.apmiindia.org"
                   target="_blank"
                   rel="noreferrer"
-                  className="underline hover:text-[#181818] dark:hover:text-[#EDF2F7]"
+                  className="underline hover:text-[#0E110D] dark:hover:text-[#EDF2F7]"
                 >
                   APMI Disclosures ↗
                 </a>
@@ -440,16 +440,16 @@ function PmsTracker() {
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
             {/* Group 1: Benchmarking & Scoring Framework */}
             <div className="flex flex-wrap items-center gap-2">
-              <div className="flex items-center gap-1.5 bg-[#F0F3F6] dark:bg-[#1A2332] px-2.5 py-1.5 rounded-lg border border-[#E5E5E5] dark:border-[#2B3644]">
-                <span className="text-[11px] font-semibold text-[#706E6B] dark:text-[#A8B4C4] uppercase tracking-wider">Benchmark:</span>
+              <div className="flex items-center gap-1.5 bg-[#F0F3F6] dark:bg-[#1A2332] px-2.5 py-1.5  border border-[#D9DDD3] dark:border-[#2B3644]">
+                <span className="text-[11px] font-semibold text-[#6B7064] dark:text-[#A8B4C4] uppercase tracking-wider">Benchmark:</span>
                 <select
                   value={selectedBenchmark}
                   onChange={(e) => setSelectedBenchmark(e.target.value)}
-                  className="bg-transparent text-[11.5px] font-bold text-[#0176D3] dark:text-[#1B96FF] focus:outline-none cursor-pointer pr-1"
+                  className="bg-transparent text-[11.5px] font-bold text-[#6B8A12] dark:text-[#1B96FF] focus:outline-none cursor-pointer pr-1"
                   title="Change comparison benchmark for real-time dynamic score recalculation"
                 >
                   {Object.keys(PMS_BENCHMARKS).map((b) => (
-                    <option key={b} value={b} className="bg-white dark:bg-[#10151C] text-[#181818] dark:text-[#EDF2F7]">
+                    <option key={b} value={b} className="bg-white dark:bg-[#10151C] text-[#0E110D] dark:text-[#EDF2F7]">
                       {b}
                     </option>
                   ))}
@@ -495,17 +495,17 @@ function PmsTracker() {
                 {pmsRecDropdownOpen && (
                   <>
                     <div className="fixed inset-0 z-40" onClick={() => setPmsRecDropdownOpen(false)} />
-                    <div className="absolute left-0 sm:left-auto sm:right-0 top-full mt-1.5 w-80 sm:w-96 rounded-xl bg-white dark:bg-[#10151C] border border-[#E5E5E5] dark:border-[#2B3644] p-3.5 shadow-2xl z-50 space-y-3 text-left">
+                    <div className="absolute left-0 sm:left-auto sm:right-0 top-full mt-1.5 w-80 sm:w-96  bg-white dark:bg-[#10151C] border border-[#D9DDD3] dark:border-[#2B3644] p-3.5 shadow-2xl z-50 space-y-3 text-left">
                       <DropdownClose onClose={() => setPmsRecDropdownOpen(false)} />
-                      <div className="flex items-center justify-between border-b border-[#E5E5E5] dark:border-[#2B3644] pb-2">
-                        <span className="text-[12px] font-semibold text-[#181818] dark:text-[#EDF2F7]">
+                      <div className="flex items-center justify-between border-b border-[#D9DDD3] dark:border-[#2B3644] pb-2">
+                        <span className="text-[12px] font-semibold text-[#0E110D] dark:text-[#EDF2F7]">
                           ★ FH Recommended PMS Strategies ({Object.keys(rec.pmsMap).length})
                         </span>
-                        <button type="button" onClick={() => setPmsRecDropdownOpen(false)} className="text-[#706E6B] dark:text-[#A8B4C4] text-xs">
+                        <button type="button" onClick={() => setPmsRecDropdownOpen(false)} className="text-[#6B7064] dark:text-[#A8B4C4] text-xs">
                           ✕
                         </button>
                       </div>
-                      <div className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4]">
+                      <div className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4]">
                         Add APMI Strategy ID to mark as recommended, or click Remove.
                       </div>
                       <div className="flex gap-1.5">
@@ -536,12 +536,12 @@ function PmsTracker() {
                           + Add
                         </button>
                       </div>
-                      <div className="max-h-48 overflow-y-auto space-y-1 divide-y divide-[#E5E5E5]/40 dark:divide-[#2B3644]/40">
+                      <div className="max-h-48 overflow-y-auto space-y-1 divide-y divide-[#D9DDD3]/40 dark:divide-[#2B3644]/40">
                         {Object.entries(rec.pmsMap).map(([id, name]) => (
                           <div key={id} className="pt-1.5 flex items-center justify-between gap-2 text-[11px]">
                             <div className="truncate">
-                              <span className="font-mono text-[#0176D3] dark:text-[#1B96FF] font-medium mr-1.5">#{id}</span>
-                              <span className="text-[#181818] dark:text-[#EDF2F7] truncate">{name}</span>
+                              <span className="font-mono text-[#6B8A12] dark:text-[#1B96FF] font-medium mr-1.5">#{id}</span>
+                              <span className="text-[#0E110D] dark:text-[#EDF2F7] truncate">{name}</span>
                             </div>
                             <button
                               type="button"
@@ -553,11 +553,11 @@ function PmsTracker() {
                           </div>
                         ))}
                       </div>
-                      <div className="pt-2 border-t border-[#E5E5E5] dark:border-[#2B3644] text-[11px] flex justify-between items-center">
-                        <Link href="/backoffice/settings/recommended" className="text-[#0176D3] dark:text-[#1B96FF] hover:underline font-medium">
+                      <div className="pt-2 border-t border-[#D9DDD3] dark:border-[#2B3644] text-[11px] flex justify-between items-center">
+                        <Link href="/backoffice/settings/recommended" className="text-[#6B8A12] dark:text-[#1B96FF] hover:underline font-medium">
                           Manage Recommendations →
                         </Link>
-                        <span className="text-[10px] text-[#706E6B] dark:text-[#A8B4C4]">Saves live across terminal</span>
+                        <span className="text-[10px] text-[#6B7064] dark:text-[#A8B4C4]">Saves live across terminal</span>
                       </div>
                     </div>
                   </>
@@ -567,7 +567,7 @@ function PmsTracker() {
               <button
                 type="button"
                 onClick={() => setDocModalOpen(true)}
-                className="!hidden rounded-lg bg-[#0176D3] text-white px-3.5 py-1.5 text-[12px] font-semibold hover:opacity-90 flex items-center gap-1.5 cursor-pointer shadow-sm transition"
+                className="!hidden  bg-[#0E110D] text-white px-3.5 py-1.5 text-[12px] font-semibold hover:opacity-90 flex items-center gap-1.5 cursor-pointer shadow-sm transition"
                 title="Upload client portfolio report, factsheet or WealthSpectrum PDF"
               >
                 <span>Upload PMS Document</span>
@@ -579,13 +579,13 @@ function PmsTracker() {
 
         {!home && isRecommended && (
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
-            <div className="flex items-center gap-1 bg-[#F0F3F6] dark:bg-[#202936] p-0.5 rounded border border-[#E5E5E5] dark:border-[#2B3644]">
+            <div className="flex items-center gap-1 bg-[#F0F3F6] dark:bg-[#202936] p-0.5 rounded border border-[#D9DDD3] dark:border-[#2B3644]">
               <button
                 type="button"
                 onClick={() => setFhSubTab("returns")}
                 className={`text-[11px] font-medium py-1 px-2.5 rounded transition cursor-pointer ${fhSubTab === "returns"
-                  ? "bg-white dark:bg-[#10151C] text-[#181818] dark:text-[#EDF2F7] shadow-sm"
-                  : "text-[#706E6B] dark:text-[#A8B4C4] hover:text-[#181818] dark:hover:text-[#EDF2F7]"
+                  ? "bg-white dark:bg-[#10151C] text-[#0E110D] dark:text-[#EDF2F7] shadow-sm"
+                  : "text-[#6B7064] dark:text-[#A8B4C4] hover:text-[#0E110D] dark:hover:text-[#EDF2F7]"
                   }`}
               >
                 Returns Comparison vs Benchmark
@@ -594,21 +594,21 @@ function PmsTracker() {
                 type="button"
                 onClick={() => setFhSubTab("details")}
                 className={`text-[11px] font-medium py-1 px-2.5 rounded transition cursor-pointer ${fhSubTab === "details"
-                  ? "bg-white dark:bg-[#10151C] text-[#181818] dark:text-[#EDF2F7] shadow-sm"
-                  : "text-[#706E6B] dark:text-[#A8B4C4] hover:text-[#181818] dark:hover:text-[#EDF2F7]"
+                  ? "bg-white dark:bg-[#10151C] text-[#0E110D] dark:text-[#EDF2F7] shadow-sm"
+                  : "text-[#6B7064] dark:text-[#A8B4C4] hover:text-[#0E110D] dark:hover:text-[#EDF2F7]"
                   }`}
               >
                 Fund Details &amp; Structure
               </button>
             </div>
-            <span className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4] font-mono">
+            <span className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4] font-mono">
               Click any fund to inspect complete factsheet &amp; history
             </span>
           </div>
         )}
 
         <div className={`terminal-panel overflow-hidden ${home ? "hidden" : ""}`}>
-          <div className="px-3 py-2 border-b border-[#E5E5E5] dark:border-[#2B3644] text-[11px] text-[#706E6B] dark:text-[#A8B4C4] font-mono flex flex-wrap items-center justify-between gap-2">
+          <div className="px-3 py-2 border-b border-[#D9DDD3] dark:border-[#2B3644] text-[11px] text-[#6B7064] dark:text-[#A8B4C4] font-mono flex flex-wrap items-center justify-between gap-2">
             <span>
               {filteredStrategies.length === 0
                 ? "No strategies match the current filters"
@@ -639,7 +639,7 @@ function PmsTracker() {
           </div>
           <div className="overflow-x-auto overflow-y-auto max-h-[calc(100vh-270px)] min-h-[420px]">
             <table className="terminal-table">
-              <thead className="sticky top-0 z-10 bg-[#F3F3F3] dark:bg-[#171E27]">
+              <thead className="sticky top-0 z-10 bg-[#F3F5EE] dark:bg-[#171E27]">
                 {isRecommended ? (
                   fhSubTab === "returns" ? (
                     <tr>
@@ -709,13 +709,13 @@ function PmsTracker() {
               <tbody>
                 {strategiesLoading ? (
                   <tr>
-                    <td colSpan={colSpan} className="py-8 text-center text-[#706E6B] dark:text-[#A8B4C4]">
+                    <td colSpan={colSpan} className="py-8 text-center text-[#6B7064] dark:text-[#A8B4C4]">
                       Loading PMS strategies…
                     </td>
                   </tr>
                 ) : filteredStrategies.length === 0 ? (
                   <tr>
-                    <td colSpan={colSpan} className="py-8 text-center text-[#706E6B] dark:text-[#A8B4C4]">
+                    <td colSpan={colSpan} className="py-8 text-center text-[#6B7064] dark:text-[#A8B4C4]">
                       No PMS strategies found matching query.
                     </td>
                   </tr>
@@ -741,12 +741,12 @@ function PmsTracker() {
                               disabled={capped}
                               title={capped ? "Max 4 to compare" : undefined}
                               aria-label={`Compare ${s.strategy_name}`}
-                              className="h-4 w-4 accent-[#0176D3]"
+                              className="h-4 w-4 accent-[#0E110D]"
                               onChange={() => compare.toggle(cid, s.strategy_name)}
                             />
                           </td>
                           {isRecommended && (
-                            <td className="text-center font-mono text-[11px] text-[#706E6B] dark:text-[#A8B4C4]">
+                            <td className="text-center font-mono text-[11px] text-[#6B7064] dark:text-[#A8B4C4]">
                               {safePage * PAGE_SIZE + idx + 1}
                             </td>
                           )}
@@ -758,11 +758,11 @@ function PmsTracker() {
                                 e.stopPropagation();
                                 setSelectedStrategy(s);
                               }}
-                              className="text-left font-medium text-[#0176D3] dark:text-[#1B96FF] hover:underline focus:outline-none transition group cursor-pointer block leading-snug"
+                              className="text-left font-medium text-[#6B8A12] dark:text-[#1B96FF] hover:underline focus:outline-none transition group cursor-pointer block leading-snug"
                             >
                               <span className="group-hover:opacity-90">{s.strategy_name}</span>
                             </button>
-                            <div className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4] mt-0.5 flex items-center gap-1.5 flex-wrap">
+                            <div className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4] mt-0.5 flex items-center gap-1.5 flex-wrap">
                               <span className="inline-flex items-center gap-1.5">
                                 <PmsLogo firm={s.provider_name} className="h-5 min-w-5 max-w-[4rem] text-[8px]" />
                                 {normalizeProviderName(s.provider_name) || s.provider_name}
@@ -775,7 +775,7 @@ function PmsTracker() {
                                     if (s.ia_id) rec.togglePms(s.ia_id, s.strategy_name);
                                   }}
                                   title="Click to toggle FH Recommended status"
-                                  className="text-[9px] font-mono px-1 py-0.2 rounded bg-[#0176D3] text-white dark:bg-[#1B96FF] dark:text-[#10151C] font-medium hover:opacity-80 cursor-pointer"
+                                  className="text-[9px] font-mono px-1 py-0.2 rounded bg-[#0E110D] text-white dark:bg-[#1B96FF] dark:text-[#10151C] font-medium hover:opacity-80 cursor-pointer"
                                 >
                                   ★ FH Rec
                                 </button>
@@ -810,7 +810,7 @@ function PmsTracker() {
                                   <ReturnCell value={s.return_since_inception_pct} warning={pmsCellReturnWarning("si", s.return_since_inception_pct)} horizon="si" strategy={s} />
                                 </td>
                                 <td
-                                  className="text-center font-bold tabular-nums cursor-pointer hover:bg-[#F2F4F7] dark:hover:bg-[#202936] transition"
+                                  className="text-center font-bold tabular-nums cursor-pointer hover:bg-[#F7F8F4] dark:hover:bg-[#202936] transition"
                                   onClick={() => {
                                     setMethodologyStrategy(s);
                                     setMethodologyModalOpen(true);
@@ -818,15 +818,15 @@ function PmsTracker() {
                                   title="Click to view step-by-step formula and live calculations"
                                 >
                                   {s.fh_score != null ? (
-                                    <span className="text-[#181818] dark:text-[#EDF2F7]">
-                                      {s.fh_score} <span className="text-[10px] font-normal text-[#706E6B] dark:text-[#A8B4C4]">/ 100</span>
+                                    <span className="text-[#0E110D] dark:text-[#EDF2F7]">
+                                      {s.fh_score} <span className="text-[10px] font-normal text-[#6B7064] dark:text-[#A8B4C4]">/ 100</span>
                                     </span>
                                   ) : (
                                     <span className="text-[#98A2B3]">—</span>
                                   )}
                                 </td>
                                 <td
-                                  className="text-center font-bold text-[#D97706] text-[12px] cursor-pointer hover:bg-[#F2F4F7] dark:hover:bg-[#202936] transition"
+                                  className="text-center font-bold text-[#D97706] text-[12px] cursor-pointer hover:bg-[#F7F8F4] dark:hover:bg-[#202936] transition"
                                   onClick={() => {
                                     setMethodologyStrategy(s);
                                     setMethodologyModalOpen(true);
@@ -848,7 +848,7 @@ function PmsTracker() {
                                         ? "bg-[#FFFAEB] text-[#B54708] dark:bg-[#2D2006] dark:text-[#FDB022] border border-[#FEDF89] dark:border-[#4E370B]"
                                         : s.fh_signal === "Sell"
                                           ? "bg-[#FEF3F2] text-[#B42318] dark:bg-[#331114] dark:text-[#FDA29B] border border-[#FECDCA] dark:border-[#7A271A]"
-                                          : "bg-[#F2F4F7] text-[#475467] dark:bg-[#1D2939] dark:text-[#98A2B3] border border-[#D0D5DD] dark:border-[#344054]"
+                                          : "bg-[#F7F8F4] text-[#6B7064] dark:bg-[#1D2939] dark:text-[#98A2B3] border border-[#D9DDD3] dark:border-[#344054]"
                                       }`}
                                     title={s.fh_signal_reasons && s.fh_signal_reasons.length > 0 ? s.fh_signal_reasons.join(" • ") : undefined}
                                   >
@@ -856,18 +856,18 @@ function PmsTracker() {
                                     {s.fh_signal || "Needs review"}
                                   </button>
                                 </td>
-                                <td className="text-[12px] text-[#706E6B] dark:text-[#A8B4C4] font-medium">{selectedBenchmark}</td>
+                                <td className="text-[12px] text-[#6B7064] dark:text-[#A8B4C4] font-medium">{selectedBenchmark}</td>
                               </>
                             ) : (
                               <>
-                                <td className="text-[#706E6B] dark:text-[#A8B4C4]">{approach}</td>
-                                <td className="text-right font-medium text-[#181818] dark:text-[#EDF2F7] font-mono">
+                                <td className="text-[#6B7064] dark:text-[#A8B4C4]">{approach}</td>
+                                <td className="text-right font-medium text-[#0E110D] dark:text-[#EDF2F7] font-mono">
                                   {formatCrore(s.aum_crore)}
                                 </td>
-                                <td className="text-right text-[#706E6B] dark:text-[#A8B4C4] font-mono">
+                                <td className="text-right text-[#6B7064] dark:text-[#A8B4C4] font-mono">
                                   {s.min_investment || "₹50,00,000"}
                                 </td>
-                                <td className="text-[12px] text-[#706E6B] dark:text-[#A8B4C4]">
+                                <td className="text-[12px] text-[#6B7064] dark:text-[#A8B4C4]">
                                   <span title={s.inception_date ? undefined : "Inception date not given in the APMI monthly filing."}>{s.inception_date || "Not in APMI filing"}</span>
                                 </td>
                                 <td className="text-[12px]">
@@ -875,17 +875,17 @@ function PmsTracker() {
                                     <button
                                       type="button"
                                       onClick={() => { setManagerProvider(s.provider_name); setSelectedManager(s.principal_officer as string); }}
-                                      className="text-left font-medium text-[#0176D3] dark:text-[#1B96FF] hover:underline focus:outline-none transition cursor-pointer"
+                                      className="text-left font-medium text-[#6B8A12] dark:text-[#1B96FF] hover:underline focus:outline-none transition cursor-pointer"
                                       title="Open manager profile"
                                     >
                                       {s.principal_officer}
                                     </button>
                                   ) : (
-                                    <span className="text-[#181818] dark:text-[#EDF2F7]">—</span>
+                                    <span className="text-[#0E110D] dark:text-[#EDF2F7]">—</span>
                                   )}
                                 </td>
                                 <td
-                                  className="text-center font-bold tabular-nums cursor-pointer hover:bg-[#F2F4F7] dark:hover:bg-[#202936] transition"
+                                  className="text-center font-bold tabular-nums cursor-pointer hover:bg-[#F7F8F4] dark:hover:bg-[#202936] transition"
                                   onClick={() => {
                                     setMethodologyStrategy(s);
                                     setMethodologyModalOpen(true);
@@ -893,15 +893,15 @@ function PmsTracker() {
                                   title="Click to view step-by-step formula and live calculations"
                                 >
                                   {s.fh_score != null ? (
-                                    <span className="text-[#181818] dark:text-[#EDF2F7]">
-                                      {s.fh_score} <span className="text-[10px] font-normal text-[#706E6B] dark:text-[#A8B4C4]">/ 100</span>
+                                    <span className="text-[#0E110D] dark:text-[#EDF2F7]">
+                                      {s.fh_score} <span className="text-[10px] font-normal text-[#6B7064] dark:text-[#A8B4C4]">/ 100</span>
                                     </span>
                                   ) : (
                                     <span className="text-[#98A2B3]">—</span>
                                   )}
                                 </td>
                                 <td
-                                  className="text-center font-bold text-[#D97706] text-[12px] cursor-pointer hover:bg-[#F2F4F7] dark:hover:bg-[#202936] transition"
+                                  className="text-center font-bold text-[#D97706] text-[12px] cursor-pointer hover:bg-[#F7F8F4] dark:hover:bg-[#202936] transition"
                                   onClick={() => {
                                     setMethodologyStrategy(s);
                                     setMethodologyModalOpen(true);
@@ -923,7 +923,7 @@ function PmsTracker() {
                                         ? "bg-[#FFFAEB] text-[#B54708] dark:bg-[#2D2006] dark:text-[#FDB022] border border-[#FEDF89] dark:border-[#4E370B]"
                                         : s.fh_signal === "Sell"
                                           ? "bg-[#FEF3F2] text-[#B42318] dark:bg-[#331114] dark:text-[#FDA29B] border border-[#FECDCA] dark:border-[#7A271A]"
-                                          : "bg-[#F2F4F7] text-[#475467] dark:bg-[#1D2939] dark:text-[#98A2B3] border border-[#D0D5DD] dark:border-[#344054]"
+                                          : "bg-[#F7F8F4] text-[#6B7064] dark:bg-[#1D2939] dark:text-[#98A2B3] border border-[#D9DDD3] dark:border-[#344054]"
                                       }`}
                                     title={s.fh_signal_reasons && s.fh_signal_reasons.length > 0 ? s.fh_signal_reasons.join(" • ") : undefined}
                                   >
@@ -931,17 +931,17 @@ function PmsTracker() {
                                     {s.fh_signal || "Needs review"}
                                   </button>
                                 </td>
-                                <td className="text-[12px] text-[#706E6B] dark:text-[#A8B4C4] font-medium">{selectedBenchmark}</td>
+                                <td className="text-[12px] text-[#6B7064] dark:text-[#A8B4C4] font-medium">{selectedBenchmark}</td>
                               </>
                             )
                           ) : (
                             <>
-                              <td className="text-[#706E6B] dark:text-[#A8B4C4]">{approach}</td>
-                              <td className="text-right font-medium text-[#181818] dark:text-[#EDF2F7] font-mono">
+                              <td className="text-[#6B7064] dark:text-[#A8B4C4]">{approach}</td>
+                              <td className="text-right font-medium text-[#0E110D] dark:text-[#EDF2F7] font-mono">
                                 {s.aum_crore != null && s.aum_crore > 0 ? (
                                   formatCrore(s.aum_crore)
                                 ) : (
-                                  <span className="text-[#706E6B] dark:text-[#A8B4C4] text-[11px] font-normal cursor-help" title="AUM not disclosed by manager in APMI filing">
+                                  <span className="text-[#6B7064] dark:text-[#A8B4C4] text-[11px] font-normal cursor-help" title="AUM not disclosed by manager in APMI filing">
                                     Not disclosed
                                   </span>
                                 )}
@@ -958,7 +958,7 @@ function PmsTracker() {
                               <td className="text-right">
                                 <ReturnCell value={s.return_since_inception_pct} warning={pmsCellReturnWarning("si", s.return_since_inception_pct)} horizon="si" strategy={s} />
                               </td>
-                              <td className="text-[12px] text-[#706E6B] dark:text-[#A8B4C4] whitespace-nowrap" title={s.inception_date ? undefined : "Inception date not given in the APMI monthly filing."}>
+                              <td className="text-[12px] text-[#6B7064] dark:text-[#A8B4C4] whitespace-nowrap" title={s.inception_date ? undefined : "Inception date not given in the APMI monthly filing."}>
                                 {pmsInceptionYears(s.inception_date) !== null ? (
                                   <>
                                     {formatISTDate(s.inception_date)}
@@ -967,7 +967,7 @@ function PmsTracker() {
                                 ) : "Not in APMI filing"}
                               </td>
                               <td
-                                className="text-center font-bold tabular-nums cursor-pointer hover:bg-[#F2F4F7] dark:hover:bg-[#202936] transition"
+                                className="text-center font-bold tabular-nums cursor-pointer hover:bg-[#F7F8F4] dark:hover:bg-[#202936] transition"
                                 onClick={() => {
                                   setMethodologyStrategy(s);
                                   setMethodologyModalOpen(true);
@@ -975,8 +975,8 @@ function PmsTracker() {
                                 title={s.fh_signal_reasons && s.fh_signal_reasons.length > 0 ? s.fh_signal_reasons.join(" • ") : "Click to view step-by-step formula and live calculations"}
                               >
                                 {s.fh_score != null ? (
-                                  <span className="text-[#181818] dark:text-[#EDF2F7]">
-                                    {s.fh_score} <span className="text-[10px] font-normal text-[#706E6B] dark:text-[#A8B4C4]">/ 100</span>
+                                  <span className="text-[#0E110D] dark:text-[#EDF2F7]">
+                                    {s.fh_score} <span className="text-[10px] font-normal text-[#6B7064] dark:text-[#A8B4C4]">/ 100</span>
                                   </span>
                                 ) : (
                                   <span className="text-[#98A2B3] text-[11px] font-normal cursor-help" title={s.fh_signal_reasons && s.fh_signal_reasons.length > 0 ? s.fh_signal_reasons.join(" • ") : "Requires 3Y performance history to compute quantitative score"}>
@@ -985,7 +985,7 @@ function PmsTracker() {
                                 )}
                               </td>
                               <td
-                                className="text-center font-bold text-[#D97706] text-[12px] cursor-pointer hover:bg-[#F2F4F7] dark:hover:bg-[#202936] transition"
+                                className="text-center font-bold text-[#D97706] text-[12px] cursor-pointer hover:bg-[#F7F8F4] dark:hover:bg-[#202936] transition"
                                 onClick={() => {
                                   setMethodologyStrategy(s);
                                   setMethodologyModalOpen(true);
@@ -1011,7 +1011,7 @@ function PmsTracker() {
                                       ? "bg-[#FFFAEB] text-[#B54708] dark:bg-[#2D2006] dark:text-[#FDB022] border border-[#FEDF89] dark:border-[#4E370B]"
                                       : s.fh_signal === "Sell"
                                         ? "bg-[#FEF3F2] text-[#B42318] dark:bg-[#331114] dark:text-[#FDA29B] border border-[#FECDCA] dark:border-[#7A271A]"
-                                        : "bg-[#F2F4F7] text-[#475467] dark:bg-[#1D2939] dark:text-[#98A2B3] border border-[#D0D5DD] dark:border-[#344054]"
+                                        : "bg-[#F7F8F4] text-[#6B7064] dark:bg-[#1D2939] dark:text-[#98A2B3] border border-[#D9DDD3] dark:border-[#344054]"
                                     }`}
                                   title={s.fh_signal_reasons && s.fh_signal_reasons.length > 0 ? s.fh_signal_reasons.join(" • ") : undefined}
                                 >
@@ -1019,7 +1019,7 @@ function PmsTracker() {
                                   {s.fh_signal || "Needs review"}
                                 </button>
                               </td>
-                              <td className="text-[12px] text-[#706E6B] dark:text-[#A8B4C4] font-medium">{selectedBenchmark}</td>
+                              <td className="text-[12px] text-[#6B7064] dark:text-[#A8B4C4] font-medium">{selectedBenchmark}</td>
                             </>
                           )}
                         </tr>

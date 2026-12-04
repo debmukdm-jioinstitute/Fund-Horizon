@@ -8,11 +8,11 @@ import { AmcLogo } from "@/components/BrandLogo";
 import { getHoldingStockDetail, type StockDetail } from "@/lib/api";
 
 import { useUrlState } from "@/lib/useUrlState";
-const ACCENT = "#0176D3";
-const PALETTE = ["#0176D3", "#1B96FF", "#00A1A0", "#7F8DE1", "#E8A33D", "#C2548A", "#5C9C4A", "#8A6FD6", "#D9663F", "#4E7FA8", "#9AA7B8", "#3DB8A5"];
-const GLASS = "rounded-2xl border border-[var(--glass-border)] bg-[var(--glass)] p-5 shadow-[var(--glass-shadow)]";
+const ACCENT = "#6B8A12";
+const PALETTE = ["#6B8A12", "#6B8A12", "#00A1A0", "#7F8DE1", "#E8A33D", "#C2548A", "#5C9C4A", "#8A6FD6", "#D9663F", "#4E7FA8", "#9AA7B8", "#3DB8A5"];
+const GLASS = " border border-[var(--glass-border)] bg-[var(--glass)] p-5 shadow-[var(--glass-shadow)]";
 const CHIP = "rounded-full border px-3 py-1 text-xs font-medium transition-all active:scale-95";
-const chipCls = (on: boolean) => `${CHIP} ${on ? "border-[#0176D3] bg-[#0176D3] text-white shadow-md" : "border-[var(--glass-line)] hover:bg-[var(--glass-hover)]"}`;
+const chipCls = (on: boolean) => `${CHIP} ${on ? "border-[#0E110D] bg-[#0E110D] text-white shadow-md" : "border-[var(--glass-line)] hover:bg-[var(--glass-hover)]"}`;
 
 /** Bar whose width animates from 0 when it scrolls into view. */
 function Bar({ value, max, color = ACCENT, h = 8 }: { value: number; max: number; color?: string; h?: number }) {
@@ -86,18 +86,18 @@ export function ReturnsCalculator({ cagr }: { cagr: { "3Y": number | null; "5Y":
       <div className={`${GLASS} space-y-4 text-sm`}>
         <div className="inline-flex rounded-full border border-[var(--glass-line)] p-0.5" role="group" aria-label="Investment type">
           {(["sip", "lump"] as const).map((m) => (
-            <button key={m} type="button" onClick={() => setMode(m)} aria-pressed={mode === m} className={`rounded-full px-4 py-1.5 text-xs font-medium transition-all ${mode === m ? "bg-[#0176D3] text-white shadow" : "opacity-70 hover:opacity-100"}`}>
+            <button key={m} type="button" onClick={() => setMode(m)} aria-pressed={mode === m} className={`rounded-full px-4 py-1.5 text-xs font-medium transition-all ${mode === m ? "bg-[#0E110D] text-white shadow" : "opacity-70 hover:opacity-100"}`}>
               {m === "sip" ? "Monthly SIP" : "One-time"}
             </button>
           ))}
         </div>
         <label className="block">
-          <span className="flex justify-between text-xs opacity-70"><span>{mode === "sip" ? "Monthly amount" : "Amount"}</span><b className="text-base text-[#0176D3] dark:text-[#1B96FF]">{inr(amount)}</b></span>
-          <input type="range" min={mode === "sip" ? 500 : 5000} max={mode === "sip" ? 100000 : 5000000} step={mode === "sip" ? 500 : 5000} value={amount} onChange={(e) => setAmount(+e.target.value)} className="w-full accent-[#0176D3]" />
+          <span className="flex justify-between text-xs opacity-70"><span>{mode === "sip" ? "Monthly amount" : "Amount"}</span><b className="text-base text-[#6B8A12] dark:text-[#1B96FF]">{inr(amount)}</b></span>
+          <input type="range" min={mode === "sip" ? 500 : 5000} max={mode === "sip" ? 100000 : 5000000} step={mode === "sip" ? 500 : 5000} value={amount} onChange={(e) => setAmount(+e.target.value)} className="w-full accent-[#0E110D]" />
         </label>
         <label className="block">
-          <span className="flex justify-between text-xs opacity-70"><span>Period</span><b className="text-base text-[#0176D3] dark:text-[#1B96FF]">{years} years</b></span>
-          <input type="range" min={1} max={30} value={years} onChange={(e) => { setYears(+e.target.value); setHover(null); }} className="w-full accent-[#0176D3]" />
+          <span className="flex justify-between text-xs opacity-70"><span>Period</span><b className="text-base text-[#6B8A12] dark:text-[#1B96FF]">{years} years</b></span>
+          <input type="range" min={1} max={30} value={years} onChange={(e) => { setYears(+e.target.value); setHover(null); }} className="w-full accent-[#0E110D]" />
         </label>
         <div className="flex flex-wrap items-center gap-2 text-xs opacity-90">
           <span className="opacity-70">Rate used:</span>
@@ -108,7 +108,7 @@ export function ReturnsCalculator({ cagr }: { cagr: { "3Y": number | null; "5Y":
       </div>
       <div className={`${GLASS} text-sm`}>
         <p className="text-xs opacity-70">Illustrative value {hover != null ? `at year ${hover}` : `after ${years} years`}</p>
-        <p className="mt-1 text-3xl font-bold tabular-nums text-[#0176D3] dark:text-[#1B96FF]" data-testid="calc-value">{inr(animated)}</p>
+        <p className="mt-1 text-3xl font-bold tabular-nums text-[#6B8A12] dark:text-[#1B96FF]" data-testid="calc-value">{inr(animated)}</p>
         <p className="text-xs opacity-70">Your money becomes <b>{multiple.toFixed(2)}×</b> · {gainShare.toFixed(0)}% of the value is growth</p>
         <svg viewBox="0 0 300 120" className="mt-3 h-36 w-full touch-none select-none" role="img" aria-label="Growth of invested amount versus estimated value over time"
           onPointerMove={(e) => { const b = e.currentTarget.getBoundingClientRect(); setHover(Math.max(0, Math.min(years, Math.round(((e.clientX - b.left) / b.width) * years)))); }}
@@ -147,7 +147,7 @@ export function PeerTable({ data, code, hrefBase = "/funds" }: { data: FundPeers
     <div className={`${GLASS} space-y-4`}>
       {data.rank && (
         <p className="text-sm opacity-80">
-          Ranks <b className="text-[#0176D3] dark:text-[#1B96FF]">#{data.rank}</b> of {data.count} funds in its category by 3Y CAGR.
+          Ranks <b className="text-[#6B8A12] dark:text-[#1B96FF]">#{data.rank}</b> of {data.count} funds in its category by 3Y CAGR.
         </p>
       )}
       <div className="flex flex-wrap gap-2" role="group" aria-label="Rank peers by">
@@ -164,9 +164,9 @@ export function PeerTable({ data, code, hrefBase = "/funds" }: { data: FundPeers
           return (
             <li
               key={p.scheme_code}
-              className={`group rounded-xl border p-3 transition-all hover:-translate-y-px hover:bg-[var(--glass-hover)] ${
+              className={`group  border p-3 transition-all hover:-translate-y-px hover:bg-[var(--glass-hover)] ${
                 me
-                  ? "border-[#0176D3] bg-[var(--glass-tint)] shadow-sm"
+                  ? "border-[#0E110D] bg-[var(--glass-tint)] shadow-sm"
                   : "border-slate-200/60 dark:border-slate-800/60 bg-white/40 dark:bg-slate-900/40"
               }`}
             >
@@ -184,18 +184,18 @@ export function PeerTable({ data, code, hrefBase = "/funds" }: { data: FundPeers
                 {/* AMC Brand Logo Tile */}
                 <AmcLogo
                   amc={p.amc || ""}
-                  className="h-8 w-8 min-w-8 rounded-lg shrink-0 shadow-sm border border-slate-200/70 dark:border-slate-800 bg-white"
+                  className="h-8 w-8 min-w-8  shrink-0 shadow-sm border border-slate-200/70 dark:border-slate-800 bg-white"
                 />
 
                 <div className="min-w-0 flex-1 truncate">
                   <Link
                     href={`${hrefBase}/${p.scheme_code}`}
-                    className="truncate font-semibold text-slate-900 dark:text-slate-100 hover:text-[#0176D3] dark:hover:text-[#1B96FF] hover:underline"
+                    className="truncate font-semibold text-slate-900 dark:text-slate-100 hover:text-[#6B8A12] dark:hover:text-[#1B96FF] hover:underline"
                   >
                     {p.scheme_name}
                   </Link>
                   {me && (
-                    <span className="ml-2 inline-block rounded-full bg-[#0176D3] px-2 py-0.5 text-[10px] font-semibold text-white">
+                    <span className="ml-2 inline-block rounded-full bg-[#0E110D] px-2 py-0.5 text-[10px] font-semibold text-white">
                       This fund
                     </span>
                   )}
@@ -278,7 +278,7 @@ export function AssetAllocation({ p }: { p: FundPortfolio | null }) {
         </svg>
         <ul className="min-w-[180px] flex-1 space-y-2 text-sm">
           {rows.map(([l, v, c], i) => (
-            <li key={l} onMouseEnter={() => setHi(i)} onMouseLeave={() => setHi(null)} className={`flex items-center justify-between rounded-lg px-2 py-1 transition-colors ${hi === i ? "bg-[var(--glass-hover)]" : ""}`}><span className="flex items-center gap-2"><i className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: c }} />{l}</span><b className="tabular-nums">{v.toFixed(2)}%</b></li>
+            <li key={l} onMouseEnter={() => setHi(i)} onMouseLeave={() => setHi(null)} className={`flex items-center justify-between  px-2 py-1 transition-colors ${hi === i ? "bg-[var(--glass-hover)]" : ""}`}><span className="flex items-center gap-2"><i className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: c }} />{l}</span><b className="tabular-nums">{v.toFixed(2)}%</b></li>
           ))}
         </ul>
       </div>
@@ -295,13 +295,13 @@ export function SectorAllocation({ p }: { p: FundPortfolio | null }) {
   const top3 = list.slice(0, 3).reduce((a, s) => a + s.weight_pct, 0);
   return (
     <div className={`${GLASS} space-y-3`}>
-      <p className="text-sm opacity-80">Top 3 sectors hold <b className="text-[#0176D3] dark:text-[#1B96FF]">{top3.toFixed(1)}%</b> of the portfolio. Hover a sector to spotlight it.</p>
+      <p className="text-sm opacity-80">Top 3 sectors hold <b className="text-[#6B8A12] dark:text-[#1B96FF]">{top3.toFixed(1)}%</b> of the portfolio. Hover a sector to spotlight it.</p>
       <div className="flex h-4 overflow-hidden rounded-full" aria-hidden>
         {list.map((s, i) => <div key={s.sector} title={`${s.sector} ${s.weight_pct.toFixed(2)}%`} onMouseEnter={() => setHi(s.sector)} onMouseLeave={() => setHi(null)} className="transition-opacity duration-200" style={{ width: `${s.weight_pct}%`, background: PALETTE[i % PALETTE.length], opacity: hi && hi !== s.sector ? 0.25 : 1 }} />)}
       </div>
       <div className="space-y-2">
         {list.map((s, i) => (
-          <div key={s.sector} onMouseEnter={() => setHi(s.sector)} onMouseLeave={() => setHi(null)} className={`rounded-lg px-2 py-1 transition-all ${hi === s.sector ? "bg-[var(--glass-hover)]" : ""} ${hi && hi !== s.sector ? "opacity-50" : ""}`}>
+          <div key={s.sector} onMouseEnter={() => setHi(s.sector)} onMouseLeave={() => setHi(null)} className={` px-2 py-1 transition-all ${hi === s.sector ? "bg-[var(--glass-hover)]" : ""} ${hi && hi !== s.sector ? "opacity-50" : ""}`}>
             <div className="mb-1 flex justify-between text-sm"><span className="flex items-center gap-2"><i className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: PALETTE[i % PALETTE.length] }} />{s.sector}</span><b className="tabular-nums">{s.weight_pct.toFixed(2)}%</b></div>
             <Bar value={s.weight_pct} max={max} color={PALETTE[i % PALETTE.length]} />
           </div>
@@ -354,7 +354,7 @@ function HoldingDetailModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl rounded-2xl border border-white/80 dark:border-slate-800 bg-white/95 dark:bg-[#10151C]/95 p-6 shadow-2xl space-y-5 text-slate-900 dark:text-slate-100 backdrop-blur-md"
+        className="w-full max-w-xl  border border-white/80 dark:border-slate-800 bg-white/95 dark:bg-[#10151C]/95 p-6 shadow-2xl space-y-5 text-slate-900 dark:text-slate-100 backdrop-blur-md"
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
@@ -363,14 +363,14 @@ function HoldingDetailModal({
         <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-200/80 dark:border-slate-800">
           <div>
             <div className="flex flex-wrap items-center gap-2 mb-1">
-              <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-50 text-[#0176D3] dark:bg-blue-950/60 dark:text-[#8AB8FF] border border-blue-200 dark:border-blue-800/60">
+              <span className="px-2 py-0.5  text-[11px] font-bold bg-[#F3F5EE] text-[#6B8A12] dark:bg-blue-950/60 dark:text-[#8AB8FF] border border-[#D9DDD3] dark:border-blue-800/60">
                 Holding #{rank}
               </span>
-              <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+              <span className="px-2 py-0.5  text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
                 {holding.instrument_type?.toUpperCase() || "EQUITY"}
               </span>
               {holding.sector && (
-                <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                <span className="px-2 py-0.5  text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
                   {holding.sector}
                 </span>
               )}
@@ -396,10 +396,10 @@ function HoldingDetailModal({
         </div>
 
         {/* Portfolio Stats Highlight */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3.5 rounded-xl border border-blue-100 dark:border-blue-950/60 bg-blue-50/40 dark:bg-blue-950/20">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3.5  border border-[#D9DDD3] dark:border-blue-950/60 bg-[#F3F5EE]/40 dark:bg-blue-950/20">
           <div>
             <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Portfolio Weight</div>
-            <div className="text-lg font-bold text-[#0176D3] dark:text-[#1B96FF]">
+            <div className="text-lg font-bold text-[#6B8A12] dark:text-[#1B96FF]">
               {(holding.weight_pct ?? 0).toFixed(2)}%
             </div>
           </div>
@@ -434,7 +434,7 @@ function HoldingDetailModal({
         {/* Fundamental Metrics & Valuation */}
         {loading ? (
           <div className="py-8 text-center text-xs text-slate-500 flex items-center justify-center gap-2">
-            <svg className="animate-spin h-4 w-4 text-[#0176D3]" viewBox="0 0 24 24" fill="none">
+            <svg className="animate-spin h-4 w-4 text-[#6B8A12]" viewBox="0 0 24 24" fill="none">
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
             </svg>
@@ -447,15 +447,15 @@ function HoldingDetailModal({
                 Key Valuation &amp; Financial Metrics
               </h4>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
-                <div className="p-2.5 rounded-lg border border-slate-200/70 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40">
+                <div className="p-2.5  border border-slate-200/70 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40">
                   <span className="text-slate-500 dark:text-slate-400 block text-[11px]">Trailing P/E</span>
                   <b className="text-sm text-slate-900 dark:text-slate-100">{data?.pe_trailing?.toFixed(2) ?? "—"}</b>
                 </div>
-                <div className="p-2.5 rounded-lg border border-slate-200/70 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40">
+                <div className="p-2.5  border border-slate-200/70 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40">
                   <span className="text-slate-500 dark:text-slate-400 block text-[11px]">Price-to-Book (P/B)</span>
                   <b className="text-sm text-slate-900 dark:text-slate-100">{data?.pb_ratio?.toFixed(2) ?? "—"}</b>
                 </div>
-                <div className="p-2.5 rounded-lg border border-slate-200/70 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40">
+                <div className="p-2.5  border border-slate-200/70 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40">
                   <span className="text-slate-500 dark:text-slate-400 block text-[11px]">52-Week Range</span>
                   <b className="text-xs text-slate-900 dark:text-slate-100">
                     {data?.low_52w != null && data?.high_52w != null
@@ -463,17 +463,17 @@ function HoldingDetailModal({
                       : "—"}
                   </b>
                 </div>
-                <div className="p-2.5 rounded-lg border border-slate-200/70 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40">
+                <div className="p-2.5  border border-slate-200/70 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40">
                   <span className="text-slate-500 dark:text-slate-400 block text-[11px]">ROE</span>
                   <b className="text-sm text-slate-900 dark:text-slate-100">{data?.roe != null ? pct(data.roe) : "—"}</b>
                 </div>
-                <div className="p-2.5 rounded-lg border border-slate-200/70 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40">
+                <div className="p-2.5  border border-slate-200/70 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40">
                   <span className="text-slate-500 dark:text-slate-400 block text-[11px]">Dividend Yield</span>
                   <b className="text-sm text-slate-900 dark:text-slate-100">
                     {data?.dividend_yield != null ? pct(data.dividend_yield) : "—"}
                   </b>
                 </div>
-                <div className="p-2.5 rounded-lg border border-slate-200/70 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40">
+                <div className="p-2.5  border border-slate-200/70 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40">
                   <span className="text-slate-500 dark:text-slate-400 block text-[11px]">Beta (Volatility)</span>
                   <b className="text-sm text-slate-900 dark:text-slate-100">{data?.beta?.toFixed(2) ?? "—"}</b>
                 </div>
@@ -494,7 +494,7 @@ function HoldingDetailModal({
 
             {/* Analyst view */}
             {data?.analyst && (data.analyst.target_mean != null || data.analyst.recommendation != null) && (
-              <div className="p-3 rounded-xl border border-slate-200/70 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-900/30 flex items-center justify-between text-xs">
+              <div className="p-3  border border-slate-200/70 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-900/30 flex items-center justify-between text-xs">
                 <div>
                   <span className="text-slate-500 dark:text-slate-400">Analyst Consensus: </span>
                   <b className="text-slate-900 dark:text-slate-100 capitalize">{data.analyst.recommendation || "Neutral"}</b>
@@ -502,7 +502,7 @@ function HoldingDetailModal({
                 {data.analyst.target_mean != null && (
                   <div>
                     <span className="text-slate-500 dark:text-slate-400">Mean Target: </span>
-                    <b className="text-[#0176D3] dark:text-[#1B96FF]">₹{data.analyst.target_mean.toFixed(2)}</b>
+                    <b className="text-[#6B8A12] dark:text-[#1B96FF]">₹{data.analyst.target_mean.toFixed(2)}</b>
                     {data.analyst.upside_pct != null && (
                       <span className={`ml-1 font-semibold ${data.analyst.upside_pct >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
                         ({data.analyst.upside_pct >= 0 ? "+" : ""}{data.analyst.upside_pct}%)
@@ -523,7 +523,7 @@ function HoldingDetailModal({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-1.5 rounded-lg bg-[#0176D3] text-white hover:bg-[#015fb0] dark:bg-[#1B96FF] font-medium transition"
+            className="px-4 py-1.5  bg-[#0E110D] text-white hover:bg-[#015fb0] dark:bg-[#1B96FF] font-medium transition"
           >
             Done
           </button>
@@ -543,15 +543,15 @@ export function HoldingsTable({ p }: { p: FundPortfolio | null }) {
   const max = rows[0].weight_pct ?? 1;
   const w = (n: number) => rows.slice(0, n).reduce((a, h) => a + (h.weight_pct ?? 0), 0);
   const t1 = w(1), t5 = w(5), t10 = w(10), rest = Math.max(0, p.total_weight_pct - t10);
-  const seg: [string, number, string][] = [["Top 1", t1, "#0176D3"], ["Next 4", t5 - t1, "#1B96FF"], ["Next 5", t10 - t5, "#7F8DE1"], ["Rest", rest, "#9AA7B8"]];
+  const seg: [string, number, string][] = [["Top 1", t1, "#6B8A12"], ["Next 4", t5 - t1, "#6B8A12"], ["Next 5", t10 - t5, "#7F8DE1"], ["Rest", rest, "#9AA7B8"]];
 
   return (
     <div className={`${GLASS} space-y-3`}>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <p className="text-sm opacity-80">
-          {p.summary.holdings_count} holdings · top 10 are <b className="text-[#0176D3] dark:text-[#1B96FF]">{p.summary.top10_concentration_pct?.toFixed(1)}%</b> of the portfolio.
+          {p.summary.holdings_count} holdings · top 10 are <b className="text-[#6B8A12] dark:text-[#1B96FF]">{p.summary.top10_concentration_pct?.toFixed(1)}%</b> of the portfolio.
         </p>
-        <span className="text-xs text-[#0176D3] dark:text-[#1B96FF] font-medium">
+        <span className="text-xs text-[#6B8A12] dark:text-[#1B96FF] font-medium">
           💡 Click any holding to view full stock metrics &amp; analysis
         </span>
       </div>
@@ -592,7 +592,7 @@ export function HoldingsTable({ p }: { p: FundPortfolio | null }) {
                 <td className="py-2.5 pr-2">
                   <div className="flex items-center gap-2">
                     <span className="text-xs opacity-50 w-5">{i + 1}</span>
-                    <span className="font-semibold text-slate-900 dark:text-slate-100 group-hover:text-[#0176D3] dark:group-hover:text-[#1B96FF] transition-colors">
+                    <span className="font-semibold text-slate-900 dark:text-slate-100 group-hover:text-[#6B8A12] dark:group-hover:text-[#1B96FF] transition-colors">
                       {h.name}
                     </span>
                   </div>
@@ -609,7 +609,7 @@ export function HoldingsTable({ p }: { p: FundPortfolio | null }) {
                   </div>
                 </td>
                 <td className="px-2 text-right">
-                  <span className="text-xs text-[#0176D3] dark:text-[#1B96FF] opacity-0 group-hover:opacity-100 transition-opacity font-medium">
+                  <span className="text-xs text-[#6B8A12] dark:text-[#1B96FF] opacity-0 group-hover:opacity-100 transition-opacity font-medium">
                     Analysis →
                   </span>
                 </td>

@@ -8,8 +8,8 @@ import { macd, rsi, sma } from "@/lib/equityCalc.mjs";
 import { formatISTDateTime, formatNumber } from "@/lib/terminal-format";
 
 const NA = "Not available";
-const btn = "rounded border border-[#D5D9DD] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-3 py-1.5 text-sm hover:border-[#0B57D0] disabled:opacity-40";
-const inp = "rounded border border-[#D5D9DD] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-2 py-1.5 text-sm";
+const btn = "rounded border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-3 py-1.5 text-sm hover:border-[#0E110D] disabled:opacity-40";
+const inp = "rounded border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-2 py-1.5 text-sm";
 const n2 = (v: number | null) => (v == null ? NA : formatNumber(v, 2));
 
 /** Watch toggle + price alert for one stock. Alerts are shown in-app only; nothing is emailed or pushed. */
@@ -64,9 +64,9 @@ export function Technicals({ symbol }: { symbol: string }) {
     ["MACD", m ? n2(m.macd) : NA, m ? `Signal ${n2(m.signal)}, histogram ${n2(m.hist)} (${m.hist >= 0 ? "above" : "below"} signal)` : "Needs 35 days of history"],
   ];
   return (
-    <div className="rounded border border-[#E8EBED] dark:border-[#2B3644] p-5">
+    <div className="rounded border border-[#D9DDD3] dark:border-[#2B3644] p-5">
       <table className="w-full text-sm"><tbody>
-        {rows.map(([k, v, note]) => <tr key={k} className="border-b border-[#E8EBED] dark:border-[#2B3644] last:border-0"><td className="py-2.5 pr-4 text-[#4B5A78] dark:text-[#AAB7D0]">{k}</td><td className="pr-4 text-right font-medium tabular-nums">{v}</td><td className="text-[#4B5A78] dark:text-[#AAB7D0]">{note}</td></tr>)}
+        {rows.map(([k, v, note]) => <tr key={k} className="border-b border-[#D9DDD3] dark:border-[#2B3644] last:border-0"><td className="py-2.5 pr-4 text-[#4B5A78] dark:text-[#AAB7D0]">{k}</td><td className="pr-4 text-right font-medium tabular-nums">{v}</td><td className="text-[#4B5A78] dark:text-[#AAB7D0]">{note}</td></tr>)}
       </tbody></table>
       <p className="mt-3 text-xs text-[#4B5A78] dark:text-[#AAB7D0]">Calculated here from Yahoo Finance daily closes. Descriptive readings, not advice. Composite scores are not available.</p>
     </div>
@@ -81,13 +81,13 @@ export function Notes({ symbol }: { symbol: string }) {
   useEffect(() => { load(); }, [load]);
   const add = async () => { if (!text.trim()) return; try { await addEquityNote(symbol, text); setText(""); setErr(null); await load(); } catch (e) { setErr(e instanceof Error ? e.message : "Failed"); } };
   return (
-    <section className="rounded border border-[#E8EBED] dark:border-[#2B3644] p-5">
+    <section className="rounded border border-[#D9DDD3] dark:border-[#2B3644] p-5">
       <h3 className="mb-2 text-sm font-semibold">Your notes on {symbol}</h3>
       <p className="mb-2 text-xs text-[#4B5A78] dark:text-[#AAB7D0]">Private to you.</p>
       <div className="mb-3 flex gap-2"><textarea aria-label="New note" rows={2} maxLength={4000} className={`${inp} flex-1`} value={text} onChange={(e) => setText(e.target.value)} /><button className={btn} onClick={add}>Add note</button></div>
       {err && <p role="alert" className="mb-2 text-sm text-[#B3261E]">{err}</p>}
       <ul className="space-y-2">{notes.map((n) => (
-        <li key={n.id} className="flex items-start justify-between gap-3 border-b border-[#E8EBED] dark:border-[#2B3644] pb-2 text-sm">
+        <li key={n.id} className="flex items-start justify-between gap-3 border-b border-[#D9DDD3] dark:border-[#2B3644] pb-2 text-sm">
           <span><span className="whitespace-pre-wrap">{n.text}</span><span className="block text-xs text-[#4B5A78] dark:text-[#AAB7D0]">{formatISTDateTime(n.created_at)}</span></span>
           <button className="text-xs text-[#B3261E]" onClick={async () => { await deleteEquityNote(n.id).catch(() => {}); load(); }}>Delete</button>
         </li>))}</ul>

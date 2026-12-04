@@ -25,9 +25,9 @@ interface StaffDrawerProps {
 }
 
 const inputCls =
-  "w-full rounded border border-[#E5E5E5] dark:border-[#2B3644] bg-white dark:bg-[#171E27] px-2.5 py-2 text-[13px] text-[#181818] dark:text-[#EDF2F7] focus:outline-none focus:ring-2 focus:ring-[#0176D3]";
-const labelCls = "block text-[12px] font-semibold text-[#181818] dark:text-[#EDF2F7] mb-1";
-const mutedCls = "text-[#706E6B] dark:text-[#A8B4C4]";
+  "w-full rounded border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E27] px-2.5 py-2 text-[13px] text-[#0E110D] dark:text-[#EDF2F7] focus:outline-none focus:ring-2 focus:ring-[#6B8A12]";
+const labelCls = "block text-[12px] font-semibold text-[#0E110D] dark:text-[#EDF2F7] mb-1";
+const mutedCls = "text-[#6B7064] dark:text-[#A8B4C4]";
 
 /** The wizard from the Staff & permissions screenshot: Details → Access → Review, in a right-side drawer. */
 export default function StaffDrawer({ mode, member, onClose, onDone }: StaffDrawerProps) {
@@ -173,12 +173,12 @@ export default function StaffDrawer({ mode, member, onClose, onDone }: StaffDraw
             {i > 0 && <span aria-hidden className="h-px w-8 bg-[#E5E5E5] dark:bg-[#2B3644]" />}
             <span
               className={`flex h-6 w-6 items-center justify-center rounded-full text-[12px] font-semibold ${
-                done || current ? "bg-[#0176D3] text-white" : "bg-[#F3F3F3] dark:bg-[#171E27] text-[#706E6B] dark:text-[#A8B4C4]"
+                done || current ? "bg-[#0E110D] text-white" : "bg-[#F3F5EE] dark:bg-[#171E27] text-[#6B7064] dark:text-[#A8B4C4]"
               }`}
             >
               {done ? "✓" : n}
             </span>
-            <span className={`text-[13px] ${current ? "font-semibold text-[#0176D3] dark:text-[#1B96FF]" : mutedCls}`}>{label}</span>
+            <span className={`text-[13px] ${current ? "font-semibold text-[#6B8A12] dark:text-[#1B96FF]" : mutedCls}`}>{label}</span>
           </div>
         );
       })}
@@ -187,7 +187,7 @@ export default function StaffDrawer({ mode, member, onClose, onDone }: StaffDraw
 
   const accessSection = (
     <div className="space-y-4">
-      <h3 className="text-[15px] font-semibold text-[#181818] dark:text-[#EDF2F7]">Choose role &amp; access</h3>
+      <h3 className="text-[15px] font-semibold text-[#0E110D] dark:text-[#EDF2F7]">Choose role &amp; access</h3>
       <div>
         <label className={labelCls} htmlFor="staff-role">Role</label>
         <select
@@ -211,7 +211,7 @@ export default function StaffDrawer({ mode, member, onClose, onDone }: StaffDraw
         </p>
       </div>
       {role === "admin" ? (
-        <p className="rounded border border-[#E5E5E5] dark:border-[#2B3644] bg-[#F3F3F3] dark:bg-[#171E27] px-3 py-2 text-[13px] text-[#181818] dark:text-[#EDF2F7]">
+        <p className="rounded border border-[#D9DDD3] dark:border-[#2B3644] bg-[#F3F5EE] dark:bg-[#171E27] px-3 py-2 text-[13px] text-[#0E110D] dark:text-[#EDF2F7]">
           Admins have access to all pages.
         </p>
       ) : (
@@ -224,12 +224,12 @@ export default function StaffDrawer({ mode, member, onClose, onDone }: StaffDraw
           </div>
           <p className={`mb-2 text-[12px] ${mutedCls}`}>Select at least one page for this account.</p>
           {isEdit && memberWasUnrestricted && member?.role !== "admin" && (
-            <p className="mb-2 rounded border border-[#F5C97B] bg-[#FFF8E6] dark:bg-[#2A2110] px-3 py-2 text-[12px] text-[#181818] dark:text-[#EDF2F7]">
+            <p className="mb-2 rounded border border-[#F5C97B] bg-[#FFF8E6] dark:bg-[#2A2110] px-3 py-2 text-[12px] text-[#0E110D] dark:text-[#EDF2F7]">
               This account currently has access to all pages. Choosing pages below will restrict it to those pages.
             </p>
           )}
           <div className="relative mb-2">
-            <span aria-hidden className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[#706E6B]">⌕</span>
+            <span aria-hidden className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[#6B7064]">⌕</span>
             <input
               id="staff-page-search"
               value={query}
@@ -248,7 +248,7 @@ export default function StaffDrawer({ mode, member, onClose, onDone }: StaffDraw
               const some = selected > 0 && !all;
               const open = !!q || expanded.has(g.key);
               return (
-                <div key={g.key} className="rounded border border-[#E5E5E5] dark:border-[#2B3644] px-3 py-2">
+                <div key={g.key} className="rounded border border-[#D9DDD3] dark:border-[#2B3644] px-3 py-2">
                   <div className="flex items-center gap-2">
                     <input
                       type="checkbox"
@@ -265,16 +265,16 @@ export default function StaffDrawer({ mode, member, onClose, onDone }: StaffDraw
                       aria-expanded={open}
                       className="flex flex-1 items-center justify-between gap-2 text-left"
                     >
-                      <span className="text-[13px] font-semibold text-[#181818] dark:text-[#EDF2F7]">{g.label}</span>
+                      <span className="text-[13px] font-semibold text-[#0E110D] dark:text-[#EDF2F7]">{g.label}</span>
                       <span className={`text-[12px] ${mutedCls}`}>
                         {selected}/{hrefs.length} {open ? "▴" : "▾"}
                       </span>
                     </button>
                   </div>
                   {open && (
-                    <div className="mt-2 grid grid-cols-1 gap-x-4 gap-y-1.5 border-l border-dashed border-[#E5E5E5] dark:border-[#2B3644] pl-4 sm:grid-cols-2">
+                    <div className="mt-2 grid grid-cols-1 gap-x-4 gap-y-1.5 border-l border-dashed border-[#D9DDD3] dark:border-[#2B3644] pl-4 sm:grid-cols-2">
                       {g.pages.map((p) => (
-                        <label key={p.href} className="flex items-center gap-2 text-[13px] text-[#181818] dark:text-[#EDF2F7]">
+                        <label key={p.href} className="flex items-center gap-2 text-[13px] text-[#0E110D] dark:text-[#EDF2F7]">
                           <input type="checkbox" checked={pages.includes(p.href)} onChange={() => togglePage(p.href)} />
                           {p.label}
                         </label>
@@ -319,9 +319,9 @@ export default function StaffDrawer({ mode, member, onClose, onDone }: StaffDraw
         aria-labelledby="staff-drawer-title"
         className="flex h-full w-full max-w-[560px] flex-col overflow-y-auto bg-white dark:bg-[#10151C] shadow-xl"
       >
-        <div className="flex items-start justify-between gap-3 border-b border-[#E5E5E5] dark:border-[#2B3644] px-5 py-4">
+        <div className="flex items-start justify-between gap-3 border-b border-[#D9DDD3] dark:border-[#2B3644] px-5 py-4">
           <div>
-            <h2 id="staff-drawer-title" className="text-[20px] font-semibold text-[#181818] dark:text-[#EDF2F7]">
+            <h2 id="staff-drawer-title" className="text-[20px] font-semibold text-[#0E110D] dark:text-[#EDF2F7]">
               {isEdit ? "Edit access" : "Add staff"}
             </h2>
             <p className={`mt-0.5 text-[13px] ${mutedCls}`}>
@@ -330,22 +330,22 @@ export default function StaffDrawer({ mode, member, onClose, onDone }: StaffDraw
                 : "Set up an account and choose page access."}
             </p>
           </div>
-          <button type="button" onClick={close} aria-label="Close" className="rounded p-1 text-[18px] text-[#706E6B] hover:bg-[#F3F3F3] dark:hover:bg-[#171E27]">
+          <button type="button" onClick={close} aria-label="Close" className="rounded p-1 text-[18px] text-[#6B7064] hover:bg-[#F3F5EE] dark:hover:bg-[#171E27]">
             ✕
           </button>
         </div>
 
         {created ? (
           <div className="space-y-3 px-5 py-4">
-            <p className="text-[14px] font-semibold text-[#181818] dark:text-[#EDF2F7]">
+            <p className="text-[14px] font-semibold text-[#0E110D] dark:text-[#EDF2F7]">
               {created.promoted ? "Existing account promoted." : "Account created."}
             </p>
-            <p className="text-[13px] text-[#181818] dark:text-[#EDF2F7]">
+            <p className="text-[13px] text-[#0E110D] dark:text-[#EDF2F7]">
               Login: <span className="font-mono break-all">{created.login}</span>
             </p>
             {created.temporaryPassword ? (
-              <div className="rounded border border-[#C5DDF7] bg-[#EAF5FE] dark:border-[#1F4A74] dark:bg-[#0F2A45] px-3 py-2">
-                <p className="text-[13px] text-[#181818] dark:text-[#EDF2F7]">
+              <div className="rounded border border-[#C5DDF7] bg-[#F3F5EE] dark:border-[#1F4A74] dark:bg-[#0F2A45] px-3 py-2">
+                <p className="text-[13px] text-[#0E110D] dark:text-[#EDF2F7]">
                   Temporary password: <span className="font-mono break-all font-semibold">{created.temporaryPassword}</span>
                 </p>
                 <p className={`mt-1 text-[12px] ${mutedCls}`}>Shown once, share securely. They will be asked to change it on sign-in.</p>
@@ -365,7 +365,7 @@ export default function StaffDrawer({ mode, member, onClose, onDone }: StaffDraw
                 </button>
               </div>
             ) : (
-              <p className="text-[13px] text-[#181818] dark:text-[#EDF2F7]">They can sign in with the password you set.</p>
+              <p className="text-[13px] text-[#0E110D] dark:text-[#EDF2F7]">They can sign in with the password you set.</p>
             )}
             <div className="flex justify-end">
               <button type="button" onClick={close} className="terminal-btn-accent">
@@ -380,7 +380,7 @@ export default function StaffDrawer({ mode, member, onClose, onDone }: StaffDraw
               {step === 1 &&
                 (isEdit ? (
                   <div className="space-y-3">
-                    <p className="text-[13px] text-[#181818] dark:text-[#EDF2F7]">
+                    <p className="text-[13px] text-[#0E110D] dark:text-[#EDF2F7]">
                       <span className="font-semibold">{member?.name}</span> · <span className="break-all">{member?.email}</span>
                     </p>
                     <p className={`text-[13px] ${mutedCls}`}>
@@ -442,7 +442,7 @@ export default function StaffDrawer({ mode, member, onClose, onDone }: StaffDraw
                 ))}
               {step === 2 && accessSection}
               {step === 3 && (
-                <div className="space-y-3 text-[13px] text-[#181818] dark:text-[#EDF2F7]">
+                <div className="space-y-3 text-[13px] text-[#0E110D] dark:text-[#EDF2F7]">
                   <h3 className="text-[15px] font-semibold">Review account</h3>
                   {isEdit ? (
                     <p>
@@ -489,8 +489,8 @@ export default function StaffDrawer({ mode, member, onClose, onDone }: StaffDraw
                 </p>
               )}
             </div>
-            <div className="flex items-center justify-between gap-2 border-t border-[#E5E5E5] dark:border-[#2B3644] px-5 py-3">
-              <button type="button" onClick={close} className="text-[13px] font-medium text-[#0176D3] dark:text-[#1B96FF] hover:underline">
+            <div className="flex items-center justify-between gap-2 border-t border-[#D9DDD3] dark:border-[#2B3644] px-5 py-3">
+              <button type="button" onClick={close} className="text-[13px] font-medium text-[#6B8A12] dark:text-[#1B96FF] hover:underline">
                 Cancel
               </button>
               <div className="flex items-center gap-2">
@@ -525,12 +525,12 @@ export default function StaffDrawer({ mode, member, onClose, onDone }: StaffDraw
               </div>
             </div>
             {step === 2 && needsPages && (
-              <p className="border-t border-[#E5E5E5] dark:border-[#2B3644] px-5 py-2 text-right text-[12px] text-[#706E6B] dark:text-[#A8B4C4]">
+              <p className="border-t border-[#D9DDD3] dark:border-[#2B3644] px-5 py-2 text-right text-[12px] text-[#6B7064] dark:text-[#A8B4C4]">
                 Choose at least one page to continue.
               </p>
             )}
             {step === 3 && isEdit && editUnchanged && (
-              <p className="border-t border-[#E5E5E5] dark:border-[#2B3644] px-5 py-2 text-right text-[12px] text-[#706E6B] dark:text-[#A8B4C4]">
+              <p className="border-t border-[#D9DDD3] dark:border-[#2B3644] px-5 py-2 text-right text-[12px] text-[#6B7064] dark:text-[#A8B4C4]">
                 No changes to save yet.
               </p>
             )}

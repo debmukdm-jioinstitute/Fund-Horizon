@@ -58,12 +58,12 @@ export default function WatchlistsSettingsPage() {
 
   return (
     <div className="terminal-panel p-4 space-y-4">
-      <div className="flex items-center justify-between pb-3 border-b border-[#E5E5E5] dark:border-[#2B3644]">
+      <div className="flex items-center justify-between pb-3 border-b border-[#D9DDD3] dark:border-[#2B3644]">
         <div>
-          <h2 className="text-[16px] font-semibold text-[#181818] dark:text-[#EDF2F7]">
+          <h2 className="text-[16px] font-semibold text-[#0E110D] dark:text-[#EDF2F7]">
             Watchlist Items ({watchlists.length})
           </h2>
-          <p className="text-[12px] text-[#706E6B] dark:text-[#A8B4C4] mt-0.5">
+          <p className="text-[12px] text-[#6B7064] dark:text-[#A8B4C4] mt-0.5">
             Monitored mutual fund schemes, issuers, and PMS strategies.
           </p>
         </div>
@@ -72,7 +72,7 @@ export default function WatchlistsSettingsPage() {
       {/* Add Watchlist Form */}
       <form onSubmit={handleAddWatchlist} className="grid grid-cols-1 sm:grid-cols-4 gap-3">
         <div>
-          <label className="text-[11px] font-medium text-[#706E6B] dark:text-[#A8B4C4] block mb-1">Watchlist Group</label>
+          <label className="text-[11px] font-medium text-[#6B7064] dark:text-[#A8B4C4] block mb-1">Watchlist Group</label>
           <input
             type="text"
             value={wlName}
@@ -83,7 +83,7 @@ export default function WatchlistsSettingsPage() {
           />
         </div>
         <div>
-          <label className="text-[11px] font-medium text-[#706E6B] dark:text-[#A8B4C4] block mb-1">Item Type</label>
+          <label className="text-[11px] font-medium text-[#6B7064] dark:text-[#A8B4C4] block mb-1">Item Type</label>
           <select
             value={wlType}
             onChange={(e) => setWlType(e.target.value)}
@@ -95,7 +95,7 @@ export default function WatchlistsSettingsPage() {
           </select>
         </div>
         <div className="sm:col-span-2">
-          <label className="text-[11px] font-medium text-[#706E6B] dark:text-[#A8B4C4] block mb-1">Identifier</label>
+          <label className="text-[11px] font-medium text-[#6B7064] dark:text-[#A8B4C4] block mb-1">Identifier</label>
           <div className="flex gap-2">
             <input
               type="text"
@@ -108,7 +108,7 @@ export default function WatchlistsSettingsPage() {
             <button
               type="submit"
               disabled={savingWl}
-              className="terminal-btn text-[12px] py-1.5 px-4 bg-[#0176D3] text-white border-[#0176D3] dark:bg-[#1B96FF] dark:text-[#10151C] dark:border-[#1B96FF] font-medium shrink-0"
+              className="terminal-btn text-[12px] py-1.5 px-4 bg-[#0E110D] text-white border-[#0E110D] dark:bg-[#1B96FF] dark:text-[#10151C] dark:border-[#1B96FF] font-medium shrink-0"
             >
               {savingWl ? "Adding…" : "+ Add"}
             </button>
@@ -119,7 +119,7 @@ export default function WatchlistsSettingsPage() {
       {/* Watchlist Table */}
       <div className="terminal-panel overflow-hidden mt-3 max-h-96 overflow-y-auto">
         <table className="terminal-table">
-          <thead className="sticky top-0 z-10 bg-[#F3F3F3] dark:bg-[#171E27]">
+          <thead className="sticky top-0 z-10 bg-[#F3F5EE] dark:bg-[#171E27]">
             <tr>
               <th className="w-[30%]">Group Name</th>
               <th className="w-[30%]">Item Type</th>
@@ -130,16 +130,16 @@ export default function WatchlistsSettingsPage() {
           <tbody>
             {watchlists.length === 0 ? (
               <tr>
-                <td colSpan={4} className="py-8 text-center text-[#706E6B] dark:text-[#A8B4C4]">
+                <td colSpan={4} className="py-8 text-center text-[#6B7064] dark:text-[#A8B4C4]">
                   No watchlists configured. Add an item above to track.
                 </td>
               </tr>
             ) : (
               watchlists.map((w) => (
                 <tr key={w.id}>
-                  <td className="font-medium text-[#181818] dark:text-[#EDF2F7]">{w.name}</td>
-                  <td className="text-[12px] text-[#706E6B] dark:text-[#A8B4C4]">{w.item_type}</td>
-                  <td className="font-mono text-[12px] text-[#0176D3] dark:text-[#1B96FF] font-medium">{w.item_id}</td>
+                  <td className="font-medium text-[#0E110D] dark:text-[#EDF2F7]">{w.name}</td>
+                  <td className="text-[12px] text-[#6B7064] dark:text-[#A8B4C4]">{w.item_type}</td>
+                  <td className="font-mono text-[12px] text-[#6B8A12] dark:text-[#1B96FF] font-medium">{w.item_id}</td>
                   <td className="text-right">
                     <button
                       onClick={() => handleDeleteWatchlist(w.id)}

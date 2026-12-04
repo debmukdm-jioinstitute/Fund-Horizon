@@ -85,14 +85,14 @@ function renderStatusPill(status: string) {
       );
     case "manual_only":
       return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#F8F9FA] text-[#475467] border border-[#E4E7EC] dark:bg-[#1E242F] dark:text-[#98A2B3] dark:border-[#344054]">
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#F7F8F4] text-[#6B7064] border border-[#E4E7EC] dark:bg-[#1E242F] dark:text-[#98A2B3] dark:border-[#344054]">
           <span className="w-1.5 h-1.5 rounded-full bg-[#98A2B3]" />
           Manual Only
         </span>
       );
     default:
       return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#F8F9FA] text-[#475467] border border-[#E4E7EC] dark:bg-[#1E242F] dark:text-[#98A2B3]">
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#F7F8F4] text-[#6B7064] border border-[#E4E7EC] dark:bg-[#1E242F] dark:text-[#98A2B3]">
           <span className="w-1.5 h-1.5 rounded-full bg-[#98A2B3]" />
           {status.replace(/_/g, " ")}
         </span>
@@ -147,12 +147,12 @@ export default function DataHealthPage() {
   return (
     <div className="space-y-4">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E5E5E5] dark:border-[#2B3644]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#D9DDD3] dark:border-[#2B3644]">
         <div className="flex items-center gap-2">
-          <h1 className="text-[20px] font-medium text-[#181818] dark:text-[#EDF2F7] tracking-tight">
+          <h1 className="text-[20px] font-medium text-[#0E110D] dark:text-[#EDF2F7] tracking-tight">
             Data Health &amp; Upstream Source Registry
           </h1>
-          <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-[#F3F3F3] dark:bg-[#171E27] border border-[#E5E5E5] dark:border-[#2B3644] text-[#706E6B] dark:text-[#A8B4C4]">
+          <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-[#F3F5EE] dark:bg-[#171E27] border border-[#D9DDD3] dark:border-[#2B3644] text-[#6B7064] dark:text-[#A8B4C4]">
             Diagnostics
           </span>
         </div>
@@ -169,8 +169,8 @@ export default function DataHealthPage() {
       </div>
 
       {loading && !health ? (
-        <div className="p-8 text-center text-[#706E6B] dark:text-[#A8B4C4] font-mono text-[13px] flex items-center justify-center gap-2">
-          <svg className="animate-spin h-4 w-4 text-[#0176D3] dark:text-[#1B96FF]" viewBox="0 0 24 24" fill="none">
+        <div className="p-8 text-center text-[#6B7064] dark:text-[#A8B4C4] font-mono text-[13px] flex items-center justify-center gap-2">
+          <svg className="animate-spin h-4 w-4 text-[#6B8A12] dark:text-[#1B96FF]" viewBox="0 0 24 24" fill="none">
             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
           </svg>
@@ -184,11 +184,11 @@ export default function DataHealthPage() {
       ) : health ? (
         <div className="space-y-4">
           {/* Source Adapters Registry Card matching screenshot strictly */}
-          <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#121824] shadow-sm overflow-hidden">
+          <div className=" border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#121824] shadow-sm overflow-hidden">
             {/* Card Header with Icon + Title & Search input */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-5 border-b border-slate-100 dark:border-slate-800/80">
               <div className="flex items-center gap-2.5">
-                <div className="text-[#1A73E8]">
+                <div className="text-[#6B8A12]">
                   <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M12 2L1 7l11 5 11-5-11-5zM1 12l11 5 11-5-1.5-0.68L12 15.68 2.5 11.32 1 12zm0 5l11 5 11-5-1.5-0.68L12 20.68 2.5 16.32 1 17z" />
                   </svg>
@@ -207,7 +207,7 @@ export default function DataHealthPage() {
                   placeholder="Search adapters..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/60 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full pl-9 pr-3 py-1.5 text-xs  border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/60 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-[#6B8A12]"
                 />
               </div>
             </div>
@@ -231,7 +231,7 @@ export default function DataHealthPage() {
                       <tr key={s.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/30 transition-colors">
                         <td className="py-3.5 px-5">
                           <div className="flex items-center gap-3">
-                            <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-[#1A73E8] dark:text-[#8AB8FF] flex items-center justify-center shrink-0">
+                            <div className="w-8 h-8  bg-[#F3F5EE] dark:bg-blue-950/60 text-[#6B8A12] dark:text-[#8AB8FF] flex items-center justify-center shrink-0">
                               {getAdapterIcon(s)}
                             </div>
                             <span className="font-semibold text-slate-900 dark:text-slate-100">
@@ -262,7 +262,7 @@ export default function DataHealthPage() {
                             type="button"
                             onClick={() => handleRefresh(s.id)}
                             disabled={refreshingId === s.id}
-                            className="rounded-full px-3.5 py-1 text-xs font-medium text-[#1A73E8] bg-[#EFF8FF] hover:bg-[#D1E9FF] border border-[#B2DDFF] dark:bg-[#102A4C] dark:text-[#84CAFF] dark:border-[#1E4775] transition-colors disabled:opacity-50"
+                            className="rounded-full px-3.5 py-1 text-xs font-medium text-[#6B8A12] bg-[#EFF8FF] hover:bg-[#D1E9FF] border border-[#B2DDFF] dark:bg-[#102A4C] dark:text-[#84CAFF] dark:border-[#1E4775] transition-colors disabled:opacity-50"
                           >
                             {refreshingId === s.id ? "Syncing…" : "Sync"}
                           </button>

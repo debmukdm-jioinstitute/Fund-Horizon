@@ -417,13 +417,13 @@ function MutualFunds() {
             className="terminal-btn text-[13px] py-2 px-3 flex items-center gap-2"
           >
             Categories
-            {category.length > 0 && <span className="rounded-full bg-[#D8E9FB] text-[#0176D3] dark:bg-[#1B3A5C] dark:text-[#1B96FF] text-[12px] px-2 leading-5">{category.length}</span>}
+            {category.length > 0 && <span className="rounded-full bg-[#D8E9FB] text-[#6B8A12] dark:bg-[#1B3A5C] dark:text-[#1B96FF] text-[12px] px-2 leading-5">{category.length}</span>}
             <span className="text-[10px]">▾</span>
           </button>
           {catOpen && (
             <>
               <div className="fixed inset-0 z-40" onClick={() => setCatOpen(false)} />
-              <div className="absolute left-0 top-full mt-1.5 w-full max-w-[760px] max-h-[70vh] overflow-y-auto rounded-xl bg-white dark:bg-[#10151C] border border-[#E5E5E5] dark:border-[#2B3644] p-3 shadow-2xl z-50 space-y-2.5">
+              <div className="absolute left-0 top-full mt-1.5 w-full max-w-[760px] max-h-[70vh] overflow-y-auto  bg-white dark:bg-[#10151C] border border-[#D9DDD3] dark:border-[#2B3644] p-3 shadow-2xl z-50 space-y-2.5">
                 <DropdownClose onClose={() => setCatOpen(false)} />
 
         <div role="tablist" className="flex flex-wrap gap-1">
@@ -440,15 +440,15 @@ function MutualFunds() {
           ))}
         </div>
         {otherGroupSelected.length > 0 && (
-          <p className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4]">
+          <p className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4]">
             Also selected from other groups (kept, not cleared): {otherGroupSelected.map((c) => c.label).join(", ")}.
           </p>
         )}
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-3 gap-y-2">
-          <label className="flex items-center gap-2 text-[12px] font-medium text-[#0176D3] dark:text-[#1B96FF] cursor-pointer">
+          <label className="flex items-center gap-2 text-[12px] font-medium text-[#6B8A12] dark:text-[#1B96FF] cursor-pointer">
             <input
               type="checkbox"
-              className="h-4 w-4 accent-[#0176D3]"
+              className="h-4 w-4 accent-[#0E110D]"
               checked={allSelected}
               onChange={() =>
                 setUrl({ category: allSelected ? category.filter((c) => !groupKeys.includes(c)) : Array.from(new Set([...category, ...groupKeys])) })
@@ -457,14 +457,14 @@ function MutualFunds() {
             Select All ({groupKeys.length})
           </label>
           {group?.categories.map((c) => (
-            <label key={c.key} className="flex items-center gap-2 text-[12px] text-[#181818] dark:text-[#EDF2F7] cursor-pointer">
+            <label key={c.key} className="flex items-center gap-2 text-[12px] text-[#0E110D] dark:text-[#EDF2F7] cursor-pointer">
               <input
                 type="checkbox"
-                className="h-4 w-4 accent-[#0176D3]"
+                className="h-4 w-4 accent-[#0E110D]"
                 checked={category.includes(c.key)}
                 onChange={() => setUrl({ category: toggle(category, c.key) })}
               />
-              {c.label} <span className="text-[#706E6B] dark:text-[#A8B4C4]">({c.count})</span>
+              {c.label} <span className="text-[#6B7064] dark:text-[#A8B4C4]">({c.count})</span>
             </label>
           ))}
         </div>
@@ -512,7 +512,7 @@ function MutualFunds() {
           {planSelectOpen && (
             <>
               <div className="fixed inset-0 z-40" onClick={() => setPlanSelectOpen(false)} />
-              <div className="absolute left-0 top-full mt-1.5 rounded-xl bg-white dark:bg-[#10151C] border border-[#E5E5E5] dark:border-[#2B3644] p-1.5 shadow-2xl z-50 text-[13px] text-[#181818] dark:text-[#EDF2F7] min-w-[160px]">
+              <div className="absolute left-0 top-full mt-1.5  bg-white dark:bg-[#10151C] border border-[#D9DDD3] dark:border-[#2B3644] p-1.5 shadow-2xl z-50 text-[13px] text-[#0E110D] dark:text-[#EDF2F7] min-w-[160px]">
                 <DropdownClose onClose={() => setPlanSelectOpen(false)} />
                 {([
                   ["Both", PLANS],
@@ -586,7 +586,7 @@ function MutualFunds() {
         <div className="terminal-panel p-2.5 space-y-2.5 relative z-50">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
             {FILTERABLE.map((f) => (
-              <div key={f.key} className="text-[12px] text-[#706E6B] dark:text-[#A8B4C4]">
+              <div key={f.key} className="text-[12px] text-[#6B7064] dark:text-[#A8B4C4]">
                 <div className="mb-1">{f.label}</div>
                 <div className="flex gap-1.5">
                   {(["min", "max"] as const).map((side) => (
@@ -648,17 +648,17 @@ function MutualFunds() {
             {recDropdownOpen && (
               <>
                 <div className="fixed inset-0 z-40" onClick={() => setRecDropdownOpen(false)} />
-                <div className="absolute right-0 top-full mt-1.5 w-80 sm:w-96 rounded-xl bg-white dark:bg-[#10151C] border border-[#E5E5E5] dark:border-[#2B3644] p-3.5 shadow-2xl z-50 space-y-3 text-left">
+                <div className="absolute right-0 top-full mt-1.5 w-80 sm:w-96  bg-white dark:bg-[#10151C] border border-[#D9DDD3] dark:border-[#2B3644] p-3.5 shadow-2xl z-50 space-y-3 text-left">
                   <DropdownClose onClose={() => setRecDropdownOpen(false)} />
-                  <div className="flex items-center justify-between border-b border-[#E5E5E5] dark:border-[#2B3644] pb-2">
-                    <span className="text-[12px] font-semibold text-[#181818] dark:text-[#EDF2F7]">
+                  <div className="flex items-center justify-between border-b border-[#D9DDD3] dark:border-[#2B3644] pb-2">
+                    <span className="text-[12px] font-semibold text-[#0E110D] dark:text-[#EDF2F7]">
                       ★ FH Recommended Mutual Funds ({Object.keys(rec.mfMap).length})
                     </span>
-                    <button type="button" onClick={() => setRecDropdownOpen(false)} className="text-[#706E6B] dark:text-[#A8B4C4] text-xs">
+                    <button type="button" onClick={() => setRecDropdownOpen(false)} className="text-[#6B7064] dark:text-[#A8B4C4] text-xs">
                       ✕
                     </button>
                   </div>
-                  <div className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4]">
+                  <div className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4]">
                     Add scheme code to mark as recommended, or click Remove.
                   </div>
                   <div className="flex gap-1.5">
@@ -682,12 +682,12 @@ function MutualFunds() {
                       + Add
                     </button>
                   </div>
-                  <div className="max-h-48 overflow-y-auto space-y-1 divide-y divide-[#E5E5E5]/40 dark:divide-[#2B3644]/40">
+                  <div className="max-h-48 overflow-y-auto space-y-1 divide-y divide-[#D9DDD3]/40 dark:divide-[#2B3644]/40">
                     {Object.entries(rec.mfMap).map(([code, name]) => (
                       <div key={code} className="pt-1.5 flex items-center justify-between gap-2 text-[11px]">
                         <div className="truncate">
-                          <span className="font-mono text-[#0176D3] dark:text-[#1B96FF] font-medium mr-1.5">{code}</span>
-                          <a href={mfDetailPath(code)} target="_blank" rel="noopener noreferrer" className="text-[#0176D3] dark:text-[#1B96FF] hover:underline truncate">{name}</a>
+                          <span className="font-mono text-[#6B8A12] dark:text-[#1B96FF] font-medium mr-1.5">{code}</span>
+                          <a href={mfDetailPath(code)} target="_blank" rel="noopener noreferrer" className="text-[#6B8A12] dark:text-[#1B96FF] hover:underline truncate">{name}</a>
                         </div>
                         <button
                           type="button"
@@ -699,11 +699,11 @@ function MutualFunds() {
                       </div>
                     ))}
                   </div>
-                  <div className="pt-2 border-t border-[#E5E5E5] dark:border-[#2B3644] text-[11px] flex justify-between items-center">
-                    <Link href="/backoffice/settings/recommended" className="text-[#0176D3] dark:text-[#1B96FF] hover:underline font-medium">
+                  <div className="pt-2 border-t border-[#D9DDD3] dark:border-[#2B3644] text-[11px] flex justify-between items-center">
+                    <Link href="/backoffice/settings/recommended" className="text-[#6B8A12] dark:text-[#1B96FF] hover:underline font-medium">
                       Manage Recommendations →
                     </Link>
-                    <span className="text-[10px] text-[#706E6B] dark:text-[#A8B4C4]">Saves live across terminal</span>
+                    <span className="text-[10px] text-[#6B7064] dark:text-[#A8B4C4]">Saves live across terminal</span>
                   </div>
                 </div>
               </>
@@ -724,20 +724,20 @@ function MutualFunds() {
             {colsOpen && (
               <>
                 <div className="fixed inset-0 z-40" onClick={() => setColsOpen(false)} />
-                <div className="absolute right-0 top-full mt-1.5 w-72 rounded-xl bg-white dark:bg-[#10151C] border border-[#E5E5E5] dark:border-[#2B3644] p-3 shadow-2xl z-50 space-y-1.5 text-left">
+                <div className="absolute right-0 top-full mt-1.5 w-72  bg-white dark:bg-[#10151C] border border-[#D9DDD3] dark:border-[#2B3644] p-3 shadow-2xl z-50 space-y-1.5 text-left">
                   <DropdownClose onClose={() => setColsOpen(false)} />
                   {cols.map((c) => (
-                    <label key={c.key} className="flex items-center gap-2 text-[12px] text-[#181818] dark:text-[#EDF2F7] cursor-pointer">
+                    <label key={c.key} className="flex items-center gap-2 text-[12px] text-[#0E110D] dark:text-[#EDF2F7] cursor-pointer">
                       <input
                         type="checkbox"
-                        className="h-4 w-4 accent-[#0176D3]"
+                        className="h-4 w-4 accent-[#0E110D]"
                         checked={!hiddenCols.includes(c.key)}
                         onChange={(e) => setHiddenCols((h) => e.target.checked ? h.filter((x) => x !== c.key) : [...h, c.key])}
                       />
                       {colDisplayLabel(c)}
                     </label>
                   ))}
-                  <button type="button" onClick={() => setHiddenCols([])} className="text-[12px] font-medium text-[#0176D3] dark:text-[#1B96FF] hover:underline pt-1">
+                  <button type="button" onClick={() => setHiddenCols([])} className="text-[12px] font-medium text-[#6B8A12] dark:text-[#1B96FF] hover:underline pt-1">
                     Show all columns
                   </button>
                 </div>
@@ -756,7 +756,7 @@ function MutualFunds() {
             >
               Compare ({compare.selectedIds.length})
             </button>
-            {compare.selectedIds.length < 2 && <span className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4]">Select at least 2 funds to compare</span>}
+            {compare.selectedIds.length < 2 && <span className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4]">Select at least 2 funds to compare</span>}
           </div>
         </div>
       </div>
@@ -774,7 +774,7 @@ function MutualFunds() {
         {section === "Quartile Rankings" && <MfQuartileRankings screenerCategories={quartileCategories} plans={plan} query={query} recommended={recommended} />}
         {section === "One-Pager" && (
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5 p-2.5 min-h-[420px] content-start">
-            {!loading && rows.length === 0 && <div className="col-span-full py-8 text-center text-[#706E6B] dark:text-[#A8B4C4]">No funds match the current categories and filters.</div>}
+            {!loading && rows.length === 0 && <div className="col-span-full py-8 text-center text-[#6B7064] dark:text-[#A8B4C4]">No funds match the current categories and filters.</div>}
             {rows.map((r) => (
               <a
                 key={r.code}
@@ -784,18 +784,18 @@ function MutualFunds() {
                 className={`block text-left terminal-panel p-3 border-l-4 border-l-[#0176D3] hover:shadow-md cursor-pointer space-y-2 ${loading ? "opacity-50" : ""}`}
               >
                 <div className="flex items-start justify-between gap-2">
-                  <div className="font-medium text-[13px] text-[#0176D3] dark:text-[#1B96FF] leading-snug">{shortDisplayName(r.name)}</div>
-                  {(r.is_fh_recommended || rec.isMfRecommended(r.code)) && <span className="text-[10px] uppercase px-1.5 py-0.5 rounded bg-[#0176D3] text-white shrink-0">★ FH</span>}
+                  <div className="font-medium text-[13px] text-[#6B8A12] dark:text-[#1B96FF] leading-snug">{shortDisplayName(r.name)}</div>
+                  {(r.is_fh_recommended || rec.isMfRecommended(r.code)) && <span className="text-[10px] uppercase px-1.5 py-0.5 rounded bg-[#0E110D] text-white shrink-0">★ FH</span>}
                   {r.nw_pass && <span title={`FH Next Wave score ${r.nw_score}`} className="text-[10px] uppercase px-1.5 py-0.5 rounded bg-[#2E844A] text-white shrink-0">◈ NW {r.nw_score}</span>}
                 </div>
-                <div className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4] flex items-center gap-1.5">
+                <div className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4] flex items-center gap-1.5">
                   {r.amc ? <AmcLogo amc={r.amc} className="h-5 min-w-5 max-w-[4rem] text-[8px]" /> : null}
                   {r.amc ?? "-"} · {r.plan}
                 </div>
                 <div className="grid grid-cols-4 gap-1 text-center text-[11px]">
                   {([["Score", "fh_score"], ["1Yr", "ret_1y"], ["3Yr", "cagr_3y"], ["5Yr", "cagr_5y"]] as const).map(([l, k]) => (
                     <div key={k}>
-                      <div className="text-[10px] text-[#706E6B] dark:text-[#A8B4C4]">{l}</div>
+                      <div className="text-[10px] text-[#6B7064] dark:text-[#A8B4C4]">{l}</div>
                       <div className={`tabular-nums font-medium ${k === "fh_score" ? "" : tone(r[k])}`}>{fmt(r[k], k === "fh_score" ? 0 : 1)}{k === "fh_score" || typeof r[k] !== "number" ? "" : "%"}</div>
                     </div>
                   ))}
@@ -806,7 +806,7 @@ function MutualFunds() {
         )}
         <div className={`overflow-x-auto overflow-y-auto max-h-[calc(100vh-270px)] min-h-[420px] ${section === "One-Pager" || section === "Quartile Rankings" ? "hidden" : ""}`}>
           <table className="terminal-table">
-            <thead className="sticky top-0 z-10 bg-[#F3F3F3] dark:bg-[#171E27]">
+            <thead className="sticky top-0 z-10 bg-[#F3F5EE] dark:bg-[#171E27]">
               {isSummary ? (
                 <>
                   <tr>
@@ -881,7 +881,7 @@ function MutualFunds() {
             <tbody>
               {!loading && rows.length === 0 ? (
                 <tr>
-                  <td colSpan={visibleCols.length + 2} className="py-8 text-center text-[#706E6B] dark:text-[#A8B4C4]">
+                  <td colSpan={visibleCols.length + 2} className="py-8 text-center text-[#6B7064] dark:text-[#A8B4C4]">
                     No funds match the current categories and filters.
                   </td>
                 </tr>
@@ -897,7 +897,7 @@ function MutualFunds() {
                           checked={checked}
                           disabled={!checked && compare.maxSelected}
                           aria-label={`Compare ${r.name}`}
-                          className="h-4 w-4 accent-[#0176D3]"
+                          className="h-4 w-4 accent-[#0E110D]"
                           onChange={() => compare.toggle(cid, r.name)}
                         />
                       </td>
@@ -909,7 +909,7 @@ function MutualFunds() {
                               <a
                                 href={fundHref(r)}
                                 target="_blank" rel="noopener noreferrer"
-                                className="text-left font-medium text-[#0176D3] dark:text-[#1B96FF] hover:underline cursor-pointer leading-snug"
+                                className="text-left font-medium text-[#6B8A12] dark:text-[#1B96FF] hover:underline cursor-pointer leading-snug"
                               >
                                 {shortDisplayName(r.name)}
                               </a>
@@ -921,12 +921,12 @@ function MutualFunds() {
                                     rec.toggleMf(r.code, r.name);
                                   }}
                                   title="Click to toggle FH Recommended status"
-                                  className="ml-2 text-[10px] uppercase px-1.5 py-0.5 rounded bg-[#0176D3] text-white dark:bg-[#1B96FF] dark:text-[#10151C] hover:opacity-85 cursor-pointer align-middle"
+                                  className="ml-2 text-[10px] uppercase px-1.5 py-0.5 rounded bg-[#0E110D] text-white dark:bg-[#1B96FF] dark:text-[#10151C] hover:opacity-85 cursor-pointer align-middle"
                                 >
                                   ★ FH
                                 </button>
                               )}
-                              <div className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4]">{r.amc ?? "-"} · {r.plan}</div>
+                              <div className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4]">{r.amc ?? "-"} · {r.plan}</div>
                             </div>
                           </div>
                         </td>
@@ -935,7 +935,7 @@ function MutualFunds() {
                           <a
                             href={fundHref(r)}
                             target="_blank" rel="noopener noreferrer"
-                            className="text-left font-medium text-[#0176D3] dark:text-[#1B96FF] hover:underline cursor-pointer leading-snug"
+                            className="text-left font-medium text-[#6B8A12] dark:text-[#1B96FF] hover:underline cursor-pointer leading-snug"
                           >
                             {shortDisplayName(r.name)}
                           </a>
@@ -947,12 +947,12 @@ function MutualFunds() {
                                 rec.toggleMf(r.code, r.name);
                               }}
                               title="Click to toggle FH Recommended status"
-                              className="ml-2 text-[10px] uppercase px-1.5 py-0.5 rounded bg-[#0176D3] text-white dark:bg-[#1B96FF] dark:text-[#10151C] hover:opacity-85 cursor-pointer align-middle"
+                              className="ml-2 text-[10px] uppercase px-1.5 py-0.5 rounded bg-[#0E110D] text-white dark:bg-[#1B96FF] dark:text-[#10151C] hover:opacity-85 cursor-pointer align-middle"
                             >
                               ★ FH
                             </button>
                           )}
-                          <div className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4]">
+                          <div className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4]">
                             <span className="inline-flex items-center gap-1.5">
                               {r.amc ? <AmcLogo amc={r.amc} className="h-5 min-w-5 max-w-[4rem] text-[8px]" /> : null}
                               {r.amc ?? "-"} · {r.plan}
@@ -970,7 +970,7 @@ function MutualFunds() {
             </tbody>
           </table>
         </div>
-        <div className="px-3 py-2 border-t border-[#E5E5E5] dark:border-[#2B3644] text-[12px] text-[#706E6B] dark:text-[#A8B4C4] flex flex-wrap items-center justify-between gap-2">
+        <div className="px-3 py-2 border-t border-[#D9DDD3] dark:border-[#2B3644] text-[12px] text-[#6B7064] dark:text-[#A8B4C4] flex flex-wrap items-center justify-between gap-2">
           <div>
             Showing {showingFrom.toLocaleString("en-IN")}–{showingTo.toLocaleString("en-IN")} of {total.toLocaleString("en-IN")}
           </div>
@@ -995,7 +995,7 @@ function MutualFunds() {
         </div>
       </div>
 
-      <p className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4]">
+      <p className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4]">
         FH score (out of 100) combines fund manager and history, quartile consistency, risk-adjusted ratios, benchmark and category outperformance and the size of excess
         returns, minus penalties for failed tests plus a consistency adjustment. FH rating (1 to 5) is banded from that score, not Morningstar&apos;s. Click any score for the
         full breakdown, flags and data coverage, or the info icon for methodology. The Checklist tab keeps the older four-pillar score. Alpha, Beta and Treynor are measured against the median of the fund&apos;s category and plan, not an index.
@@ -1022,11 +1022,11 @@ function MutualFunds() {
 }
 
 const FH_STATUS: Record<string, [string, string]> = {
-  auto: ["Auto", "bg-[#0176D3] text-white dark:bg-[#1B96FF] dark:text-[#10151C]"],
+  auto: ["Auto", "bg-[#0E110D] text-white dark:bg-[#1B96FF] dark:text-[#10151C]"],
   qualifies: ["Meets bar", "bg-[#DCE9FF] text-[#0B3D91]"],
   manual_include: ["Manual", "bg-[#2E844A] text-white"],
   manual_exclude: ["Excluded", "bg-[#B42332] text-white"],
-  blocked: ["Review", "bg-[#E8A317] text-[#181818]"],
+  blocked: ["Review", "bg-[#E8A317] text-[#0E110D]"],
 };
 const fhTitle = (row: MfScreenerRow) => {
   const flags = Array.isArray(row.fh_flags) ? (row.fh_flags as unknown as string[]) : [];
@@ -1037,8 +1037,8 @@ const fhTitle = (row: MfScreenerRow) => {
 function Missing({ col, row }: { col: Col; row: MfScreenerRow }) {
   const r = getMfMissingReason(col.key, typeof row.history_years === "number" ? row.history_years : null);
   return (
-    <span title={r.tooltip} className="cursor-help text-[#706E6B] dark:text-[#A8B4C4]">
-      <span className="text-[10px] px-1 rounded bg-[#F0F3F6] dark:bg-[#202936] border border-[#E5E5E5] dark:border-[#2B3644]">{r.short}</span>
+    <span title={r.tooltip} className="cursor-help text-[#6B7064] dark:text-[#A8B4C4]">
+      <span className="text-[10px] px-1 rounded bg-[#F0F3F6] dark:bg-[#202936] border border-[#D9DDD3] dark:border-[#2B3644]">{r.short}</span>
     </span>
   );
 }
@@ -1050,13 +1050,13 @@ function Cell({ col, row, summary, onExplain }: { col: Col; row: MfScreenerRow; 
     role: "button" as const, tabIndex: 0, onClick: onExplain,
     onKeyDown: (e: React.KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onExplain(); } },
   };
-  const cls = "cursor-pointer hover:bg-[#EAF5FE] dark:hover:bg-[#10243A] ";
+  const cls = "cursor-pointer hover:bg-[#F3F5EE] dark:hover:bg-[#10243A] ";
   if (col.kind === "nw") {
     const pass = row.nw_pass === true;
     return (
       <td {...click} title={typeof v === "number" ? "Click to see the points by part" : String(row.nw_reason || "Not scored")} className={cls + "text-right whitespace-nowrap"}>
-        <span className="font-medium tabular-nums">{typeof v === "number" ? v.toFixed(1) : <span className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4]">Not scored</span>}</span>
-        {typeof v === "number" && <span className="text-[10px] text-[#706E6B] dark:text-[#A8B4C4]"> / 100</span>}
+        <span className="font-medium tabular-nums">{typeof v === "number" ? v.toFixed(1) : <span className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4]">Not scored</span>}</span>
+        {typeof v === "number" && <span className="text-[10px] text-[#6B7064] dark:text-[#A8B4C4]"> / 100</span>}
         {pass && <span className="ml-1.5 align-middle rounded px-1 py-0.5 text-[9px] uppercase bg-[#2E844A] text-white">◈ NW</span>}
       </td>
     );
@@ -1065,7 +1065,7 @@ function Cell({ col, row, summary, onExplain }: { col: Col; row: MfScreenerRow; 
     return (
       <td {...click} title={fhTitle(row)} className={cls + "text-right whitespace-nowrap"}>
         <span className="font-medium tabular-nums">{typeof v === "number" ? v.toFixed(1) : "Not rated"}</span>
-        <span className="text-[10px] text-[#706E6B] dark:text-[#A8B4C4]"> / 100</span>
+        <span className="text-[10px] text-[#6B7064] dark:text-[#A8B4C4]"> / 100</span>
         {FH_STATUS[String(row.fh_status)] && (
           <span className={`ml-1.5 align-middle rounded px-1 py-0.5 text-[9px] uppercase ${FH_STATUS[String(row.fh_status)][1]}`}>{FH_STATUS[String(row.fh_status)][0]}</span>
         )}
@@ -1079,10 +1079,10 @@ function Cell({ col, row, summary, onExplain }: { col: Col; row: MfScreenerRow; 
     const w = typeof v === "number" ? Math.max(0, Math.min(100, (v / max) * 100)) : 0;
     return (
       <td {...click} title="Click to see why" className={cls + "text-right whitespace-nowrap"}>
-        {label && <span className="mr-2 text-[10px] uppercase text-[#706E6B] dark:text-[#A8B4C4]">{label}</span>}
+        {label && <span className="mr-2 text-[10px] uppercase text-[#6B7064] dark:text-[#A8B4C4]">{label}</span>}
         <span className="font-medium tabular-nums">{typeof v === "number" ? v : "Not rated"}</span>
         <div className="mt-1 ml-auto h-1 w-20 rounded bg-[#E5E5E5] dark:bg-[#2B3644]" aria-hidden>
-          <div className="h-1 rounded bg-[#0176D3] dark:bg-[#1B96FF]" style={{ width: `${w}%` }} />
+          <div className="h-1 rounded bg-[#0E110D] dark:bg-[#1B96FF]" style={{ width: `${w}%` }} />
         </div>
       </td>
     );
@@ -1093,10 +1093,10 @@ function Cell({ col, row, summary, onExplain }: { col: Col; row: MfScreenerRow; 
       <td {...click} className={cls + "text-right whitespace-nowrap"} title={n ? `${n} of 5 (FH rating from the FH score, not Morningstar)` : "Not rated: too little data behind the FH score"}>
         {n ? (
           <>
-            <span className="text-[#E8A317] dark:text-[#FBBF24]">★</span> <span className="tabular-nums text-[#181818] dark:text-[#EDF2F7]">{n}/5</span>
+            <span className="text-[#E8A317] dark:text-[#FBBF24]">★</span> <span className="tabular-nums text-[#0E110D] dark:text-[#EDF2F7]">{n}/5</span>
           </>
         ) : (
-          <span className="text-[#706E6B] dark:text-[#A8B4C4]">-</span>
+          <span className="text-[#6B7064] dark:text-[#A8B4C4]">-</span>
         )}
       </td>
     );
@@ -1127,9 +1127,9 @@ function Cell({ col, row, summary, onExplain }: { col: Col; row: MfScreenerRow; 
   if (col.kind === "text" && summary)
     return (
       <td {...click} title="Click to see why" className={cls}>
-        <div className="font-medium text-[#181818] dark:text-[#EDF2F7]">{String(v ?? "-")}</div>
+        <div className="font-medium text-[#0E110D] dark:text-[#EDF2F7]">{String(v ?? "-")}</div>
         {row.benchmark && (
-          <div className="text-[10px] text-[#0176D3] dark:text-[#1B96FF] truncate max-w-[170px]" title={`SEBI Benchmark: ${String(row.benchmark)}`}>
+          <div className="text-[10px] text-[#6B8A12] dark:text-[#1B96FF] truncate max-w-[170px]" title={`SEBI Benchmark: ${String(row.benchmark)}`}>
             Bench: {String(row.benchmark)}
           </div>
         )}
@@ -1139,7 +1139,7 @@ function Cell({ col, row, summary, onExplain }: { col: Col; row: MfScreenerRow; 
     return (
       <td {...click} title="Click to see why" className={cls + "min-w-[200px]"}>
         <div>{String(v ?? "-")}</div>
-        <div className="text-[10px] text-[#706E6B] dark:text-[#A8B4C4]">Benchmark: {String(row.benchmark ?? "-")}</div>
+        <div className="text-[10px] text-[#6B7064] dark:text-[#A8B4C4]">Benchmark: {String(row.benchmark ?? "-")}</div>
       </td>
     );
   if (col.kind === "aum") return <td {...click} title="Click to see why" className={cls + "text-right tabular-nums"}>{typeof v === "number" ? fmt(v, 0) : <Missing col={col} row={row} />}</td>;
@@ -1150,9 +1150,9 @@ function Cell({ col, row, summary, onExplain }: { col: Col; row: MfScreenerRow; 
     <td {...click} title="Click to see why" className={`${cls}text-right tabular-nums ${col.kind === "pct" && !col.plain ? tone(v) : ""}`}>
       {fmt(v, col.digits)}
       {col.kind === "pct" && typeof v === "number" ? "%" : ""}
-      {typeof when === "string" && when && <div className="text-[10px] text-[#706E6B] dark:text-[#A8B4C4]">{formatISTDate(when)}</div>}
+      {typeof when === "string" && when && <div className="text-[10px] text-[#6B7064] dark:text-[#A8B4C4]">{formatISTDate(when)}</div>}
       {col.avg && (
-        <div className="text-[10px] text-[#706E6B] dark:text-[#A8B4C4]">Category average {typeof avg === "number" ? `${fmt(avg)}%` : <span title="No peer in this category and plan has this metric, so no average exists." className="cursor-help">n/a</span>}</div>
+        <div className="text-[10px] text-[#6B7064] dark:text-[#A8B4C4]">Category average {typeof avg === "number" ? `${fmt(avg)}%` : <span title="No peer in this category and plan has this metric, so no average exists." className="cursor-help">n/a</span>}</div>
       )}
     </td>
   );

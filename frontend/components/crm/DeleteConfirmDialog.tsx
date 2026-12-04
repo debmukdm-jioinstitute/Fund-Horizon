@@ -49,16 +49,16 @@ export default function DeleteConfirmDialog({
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="w-full max-w-sm space-y-3 rounded-xl border border-[#E5E5E5] dark:border-[#2B3644] bg-white dark:bg-[#171E27] p-5 shadow-2xl">
+      <div className="w-full max-w-sm space-y-3  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E27] p-5 shadow-2xl">
         <h2 id="delete-dialog-title" className="text-base font-bold text-rose-700 dark:text-rose-400">
           {title}
         </h2>
-        <p className="text-xs text-[#706E6B] dark:text-[#A8B4C4]">
+        <p className="text-xs text-[#6B7064] dark:text-[#A8B4C4]">
           {description ?? "This permanently removes the record. To confirm, enter the passcode below."}
         </p>
         <div>
-          <label htmlFor="delete-dialog-passcode" className="block text-xs font-semibold text-[#444444] dark:text-[#EDF2F7] mb-1">
-            Passcode <span className="font-normal text-[#706E6B] dark:text-[#A8B4C4]">(hint: 0000)</span>
+          <label htmlFor="delete-dialog-passcode" className="block text-xs font-semibold text-[#6B7064] dark:text-[#EDF2F7] mb-1">
+            Passcode <span className="font-normal text-[#6B7064] dark:text-[#A8B4C4]">(hint: 0000)</span>
           </label>
           <input
             id="delete-dialog-passcode"
@@ -72,7 +72,7 @@ export default function DeleteConfirmDialog({
             onKeyDown={(e) => e.key === "Enter" && code === "0000" && void submit()}
             placeholder="Hint: 0000"
             aria-label="Passcode (hint: 0000)"
-            className="w-full rounded-lg border border-[#8A94A3] dark:border-[#5B6B80] bg-white dark:bg-[#111722] px-3 py-2 text-sm text-[#181818] dark:text-[#EDF2F7] focus:outline-none focus:ring-2 focus:ring-rose-500"
+            className="w-full  border border-[#8A94A3] dark:border-[#5B6B80] bg-white dark:bg-[#111722] px-3 py-2 text-sm text-[#0E110D] dark:text-[#EDF2F7] focus:outline-none focus:ring-2 focus:ring-rose-500"
           />
         </div>
         {err && <p role="alert" className="text-xs font-medium text-rose-600 dark:text-rose-400">{err}</p>}
@@ -81,7 +81,7 @@ export default function DeleteConfirmDialog({
             type="button"
             disabled={busy}
             onClick={onClose}
-            className="rounded-lg border border-[#E5E5E5] dark:border-[#2B3644] px-3 py-1.5 text-xs font-medium text-[#706E6B] dark:text-[#A8B4C4] hover:bg-[#F3F4F6] dark:hover:bg-[#202938]"
+            className=" border border-[#D9DDD3] dark:border-[#2B3644] px-3 py-1.5 text-xs font-medium text-[#6B7064] dark:text-[#A8B4C4] hover:bg-[#F3F4F6] dark:hover:bg-[#202938]"
           >
             Cancel
           </button>
@@ -89,7 +89,7 @@ export default function DeleteConfirmDialog({
             type="button"
             disabled={code !== "0000" || busy}
             onClick={() => void submit()}
-            className="rounded-lg bg-rose-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-rose-700 disabled:opacity-40 transition"
+            className=" bg-rose-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-rose-700 disabled:opacity-40 transition"
           >
             {busy ? "Deleting…" : "Delete permanently"}
           </button>

@@ -9,7 +9,7 @@ import { useUrlState } from "@/lib/useUrlState";
 const PERIODS = ["1y", "2y", "3y", "4y", "5y", "10y"];
 const QUARTILE_TONE: Record<string, string> = {
   "Top Quartile": "text-[#2E844A] dark:text-[#45C65A]",
-  "Upper Middle Quartile": "text-[#0176D3] dark:text-[#1B96FF]",
+  "Upper Middle Quartile": "text-[#6B8A12] dark:text-[#1B96FF]",
   "Lower Middle Quartile": "text-[#B5780A] dark:text-[#FFB75D]",
   "Bottom Quartile": "text-[#B42332] dark:text-[#FF7D86]",
 };
@@ -170,7 +170,7 @@ export default function MfQuartileRankings({ screenerCategories = [], plans = []
   return (
     <div className="p-2.5 space-y-2.5 min-h-[420px]">
       <div className="flex flex-wrap items-center gap-2 text-[12px]" role="tablist" aria-label="Quartile view">
-        <span className="text-[#706E6B] dark:text-[#A8B4C4]">View:</span>
+        <span className="text-[#6B7064] dark:text-[#A8B4C4]">View:</span>
         <button type="button" role="tab" aria-selected={view === "calendar"} onClick={() => setView("calendar")} className={view === "calendar" ? "terminal-btn-accent text-[12px] py-1 px-3" : `${sel} py-1 px-3`}>Calendar years</button>
         <button type="button" role="tab" aria-selected={view === "trailing"} onClick={() => setView("trailing")} className={view === "trailing" ? "terminal-btn-accent text-[12px] py-1 px-3" : `${sel} py-1 px-3`}>Trailing periods</button>
       </div>
@@ -188,31 +188,31 @@ export default function MfQuartileRankings({ screenerCategories = [], plans = []
           {PERIODS.map((p) => <option key={p} value={p}>{periodLabel(p)}</option>)}
         </select>
         <button type="button" className={sel} disabled={!idx.length} onClick={downloadXls}>Download Excel</button>
-        <span className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4] ml-auto">
+        <span className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4] ml-auto">
           Source: <a className="underline" href="https://www.advisorkhoj.com/mutual-funds-research/quartile-ranking" target="_blank" rel="noreferrer">Advisorkhoj</a> · cached 24h
         </span>
       </div>
       {data && (
         <div className="space-y-1">
-          <h2 className="text-[14px] font-medium text-[#181818] dark:text-[#EDF2F7]">
+          <h2 className="text-[14px] font-medium text-[#0E110D] dark:text-[#EDF2F7]">
             Quartile Rankings — {labels.length} {labels.length === 1 ? "category" : "categories"} · Regular · {periodLabel(period)} · {idx.length} funds
           </h2>
-          <p className="text-[12px] text-[#706E6B] dark:text-[#A8B4C4]">
+          <p className="text-[12px] text-[#6B7064] dark:text-[#A8B4C4]">
             Top Quartile = top 25% in this category and plan, then upper-middle 25%, lower-middle 25%, bottom 25%, as published by Advisorkhoj. Past performance is not a guide to future returns.
           </p>
-          {fetched && <p className="text-[12px] text-[#706E6B] dark:text-[#A8B4C4]">Quartile data fetched {fetched}.</p>}
+          {fetched && <p className="text-[12px] text-[#6B7064] dark:text-[#A8B4C4]">Quartile data fetched {fetched}.</p>}
         </div>
       )}
       {error && <div className="py-8 text-center text-[#B42332] dark:text-[#FF7D86]">{error}</div>}
       {!loading && !error && !(recommended && !recKeys) && (!regular || !labels.length || idx.length === 0) && (
-        <div className="py-8 text-center text-[#706E6B] dark:text-[#A8B4C4]">
+        <div className="py-8 text-center text-[#6B7064] dark:text-[#A8B4C4]">
           {!regular ? "Advisorkhoj does not publish Direct-plan quartiles. Tick Regular to see quartile data." : !labels.length ? "Advisorkhoj has no quartile data for the selected categories." : q ? `No fund matching “${query}” in the selected categories.` : recommended ? "None of the FH Recommended funds has an Advisorkhoj quartile ranking for this period." : "Advisorkhoj has no quartile data for this selection."}
         </div>
       )}
       {data && idx.length > 0 && (
         <div className={`overflow-x-auto overflow-y-auto max-h-[calc(100vh-300px)] ${loading ? "opacity-50" : ""}`}>
           <table className="terminal-table">
-            <thead className="sticky top-0 z-10 bg-[#F3F3F3] dark:bg-[#171E27]">
+            <thead className="sticky top-0 z-10 bg-[#F3F5EE] dark:bg-[#171E27]">
               <tr>
                 {data.columns.map((c, i) => (
                   <th key={`${c}-${i}`} onClick={() => setSortCol(i)} className={i === 0 ? "cursor-pointer" : "text-right cursor-pointer"}>{c}{sortCol === i ? (i === 0 ? " ↑" : " ↓") : ""}</th>
@@ -224,7 +224,7 @@ export default function MfQuartileRankings({ screenerCategories = [], plans = []
                 <tr key={`${i}-${data.rows[i][0]}`}>
                   {data.rows[i].map((v, j) => (
                     <td key={j} className={`${j === 0 ? "" : "text-right"} ${QUARTILE_TONE[v] ?? "tabular-nums"}`}>
-                      {j === 0 && data.links[i] ? <a className="text-[#0176D3] dark:text-[#1B96FF] hover:underline" href={data.links[i]!} target="_blank" rel="noreferrer">{v}</a> : v}
+                      {j === 0 && data.links[i] ? <a className="text-[#6B8A12] dark:text-[#1B96FF] hover:underline" href={data.links[i]!} target="_blank" rel="noreferrer">{v}</a> : v}
                     </td>
                   ))}
                 </tr>
@@ -233,7 +233,7 @@ export default function MfQuartileRankings({ screenerCategories = [], plans = []
           </table>
         </div>
       )}
-      <p className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4]">
+      <p className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4]">
         Note: the return numbers in this table are Advisorkhoj&apos;s figures. They are not the screener&apos;s figures, and they do not use the NAV date shown at the top of this page (that date comes from AMFI / mfapi.in for the screener above).
       </p>
         </>

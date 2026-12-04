@@ -48,7 +48,7 @@ export default function AdminHeader({
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-xl font-bold tracking-tight text-white">Control Center</h1>
-                <span className="rounded-full bg-teal-900/60 border border-teal-700/60 px-2.5 py-0.5 text-xs font-semibold text-teal-300">
+                <span className="rounded-full bg-[#0E110D]/60 border border-[#0E110D]/60 px-2.5 py-0.5 text-xs font-semibold text-[#6B8A12]">
                   ARN 345439
                 </span>
               </div>
@@ -58,15 +58,15 @@ export default function AdminHeader({
 
           <div className="flex items-center gap-3">
             {/* DB status pill */}
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-navy-900/90 border border-navy-800 text-xs text-navy-200 backdrop-blur-sm">
-              <span className={`inline-block h-2 w-2 rounded-full ${isDbConnected ? "bg-teal-400 animate-pulse shadow-glow-teal" : "bg-rose-400"}`} />
+            <div className="flex items-center gap-2 px-3 py-1.5  bg-navy-900/90 border border-navy-800 text-xs text-navy-200 backdrop-blur-sm">
+              <span className={`inline-block h-2 w-2 rounded-full ${isDbConnected ? "bg-[#0E110D] animate-pulse shadow-glow-teal" : "bg-rose-400"}`} />
               <span className="font-semibold text-white">{databaseProvider}</span>
               <span className="text-navy-600">({isDbConnected ? "Active" : "Offline"})</span>
             </div>
 
             <Link
               href="/"
-              className="px-3.5 py-1.5 rounded-xl bg-navy-850 hover:bg-navy-800 text-xs text-navy-100 hover:text-white font-semibold transition inline-flex items-center gap-1.5 border border-navy-700 shadow-sm"
+              className="px-3.5 py-1.5  bg-navy-850 hover:bg-navy-800 text-xs text-navy-100 hover:text-white font-semibold transition inline-flex items-center gap-1.5 border border-navy-700 shadow-sm"
             >
               <span>Client Portal</span>
               <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -84,9 +84,9 @@ export default function AdminHeader({
               <button
                 key={tab.id}
                 onClick={() => onTabChange(tab.id)}
-                className={`flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-xl transition whitespace-nowrap ${
+                className={`flex items-center gap-2 px-4 py-2 text-xs font-bold  transition whitespace-nowrap ${
                   isActive
-                    ? "bg-gradient-to-r from-teal-600 to-teal-500 text-white shadow-3d-btn-accent"
+                    ? "bg-gradient-to-r from-[#0E110D] to-[#0E110D] text-white shadow-3d-btn-accent"
                     : "text-navy-300 hover:bg-navy-900/80 hover:text-white"
                 }`}
               >

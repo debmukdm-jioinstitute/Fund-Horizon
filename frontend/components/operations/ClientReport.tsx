@@ -81,17 +81,17 @@ const SIG_BADGE: Record<string, string> = {
   Buy: "bg-[#E7F5EB] text-[#147A3D] dark:bg-[#12301D] dark:text-[#6EE7A0]",
   Hold: "bg-[#FFF6E0] text-[#9A6700] dark:bg-[#332A10] dark:text-[#F5C451]",
   Sell: "bg-[#FDECEB] text-[#B42318] dark:bg-[#3B181B] dark:text-[#FF7D86]",
-  "Needs review": "bg-[#F2F4F7] text-[#475467] dark:bg-[#242E3D] dark:text-[#9AA3B2]",
+  "Needs review": "bg-[#F7F8F4] text-[#6B7064] dark:bg-[#242E3D] dark:text-[#9AA3B2]",
 };
 
 const inr = (v: number, d = 2) => v.toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d });
 const rsSigned = (v: number, d = 0) => `${v >= 0 ? "+" : "−"}₹${Math.abs(v).toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d })}`;
 const pctSigned = (v: number, d = 2) => `${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(d)}%`;
-const cell = "w-full rounded border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-1.5 py-1 text-[12.5px] tabular-nums";
-const card = "rounded-[10px] border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A]";
-const btn = "inline-flex items-center gap-1.5 rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-3 py-1.5 text-[12.5px] font-semibold hover:border-[#006F64] disabled:opacity-40";
-const btnPrimary = "inline-flex items-center gap-1.5 rounded-lg bg-[#006F64] px-3 py-1.5 text-[12.5px] font-semibold text-white hover:bg-[#00554D] disabled:opacity-40";
-const hint = "text-[11.5px] font-normal text-[#667085] dark:text-[#9AA3B2]";
+const cell = "w-full rounded border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-1.5 py-1 text-[12.5px] tabular-nums";
+const card = " border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A]";
+const btn = "inline-flex items-center gap-1.5  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-3 py-1.5 text-[12.5px] font-semibold hover:border-[#0E110D] disabled:opacity-40";
+const btnPrimary = "inline-flex items-center gap-1.5  bg-[#0E110D] px-3 py-1.5 text-[12.5px] font-semibold text-white hover:bg-[#1B2417] disabled:opacity-40";
+const hint = "text-[11.5px] font-normal text-[#6B7064] dark:text-[#9AA3B2]";
 
 // Hover / keyboard-focus / tap popover with the full arithmetic behind a figure. Fixed-position so table scroll areas never clip it.
 export function Ex({ title, lines, children, className = "" }: { title: string; lines: string[]; children: React.ReactNode; className?: string }) {
@@ -116,9 +116,9 @@ export function Ex({ title, lines, children, className = "" }: { title: string; 
         <span
           role="tooltip"
           style={{ position: "fixed", left: pos.x, width: 360, maxWidth: "calc(100vw - 16px)", maxHeight: "60vh", ...(pos.up ? { bottom: pos.y } : { top: pos.y }) }}
-          className="z-50 block overflow-y-auto rounded-lg border border-[#C9D2E3] bg-white p-3 text-left text-[12px] font-normal normal-case leading-snug tracking-normal text-[#172033] shadow-xl no-underline dark:border-[#2B3644] dark:bg-[#171E2A] dark:text-[#EDF1F6]"
+          className="z-50 block overflow-y-auto  border border-[#D9DDD3] bg-white p-3 text-left text-[12px] font-normal normal-case leading-snug tracking-normal text-[#0E110D] shadow-xl no-underline dark:border-[#2B3644] dark:bg-[#171E2A] dark:text-[#EDF1F6]"
         >
-          <span className="block text-[12.5px] font-bold text-[#006F64] dark:text-[#75E1CE]">{title}</span>
+          <span className="block text-[12.5px] font-bold text-[#6B8A12] dark:text-[#75E1CE]">{title}</span>
           {lines.map((l, i) => <span key={i} className="mt-1 block whitespace-normal break-words tabular-nums">{l}</span>)}
         </span>
       )}
@@ -180,8 +180,8 @@ function Trivia({ t0, now }: { t0: number; now: number }) {
   const [start] = useState(() => Math.floor(Math.random() * TRIVIA.length));
   const i = (start + Math.floor((now - t0) / 7000)) % TRIVIA.length;
   return (
-    <p className="mt-2 rounded-lg bg-[#F2F7F6] px-3 py-2 text-[12.5px] text-[#344054] dark:bg-[#1B2733] dark:text-[#C9D1DC]">
-      <span className="font-semibold text-[#006F64] dark:text-[#5FC7BB]">Did you know? </span>{TRIVIA[i]}
+    <p className="mt-2  bg-[#F2F7F6] px-3 py-2 text-[12.5px] text-[#6B7064] dark:bg-[#1B2733] dark:text-[#C9D1DC]">
+      <span className="font-semibold text-[#6B8A12] dark:text-[#5FC7BB]">Did you know? </span>{TRIVIA[i]}
     </p>
   );
 }
@@ -198,10 +198,10 @@ function ProgressBar({ p }: { p: Prog }) {
       <div role="status" aria-live="polite">
         <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-3 text-[12.5px]">
           <span className="font-semibold">{what} · {p.files} file{p.files > 1 ? "s" : ""}</span>
-          <span className="tabular-nums text-[#667085] dark:text-[#9AA3B2]">{pct}% · {left > 1 || p.phase === "upload" ? `about ${left} s left (estimate)` : "almost done"} · {Math.round(el)} s elapsed</span>
+          <span className="tabular-nums text-[#6B7064] dark:text-[#9AA3B2]">{pct}% · {left > 1 || p.phase === "upload" ? `about ${left} s left (estimate)` : "almost done"} · {Math.round(el)} s elapsed</span>
         </div>
         <div className="h-2 w-full overflow-hidden rounded-full bg-[#E4E9EF] dark:bg-[#2B3644]" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
-          <div className="h-full rounded-full bg-[#006F64] transition-[width] duration-300" style={{ width: `${pct}%` }} />
+          <div className="h-full rounded-full bg-[#0E110D] transition-[width] duration-300" style={{ width: `${pct}%` }} />
         </div>
       </div>
       <Trivia t0={p.t0} now={now} />
@@ -436,7 +436,7 @@ export default function ClientReport({ customerId, customerName }: { customerId?
         }}
       >
         <h2 className="text-lg font-bold">Client report — monthly portfolio valuation</h2>
-        <p className="mt-1 text-[13.5px] text-[#667085] dark:text-[#9AA3B2]">
+        <p className="mt-1 text-[13.5px] text-[#6B7064] dark:text-[#9AA3B2]">
           Upload a statement. Fund Horizon turns it into one branded client report.
         </p>
         <div className="mt-3 grid gap-3 md:grid-cols-2">
@@ -465,15 +465,15 @@ export default function ClientReport({ customerId, customerName }: { customerId?
           ].map((col) => (
             <div
               key={col.title}
-              className="rounded-xl border border-[#E4E9EF] dark:border-[#2A3340] bg-[#F8FAFC] dark:bg-[#161C26] p-4"
+              className=" border border-[#D9DDD3] dark:border-[#2A3340] bg-[#F7F8F4] dark:bg-[#161C26] p-4"
             >
-              <h3 className="text-[11.5px] font-bold uppercase tracking-[0.08em] text-[#006F64] dark:text-[#75E1CE]">
+              <h3 className="text-[11.5px] font-bold uppercase tracking-[0.08em] text-[#6B8A12] dark:text-[#75E1CE]">
                 {col.title}
               </h3>
               <ul className="mt-2 space-y-1.5">
                 {col.items.map((t) => (
-                  <li key={t} className="flex gap-2 text-[13.5px] leading-snug text-[#344054] dark:text-[#C7CEDA]">
-                    <span aria-hidden className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#006F64] dark:bg-[#75E1CE]" />
+                  <li key={t} className="flex gap-2 text-[13.5px] leading-snug text-[#6B7064] dark:text-[#C7CEDA]">
+                    <span aria-hidden className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#0E110D] dark:bg-[#75E1CE]" />
                     {t}
                   </li>
                 ))}
@@ -483,7 +483,7 @@ export default function ClientReport({ customerId, customerName }: { customerId?
         </div>
 
         <div className="mt-3 flex flex-wrap items-center gap-2.5">
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border-[1.5px] border-dashed border-[#006F64] bg-[#F4FBF9] dark:bg-[#112220] px-3.5 py-2 text-[13.5px] font-bold text-[#006F64] dark:text-[#75E1CE] hover:bg-[#E6F4F1]">
+          <label className="inline-flex cursor-pointer items-center gap-2  border-[1.5px] border-dashed border-[#0E110D] bg-[#F4FBF9] dark:bg-[#112220] px-3.5 py-2 text-[13.5px] font-bold text-[#6B8A12] dark:text-[#75E1CE] hover:bg-[#E6F4F1]">
             {busy === "parse" ? "Reading…" : "⬆ Upload statements & factsheets"}
             <input
               type="file"
@@ -552,8 +552,8 @@ export default function ClientReport({ customerId, customerName }: { customerId?
             {fileResults.map((f, i) => (
               <span
                 key={`${f.name}-${i}`}
-                className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[12px] ${
-                  f.error ? "border-[#F5C451] bg-[#FFF8E6] text-[#9A6700] dark:border-[#8A6A1A] dark:bg-[#2A2210] dark:text-[#F5C451]" : "border-[#C9E8E2] bg-white text-[#172033] dark:border-[#24443F] dark:bg-[#171E2A] dark:text-[#EDF1F6]"
+                className={`inline-flex items-center gap-1.5  border px-2 py-0.5 text-[12px] ${
+                  f.error ? "border-[#F5C451] bg-[#FFF8E6] text-[#9A6700] dark:border-[#8A6A1A] dark:bg-[#2A2210] dark:text-[#F5C451]" : "border-[#C9E8E2] bg-white text-[#0E110D] dark:border-[#24443F] dark:bg-[#171E2A] dark:text-[#EDF1F6]"
                 }`}
               >
                 <span className="font-semibold">{f.name}</span>
@@ -595,7 +595,7 @@ export default function ClientReport({ customerId, customerName }: { customerId?
             ))}
             <label className="text-[12px] font-semibold">Portfolio XIRR %
               <input
-                className={`${cell} mt-1 font-bold text-[#006F64] dark:text-[#75E1CE]`}
+                className={`${cell} mt-1 font-bold text-[#6B8A12] dark:text-[#75E1CE]`}
                 inputMode="decimal"
                 placeholder="Auto"
                 value={report.xirr ?? ""}
@@ -614,7 +614,7 @@ export default function ClientReport({ customerId, customerName }: { customerId?
               ["Annualised return (XIRR)", report.xirr != null ? `${inr(report.xirr)}% p.a.` : "—", cmp?.nifty500_xirr != null ? `vs Nifty 500 TRI ${cmp.nifty500_xirr.toFixed(2)}%` : "Money-weighted p.a."],
               ["Timeframe & Benchmark", report.client.timeframe || tf?.summary || (report.client.date ? `As on ${report.client.date}` : "—"), cmp?.indices_beaten != null ? `Beat ${cmp.indices_beaten} of 4 Nifty indices` : (tf?.live_nav_date ? `Live NAV ${tf.live_nav_date}` : "Consolidated view")],
             ] as const).map(([k, v, sub]) => (
-              <div key={k} className="rounded-xl bg-[#E8EEFB] dark:bg-[#1B2740] px-3.5 py-2.5">
+              <div key={k} className=" bg-[#E8EEFB] dark:bg-[#1B2740] px-3.5 py-2.5">
                 <div className="text-[11px] uppercase tracking-wide text-[#5B6577] dark:text-[#9AA3B2]">{k}</div>
                 <div className="mt-0.5 text-[15.5px] font-bold tabular-nums leading-snug"><Ex title={`${k}: how it is calculated`} lines={exKpi[k]}>{v}</Ex></div>
                 <div className="mt-0.5 text-[11px] text-[#5B6577] dark:text-[#9AA3B2] truncate" title={sub}>{sub}</div>
@@ -626,7 +626,7 @@ export default function ClientReport({ customerId, customerName }: { customerId?
           <div className="overflow-x-auto">
             <table className="w-full min-w-[1280px] border-collapse text-[12.5px]">
               <thead>
-                <tr className="bg-[#0B2545] text-white">
+                <tr className="bg-[#0E110D] text-white">
                   {HEAD.map((h) => (
                     <th key={h} className="border border-[#2B3644] px-1.5 py-1.5 text-center font-semibold">{h}</th>
                   ))}
@@ -636,9 +636,9 @@ export default function ClientReport({ customerId, customerName }: { customerId?
                 {report.rows.map((r, i) => {
                   const sig = r.fh_signal;
                   return (
-                    <tr key={i} className="odd:bg-white even:bg-[#F8FAFB] dark:odd:bg-[#171E2A] dark:even:bg-[#1B2432]">
-                      <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-1.5 text-right tabular-nums">{i + 1}</td>
-                      <td className="border border-[#E4E9EF] dark:border-[#2B3644] p-0.5 min-w-[210px]">
+                    <tr key={i} className="odd:bg-white even:bg-[#F7F8F4] dark:odd:bg-[#171E2A] dark:even:bg-[#1B2432]">
+                      <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 text-right tabular-nums">{i + 1}</td>
+                      <td className="border border-[#D9DDD3] dark:border-[#2B3644] p-0.5 min-w-[210px]">
                         <input className={cell} value={r.name} onChange={(e) => patchRow(i, { name: e.target.value })} />
                         {(r.category || r.asset_class || r.isin || r.code) && (
                           <div className={`${hint} px-1`}>
@@ -646,10 +646,10 @@ export default function ClientReport({ customerId, customerName }: { customerId?
                           </div>
                         )}
                       </td>
-                      <td className="border border-[#E4E9EF] dark:border-[#2B3644] p-0.5 w-28">
+                      <td className="border border-[#D9DDD3] dark:border-[#2B3644] p-0.5 w-28">
                         <input className={cell} value={r.folio} onChange={(e) => patchRow(i, { folio: e.target.value })} />
                       </td>
-                      <td className="border border-[#E4E9EF] dark:border-[#2B3644] p-0.5 w-36">
+                      <td className="border border-[#D9DDD3] dark:border-[#2B3644] p-0.5 w-36">
                         <input
                           className={cell}
                           placeholder="e.g. Jan-20 – Oct-26"
@@ -658,7 +658,7 @@ export default function ClientReport({ customerId, customerName }: { customerId?
                         />
                       </td>
                       {NUM_COLS.slice(0, 7).map((k) => (
-                        <td key={k} className="border border-[#E4E9EF] dark:border-[#2B3644] p-0.5">
+                        <td key={k} className="border border-[#D9DDD3] dark:border-[#2B3644] p-0.5">
                           <input
                             className={`${cell} text-right`}
                             inputMode="decimal"
@@ -667,13 +667,13 @@ export default function ClientReport({ customerId, customerName }: { customerId?
                           />
                         </td>
                       ))}
-                      <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-1.5 text-right tabular-nums">
+                      <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 text-right tabular-nums">
                         <Ex title="Weight %" lines={exWeight(r.value, "this row's")}>{totals.value ? inr((r.value / totals.value) * 100) : "-"}</Ex>
                       </td>
-                      <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-1.5 text-right tabular-nums">
+                      <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 text-right tabular-nums">
                         <Ex title="Absolute return %" lines={exAbs(r.value, r.invested)}>{r.invested ? inr((r.value / r.invested - 1) * 100) : "-"}</Ex>
                       </td>
-                      <td className="border border-[#E4E9EF] dark:border-[#2B3644] p-0.5 w-24">
+                      <td className="border border-[#D9DDD3] dark:border-[#2B3644] p-0.5 w-24">
                         <input
                           className={`${cell} text-right font-semibold`}
                           inputMode="decimal"
@@ -681,7 +681,7 @@ export default function ClientReport({ customerId, customerName }: { customerId?
                           onChange={(e) => !isNaN(+e.target.value) && patchRow(i, { ann_ret: e.target.value === "" ? 0 : +e.target.value })}
                         />
                       </td>
-                      <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-1.5 py-1 text-[11px] tabular-nums">
+                      <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 py-1 text-[11px] tabular-nums">
                         {sig ? (
                           <span className={`inline-block rounded px-1.5 py-0.5 font-semibold ${SIG_BADGE[sig] ?? SIG_BADGE["Needs review"]}`}>
                             {sig}{r.fh_score != null ? ` · ${r.fh_score.toFixed(1)}` : ""}
@@ -693,7 +693,7 @@ export default function ClientReport({ customerId, customerName }: { customerId?
                           </div>
                         )}
                       </td>
-                      <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-1.5 text-center">
+                      <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 text-center">
                         <button
                           type="button"
                           aria-label={`Remove row ${i + 1}`}
@@ -708,18 +708,18 @@ export default function ClientReport({ customerId, customerName }: { customerId?
                   );
                 })}
                 <tr className="bg-[#E8EEFB] dark:bg-[#1B2740] font-bold">
-                  <td className="border border-[#C9D2E3] dark:border-[#2B3644] px-1.5" colSpan={3}>Grand Total</td>
-                  <td className="border border-[#C9D2E3] dark:border-[#2B3644] px-1.5 text-center text-[11.5px]">{report.client.timeframe || tf?.summary || "-"}</td>
-                  <td className="border border-[#C9D2E3] dark:border-[#2B3644] px-1.5 text-right tabular-nums"><Ex title="Grand total: Total invested" lines={exKpi["Invested amount"]}>{inr(totals.invested)}</Ex></td>
-                  <td className="border border-[#C9D2E3] dark:border-[#2B3644] px-1.5 text-right tabular-nums">{inr(report.rows.reduce((s, r) => s + r.investments, 0))}</td>
-                  <td className="border border-[#C9D2E3] dark:border-[#2B3644] px-1.5 text-right tabular-nums">{inr(report.rows.reduce((s, r) => s + r.div_reinv, 0))}</td>
-                  <td className="border border-[#C9D2E3] dark:border-[#2B3644] px-1.5 text-right tabular-nums">{inr(report.rows.reduce((s, r) => s + r.div_payout, 0))}</td>
-                  <td colSpan={2} className="border border-[#C9D2E3] dark:border-[#2B3644]" />
-                  <td className="border border-[#C9D2E3] dark:border-[#2B3644] px-1.5 text-right tabular-nums"><Ex title="Grand total: Market value" lines={exKpi["Current value"]}>{inr(totals.value)}</Ex></td>
-                  <td className="border border-[#C9D2E3] dark:border-[#2B3644] px-1.5 text-right">100.00</td>
-                  <td className="border border-[#C9D2E3] dark:border-[#2B3644] px-1.5 text-right tabular-nums"><Ex title="Grand total: Absolute return %" lines={exKpi["Absolute return"]}>{inr(totals.abs)}</Ex></td>
-                  <td className="border border-[#C9D2E3] dark:border-[#2B3644] px-1.5 text-right tabular-nums"><Ex title="Portfolio XIRR" lines={exKpi["Annualised return (XIRR)"]}>{report.xirr ?? "-"}</Ex></td>
-                  <td colSpan={2} className="border border-[#C9D2E3] dark:border-[#2B3644]" />
+                  <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5" colSpan={3}>Grand Total</td>
+                  <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 text-center text-[11.5px]">{report.client.timeframe || tf?.summary || "-"}</td>
+                  <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 text-right tabular-nums"><Ex title="Grand total: Total invested" lines={exKpi["Invested amount"]}>{inr(totals.invested)}</Ex></td>
+                  <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 text-right tabular-nums">{inr(report.rows.reduce((s, r) => s + r.investments, 0))}</td>
+                  <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 text-right tabular-nums">{inr(report.rows.reduce((s, r) => s + r.div_reinv, 0))}</td>
+                  <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 text-right tabular-nums">{inr(report.rows.reduce((s, r) => s + r.div_payout, 0))}</td>
+                  <td colSpan={2} className="border border-[#D9DDD3] dark:border-[#2B3644]" />
+                  <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 text-right tabular-nums"><Ex title="Grand total: Market value" lines={exKpi["Current value"]}>{inr(totals.value)}</Ex></td>
+                  <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 text-right">100.00</td>
+                  <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 text-right tabular-nums"><Ex title="Grand total: Absolute return %" lines={exKpi["Absolute return"]}>{inr(totals.abs)}</Ex></td>
+                  <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 text-right tabular-nums"><Ex title="Portfolio XIRR" lines={exKpi["Annualised return (XIRR)"]}>{report.xirr ?? "-"}</Ex></td>
+                  <td colSpan={2} className="border border-[#D9DDD3] dark:border-[#2B3644]" />
                 </tr>
               </tbody>
             </table>
@@ -727,8 +727,8 @@ export default function ClientReport({ customerId, customerName }: { customerId?
 
           {/* Investment Matrices Section */}
           {mat && (
-            <details open className="rounded-xl border border-[#E4E9EF] dark:border-[#2B3644] bg-[#F8FAFB] dark:bg-[#1B2432] p-4">
-              <summary className="cursor-pointer text-[14px] font-bold text-[#0B2545] dark:text-[#75E1CE]">
+            <details open className=" border border-[#D9DDD3] dark:border-[#2B3644] bg-[#F7F8F4] dark:bg-[#1B2432] p-4">
+              <summary className="cursor-pointer text-[14px] font-bold text-[#6B8A12] dark:text-[#75E1CE]">
                 Investment Matrices — Asset &amp; Category Allocation, 4-Index Nifty Benchmark Matrix, Capture Ratios, Drawdowns &amp; Stress Test
               </summary>
               <div className="mt-3.5 space-y-5">
@@ -743,7 +743,7 @@ export default function ClientReport({ customerId, customerName }: { customerId?
                         <div className="mt-1.5 overflow-x-auto">
                           <table className="w-full border-collapse bg-white dark:bg-[#171E2A] text-[12px] tabular-nums">
                             <thead>
-                              <tr className="bg-[#0B2545] text-white">
+                              <tr className="bg-[#0E110D] text-white">
                                 {["Asset class", "Holdings", "Invested (₹)", "Current value (₹)", "Gain / Loss", "Weight %", "Abs. ret %"].map((h) => (
                                   <th key={h} className="border border-[#2B3644] px-2 py-1 text-left font-semibold">{h}</th>
                                 ))}
@@ -752,15 +752,15 @@ export default function ClientReport({ customerId, customerName }: { customerId?
                             <tbody>
                               {mat.asset_allocation.map((a) => (
                                 <tr key={a.name}>
-                                  <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 font-semibold">{a.name}</td>
-                                  <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-center">{a.count}</td>
-                                  <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-right">₹{inr(a.invested, 0)}</td>
-                                  <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-right">₹{inr(a.value, 0)}</td>
-                                  <td className={`border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-right font-semibold ${a.gain >= 0 ? "text-[#147A3D] dark:text-[#6EE7A0]" : "text-[#B42318] dark:text-[#FF7D86]"}`}>
+                                  <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1 font-semibold">{a.name}</td>
+                                  <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1 text-center">{a.count}</td>
+                                  <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1 text-right">₹{inr(a.invested, 0)}</td>
+                                  <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1 text-right">₹{inr(a.value, 0)}</td>
+                                  <td className={`border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1 text-right font-semibold ${a.gain >= 0 ? "text-[#147A3D] dark:text-[#6EE7A0]" : "text-[#B42318] dark:text-[#FF7D86]"}`}>
                                     <Ex title="Asset class: Gain / Loss" lines={exAlloc(a, "gain")}>{rsSigned(a.gain)}</Ex>
                                   </td>
-                                  <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-right"><Ex title="Asset class: Weight %" lines={exAlloc(a, "weight")}>{a.weight.toFixed(2)}%</Ex></td>
-                                  <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-right"><Ex title="Asset class: Absolute return %" lines={exAlloc(a, "abs_ret")}>{a.abs_ret.toFixed(2)}%</Ex></td>
+                                  <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1 text-right"><Ex title="Asset class: Weight %" lines={exAlloc(a, "weight")}>{a.weight.toFixed(2)}%</Ex></td>
+                                  <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1 text-right"><Ex title="Asset class: Absolute return %" lines={exAlloc(a, "abs_ret")}>{a.abs_ret.toFixed(2)}%</Ex></td>
                                 </tr>
                               ))}
                             </tbody>
@@ -776,7 +776,7 @@ export default function ClientReport({ customerId, customerName }: { customerId?
                         <div className="mt-1.5 overflow-x-auto">
                           <table className="w-full border-collapse bg-white dark:bg-[#171E2A] text-[12px] tabular-nums">
                             <thead>
-                              <tr className="bg-[#0B2545] text-white">
+                              <tr className="bg-[#0E110D] text-white">
                                 {["Category", "Holdings", "Invested (₹)", "Current value (₹)", "Gain / Loss", "Weight %", "Abs. ret %"].map((h) => (
                                   <th key={h} className="border border-[#2B3644] px-2 py-1 text-left font-semibold">{h}</th>
                                 ))}
@@ -785,15 +785,15 @@ export default function ClientReport({ customerId, customerName }: { customerId?
                             <tbody>
                               {mat.category_allocation.map((c) => (
                                 <tr key={c.name}>
-                                  <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 font-semibold">{c.name}</td>
-                                  <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-center">{c.count}</td>
-                                  <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-right">₹{inr(c.invested, 0)}</td>
-                                  <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-right">₹{inr(c.value, 0)}</td>
-                                  <td className={`border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-right font-semibold ${c.gain >= 0 ? "text-[#147A3D] dark:text-[#6EE7A0]" : "text-[#B42318] dark:text-[#FF7D86]"}`}>
+                                  <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1 font-semibold">{c.name}</td>
+                                  <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1 text-center">{c.count}</td>
+                                  <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1 text-right">₹{inr(c.invested, 0)}</td>
+                                  <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1 text-right">₹{inr(c.value, 0)}</td>
+                                  <td className={`border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1 text-right font-semibold ${c.gain >= 0 ? "text-[#147A3D] dark:text-[#6EE7A0]" : "text-[#B42318] dark:text-[#FF7D86]"}`}>
                                     <Ex title="Category: Gain / Loss" lines={exAlloc(c, "gain")}>{rsSigned(c.gain)}</Ex>
                                   </td>
-                                  <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-right"><Ex title="Category: Weight %" lines={exAlloc(c, "weight")}>{c.weight.toFixed(2)}%</Ex></td>
-                                  <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-right"><Ex title="Category: Absolute return %" lines={exAlloc(c, "abs_ret")}>{c.abs_ret.toFixed(2)}%</Ex></td>
+                                  <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1 text-right"><Ex title="Category: Weight %" lines={exAlloc(c, "weight")}>{c.weight.toFixed(2)}%</Ex></td>
+                                  <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1 text-right"><Ex title="Category: Absolute return %" lines={exAlloc(c, "abs_ret")}>{c.abs_ret.toFixed(2)}%</Ex></td>
                                 </tr>
                               ))}
                             </tbody>
@@ -808,7 +808,7 @@ export default function ClientReport({ customerId, customerName }: { customerId?
                 {cmp?.matrix_rows && cmp.matrix_rows.length > 0 && (
                   <div>
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <h4 className="text-[13px] font-bold text-[#0B2545] dark:text-[#75E1CE]">
+                      <h4 className="text-[13px] font-bold text-[#6B8A12] dark:text-[#75E1CE]">
                         4-Index Nifty Benchmark Comparison Matrix — Portfolio beat {cmp.indices_beaten ?? 0} of 4 Nifty indices
                       </h4>
                       {cmp.primary_bench_label && (
@@ -821,7 +821,7 @@ export default function ClientReport({ customerId, customerName }: { customerId?
                     <div className="mt-1.5 overflow-x-auto">
                       <table className="w-full min-w-[780px] border-collapse bg-white dark:bg-[#171E2A] text-[12px] tabular-nums">
                         <thead>
-                          <tr className="bg-[#0B2545] text-white">
+                          <tr className="bg-[#0E110D] text-white">
                             <th className="border border-[#2B3644] px-2 py-1.5 text-left font-semibold">Fund</th>
                             <th className="border border-[#2B3644] px-2 py-1.5 text-center font-semibold">Period</th>
                             <th className="border border-[#2B3644] px-2 py-1.5 text-center font-semibold">Your return</th>
@@ -841,20 +841,20 @@ export default function ClientReport({ customerId, customerName }: { customerId?
                         <tbody>
                           {cmp.matrix_rows.map((mr, idx) => (
                             <tr key={idx}>
-                              <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 font-semibold">
+                              <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1 font-semibold">
                                 <div>{mr.name}</div>
                                 {mr.bench_label && <div className={hint}>SEBI Benchmark: {mr.bench_label}</div>}
                               </td>
-                              <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-center">{mr.period || "—"}</td>
-                              <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-center font-bold"><Ex title="Your return" lines={[`Fund: ${mr.name}`, `Return = XIRR of this fund's own dated instalments, ending at today's value ₹${inr(mr.value ?? 0, 0)} on the valuation date.`, `Invested ₹${inr(mr.invested ?? 0, 0)} → value ₹${inr(mr.value ?? 0, 0)}`, `= ${mr.ret.toFixed(2)}% p.a.`, "Source: Transaction report / CAS dates; implied start date if no dated transactions (†/*)."]}>{mr.ret.toFixed(2)}%</Ex></td>
+                              <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1 text-center">{mr.period || "—"}</td>
+                              <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1 text-center font-bold"><Ex title="Your return" lines={[`Fund: ${mr.name}`, `Return = XIRR of this fund's own dated instalments, ending at today's value ₹${inr(mr.value ?? 0, 0)} on the valuation date.`, `Invested ₹${inr(mr.invested ?? 0, 0)} → value ₹${inr(mr.value ?? 0, 0)}`, `= ${mr.ret.toFixed(2)}% p.a.`, "Source: Transaction report / CAS dates; implied start date if no dated transactions (†/*)."]}>{mr.ret.toFixed(2)}%</Ex></td>
                               {(["n50", "n500", "mid150", "small250"] as const).map((k) => {
                                 const c = mr.cells?.[k];
                                 return (
-                                  <td key={k} className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-center">
+                                  <td key={k} className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1 text-center">
                                     {c ? (
                                       <>
                                         <Ex title={`${mr.name} vs ${IDX_LBL[k]}`} lines={exCmp("this fund", mr.ret, mr.value, c, k)}>
-                                          <div className="text-[11px] text-[#667085] dark:text-[#9AA3B2]">{pctSigned(c.idx)}</div>
+                                          <div className="text-[11px] text-[#6B7064] dark:text-[#9AA3B2]">{pctSigned(c.idx)}</div>
                                           <div className={`font-bold ${c.lead >= 0 ? "text-[#147A3D] dark:text-[#6EE7A0]" : "text-[#B42318] dark:text-[#FF7D86]"}`}>
                                             You {pctSigned(c.lead)}
                                           </div>
@@ -864,22 +864,22 @@ export default function ClientReport({ customerId, customerName }: { customerId?
                                   </td>
                                 );
                               })}
-                              <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-center font-bold"><Ex title="Indices beaten" lines={(["n50", "n500", "mid150", "small250"] as const).map((k) => { const c = mr.cells?.[k]; return c ? `${IDX_LBL[k]}: ${mr.ret.toFixed(2)}% vs ${c.idx.toFixed(2)}% → ${mr.ret > c.idx ? "beaten" : "not beaten"}` : `${IDX_LBL[k]}: no data`; }).concat(`Count = ${mr.beaten} of 4`)}>{mr.beaten} of 4</Ex></td>
+                              <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1 text-center font-bold"><Ex title="Indices beaten" lines={(["n50", "n500", "mid150", "small250"] as const).map((k) => { const c = mr.cells?.[k]; return c ? `${IDX_LBL[k]}: ${mr.ret.toFixed(2)}% vs ${c.idx.toFixed(2)}% → ${mr.ret > c.idx ? "beaten" : "not beaten"}` : `${IDX_LBL[k]}: no data`; }).concat(`Count = ${mr.beaten} of 4`)}>{mr.beaten} of 4</Ex></td>
                             </tr>
                           ))}
                           {cmp.index_totals && (
                             <tr className="bg-[#E8EEFB] dark:bg-[#1B2740] font-bold">
-                              <td className="border border-[#C9D2E3] dark:border-[#2B3644] px-2 py-1.5">Total portfolio (same instalments)</td>
-                              <td className="border border-[#C9D2E3] dark:border-[#2B3644] px-2 py-1.5 text-center">{report.client.timeframe || tf?.summary || "—"}</td>
-                              <td className="border border-[#C9D2E3] dark:border-[#2B3644] px-2 py-1.5 text-center">{(cmp.portfolio_xirr ?? report.xirr ?? 0).toFixed(2)}%</td>
+                              <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1.5">Total portfolio (same instalments)</td>
+                              <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1.5 text-center">{report.client.timeframe || tf?.summary || "—"}</td>
+                              <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1.5 text-center">{(cmp.portfolio_xirr ?? report.xirr ?? 0).toFixed(2)}%</td>
                               {(["n50", "n500", "mid150", "small250"] as const).map((k) => {
                                 const tc = cmp.index_totals?.[k];
                                 return (
-                                  <td key={k} className="border border-[#C9D2E3] dark:border-[#2B3644] px-2 py-1 text-center">
+                                  <td key={k} className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1 text-center">
                                     {tc ? (
                                       <>
                                         <Ex title={`Total portfolio vs ${IDX_LBL[k]}`} lines={exCmp("whole portfolio, all instalments", cmp.portfolio_xirr ?? report.xirr ?? 0, cmp.total_value ?? totals.value, tc, k)}>
-                                          <div className="text-[11px] font-normal text-[#667085] dark:text-[#9AA3B2]">{pctSigned(tc.idx)}</div>
+                                          <div className="text-[11px] font-normal text-[#6B7064] dark:text-[#9AA3B2]">{pctSigned(tc.idx)}</div>
                                           <div className={tc.lead >= 0 ? "text-[#147A3D] dark:text-[#6EE7A0]" : "text-[#B42318] dark:text-[#FF7D86]"}>
                                             You {pctSigned(tc.lead)}
                                           </div>
@@ -889,7 +889,7 @@ export default function ClientReport({ customerId, customerName }: { customerId?
                                   </td>
                                 );
                               })}
-                              <td className="border border-[#C9D2E3] dark:border-[#2B3644] px-2 py-1.5 text-center"><Ex title="Indices beaten" lines={exKpi["Timeframe & Benchmark"].slice(2)}>{cmp.indices_beaten ?? 0} of 4</Ex></td>
+                              <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1.5 text-center"><Ex title="Indices beaten" lines={exKpi["Timeframe & Benchmark"].slice(2)}>{cmp.indices_beaten ?? 0} of 4</Ex></td>
                             </tr>
                           )}
                         </tbody>
@@ -907,7 +907,7 @@ export default function ClientReport({ customerId, customerName }: { customerId?
                     <div className="mt-1.5 overflow-x-auto">
                       <table className="w-full min-w-[780px] border-collapse bg-white dark:bg-[#171E2A] text-[12px] tabular-nums">
                         <thead>
-                          <tr className="bg-[#0B2545] text-white">
+                          <tr className="bg-[#0E110D] text-white">
                             {["Scheme", "Category", "Value (₹)", "3Y CAGR", "Up Capture", "Down Capture", "Capture Ratio", "Max Fall (3Y)", "Max Fall (All)", "FH Score", "FH Signal", "NAV Date"].map((h) => (
                               <th key={h} className="border border-[#2B3644] px-2 py-1 text-left font-semibold">{h}</th>
                             ))}
@@ -918,22 +918,22 @@ export default function ClientReport({ customerId, customerName }: { customerId?
                             const sig = rm.fh_signal || (rm.reason ? "Excluded" : "—");
                             return (
                               <tr key={rm.code}>
-                                <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 font-semibold">
+                                <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1 font-semibold">
                                   {rm.name}{rm.recommended ? " ★" : ""}
                                 </td>
-                                <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1">{rm.category || "—"}</td>
-                                <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-right"><Ex title="Value" lines={exRisk(rm, "value")}>₹{inr(rm.value, 0)}</Ex></td>
-                                <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-right"><Ex title="3Y CAGR" lines={exRisk(rm, "cagr")}>{rm.cagr_3y != null ? `${rm.cagr_3y.toFixed(2)}%` : "—"}</Ex></td>
-                                <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-center"><Ex title="Up capture" lines={exRisk(rm, "up")}>{rm.cap_up_3y != null ? `${rm.cap_up_3y.toFixed(0)}%` : "—"}</Ex></td>
-                                <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-center"><Ex title="Down capture" lines={exRisk(rm, "down")}>{rm.cap_down_3y != null ? `${rm.cap_down_3y.toFixed(0)}%` : "—"}</Ex></td>
-                                <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-center font-bold"><Ex title="Capture ratio" lines={exRisk(rm, "ratio")}>{rm.cap_ratio_3y != null ? rm.cap_ratio_3y.toFixed(2) : "—"}</Ex></td>
-                                <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-right text-[#B42318] dark:text-[#FF7D86]"><Ex title="Max fall (3Y)" lines={exRisk(rm, "dd3")}>{rm.max_dd_3y != null ? `${rm.max_dd_3y.toFixed(1)}%` : "—"}</Ex></td>
-                                <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-right text-[#B42318] dark:text-[#FF7D86]"><Ex title="Max fall (all)" lines={exRisk(rm, "dda")}>{rm.max_dd_all != null ? `${rm.max_dd_all.toFixed(1)}%` : "—"}</Ex></td>
-                                <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-center font-bold"><Ex title="FH score" lines={exRisk(rm, "score")}>{rm.fh_score != null ? rm.fh_score.toFixed(1) : "—"}</Ex></td>
-                                <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-center">
+                                <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1">{rm.category || "—"}</td>
+                                <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1 text-right"><Ex title="Value" lines={exRisk(rm, "value")}>₹{inr(rm.value, 0)}</Ex></td>
+                                <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1 text-right"><Ex title="3Y CAGR" lines={exRisk(rm, "cagr")}>{rm.cagr_3y != null ? `${rm.cagr_3y.toFixed(2)}%` : "—"}</Ex></td>
+                                <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1 text-center"><Ex title="Up capture" lines={exRisk(rm, "up")}>{rm.cap_up_3y != null ? `${rm.cap_up_3y.toFixed(0)}%` : "—"}</Ex></td>
+                                <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1 text-center"><Ex title="Down capture" lines={exRisk(rm, "down")}>{rm.cap_down_3y != null ? `${rm.cap_down_3y.toFixed(0)}%` : "—"}</Ex></td>
+                                <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1 text-center font-bold"><Ex title="Capture ratio" lines={exRisk(rm, "ratio")}>{rm.cap_ratio_3y != null ? rm.cap_ratio_3y.toFixed(2) : "—"}</Ex></td>
+                                <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1 text-right text-[#B42318] dark:text-[#FF7D86]"><Ex title="Max fall (3Y)" lines={exRisk(rm, "dd3")}>{rm.max_dd_3y != null ? `${rm.max_dd_3y.toFixed(1)}%` : "—"}</Ex></td>
+                                <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1 text-right text-[#B42318] dark:text-[#FF7D86]"><Ex title="Max fall (all)" lines={exRisk(rm, "dda")}>{rm.max_dd_all != null ? `${rm.max_dd_all.toFixed(1)}%` : "—"}</Ex></td>
+                                <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1 text-center font-bold"><Ex title="FH score" lines={exRisk(rm, "score")}>{rm.fh_score != null ? rm.fh_score.toFixed(1) : "—"}</Ex></td>
+                                <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1 text-center">
                                   <span className={`rounded px-1.5 py-0.5 text-[11px] font-semibold ${SIG_BADGE[sig] ?? SIG_BADGE["Needs review"]}`}>{sig}</span>
                                 </td>
-                                <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-center">{rm.nav_date || "—"}</td>
+                                <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1 text-center">{rm.nav_date || "—"}</td>
                               </tr>
                             );
                           })}
@@ -954,7 +954,7 @@ export default function ClientReport({ customerId, customerName }: { customerId?
                         <div className="mt-1.5 overflow-x-auto">
                           <table className="w-full border-collapse bg-white dark:bg-[#171E2A] text-[12px] tabular-nums">
                             <thead>
-                              <tr className="bg-[#0B2545] text-white">
+                              <tr className="bg-[#0E110D] text-white">
                                 {["Scenario", "Covered", "Est. change", "On covered"].map((h) => (
                                   <th key={h} className="border border-[#2B3644] px-2 py-1 text-left font-semibold">{h}</th>
                                 ))}
@@ -963,10 +963,10 @@ export default function ClientReport({ customerId, customerName }: { customerId?
                             <tbody>
                               {mat.stress_test.map((st, i) => (
                                 <tr key={i}>
-                                  <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1">{st.scenario}</td>
-                                  <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-center">{st.covered}</td>
-                                  <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-right font-semibold text-[#B42318] dark:text-[#FF7D86]"><Ex title="Est. change" lines={exStress(st, "inr")}>{st.change_inr}</Ex></td>
-                                  <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-right font-semibold text-[#B42318] dark:text-[#FF7D86]"><Ex title="On covered" lines={exStress(st, "pct")}>{st.change_pct}</Ex></td>
+                                  <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1">{st.scenario}</td>
+                                  <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1 text-center">{st.covered}</td>
+                                  <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1 text-right font-semibold text-[#B42318] dark:text-[#FF7D86]"><Ex title="Est. change" lines={exStress(st, "inr")}>{st.change_inr}</Ex></td>
+                                  <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1 text-right font-semibold text-[#B42318] dark:text-[#FF7D86]"><Ex title="On covered" lines={exStress(st, "pct")}>{st.change_pct}</Ex></td>
                                 </tr>
                               ))}
                             </tbody>
@@ -981,9 +981,9 @@ export default function ClientReport({ customerId, customerName }: { customerId?
                         </h4>
                         <ul className="mt-1.5 space-y-1.5 text-[12.5px]">
                           {mat.recommendations.map((rec, i) => (
-                            <li key={i} className="rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-3 py-2">
-                              <div className="font-bold text-[#0B2545] dark:text-[#75E1CE]">{rec.title}</div>
-                              <div className="mt-0.5 text-[#475467] dark:text-[#9AA3B2]">{rec.body}</div>
+                            <li key={i} className=" border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-3 py-2">
+                              <div className="font-bold text-[#6B8A12] dark:text-[#75E1CE]">{rec.title}</div>
+                              <div className="mt-0.5 text-[#6B7064] dark:text-[#9AA3B2]">{rec.body}</div>
                             </li>
                           ))}
                         </ul>
@@ -1016,7 +1016,7 @@ export default function ClientReport({ customerId, customerName }: { customerId?
             </div>
           ))}
 
-          <div className="flex flex-wrap items-center gap-3 border-t border-[#E4E9EF] dark:border-[#2B3644] pt-3">
+          <div className="flex flex-wrap items-center gap-3 border-t border-[#D9DDD3] dark:border-[#2B3644] pt-3">
             <button type="button" className={btn} onClick={download} disabled={busy !== null}>
               ⬇ Download Consolidated PDF
             </button>
@@ -1033,7 +1033,7 @@ export default function ClientReport({ customerId, customerName }: { customerId?
           </div>
 
           {customerId && history.length > 0 && (
-            <div className="border-t border-[#E4E9EF] dark:border-[#2B3644] pt-3">
+            <div className="border-t border-[#D9DDD3] dark:border-[#2B3644] pt-3">
               <h3 className="text-[13px] font-bold">Saved client reports for this client</h3>
               <div className="mt-1.5 flex flex-wrap gap-2">
                 {history.map((h) => (

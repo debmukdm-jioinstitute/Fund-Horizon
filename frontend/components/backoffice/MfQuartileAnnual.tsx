@@ -179,16 +179,16 @@ export default function MfQuartileAnnual({ labels, enabled, keep, recommendedPen
     <div className="space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-[24px] font-bold tracking-tight text-[#181818] dark:text-[#EDF2F7]">Quartile rankings</h1>
+          <h1 className="text-[24px] font-bold tracking-tight text-[#0E110D] dark:text-[#EDF2F7]">Quartile rankings</h1>
         </div>
-        <button type="button" className="rounded-lg border border-[#E5E5E5] dark:border-[#2B3644] bg-white dark:bg-[#171E27] px-3 py-1.5 text-[13px] font-medium text-[#181818] dark:text-[#EDF2F7] hover:bg-[#F3F3F3] dark:hover:bg-[#1D2733] disabled:opacity-50" disabled={plan !== "Regular" || !idx.length} onClick={downloadXls}>
+        <button type="button" className=" border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E27] px-3 py-1.5 text-[13px] font-medium text-[#0E110D] dark:text-[#EDF2F7] hover:bg-[#F3F5EE] dark:hover:bg-[#1D2733] disabled:opacity-50" disabled={plan !== "Regular" || !idx.length} onClick={downloadXls}>
           ⬇ Download Excel
         </button>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative">
-          <span aria-hidden className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#706E6B] dark:text-[#A8B4C4]">⌕</span>
+          <span aria-hidden className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#6B7064] dark:text-[#A8B4C4]">⌕</span>
           <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search funds" aria-label="Search funds" className={`${input} pl-8 w-56`} />
         </div>
         <select aria-label="Category" className={sel} value={category} onChange={(e) => setCategory(e.target.value)}>
@@ -202,17 +202,17 @@ export default function MfQuartileAnnual({ labels, enabled, keep, recommendedPen
         <select aria-label="Year range" className={sel} value={range} onChange={(e) => setRange(e.target.value as "all" | "last3")}>
           {rangeOptions.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
         </select>
-        <span className="ml-auto text-[12px] text-[#706E6B] dark:text-[#A8B4C4]">{plan === "Regular" && !loading ? `${idx.length} funds` : ""}</span>
+        <span className="ml-auto text-[12px] text-[#6B7064] dark:text-[#A8B4C4]">{plan === "Regular" && !loading ? `${idx.length} funds` : ""}</span>
       </div>
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-y border-[#E5E5E5] dark:border-[#2B3644] py-2 text-[12px] text-[#181818] dark:text-[#EDF2F7]">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-y border-[#D9DDD3] dark:border-[#2B3644] py-2 text-[12px] text-[#0E110D] dark:text-[#EDF2F7]">
         {LEGEND.map((l) => (
           <span key={l.label} className="inline-flex items-center gap-1.5">
             <span aria-hidden className={`inline-block h-4 w-7 rounded ${l.swatch}`} />
             {l.label}
           </span>
         ))}
-        <span className="sm:ml-auto sm:border-l sm:border-[#E5E5E5] sm:dark:border-[#2B3644] sm:pl-4 text-[#706E6B] dark:text-[#A8B4C4]">Read across a row to see how a fund&apos;s ranking changes.</span>
+        <span className="sm:ml-auto sm:border-l sm:border-[#D9DDD3] sm:dark:border-[#2B3644] sm:pl-4 text-[#6B7064] dark:text-[#A8B4C4]">Read across a row to see how a fund&apos;s ranking changes.</span>
       </div>
 
       {error && (
@@ -221,21 +221,21 @@ export default function MfQuartileAnnual({ labels, enabled, keep, recommendedPen
           <button type="button" className={`${sel} mt-2`} onClick={() => setRetry((r) => r + 1)}>Retry</button>
         </div>
       )}
-      {(loading || recommendedPending) && !error && <div className="py-8 text-center text-[13px] text-[#706E6B] dark:text-[#A8B4C4]">Loading calendar-year quartile data…</div>}
+      {(loading || recommendedPending) && !error && <div className="py-8 text-center text-[13px] text-[#6B7064] dark:text-[#A8B4C4]">Loading calendar-year quartile data…</div>}
       {!loading && !error && !recommendedPending && plan === "Direct" && (
-        <div className="py-8 text-center text-[13px] text-[#706E6B] dark:text-[#A8B4C4]">Advisorkhoj does not publish Direct-plan quartiles. Choose Regular to see calendar-year quartile data.</div>
+        <div className="py-8 text-center text-[13px] text-[#6B7064] dark:text-[#A8B4C4]">Advisorkhoj does not publish Direct-plan quartiles. Choose Regular to see calendar-year quartile data.</div>
       )}
       {!loading && !error && !recommendedPending && plan === "Regular" && !labels.length && (
-        <div className="py-8 text-center text-[13px] text-[#706E6B] dark:text-[#A8B4C4]">Advisorkhoj has no quartile data for the selected categories.</div>
+        <div className="py-8 text-center text-[13px] text-[#6B7064] dark:text-[#A8B4C4]">Advisorkhoj has no quartile data for the selected categories.</div>
       )}
       {!loading && !error && !recommendedPending && plan === "Regular" && labels.length > 0 && idx.length === 0 && (
-        <div className="py-8 text-center text-[13px] text-[#706E6B] dark:text-[#A8B4C4]">No calendar-year quartile data for this selection.</div>
+        <div className="py-8 text-center text-[13px] text-[#6B7064] dark:text-[#A8B4C4]">No calendar-year quartile data for this selection.</div>
       )}
 
       {data && plan === "Regular" && idx.length > 0 && (
         <div className={`overflow-x-auto overflow-y-auto max-h-[calc(100vh-300px)] ${loading ? "opacity-50" : ""}`}>
           <table className="terminal-table min-w-[720px]">
-            <thead className="sticky top-0 z-10 bg-[#F3F3F3] dark:bg-[#171E27]">
+            <thead className="sticky top-0 z-10 bg-[#F3F5EE] dark:bg-[#171E27]">
               <tr>
                 <th rowSpan={2} className="text-left align-bottom">Fund / category</th>
                 <th rowSpan={2} className="text-right align-bottom">AUM (₹ Cr)</th>
@@ -245,7 +245,7 @@ export default function MfQuartileAnnual({ labels, enabled, keep, recommendedPen
                 {displayedYears.map((y) => (
                   <th key={y.c} className={`text-center whitespace-nowrap ${isYtd(y.c) ? "border-l border-dashed border-[#CBD5E1] dark:border-[#2B3644]" : ""}`}>
                     <div>{yearOf(y.c)}{isYtd(y.c) ? " YTD" : ""}</div>
-                    {isYtd(y.c) && <div className="text-[10px] font-normal text-[#706E6B] dark:text-[#A8B4C4]">Partial year</div>}
+                    {isYtd(y.c) && <div className="text-[10px] font-normal text-[#6B7064] dark:text-[#A8B4C4]">Partial year</div>}
                   </th>
                 ))}
               </tr>
@@ -260,12 +260,12 @@ export default function MfQuartileAnnual({ labels, enabled, keep, recommendedPen
                     <tr className={loading ? "opacity-50" : ""}>
                       <td>
                         <div className="flex items-start gap-1.5">
-                          <button type="button" aria-label={`${open ? "Collapse" : "Expand"} ${row[0]}`} aria-expanded={open} onClick={() => toggleRow(key)} className="mt-0.5 shrink-0 text-[#706E6B] dark:text-[#A8B4C4] hover:text-[#181818] dark:hover:text-[#EDF2F7]">
+                          <button type="button" aria-label={`${open ? "Collapse" : "Expand"} ${row[0]}`} aria-expanded={open} onClick={() => toggleRow(key)} className="mt-0.5 shrink-0 text-[#6B7064] dark:text-[#A8B4C4] hover:text-[#0E110D] dark:hover:text-[#EDF2F7]">
                             <span className={`inline-block transition-transform ${open ? "rotate-180" : ""}`}>⌄</span>
                           </button>
                           <div>
-                            <div className="font-medium text-[#181818] dark:text-[#EDF2F7]">{row[0]}</div>
-                            <div className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4]">{catIdx >= 0 ? row[catIdx] : ""}</div>
+                            <div className="font-medium text-[#0E110D] dark:text-[#EDF2F7]">{row[0]}</div>
+                            <div className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4]">{catIdx >= 0 ? row[catIdx] : ""}</div>
                           </div>
                         </div>
                       </td>
@@ -275,7 +275,7 @@ export default function MfQuartileAnnual({ labels, enabled, keep, recommendedPen
                         const blank = pill ? null : blankReason(row[1], y.c);
                         return (
                           <td key={y.c} className={`text-center ${isYtd(y.c) ? "border-l border-dashed border-[#CBD5E1] dark:border-[#2B3644]" : ""}`}>
-                            <span title={blank?.why} className={`inline-block rounded-md px-2 py-1 text-[12px] font-medium whitespace-nowrap ${pill ? pill.cls : "bg-[#E9EDF1] text-[#667085] dark:bg-[#222C3D] dark:text-[#9AA6B8]"}`}>
+                            <span title={blank?.why} className={`inline-block  px-2 py-1 text-[12px] font-medium whitespace-nowrap ${pill ? pill.cls : "bg-[#E9EDF1] text-[#6B7064] dark:bg-[#222C3D] dark:text-[#9AA6B8]"}`}>
                               {pill ? pill.label : blank!.short}
                             </span>
                           </td>
@@ -284,11 +284,11 @@ export default function MfQuartileAnnual({ labels, enabled, keep, recommendedPen
                     </tr>
                     {open && (
                       <tr>
-                        <td colSpan={2 + displayedYears.length} className="bg-[#F8FAFC] dark:bg-[#171E27]">
-                          <div className="text-[12px] text-[#181818] dark:text-[#EDF2F7] space-y-1">
-                            <div><span className="text-[#706E6B] dark:text-[#A8B4C4]">Launch date: </span>{row[1] || "—"}<span className="text-[#706E6B] dark:text-[#A8B4C4]"> · AUM: </span>₹{fmtAum(row[2])} Cr<span className="text-[#706E6B] dark:text-[#A8B4C4]"> · Category: </span>{catIdx >= 0 ? row[catIdx] : "—"}</div>
+                        <td colSpan={2 + displayedYears.length} className="bg-[#F7F8F4] dark:bg-[#171E27]">
+                          <div className="text-[12px] text-[#0E110D] dark:text-[#EDF2F7] space-y-1">
+                            <div><span className="text-[#6B7064] dark:text-[#A8B4C4]">Launch date: </span>{row[1] || "—"}<span className="text-[#6B7064] dark:text-[#A8B4C4]"> · AUM: </span>₹{fmtAum(row[2])} Cr<span className="text-[#6B7064] dark:text-[#A8B4C4]"> · Category: </span>{catIdx >= 0 ? row[catIdx] : "—"}</div>
                             <div>{readingFor(row)}</div>
-                            {data.links[i] && <div><a className="text-[#0176D3] dark:text-[#1B96FF] hover:underline" href={data.links[i]!} target="_blank" rel="noreferrer">View on Advisorkhoj ↗</a></div>}
+                            {data.links[i] && <div><a className="text-[#6B8A12] dark:text-[#1B96FF] hover:underline" href={data.links[i]!} target="_blank" rel="noreferrer">View on Advisorkhoj ↗</a></div>}
                           </div>
                         </td>
                       </tr>
@@ -301,10 +301,10 @@ export default function MfQuartileAnnual({ labels, enabled, keep, recommendedPen
         </div>
       )}
 
-      <p className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4]">
+      <p className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4]">
         Rankings are relative to category peers, not absolute returns.{lastYear && isYtd(lastYear.c) ? ` ${yearOf(lastYear.c)} YTD is a partial year.` : ""}
       </p>
-      <p className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4]">
+      <p className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4]">
         Source: <a className="underline" href="https://www.advisorkhoj.com/mutual-funds-research/quartile-ranking" target="_blank" rel="noreferrer">Advisorkhoj</a> · cached 24h{fetched ? ` · fetched ${fetched}` : ""}.
       </p>
     </div>

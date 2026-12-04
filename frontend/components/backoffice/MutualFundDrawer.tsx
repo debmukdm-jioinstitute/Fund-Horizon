@@ -143,10 +143,10 @@ export default function MutualFundDrawer({ scheme, onClose }: MutualFundDrawerPr
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
-          <div className="p-4 sm:p-5 border-b border-[#E5E5E5] dark:border-[#2B3644] flex items-start justify-between gap-3 bg-[#F3F3F3] dark:bg-[#171E27]">
+          <div className="p-4 sm:p-5 border-b border-[#D9DDD3] dark:border-[#2B3644] flex items-start justify-between gap-3 bg-[#F3F5EE] dark:bg-[#171E27]">
             <div>
               <div className="flex flex-wrap items-center gap-1.5 mb-1.5">
-                <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-[#0176D3]/10 dark:bg-[#1B96FF]/15 text-[#0176D3] dark:text-[#1B96FF] font-semibold border border-[#0176D3]/20 dark:border-[#1B96FF]/30">
+                <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-[#0E110D]/10 dark:bg-[#1B96FF]/15 text-[#6B8A12] dark:text-[#1B96FF] font-semibold border border-[#0E110D]/20 dark:border-[#1B96FF]/30">
                   Code: {scheme.scheme_code}
                 </span>
                 <span className={`text-[10px] font-mono uppercase px-2 py-0.5 rounded border ${
@@ -157,7 +157,7 @@ export default function MutualFundDrawer({ scheme, onClose }: MutualFundDrawerPr
                   {classified.plan || "—"}
                   {classified.option ? ` · ${classified.option}` : ""}
                 </span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#F0F3F6] dark:bg-[#202936] text-[#706E6B] dark:text-[#A8B4C4] border border-[#E5E5E5] dark:border-[#2B3644]">
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#F0F3F6] dark:bg-[#202936] text-[#6B7064] dark:text-[#A8B4C4] border border-[#D9DDD3] dark:border-[#2B3644]">
                   {scheme.category || "Mutual Fund"}
                 </span>
                 {stale && (
@@ -170,8 +170,8 @@ export default function MutualFundDrawer({ scheme, onClose }: MutualFundDrawerPr
                   onClick={() => rec.toggleMf(scheme.scheme_code, scheme.scheme_name)}
                   className={`text-[10px] font-mono uppercase px-2 py-0.5 rounded border transition-colors cursor-pointer ${
                     rec.isMfRecommended(scheme.scheme_code)
-                      ? "bg-[#0176D3] text-white border-[#0176D3] dark:bg-[#1B96FF] dark:text-[#10151C] dark:border-[#1B96FF] font-semibold"
-                      : "bg-[#F3F3F3] dark:bg-[#171E27] text-[#706E6B] dark:text-[#A8B4C4] border-[#E5E5E5] dark:border-[#2B3644] hover:border-[#0176D3]"
+                      ? "bg-[#0E110D] text-white border-[#0E110D] dark:bg-[#1B96FF] dark:text-[#10151C] dark:border-[#1B96FF] font-semibold"
+                      : "bg-[#F3F5EE] dark:bg-[#171E27] text-[#6B7064] dark:text-[#A8B4C4] border-[#D9DDD3] dark:border-[#2B3644] hover:border-[#0E110D]"
                   }`}
                   title="Click to toggle FH Recommended status"
                 >
@@ -180,11 +180,11 @@ export default function MutualFundDrawer({ scheme, onClose }: MutualFundDrawerPr
               </div>
               <h2
                 id="mf-drawer-title"
-                className="text-[17px] sm:text-[19px] font-medium text-[#181818] dark:text-[#EDF2F7] leading-snug"
+                className="text-[17px] sm:text-[19px] font-medium text-[#0E110D] dark:text-[#EDF2F7] leading-snug"
               >
                 {scheme.scheme_name}
               </h2>
-              <p className="text-[12px] text-[#706E6B] dark:text-[#A8B4C4] mt-1 font-medium flex items-center gap-2">
+              <p className="text-[12px] text-[#6B7064] dark:text-[#A8B4C4] mt-1 font-medium flex items-center gap-2">
                 {scheme.amc_name && <AmcLogo amc={scheme.amc_name} className="h-7 min-w-7" />}
                 {scheme.amc_name || "Asset Management Company"}
               </p>
@@ -192,7 +192,7 @@ export default function MutualFundDrawer({ scheme, onClose }: MutualFundDrawerPr
             <button
               type="button"
               onClick={onClose}
-              className="text-[#706E6B] dark:text-[#A8B4C4] hover:text-[#181818] dark:hover:text-[#EDF2F7] p-2.5 rounded-md hover:bg-[#E5E5E5] dark:hover:bg-[#2B3644] transition shrink-0"
+              className="text-[#6B7064] dark:text-[#A8B4C4] hover:text-[#0E110D] dark:hover:text-[#EDF2F7] p-2.5  hover:bg-[#E5E5E5] dark:hover:bg-[#2B3644] transition shrink-0"
               aria-label="Close"
             >
               <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -206,8 +206,8 @@ export default function MutualFundDrawer({ scheme, onClose }: MutualFundDrawerPr
             {/* Key Metrics Cards */}
             <div className="grid grid-cols-2 gap-2.5">
               <div className="terminal-panel p-3">
-                <div className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4] font-medium">Latest NAV</div>
-                <div className="text-[17px] font-mono font-medium text-[#181818] dark:text-[#EDF2F7] mt-0.5">
+                <div className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4] font-medium">Latest NAV</div>
+                <div className="text-[17px] font-mono font-medium text-[#0E110D] dark:text-[#EDF2F7] mt-0.5">
                   {navLabel}
                 </div>
                 {navPairSiblings.length > 0 && (
@@ -218,76 +218,76 @@ export default function MutualFundDrawer({ scheme, onClose }: MutualFundDrawerPr
               </div>
 
               <div className="terminal-panel p-3">
-                <div className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4] font-medium">NAV Date</div>
-                <div className="text-[13px] font-mono text-[#181818] dark:text-[#EDF2F7] mt-0.5">
+                <div className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4] font-medium">NAV Date</div>
+                <div className="text-[13px] font-mono text-[#0E110D] dark:text-[#EDF2F7] mt-0.5">
                   {formatISTDate(scheme.nav_date)}
                   {stale ? " · stale" : ""}
                 </div>
               </div>
 
               <div className="terminal-panel p-3">
-                <div className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4] font-medium">Expense Ratio (TER)</div>
-                <div className="text-[16px] font-mono font-medium text-[#181818] dark:text-[#EDF2F7] mt-0.5">
+                <div className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4] font-medium">Expense Ratio (TER)</div>
+                <div className="text-[16px] font-mono font-medium text-[#0E110D] dark:text-[#EDF2F7] mt-0.5">
                   {scheme.ter_pct ? `${Number(scheme.ter_pct).toFixed(2)}%` : "—"}
                 </div>
                 {scheme.ter_as_of && (
-                  <div className="text-[10px] text-[#706E6B] dark:text-[#A8B4C4] font-mono mt-0.5">
+                  <div className="text-[10px] text-[#6B7064] dark:text-[#A8B4C4] font-mono mt-0.5">
                     As of: {scheme.ter_as_of}
                   </div>
                 )}
               </div>
 
               <div className="terminal-panel p-3">
-                <div className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4] font-medium">Plan Type</div>
-                <div className="text-[14px] font-medium text-[#181818] dark:text-[#EDF2F7] mt-0.5">
+                <div className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4] font-medium">Plan Type</div>
+                <div className="text-[14px] font-medium text-[#0E110D] dark:text-[#EDF2F7] mt-0.5">
                   {classified.plan || "—"}
                   {classified.option ? ` · ${classified.option}` : ""}
                 </div>
               </div>
 
               <div className="terminal-panel p-3 col-span-2">
-                <div className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4] font-medium">Fund Manager</div>
+                <div className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4] font-medium">Fund Manager</div>
                 {manager ? (
                   <>
                     <button
                       type="button"
                       onClick={() => setManagerOpen(true)}
-                      className="text-[14px] font-medium text-[#0176D3] dark:text-[#1B96FF] hover:underline mt-0.5 text-left"
+                      className="text-[14px] font-medium text-[#6B8A12] dark:text-[#1B96FF] hover:underline mt-0.5 text-left"
                     >
                       {manager.manager_name}
                     </button>
                     {manager.manager_start && (
-                      <div className="text-[10px] text-[#706E6B] dark:text-[#A8B4C4] font-mono mt-0.5">
+                      <div className="text-[10px] text-[#6B7064] dark:text-[#A8B4C4] font-mono mt-0.5">
                         Since {manager.manager_start}
                         {manager.tenure_years != null ? ` · ${manager.tenure_years} yrs` : ""}
                       </div>
                     )}
                     <Link
                       href={`/backoffice/mutual-funds/research?tab=managers&manager=${encodeURIComponent(manager.manager_name)}`}
-                      className="mt-1 inline-block text-[12px] text-[#0176D3] dark:text-[#1B96FF] hover:underline"
+                      className="mt-1 inline-block text-[12px] text-[#6B8A12] dark:text-[#1B96FF] hover:underline"
                     >
                       View all funds by this manager →
                     </Link>
                   </>
                 ) : (
-                  <div className="text-[13px] text-[#706E6B] dark:text-[#A8B4C4] mt-0.5">Not on file</div>
+                  <div className="text-[13px] text-[#6B7064] dark:text-[#A8B4C4] mt-0.5">Not on file</div>
                 )}
               </div>
             </div>
 
             {/* Performance & history from the AMFI + mfapi.in dataset */}
-            {perf === undefined && <div className="text-[12px] text-[#706E6B] dark:text-[#A8B4C4]">Loading performance…</div>}
+            {perf === undefined && <div className="text-[12px] text-[#6B7064] dark:text-[#A8B4C4]">Loading performance…</div>}
             {perf === null && (
-              <div className="terminal-panel p-3 text-[12px] text-[#706E6B] dark:text-[#A8B4C4]">
+              <div className="terminal-panel p-3 text-[12px] text-[#6B7064] dark:text-[#A8B4C4]">
                 No performance data for this scheme: the dataset covers Growth-option, open-ended schemes only.
               </div>
             )}
             {perf && (
               <>
                 <div className="terminal-panel overflow-hidden">
-                  <div className="p-3 border-b border-[#E5E5E5] dark:border-[#2B3644] text-[12px] font-medium text-[#181818] dark:text-[#EDF2F7] flex justify-between">
+                  <div className="p-3 border-b border-[#D9DDD3] dark:border-[#2B3644] text-[12px] font-medium text-[#0E110D] dark:text-[#EDF2F7] flex justify-between">
                     <span>Performance Horizons</span>
-                    <span className="font-normal text-[#706E6B] dark:text-[#A8B4C4]">as of {perf.as_of ?? "—"} · {perf.metrics.history_years ?? "—"} yrs of history</span>
+                    <span className="font-normal text-[#6B7064] dark:text-[#A8B4C4]">as of {perf.as_of ?? "—"} · {perf.metrics.history_years ?? "—"} yrs of history</span>
                   </div>
                   <table className="terminal-table">
                     <thead>
@@ -306,15 +306,15 @@ export default function MutualFundDrawer({ scheme, onClose }: MutualFundDrawerPr
                 <div className="grid grid-cols-2 gap-2.5">
                   {([["Volatility (3Y)", "vol_3y", "%"], ["Max Drawdown (3Y)", "max_drawdown_3y", "%"], ["Max Drawdown (All)", "max_drawdown_all", "%"], ["Sharpe (3Y)", "sharpe_3y", ""], ["Sortino (3Y)", "sortino_3y", ""]] as const).map(([label, key, unit]) => (
                     <div key={key} className="terminal-panel p-3">
-                      <div className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4] font-medium">{label}</div>
-                      <div className="text-[14px] font-mono font-medium text-[#181818] dark:text-[#EDF2F7] mt-0.5">
+                      <div className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4] font-medium">{label}</div>
+                      <div className="text-[14px] font-mono font-medium text-[#0E110D] dark:text-[#EDF2F7] mt-0.5">
                         {typeof perf.metrics[key] === "number" ? `${(perf.metrics[key] as number).toFixed(2)}${unit}` : "—"}
                       </div>
                     </div>
                   ))}
                 </div>
                 <div className="terminal-panel overflow-hidden">
-                  <div className="p-3 border-b border-[#E5E5E5] dark:border-[#2B3644] text-[12px] font-medium text-[#181818] dark:text-[#EDF2F7] flex items-center justify-between gap-2">
+                  <div className="p-3 border-b border-[#D9DDD3] dark:border-[#2B3644] text-[12px] font-medium text-[#0E110D] dark:text-[#EDF2F7] flex items-center justify-between gap-2">
                     <span>NAV History</span>
                     <div className="flex gap-1">
                       {(["monthly", "quarterly", "yearly"] as const).map((v) => (
@@ -368,38 +368,38 @@ export default function MutualFundDrawer({ scheme, onClose }: MutualFundDrawerPr
 
             {/* ISIN & Identification Table */}
             <div className="terminal-panel overflow-hidden">
-              <div className="p-3 border-b border-[#E5E5E5] dark:border-[#2B3644] text-[12px] font-medium text-[#181818] dark:text-[#EDF2F7]">
+              <div className="p-3 border-b border-[#D9DDD3] dark:border-[#2B3644] text-[12px] font-medium text-[#0E110D] dark:text-[#EDF2F7]">
                 Identification &amp; Settlement Details
               </div>
-              <div className="divide-y divide-[#E5E5E5] dark:divide-[#2B3644] text-[12px]">
+              <div className="divide-y divide-[#D9DDD3] dark:divide-[#2B3644] text-[12px]">
                 <div className="p-3 flex items-center justify-between">
-                  <span className="text-[#706E6B] dark:text-[#A8B4C4]">AMFI Scheme Code</span>
-                  <span className="font-mono font-medium text-[#181818] dark:text-[#EDF2F7]">{scheme.scheme_code}</span>
+                  <span className="text-[#6B7064] dark:text-[#A8B4C4]">AMFI Scheme Code</span>
+                  <span className="font-mono font-medium text-[#0E110D] dark:text-[#EDF2F7]">{scheme.scheme_code}</span>
                 </div>
                 <div className="p-3 flex items-center justify-between">
-                  <span className="text-[#706E6B] dark:text-[#A8B4C4]">ISIN Growth</span>
-                  <span className="font-mono font-medium text-[#181818] dark:text-[#EDF2F7]">
+                  <span className="text-[#6B7064] dark:text-[#A8B4C4]">ISIN Growth</span>
+                  <span className="font-mono font-medium text-[#0E110D] dark:text-[#EDF2F7]">
                     {blankDash(scheme.isin_growth)}
                   </span>
                 </div>
                 {scheme.isin_div && (
                   <div className="p-3 flex items-center justify-between">
-                    <span className="text-[#706E6B] dark:text-[#A8B4C4]">ISIN Dividend / IDCW</span>
-                    <span className="font-mono font-medium text-[#181818] dark:text-[#EDF2F7]">
+                    <span className="text-[#6B7064] dark:text-[#A8B4C4]">ISIN Dividend / IDCW</span>
+                    <span className="font-mono font-medium text-[#0E110D] dark:text-[#EDF2F7]">
                       {scheme.isin_div}
                     </span>
                   </div>
                 )}
                 <div className="p-3 flex items-center justify-between">
-                  <span className="text-[#706E6B] dark:text-[#A8B4C4]">Fund House (AMC)</span>
-                  <span className="flex items-center gap-2 font-medium text-[#181818] dark:text-[#EDF2F7]">
+                  <span className="text-[#6B7064] dark:text-[#A8B4C4]">Fund House (AMC)</span>
+                  <span className="flex items-center gap-2 font-medium text-[#0E110D] dark:text-[#EDF2F7]">
                     {scheme.amc_name && <AmcLogo amc={scheme.amc_name} className="h-6 min-w-6" />}
                     {scheme.amc_name || "—"}
                   </span>
                 </div>
                 <div className="p-3 flex items-center justify-between">
-                  <span className="text-[#706E6B] dark:text-[#A8B4C4]">SEBI Categorization</span>
-                  <span className="font-medium text-[#181818] dark:text-[#EDF2F7]">{scheme.category || "—"}</span>
+                  <span className="text-[#6B7064] dark:text-[#A8B4C4]">SEBI Categorization</span>
+                  <span className="font-medium text-[#0E110D] dark:text-[#EDF2F7]">{scheme.category || "—"}</span>
                 </div>
               </div>
             </div>
@@ -410,7 +410,7 @@ export default function MutualFundDrawer({ scheme, onClose }: MutualFundDrawerPr
 
             {/* MF Research blocks (additive): consistency, peer percentiles, computed quartile history. */}
             <div className="terminal-panel p-3.5 space-y-2">
-              <div className="text-[12px] font-medium text-[#181818] dark:text-[#EDF2F7]">Consistency — how steady the fund has been</div>
+              <div className="text-[12px] font-medium text-[#0E110D] dark:text-[#EDF2F7]">Consistency — how steady the fund has been</div>
               {researchDetail ? (
                 <div className="grid grid-cols-2 gap-2.5 text-[12px]">
                   {([
@@ -423,18 +423,18 @@ export default function MutualFundDrawer({ scheme, onClose }: MutualFundDrawerPr
                     ["Calmar 3Y (3Y CAGR divided by 3Y max drawdown)", researchDetail.calmar_3y, ""],
                   ] as const).map(([label, v, unit]) => (
                     <div key={label}>
-                      <div className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4]">{label}</div>
+                      <div className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4]">{label}</div>
                       <div className="font-mono font-medium text-[13px]">{typeof v === "number" ? `${v.toFixed(2)}${unit}` : "—"}</div>
                     </div>
                   ))}
                 </div>
               ) : (
-                <div className="text-[12px] text-[#706E6B] dark:text-[#A8B4C4]">Consistency data is not available for this scheme.</div>
+                <div className="text-[12px] text-[#6B7064] dark:text-[#A8B4C4]">Consistency data is not available for this scheme.</div>
               )}
             </div>
 
             <div className="terminal-panel p-3.5 space-y-2">
-              <div className="text-[12px] font-medium text-[#181818] dark:text-[#EDF2F7]">Peer percentiles — better than X% of category + plan peers</div>
+              <div className="text-[12px] font-medium text-[#0E110D] dark:text-[#EDF2F7]">Peer percentiles — better than X% of category + plan peers</div>
               {researchDetail ? (
                 <div className="grid grid-cols-2 gap-2.5 text-[12px]">
                   {([
@@ -448,19 +448,19 @@ export default function MutualFundDrawer({ scheme, onClose }: MutualFundDrawerPr
                     ["5Y CAGR", researchDetail.pct_cagr_5y],
                   ] as const).map(([label, v]) => (
                     <div key={label}>
-                      <div className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4]">{label}</div>
+                      <div className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4]">{label}</div>
                       <div className="font-mono font-medium text-[13px]">{typeof v === "number" ? `Better than ${v.toFixed(0)}% of category + plan peers` : "—"}</div>
                     </div>
                   ))}
                 </div>
               ) : (
-                <div className="text-[12px] text-[#706E6B] dark:text-[#A8B4C4]">Peer percentiles are not available for this scheme.</div>
+                <div className="text-[12px] text-[#6B7064] dark:text-[#A8B4C4]">Peer percentiles are not available for this scheme.</div>
               )}
             </div>
 
             <div className="terminal-panel p-3.5 space-y-2">
-              <div className="text-[12px] font-medium text-[#181818] dark:text-[#EDF2F7]">Quartile history (computed, in-house)</div>
-              <p className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4]">
+              <div className="text-[12px] font-medium text-[#0E110D] dark:text-[#EDF2F7]">Quartile history (computed, in-house)</div>
+              <p className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4]">
                 Computed quartiles rank the fund against its category + plan peers. This is separate from the Advisorkhoj quartile section above, which uses Advisorkhoj figures.
               </p>
               {researchDetail ? (
@@ -471,52 +471,52 @@ export default function MutualFundDrawer({ scheme, onClose }: MutualFundDrawerPr
                     ["3Y", researchDetail.quartile_3y],
                     ["5Y", researchDetail.quartile_5y],
                   ] as const).map(([label, v]) => (
-                    <span key={label} className="rounded border border-[#E5E5E5] dark:border-[#2B3644] px-2 py-1">
+                    <span key={label} className="rounded border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1">
                       {label}: <span className="font-mono font-medium">{typeof v === "number" ? `Q${v} (computed)` : "—"}</span>
                     </span>
                   ))}
                 </div>
               ) : (
-                <div className="text-[12px] text-[#706E6B] dark:text-[#A8B4C4]">Computed quartile history is not available for this scheme.</div>
+                <div className="text-[12px] text-[#6B7064] dark:text-[#A8B4C4]">Computed quartile history is not available for this scheme.</div>
               )}
               {researchDetail?.reason && (
-                <p className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4]">{researchDetail.reason}</p>
+                <p className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4]">{researchDetail.reason}</p>
               )}
             </div>
 
             {/* MF Research V2 blocks: co-managers + changes + bio, operations, portfolio, vs-index. */}
             <div className="terminal-panel p-3.5 space-y-2">
-              <div className="text-[12px] font-medium text-[#181818] dark:text-[#EDF2F7]">Managers — everyone managing this scheme</div>
+              <div className="text-[12px] font-medium text-[#0E110D] dark:text-[#EDF2F7]">Managers — everyone managing this scheme</div>
               {researchDetail?.co_managers ? (
                 <div className="space-y-1.5 text-[12px]">
                   {researchDetail.co_managers.managers.length === 0 && (
-                    <div className="text-[#706E6B] dark:text-[#A8B4C4]">No manager roster on file in the AMFI/SEBI reference snapshot for this scheme.</div>
+                    <div className="text-[#6B7064] dark:text-[#A8B4C4]">No manager roster on file in the AMFI/SEBI reference snapshot for this scheme.</div>
                   )}
                   {researchDetail.co_managers.managers.map((m) => (
                     <div key={m.manager_id ?? m.name ?? "unknown"}>
                       <span className="font-medium">{m.name ?? "—"}</span>
-                      {m.designation ? <span className="text-[#706E6B] dark:text-[#A8B4C4]"> · {m.designation}</span> : null}
-                      {m.role_as_stated ? <span className="text-[#706E6B] dark:text-[#A8B4C4]"> · {m.role_as_stated}</span> : null}
-                      {m.start_date ? <span className="text-[#706E6B] dark:text-[#A8B4C4]"> · since {m.start_date}</span> : null}
-                      {typeof m.tenure_years === "number" ? <span className="text-[#706E6B] dark:text-[#A8B4C4]"> · {m.tenure_years.toFixed(1)} yrs</span> : null}
+                      {m.designation ? <span className="text-[#6B7064] dark:text-[#A8B4C4]"> · {m.designation}</span> : null}
+                      {m.role_as_stated ? <span className="text-[#6B7064] dark:text-[#A8B4C4]"> · {m.role_as_stated}</span> : null}
+                      {m.start_date ? <span className="text-[#6B7064] dark:text-[#A8B4C4]"> · since {m.start_date}</span> : null}
+                      {typeof m.tenure_years === "number" ? <span className="text-[#6B7064] dark:text-[#A8B4C4]"> · {m.tenure_years.toFixed(1)} yrs</span> : null}
                     </div>
                   ))}
                   {researchDetail.co_managers.shared_record_note && (
-                    <p className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4]">{researchDetail.co_managers.shared_record_note}</p>
+                    <p className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4]">{researchDetail.co_managers.shared_record_note}</p>
                   )}
                   {researchDetail.manager_changes && researchDetail.manager_changes.length > 0 && (
                     <div>
                       <div className="font-medium mt-1">Manager changes on file</div>
                       {researchDetail.manager_changes.map((c, i) => (
-                        <div key={i} className="text-[#706E6B] dark:text-[#A8B4C4]">
+                        <div key={i} className="text-[#6B7064] dark:text-[#A8B4C4]">
                           {c.effective_date ?? "—"}: {c.old_manager ?? "—"} → {c.new_manager ?? "—"}
-                          {c.notice_url ? <> · <a href={c.notice_url} target="_blank" rel="noreferrer" className="text-[#0176D3] dark:text-[#1B96FF] hover:underline">AMC notice</a></> : null}
+                          {c.notice_url ? <> · <a href={c.notice_url} target="_blank" rel="noreferrer" className="text-[#6B8A12] dark:text-[#1B96FF] hover:underline">AMC notice</a></> : null}
                         </div>
                       ))}
                     </div>
                   )}
                   {researchDetail.manager_bio && (
-                    <div className="text-[#706E6B] dark:text-[#A8B4C4]">
+                    <div className="text-[#6B7064] dark:text-[#A8B4C4]">
                       {researchDetail.manager_bio.education ? <div>Education: {researchDetail.manager_bio.education}</div> : null}
                       {researchDetail.manager_bio.bio_summary ? <div>{researchDetail.manager_bio.bio_summary}</div> : null}
                       {researchDetail.manager_bio.sources && researchDetail.manager_bio.sources.length > 0 && (
@@ -526,12 +526,12 @@ export default function MutualFundDrawer({ scheme, onClose }: MutualFundDrawerPr
                   )}
                 </div>
               ) : (
-                <div className="text-[12px] text-[#706E6B] dark:text-[#A8B4C4]">Manager roster is not available for this scheme.</div>
+                <div className="text-[12px] text-[#6B7064] dark:text-[#A8B4C4]">Manager roster is not available for this scheme.</div>
               )}
             </div>
 
             <div className="terminal-panel p-3.5 space-y-2">
-              <div className="text-[12px] font-medium text-[#181818] dark:text-[#EDF2F7]">Operations — what it costs and how it works</div>
+              <div className="text-[12px] font-medium text-[#0E110D] dark:text-[#EDF2F7]">Operations — what it costs and how it works</div>
               {researchDetail?.operations?.available ? (
                 <div className="grid grid-cols-2 gap-2.5 text-[12px]">
                   {([
@@ -545,22 +545,22 @@ export default function MutualFundDrawer({ scheme, onClose }: MutualFundDrawerPr
                     ["Expense ratio as of", researchDetail.operations.ter_date],
                   ] as const).map(([label, v]) => (
                     <div key={label}>
-                      <div className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4]">{label}</div>
+                      <div className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4]">{label}</div>
                       <div className="font-mono font-medium text-[13px]">{v ?? "—"}</div>
                     </div>
                   ))}
                 </div>
               ) : (
-                <div className="text-[12px] text-[#706E6B] dark:text-[#A8B4C4]">{researchDetail?.operations?.reason ?? "Operations data is not available for this scheme."}</div>
+                <div className="text-[12px] text-[#6B7064] dark:text-[#A8B4C4]">{researchDetail?.operations?.reason ?? "Operations data is not available for this scheme."}</div>
               )}
-              <p className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4]">
+              <p className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4]">
                 AUM history, investor flows, folio counts and expense-ratio history are not in the reference snapshot, so they are shown as unavailable rather than estimated.
                 Past performance is not a guide to future returns.
               </p>
             </div>
 
             <div className="terminal-panel p-3.5 space-y-2">
-              <div className="text-[12px] font-medium text-[#181818] dark:text-[#EDF2F7]">Portfolio — holdings and sector</div>
+              <div className="text-[12px] font-medium text-[#0E110D] dark:text-[#EDF2F7]">Portfolio — holdings and sector</div>
               {researchDetail?.portfolio?.available ? (
                 <div className="space-y-2">
                   <div className="grid grid-cols-2 gap-2.5 text-[12px]">
@@ -571,7 +571,7 @@ export default function MutualFundDrawer({ scheme, onClose }: MutualFundDrawerPr
                       ["Total weight %", researchDetail.portfolio.summary?.total_weight_pct],
                     ] as const).map(([label, v]) => (
                       <div key={label}>
-                        <div className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4]">{label}</div>
+                        <div className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4]">{label}</div>
                         <div className="font-mono font-medium text-[13px]">{typeof v === "number" ? v.toFixed(2) : "—"}</div>
                       </div>
                     ))}
@@ -580,13 +580,13 @@ export default function MutualFundDrawer({ scheme, onClose }: MutualFundDrawerPr
                     <div className="text-[12px]">
                       <div className="font-medium mb-1">Sector mix (% of net assets, from the disclosure&apos;s own Industry column)</div>
                       {researchDetail.portfolio.sectors.map((s, i) => (
-                        <div key={i} className="flex justify-between text-[#706E6B] dark:text-[#A8B4C4]">
+                        <div key={i} className="flex justify-between text-[#6B7064] dark:text-[#A8B4C4]">
                           <span>{s.sector ?? "Unclassified"}</span>
                           <span className="font-mono">{typeof s.weight_pct === "number" ? s.weight_pct.toFixed(2) : "—"}</span>
                         </div>
                       ))}
                       {typeof researchDetail.portfolio.unclassified_pct === "number" && researchDetail.portfolio.unclassified_pct !== 0 && (
-                        <div className="flex justify-between text-[#706E6B] dark:text-[#A8B4C4]">
+                        <div className="flex justify-between text-[#6B7064] dark:text-[#A8B4C4]">
                           <span>Unclassified (cash and money-market rows, no sector)</span>
                           <span className="font-mono">{researchDetail.portfolio.unclassified_pct.toFixed(2)}</span>
                         </div>
@@ -597,14 +597,14 @@ export default function MutualFundDrawer({ scheme, onClose }: MutualFundDrawerPr
                     <div className="text-[12px]">
                       <div className="font-medium mb-1">Largest holdings (top 10 of {researchDetail.portfolio.holdings.length})</div>
                       {researchDetail.portfolio.holdings.slice(0, 10).map((h, i) => (
-                        <div key={i} className="flex justify-between gap-2 text-[#706E6B] dark:text-[#A8B4C4]">
+                        <div key={i} className="flex justify-between gap-2 text-[#6B7064] dark:text-[#A8B4C4]">
                           <span className="truncate">{h.name ?? "—"}{h.sector ? ` · ${h.sector}` : ""}</span>
                           <span className="font-mono shrink-0">{typeof h.weight_pct === "number" ? h.weight_pct.toFixed(2) : "—"}</span>
                         </div>
                       ))}
                     </div>
                   )}
-                  <p className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4]">
+                  <p className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4]">
                     As of {researchDetail.portfolio.as_of ?? "—"} · {researchDetail.portfolio.amc ?? ""} monthly portfolio disclosure.
                     {researchDetail.portfolio.coverage_pct != null && ` Partial: these holdings cover ${researchDetail.portfolio.coverage_pct}% of the fund (listed equity only).`}
                     {researchDetail.portfolio.note ? ` ${researchDetail.portfolio.note}` : ""}
@@ -613,16 +613,16 @@ export default function MutualFundDrawer({ scheme, onClose }: MutualFundDrawerPr
                 </div>
               ) : (
                 <>
-                  <p className="text-[12px] text-[#706E6B] dark:text-[#A8B4C4]">
+                  <p className="text-[12px] text-[#6B7064] dark:text-[#A8B4C4]">
                     {researchDetail?.portfolio?.reason ?? "No portfolio holdings snapshot on file for this scheme, so holdings, sector percentages, market-cap mix, turnover, cash %, style and concentration are unavailable — never estimated."}
                   </p>
-                  <p className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4]">Source when ingested: AMFI monthly portfolio disclosures on each fund house&apos;s website.</p>
+                  <p className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4]">Source when ingested: AMFI monthly portfolio disclosures on each fund house&apos;s website.</p>
                 </>
               )}
             </div>
 
             <div className="terminal-panel p-3.5 space-y-2">
-              <div className="text-[12px] font-medium text-[#181818] dark:text-[#EDF2F7]">Benchmark — vs the real total-return index</div>
+              <div className="text-[12px] font-medium text-[#0E110D] dark:text-[#EDF2F7]">Benchmark — vs the real total-return index</div>
               {researchDetail?.index && researchDetail.index.alpha_3y_pct != null ? (
                 <div className="grid grid-cols-2 gap-2.5 text-[12px]">
                   {([
@@ -635,22 +635,22 @@ export default function MutualFundDrawer({ scheme, onClose }: MutualFundDrawerPr
                     ["Fund 3Y return %", researchDetail.index.fund_ret_3y_pct],
                   ] as const).map(([label, v]) => (
                     <div key={label}>
-                      <div className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4]">{label}</div>
+                      <div className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4]">{label}</div>
                       <div className="font-mono font-medium text-[13px]">{typeof v === "number" ? v.toFixed(2) : (v ?? "—")}</div>
                     </div>
                   ))}
                 </div>
               ) : (
-                <div className="text-[12px] text-[#706E6B] dark:text-[#A8B4C4]">
+                <div className="text-[12px] text-[#6B7064] dark:text-[#A8B4C4]">
                   {researchDetail?.index?.reason ?? "No real total-return index series is stored for this fund's benchmark yet, so vs-index figures are empty. The one-pager's tracker-fund proxy line is kept with its disclosure until a real series is ingested."}
                 </div>
               )}
-              <p className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4]">These columns are kept separate from the vs-category-median columns above. Past performance is not a guide to future returns.</p>
+              <p className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4]">These columns are kept separate from the vs-category-median columns above. Past performance is not a guide to future returns.</p>
             </div>
 
             {/* Quick Link Cards */}
             <div className="terminal-panel p-3.5 space-y-2.5">
-              <div className="text-[12px] font-medium text-[#181818] dark:text-[#EDF2F7]">
+              <div className="text-[12px] font-medium text-[#0E110D] dark:text-[#EDF2F7]">
                 Analytics &amp; External Integrations
               </div>
 
@@ -660,13 +660,13 @@ export default function MutualFundDrawer({ scheme, onClose }: MutualFundDrawerPr
                   href={`/funds/${scheme.scheme_code}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-center justify-between p-2 rounded bg-[#F3F3F3] dark:bg-[#171E27] border border-[#E5E5E5] dark:border-[#2B3644] hover:border-[#0176D3] dark:hover:border-[#1B96FF] transition text-[12px] group"
+                  className="flex items-center justify-between p-2 rounded bg-[#F3F5EE] dark:bg-[#171E27] border border-[#D9DDD3] dark:border-[#2B3644] hover:border-[#0E110D] dark:hover:border-[#1B96FF] transition text-[12px] group"
                 >
                   <div className="flex items-center gap-2">
-                    <span className="text-[#0176D3] dark:text-[#1B96FF] font-medium">Scheme Analytics Page</span>
-                    <span className="text-[10px] text-[#706E6B] dark:text-[#A8B4C4]">(Regular / Retail)</span>
+                    <span className="text-[#6B8A12] dark:text-[#1B96FF] font-medium">Scheme Analytics Page</span>
+                    <span className="text-[10px] text-[#6B7064] dark:text-[#A8B4C4]">(Regular / Retail)</span>
                   </div>
-                  <span className="text-[#706E6B] dark:text-[#A8B4C4] group-hover:text-[#0176D3] dark:group-hover:text-[#1B96FF]">↗</span>
+                  <span className="text-[#6B7064] dark:text-[#A8B4C4] group-hover:text-[#6B8A12] dark:group-hover:text-[#1B96FF]">↗</span>
                 </a>
                 )}
 
@@ -674,10 +674,10 @@ export default function MutualFundDrawer({ scheme, onClose }: MutualFundDrawerPr
                   href={`https://api.mfapi.in/mf/${scheme.scheme_code}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-center justify-between p-2 rounded bg-[#F3F3F3] dark:bg-[#171E27] border border-[#E5E5E5] dark:border-[#2B3644] hover:border-[#0176D3] dark:hover:border-[#1B96FF] transition text-[12px] group"
+                  className="flex items-center justify-between p-2 rounded bg-[#F3F5EE] dark:bg-[#171E27] border border-[#D9DDD3] dark:border-[#2B3644] hover:border-[#0E110D] dark:hover:border-[#1B96FF] transition text-[12px] group"
                 >
-                  <span className="text-[#181818] dark:text-[#EDF2F7]">MFAPI Historical NAV JSON Feed</span>
-                  <span className="text-[#706E6B] dark:text-[#A8B4C4] group-hover:text-[#0176D3] dark:group-hover:text-[#1B96FF]">↗</span>
+                  <span className="text-[#0E110D] dark:text-[#EDF2F7]">MFAPI Historical NAV JSON Feed</span>
+                  <span className="text-[#6B7064] dark:text-[#A8B4C4] group-hover:text-[#6B8A12] dark:group-hover:text-[#1B96FF]">↗</span>
                 </a>
 
                 <a
@@ -685,17 +685,17 @@ export default function MutualFundDrawer({ scheme, onClose }: MutualFundDrawerPr
                   href={`https://www.google.com/search?q=${encodeURIComponent([scheme.scheme_name, classified.plan, classified.option, "NAV google finance"].filter(Boolean).join(" "))}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-center justify-between p-2 rounded bg-[#F3F3F3] dark:bg-[#171E27] border border-[#E5E5E5] dark:border-[#2B3644] hover:border-[#0176D3] dark:hover:border-[#1B96FF] transition text-[12px] group"
+                  className="flex items-center justify-between p-2 rounded bg-[#F3F5EE] dark:bg-[#171E27] border border-[#D9DDD3] dark:border-[#2B3644] hover:border-[#0E110D] dark:hover:border-[#1B96FF] transition text-[12px] group"
                 >
-                  <span className="text-[#181818] dark:text-[#EDF2F7]">Search on Google Finance</span>
-                  <span className="text-[#706E6B] dark:text-[#A8B4C4] group-hover:text-[#0176D3] dark:group-hover:text-[#1B96FF]">↗</span>
+                  <span className="text-[#0E110D] dark:text-[#EDF2F7]">Search on Google Finance</span>
+                  <span className="text-[#6B7064] dark:text-[#A8B4C4] group-hover:text-[#6B8A12] dark:group-hover:text-[#1B96FF]">↗</span>
                 </a>
               </div>
             </div>
           </div>
 
           {/* Footer Actions */}
-          <div className="p-4 border-t border-[#E5E5E5] dark:border-[#2B3644] bg-[#F3F3F3] dark:bg-[#171E27] flex flex-wrap items-center justify-between gap-2">
+          <div className="p-4 border-t border-[#D9DDD3] dark:border-[#2B3644] bg-[#F3F5EE] dark:bg-[#171E27] flex flex-wrap items-center justify-between gap-2">
             <button
               type="button"
               onClick={handleCopy}
@@ -710,7 +710,7 @@ export default function MutualFundDrawer({ scheme, onClose }: MutualFundDrawerPr
                 </>
               ) : (
                 <>
-                  <svg className="w-3.5 h-3.5 text-[#706E6B] dark:text-[#A8B4C4]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-3.5 h-3.5 text-[#6B7064] dark:text-[#A8B4C4]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
                   </svg>
                   <span>Copy Details</span>
@@ -755,13 +755,13 @@ export default function MutualFundDrawer({ scheme, onClose }: MutualFundDrawerPr
                 </span>
               )}
               <AddToWatchlist code={scheme.scheme_code} className="terminal-btn text-[12px] py-1.5 px-3" />
-              {shortlistMsg && <span className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4]">{shortlistMsg}</span>}
+              {shortlistMsg && <span className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4]">{shortlistMsg}</span>}
               {perf?.publicPage && (
               <a
                 href={`/funds/${scheme.scheme_code}`}
                 target="_blank"
                 rel="noreferrer"
-                className="terminal-btn text-[12px] py-1.5 px-3 bg-[#0176D3] text-white border-[#0176D3] dark:bg-[#1B96FF] dark:text-[#10151C] dark:border-[#1B96FF] font-medium"
+                className="terminal-btn text-[12px] py-1.5 px-3 bg-[#0E110D] text-white border-[#0E110D] dark:bg-[#1B96FF] dark:text-[#10151C] dark:border-[#1B96FF] font-medium"
               >
                 Open Analytics ↗
               </a>

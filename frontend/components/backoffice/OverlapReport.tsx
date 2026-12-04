@@ -8,8 +8,8 @@ export interface Overlap { funds: { code: string; name: string }[]; matrix: (num
 export interface OverlapTable { title: string; rows: Record<string, string | number | null>[]; note: string; as_of: string; overlap: Overlap }
 
 const SIZES = [10, 25, 50, DEFAULT_PAGE_SIZE, 0];
-const btn = "inline-flex items-center gap-1.5 rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-3 py-1.5 text-[12.5px] font-semibold hover:border-[#006F64] disabled:opacity-40";
-const field = "rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-2.5 py-1.5 text-[13.5px]";
+const btn = "inline-flex items-center gap-1.5  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-3 py-1.5 text-[12.5px] font-semibold hover:border-[#0E110D] disabled:opacity-40";
+const field = " border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-2.5 py-1.5 text-[13.5px]";
 const hd = "px-3 py-2.5 text-left text-[12px] font-bold text-[#415D8D] dark:text-[#9DB4DA]";
 /** Python-style number text, as the report shows it: 22.9, 0.0, 1.26. */
 export const num = (v: number | null | undefined) => (v == null ? "-" : Number.isInteger(v) ? v.toFixed(1) : String(v));
@@ -44,7 +44,7 @@ export default function OverlapReport({ t }: { t: OverlapTable }) {
   };
 
   return (
-    <div className="space-y-5 rounded-[10px] border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-5">
+    <div className="space-y-5  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-5">
       <div className="flex flex-wrap items-end justify-between gap-3 border-t border-black pt-3 dark:border-white/60">
         <h3 className="text-[22px] font-normal text-[#345D94] dark:text-[#9DB4DA]">{t.title}</h3>
         <div className="flex flex-wrap items-center gap-2">
@@ -83,7 +83,7 @@ export default function OverlapReport({ t }: { t: OverlapTable }) {
 
       <div className="flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
         <label className="flex items-center gap-1.5">Show <select className={field} value={size} onChange={(e) => { setSize(Number(e.target.value)); setPage(0); }}>{SIZES.map((n) => <option key={n} value={n}>{n === 0 ? "All" : n}</option>)}</select> entries</label>
-        <span className="text-[#667085] dark:text-[#9AA3B2]">Showing {t.rows.length ? (size === 0 ? 1 : page * size + 1) : 0} to {size === 0 ? t.rows.length : Math.min(t.rows.length, page * size + size)} of {t.rows.length} stocks</span>
+        <span className="text-[#6B7064] dark:text-[#9AA3B2]">Showing {t.rows.length ? (size === 0 ? 1 : page * size + 1) : 0} to {size === 0 ? t.rows.length : Math.min(t.rows.length, page * size + size)} of {t.rows.length} stocks</span>
       </div>
       <div className="overflow-x-auto">
         <table aria-label="Common stock holdings" className="w-full border-collapse border border-[#5783AD] text-[13px]">
@@ -95,7 +95,7 @@ export default function OverlapReport({ t }: { t: OverlapTable }) {
                 {o.funds.map((f) => <td key={f.code} className="px-3 py-3 tabular-nums">{num(r[f.code] as number)}</td>)}
               </tr>
             ))}
-            {!shown.length && <tr><td colSpan={o.funds.length + 1} className="px-3 py-6 text-center text-[#667085]">No stock is held by two or more of these funds.</td></tr>}
+            {!shown.length && <tr><td colSpan={o.funds.length + 1} className="px-3 py-6 text-center text-[#6B7064]">No stock is held by two or more of these funds.</td></tr>}
           </tbody>
         </table>
       </div>
@@ -103,7 +103,7 @@ export default function OverlapReport({ t }: { t: OverlapTable }) {
         <button type="button" className={btn} disabled={page === 0} onClick={() => setPage(page - 1)}>Previous</button><span>{page + 1} / {pages}</span>
         <button type="button" className={btn} disabled={page + 1 >= pages} onClick={() => setPage(page + 1)}>Next</button>
       </div>
-      <p className="text-[12px] text-[#667085] dark:text-[#9AA3B2]">Portfolio holdings as on {o.as_of.length ? o.as_of.join(", ") : "-"}. {t.note}</p>
+      <p className="text-[12px] text-[#6B7064] dark:text-[#9AA3B2]">Portfolio holdings as on {o.as_of.length ? o.as_of.join(", ") : "-"}. {t.note}</p>
     </div>
   );
 }

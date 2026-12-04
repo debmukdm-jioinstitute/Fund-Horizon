@@ -14,7 +14,7 @@ export const tone = (v?: number | null) => (v == null ? mute : v >= 0 ? up : dow
 export const sgn = (v: number) => `${v >= 0 ? "+" : ""}${formatNumber(v, 2)}`;
 const NA = "Not available";
 const pc = (v: number | null | undefined, d = 2) => (v == null ? NA : `${formatNumber(v, d)}%`);
-const inp = "rounded-lg border border-[#C9D3E6] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-2.5 py-1.5 text-[13px]";
+const inp = " border border-[#C9D3E6] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-2.5 py-1.5 text-[13px]";
 const th = `pb-2 pr-3 text-right text-[12px] font-semibold ${mute}`;
 
 // ---- Parameters: which extra columns the holdings table shows, and the default sort. Kept in this browser. ----
@@ -82,7 +82,7 @@ export function Analytics({ rows }: { rows: Row[] }) {
   const order = rows.map((r: Row, i: number) => ({ r, w: w[i] })).filter((x: { w: number | null }) => x.w != null).sort((a: { w: number }, b: { w: number }) => b.w - a.w);
   const top3 = order.slice(0, 3).reduce((a: number, x: { w: number }) => a + x.w, 0);
   const stat = (label: string, v: string, note?: string) => (
-    <div className="rounded-xl border border-[#DCE4F3] dark:border-[#2B3644] p-3"><div className={`text-[12px] ${mute}`}>{label}</div><div className="mt-0.5 text-[18px] font-semibold tabular-nums">{v}</div>{note && <div className={`text-[11px] ${mute}`}>{note}</div>}</div>
+    <div className=" border border-[#DCE4F3] dark:border-[#2B3644] p-3"><div className={`text-[12px] ${mute}`}>{label}</div><div className="mt-0.5 text-[18px] font-semibold tabular-nums">{v}</div>{note && <div className={`text-[11px] ${mute}`}>{note}</div>}</div>
   );
   const pe = weightedPE(rows), roe = weightedMean(rows, "roe"), pb = weightedMean(rows, "pb"), beta = weightedMean(rows, "beta");
   if (!order.length) return <p className={`${card} ${mute}`}>Analytics need shares and a live price for at least one stock.</p>;

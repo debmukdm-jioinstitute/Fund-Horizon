@@ -24,14 +24,14 @@ export default function AdminDashboardTab({ stats, onTabChange, onInspectPlan }:
         <div className="card-3d p-6 bg-white/75 backdrop-blur-md">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Client Plans</span>
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-50 border border-teal-200/50 text-teal-700 text-sm shadow-sm">📋</span>
+            <span className="flex h-9 w-9 items-center justify-center  bg-[#F3F5EE] border border-[#D9DDD3]/50 text-[#6B8A12] text-sm shadow-sm">📋</span>
           </div>
           <p className="text-3xl md:text-4xl font-extrabold text-navy-950 mt-3">{stats.total_plans}</p>
           <div className="mt-3 flex items-center justify-between text-xs">
             <span className="text-slate-500 font-medium">Saved in repository</span>
             <button
               onClick={() => onTabChange("plans")}
-              className="text-teal-700 hover:text-teal-800 font-bold"
+              className="text-[#6B8A12] hover:text-[#6B8A12] font-bold"
             >
               Browse →
             </button>
@@ -42,14 +42,14 @@ export default function AdminDashboardTab({ stats, onTabChange, onInspectPlan }:
         <div className="card-3d p-6 bg-white/75 backdrop-blur-md">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500">CAS Statements</span>
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-50 border border-teal-200/50 text-teal-700 text-sm shadow-sm">📑</span>
+            <span className="flex h-9 w-9 items-center justify-center  bg-[#F3F5EE] border border-[#D9DDD3]/50 text-[#6B8A12] text-sm shadow-sm">📑</span>
           </div>
           <p className="text-3xl md:text-4xl font-extrabold text-navy-950 mt-3">{stats.total_cas_sessions}</p>
           <div className="mt-3 flex items-center justify-between text-xs">
             <span className="text-slate-500 font-medium">In-memory parsed</span>
             <button
               onClick={() => onTabChange("cas")}
-              className="text-teal-700 hover:text-teal-800 font-bold"
+              className="text-[#6B8A12] hover:text-[#6B8A12] font-bold"
             >
               View →
             </button>
@@ -60,7 +60,7 @@ export default function AdminDashboardTab({ stats, onTabChange, onInspectPlan }:
         <div className="card-3d p-6 bg-white/75 backdrop-blur-md">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Mutual Fund Schemes</span>
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-50 border border-teal-200/50 text-teal-700 text-sm shadow-sm">📈</span>
+            <span className="flex h-9 w-9 items-center justify-center  bg-[#F3F5EE] border border-[#D9DDD3]/50 text-[#6B8A12] text-sm shadow-sm">📈</span>
           </div>
           <p className="text-3xl md:text-4xl font-extrabold text-navy-950 mt-3">{stats.total_schemes.toLocaleString()}</p>
           <div className="mt-3 flex items-center justify-between text-xs">
@@ -69,7 +69,7 @@ export default function AdminDashboardTab({ stats, onTabChange, onInspectPlan }:
             </span>
             <button
               onClick={() => onTabChange("funds")}
-              className="text-teal-700 hover:text-teal-800 font-bold"
+              className="text-[#6B8A12] hover:text-[#6B8A12] font-bold"
             >
               Catalog →
             </button>
@@ -80,11 +80,11 @@ export default function AdminDashboardTab({ stats, onTabChange, onInspectPlan }:
         <div className="card-3d p-6 bg-white/75 backdrop-blur-md">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Storage Backend</span>
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-50 border border-teal-200/50 text-teal-700 text-sm shadow-sm">🗄️</span>
+            <span className="flex h-9 w-9 items-center justify-center  bg-[#F3F5EE] border border-[#D9DDD3]/50 text-[#6B8A12] text-sm shadow-sm">🗄️</span>
           </div>
           <div className="flex items-center gap-2 mt-3">
             <span className="text-2xl md:text-3xl font-extrabold text-navy-950">{db.provider}</span>
-            <span className="inline-block h-2.5 w-2.5 rounded-full bg-teal-500 animate-pulse shadow-glow-teal" />
+            <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#0E110D] animate-pulse shadow-glow-teal" />
           </div>
           <div className="mt-3 flex items-center justify-between text-xs">
             <span className="text-slate-500 truncate max-w-[150px]" title={db.path || db.dialect || "Active"}>
@@ -92,7 +92,7 @@ export default function AdminDashboardTab({ stats, onTabChange, onInspectPlan }:
             </span>
             <button
               onClick={() => onTabChange("operations")}
-              className="text-teal-700 hover:text-teal-800 font-bold"
+              className="text-[#6B8A12] hover:text-[#6B8A12] font-bold"
             >
               Diagnostics →
             </button>
@@ -102,19 +102,19 @@ export default function AdminDashboardTab({ stats, onTabChange, onInspectPlan }:
 
       {/* Architecture & Engine Status Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="p-5 rounded-2xl border border-white/80 bg-white/70 shadow-glass backdrop-blur-md flex items-start gap-3.5">
-          <div className="p-2.5 rounded-xl bg-teal-50 border border-teal-200/60 text-teal-800 font-bold text-xs mt-0.5">MATH</div>
+        <div className="p-5  border border-white/80 bg-white/70 shadow-glass backdrop-blur-md flex items-start gap-3.5">
+          <div className="p-2.5  bg-[#F3F5EE] border border-[#D9DDD3]/60 text-[#6B8A12] font-bold text-xs mt-0.5">MATH</div>
           <div>
             <h3 className="text-sm font-bold text-navy-950">Deterministic Math Engine</h3>
             <p className="text-xs text-slate-600 mt-0.5">100% Python analytics (Monte Carlo, XIRR, Glidepath)</p>
-            <span className="inline-block mt-2.5 text-xs font-bold text-teal-800 bg-teal-50/80 border border-teal-200/50 px-2.5 py-0.5 rounded-full">
+            <span className="inline-block mt-2.5 text-xs font-bold text-[#6B8A12] bg-[#F3F5EE]/80 border border-[#D9DDD3]/50 px-2.5 py-0.5 rounded-full">
               Floor 85% coverage passing
             </span>
           </div>
         </div>
 
-        <div className="p-5 rounded-2xl border border-white/80 bg-white/70 shadow-glass backdrop-blur-md flex items-start gap-3.5">
-          <div className="p-2.5 rounded-xl bg-navy-50 border border-navy-200/60 text-navy-800 font-bold text-xs mt-0.5">RAG</div>
+        <div className="p-5  border border-white/80 bg-white/70 shadow-glass backdrop-blur-md flex items-start gap-3.5">
+          <div className="p-2.5  bg-navy-50 border border-navy-200/60 text-navy-800 font-bold text-xs mt-0.5">RAG</div>
           <div>
             <h3 className="text-sm font-bold text-navy-950">Vector Knowledge Base</h3>
             <p className="text-xs text-slate-600 mt-0.5">ChromaDB + ONNX FastEmbed (bge-small-en-v1.5)</p>
@@ -124,12 +124,12 @@ export default function AdminDashboardTab({ stats, onTabChange, onInspectPlan }:
           </div>
         </div>
 
-        <div className="p-5 rounded-2xl border border-white/80 bg-white/70 shadow-glass backdrop-blur-md flex items-start gap-3.5">
-          <div className="p-2.5 rounded-xl bg-teal-50 border border-teal-200/60 text-teal-800 font-bold text-xs mt-0.5">AI</div>
+        <div className="p-5  border border-white/80 bg-white/70 shadow-glass backdrop-blur-md flex items-start gap-3.5">
+          <div className="p-2.5  bg-[#F3F5EE] border border-[#D9DDD3]/60 text-[#6B8A12] font-bold text-xs mt-0.5">AI</div>
           <div>
             <h3 className="text-sm font-bold text-navy-950">Explanation & Guardrails</h3>
             <p className="text-xs text-slate-600 mt-0.5">LiteLLM fallback (Groq → Gemini → OpenRouter → Ollama)</p>
-            <span className="inline-block mt-2.5 text-xs font-bold text-teal-800 bg-teal-50/80 border border-teal-200/50 px-2.5 py-0.5 rounded-full">
+            <span className="inline-block mt-2.5 text-xs font-bold text-[#6B8A12] bg-[#F3F5EE]/80 border border-[#D9DDD3]/50 px-2.5 py-0.5 rounded-full">
               PII & compliance scanner active
             </span>
           </div>
@@ -139,7 +139,7 @@ export default function AdminDashboardTab({ stats, onTabChange, onInspectPlan }:
       {/* Recent Plans & Recent CAS Two-Column Section */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {/* Recent Plans */}
-        <div className="bg-white rounded-2xl border border-navy-100 shadow-sm p-6">
+        <div className="bg-white  border border-navy-100 shadow-sm p-6">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h3 className="text-base font-bold text-navy-950">Recent Client Plans</h3>
@@ -147,14 +147,14 @@ export default function AdminDashboardTab({ stats, onTabChange, onInspectPlan }:
             </div>
             <button
               onClick={() => onTabChange("plans")}
-              className="text-xs font-semibold text-teal-700 hover:text-teal-800"
+              className="text-xs font-semibold text-[#6B8A12] hover:text-[#6B8A12]"
             >
               View all ({stats.total_plans})
             </button>
           </div>
 
           {stats.recent_plans.length === 0 ? (
-            <div className="p-8 text-center text-xs text-navy-500 bg-navy-50/50 rounded-xl">
+            <div className="p-8 text-center text-xs text-navy-500 bg-navy-50/50 ">
               No plans generated yet. Create a test plan in the client portal.
             </div>
           ) : (
@@ -162,7 +162,7 @@ export default function AdminDashboardTab({ stats, onTabChange, onInspectPlan }:
               {stats.recent_plans.map((p) => (
                 <div
                   key={p.id}
-                  className="p-3.5 rounded-xl border border-navy-100 hover:border-teal-500/40 bg-white hover:bg-teal-50/10 transition flex items-center justify-between gap-3"
+                  className="p-3.5  border border-navy-100 hover:border-[#0E110D]/40 bg-white hover:bg-[#F3F5EE]/10 transition flex items-center justify-between gap-3"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
@@ -190,7 +190,7 @@ export default function AdminDashboardTab({ stats, onTabChange, onInspectPlan }:
                     <Link
                       href={`/plan/${p.id}`}
                       target="_blank"
-                      className="px-2.5 py-1 text-xs font-medium bg-teal-50 hover:bg-teal-100 text-teal-800 rounded transition"
+                      className="px-2.5 py-1 text-xs font-medium bg-[#F3F5EE] hover:bg-[#F3F5EE] text-[#6B8A12] rounded transition"
                     >
                       View
                     </Link>
@@ -202,7 +202,7 @@ export default function AdminDashboardTab({ stats, onTabChange, onInspectPlan }:
         </div>
 
         {/* Recent CAS Statements */}
-        <div className="bg-white rounded-2xl border border-navy-100 shadow-sm p-6">
+        <div className="bg-white  border border-navy-100 shadow-sm p-6">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h3 className="text-base font-bold text-navy-950">Recent CAS Portfolios</h3>
@@ -210,14 +210,14 @@ export default function AdminDashboardTab({ stats, onTabChange, onInspectPlan }:
             </div>
             <button
               onClick={() => onTabChange("cas")}
-              className="text-xs font-semibold text-teal-700 hover:text-teal-800"
+              className="text-xs font-semibold text-[#6B8A12] hover:text-[#6B8A12]"
             >
               View all ({stats.total_cas_sessions})
             </button>
           </div>
 
           {stats.recent_cas.length === 0 ? (
-            <div className="p-8 text-center text-xs text-navy-500 bg-navy-50/50 rounded-xl">
+            <div className="p-8 text-center text-xs text-navy-500 bg-navy-50/50 ">
               No CAS statements analyzed yet. Try uploading a sample CAS PDF.
             </div>
           ) : (
@@ -225,13 +225,13 @@ export default function AdminDashboardTab({ stats, onTabChange, onInspectPlan }:
               {stats.recent_cas.map((s) => (
                 <div
                   key={s.session_id}
-                  className="p-3.5 rounded-xl border border-navy-100 bg-white flex items-center justify-between gap-3"
+                  className="p-3.5  border border-navy-100 bg-white flex items-center justify-between gap-3"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="font-bold text-sm text-navy-950 truncate">{s.investor_name}</span>
                       {s.xirr !== undefined && s.xirr !== null && (
-                        <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-teal-100 text-teal-900">
+                        <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-[#F3F5EE] text-[#6B8A12]">
                           XIRR {pct(s.xirr)}
                         </span>
                       )}

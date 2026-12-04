@@ -11,7 +11,7 @@ const inr = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;
 const axis = { fontSize: 11, fill: "#5B6B85" };
 const GRID = "rgba(176, 200, 236, 0.55)";
 const CURSOR = { fill: "rgba(26, 115, 232, 0.08)" };
-const box = "rounded-3xl border border-white/70 dark:border-white/10 bg-white/70 dark:bg-[#12233A]/60 p-6 shadow-[0_18px_50px_-20px_rgba(26,115,232,0.32),inset_0_1px_0_rgba(255,255,255,0.95)] transition-shadow hover:shadow-[0_24px_60px_-18px_rgba(26,115,232,0.42)]";
+const box = " border border-white/70 dark:border-white/10 bg-white/70 dark:bg-[#12233A]/60 p-6 shadow-[0_18px_50px_-20px_rgba(26,115,232,0.32),inset_0_1px_0_rgba(255,255,255,0.95)] transition-shadow hover:shadow-[0_24px_60px_-18px_rgba(26,115,232,0.42)]";
 /** Vertical gradients so bars and areas read as glass, not flat blocks. */
 // A plain <defs> element (not a component): Recharts only renders child elements whose type it knows.
 const grads = (
@@ -45,7 +45,7 @@ export default function CalcCharts({ viz }: { viz: Viz }) {
     <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       {slices.length > 0 && (
         <div className={box}>
-          <div className="mb-2 text-[15px] font-medium text-[#1B2B45] dark:text-[#EDF1F6]">{viz.donutTitle}</div>
+          <div className="mb-2 text-[15px] font-medium text-[#0E110D] dark:text-[#EDF1F6]">{viz.donutTitle}</div>
           <div className="h-60" role="img" aria-label={`${viz.donutTitle}: ${slices.map((s) => s.name).join(", ")}`}>
             <ResponsiveContainer>
               <PieChart>
@@ -61,7 +61,7 @@ export default function CalcCharts({ viz }: { viz: Viz }) {
       )}
       {(growth || bars) && (
         <div className={`${box} ${slices.length === 0 ? "lg:col-span-2" : ""}`}>
-          <div className="mb-2 text-[15px] font-medium text-[#1B2B45] dark:text-[#EDF1F6]">{growth?.title ?? bars!.title}</div>
+          <div className="mb-2 text-[15px] font-medium text-[#0E110D] dark:text-[#EDF1F6]">{growth?.title ?? bars!.title}</div>
           <div className="h-60" role="img" aria-label={growth?.title ?? bars!.title}>
             <ResponsiveContainer>
               {growth?.kind === "area" ? (

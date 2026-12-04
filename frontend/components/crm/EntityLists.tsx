@@ -39,8 +39,8 @@ const label = (s: string) => s.replaceAll("_", " ");
 
 function Badge({ children, tone = "neutral" }: { children: React.ReactNode; tone?: "neutral" | "good" | "bad" | "warn" }) {
   const tones = {
-    neutral: "bg-[#ECEBEA] text-[#181818] dark:bg-[#24303E] dark:text-[#EDF2F7]",
-    good: "bg-[#EAF5FE] text-[#0B5D3B] dark:bg-[#10372A] dark:text-[#7FE0B5]",
+    neutral: "bg-[#ECEBEA] text-[#0E110D] dark:bg-[#24303E] dark:text-[#EDF2F7]",
+    good: "bg-[#F3F5EE] text-[#0B5D3B] dark:bg-[#10372A] dark:text-[#7FE0B5]",
     bad: "bg-[#FBE7EA] text-[#9B1C2E] dark:bg-[#43181F] dark:text-[#FFA9B5]",
     warn: "bg-[#FFF1D6] text-[#8A5A00] dark:bg-[#40300E] dark:text-[#FFD27A]",
   };
@@ -197,12 +197,12 @@ function TaskDetail({ a, onClose, onChanged }: { a: Activity; onClose: () => voi
     a.opportunity_id && { href: `/backoffice/crm/opportunities/${a.opportunity_id}`, text: "Opportunity" },
   ].filter(Boolean) as { href: string; text: string }[];
   const row = (k: string, v: React.ReactNode) => (
-    <div className="flex gap-3 text-[13px]"><dt className="w-20 shrink-0 text-[#706E6B] dark:text-[#A8B4C4]">{k}</dt><dd className="min-w-0 break-words">{v}</dd></div>
+    <div className="flex gap-3 text-[13px]"><dt className="w-20 shrink-0 text-[#6B7064] dark:text-[#A8B4C4]">{k}</dt><dd className="min-w-0 break-words">{v}</dd></div>
   );
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={onClose}>
       <div role="dialog" aria-label="Task details" onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-lg bg-white dark:bg-[#10161D] border border-[#E5E5E5] dark:border-[#2B3644] p-4 space-y-3">
+        className="w-full max-w-lg max-h-[90vh] overflow-y-auto  bg-white dark:bg-[#10161D] border border-[#D9DDD3] dark:border-[#2B3644] p-4 space-y-3">
         <div className="flex items-start justify-between gap-3">
           <h2 className="text-[15px] font-semibold break-words">{a.subject}</h2>
           <button type="button" aria-label="Close" onClick={onClose} className="terminal-btn text-[12px] py-0.5 px-2">✕</button>
@@ -214,9 +214,9 @@ function TaskDetail({ a, onClose, onChanged }: { a: Activity; onClose: () => voi
           {row("Owner", owner(a.assigned_rm_id))}
           {row("Created", fmtDate(a.created_at, true))}
           {row("Details", a.body ? <span className="whitespace-pre-wrap">{a.body}</span> : "No details recorded.")}
-          {links.length > 0 && row("Related", <span className="flex gap-3">{links.map((l) => <Link key={l.href} href={l.href} className="text-[#0176D3] dark:text-[#1B96FF] hover:underline">{l.text}</Link>)}</span>)}
+          {links.length > 0 && row("Related", <span className="flex gap-3">{links.map((l) => <Link key={l.href} href={l.href} className="text-[#6B8A12] dark:text-[#1B96FF] hover:underline">{l.text}</Link>)}</span>)}
         </dl>
-        <div className="rounded border border-[#0176D3]/30 bg-[#EAF5FE] dark:bg-[#10243A] p-2.5 text-[13px]">
+        <div className="rounded border border-[#0E110D]/30 bg-[#F3F5EE] dark:bg-[#10243A] p-2.5 text-[13px]">
           <div className="font-semibold mb-0.5">What to do next</div>{nextStep(a)}
         </div>
         {err && <p role="alert" className="text-[12px] text-[#9B1C2E] dark:text-[#FFA9B5]">{err}</p>}
@@ -234,7 +234,7 @@ function TaskDetail({ a, onClose, onChanged }: { a: Activity; onClose: () => voi
 const taskColumns = (open: (a: Activity) => void): ListColumn<Activity>[] => [
   {
     id: "subject", header: "Subject", sortKey: "subject",
-    cell: (a) => <button type="button" onClick={() => open(a)} className="text-left font-semibold text-[#0176D3] dark:text-[#1B96FF] hover:underline">{a.subject}</button>,
+    cell: (a) => <button type="button" onClick={() => open(a)} className="text-left font-semibold text-[#6B8A12] dark:text-[#1B96FF] hover:underline">{a.subject}</button>,
   },
   { id: "kind", header: "Type", sortKey: "kind", cell: (a) => <Badge>{a.kind}</Badge> },
   { id: "due", header: "Due", sortKey: "due_at", cell: (a) => fmtDate(a.due_at, true) },

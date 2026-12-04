@@ -969,11 +969,12 @@ def enrich_and_compute_matrices(data: dict[str, Any]) -> dict[str, Any]:
             if span_d < 365 and not r.get("flag"):
                 r["flag"] = "†"
             # the published XIRR is always recomputed from dated cash flows (ACT/365, terminal +value on the valuation date);
-            # the provider's figure is kept only as provider_xirr for the variance warning
+            # the provider's figure is kept only as provider_xirr for the variance warning. Flows on the valuation date
+            # itself are included: their units are in the terminal value, so dropping them would count that money as free gain.
             if r.get("ann_ret") and "provider_xirr" not in r:
                 r["provider_xirr"] = r["ann_ret"]
             if (r.get("asset_class") != "PMS" or not r.get("ann_ret")) and span_d >= 365 and val > 0:  # PMS: the provider IRR stands only when no dated flows can reproduce one
-                res_x = calculate_xirr([(d, -a) for d, a in raw_fl if d < val_iso], terminal_value=val, terminal_date=val_iso)
+                res_x = calculate_xirr([(d, -a) for d, a in raw_fl if d <= val_iso], terminal_value=val, terminal_date=val_iso)
                 if res_x.get("xirr") is not None:
                     r["ann_ret"] = round(res_x["xirr"] * 100, 2)
                     pv = r.get("provider_xirr")
@@ -1538,15 +1539,17 @@ def _extract_universal_file(name: str, data: bytes, password: str = "", from_bun
         hs = fi_ledger.parse("\n".join(pages_layout) or full_plain)  # the column layout, not the plain text: plain splits each row's cells apart
         res["kind"] = "fundsindia_ledger"
         res["client"]["date"] = _fmt_date(max((h["nav_date"] for h in hs), default=""))
-        res["client"]["name"] = hs[0]["member"] if hs else ""
         members: dict[str, float] = {}
         for h in hs:
             members[h["member"]] = members.get(h["member"], 0.0) + h["value"]
-        if len(members) > 1:  # one file, more than one investor: say so instead of silently titling it with the first
+        # the report is titled with the largest investor by value, not the first section in the file
+        res["client"]["name"] = max(members, key=members.get) if members else ""
+        if len(members) > 1:
+            largest = max(members, key=members.get)
             res["warnings"].append(
                 "This statement covers more than one investor ("
                 + ", ".join(f"{m}: ₹{v:,.2f}" for m, v in sorted(members.items(), key=lambda kv: -kv[1]))
-                + "); the report is titled with the first and holds all of them. Split it per investor before sending.")
+                + f"); the report is titled with the largest investor ({largest}) and holds all of them. Split it per investor before sending.")
         for h in hs:
             inv = round(sum(a for _d, a in h["flows"]), 2)  # net investment: money in less money out (methodology step 10)
             if any(a < 0 for _d, a in h["flows"]) and h.get("fifo_cost") is not None:
@@ -1990,7 +1993,18 @@ def parse_files(files: list[tuple[str, bytes]], password: str = "") -> dict[str,
                                + f"); every total is reported as on {_fmt_date(_iso_date(out['client']['date'])) or '?'} and mixes those dates.")
     names = {n for n in names_by_file.values() if n}
     if len(names) > 1:
-        out["warnings"].append(f"Statements belong to different investors ({', '.join(sorted(names))}); the report is titled with the first and holds all of them.")
+        # title with the largest investor by value in the report, not the first file's client
+        tot: dict[str, float] = {}
+        for r in out["rows"]:
+            inv_name = r.get("investor") or names_by_file.get(r.get("source_file") or "", "")
+            if inv_name:
+                tot[inv_name] = tot.get(inv_name, 0.0) + float(r.get("value") or 0)
+        if tot:
+            largest = max(tot, key=tot.get)
+            out["client"]["name"] = largest
+            out["warnings"].append(f"Statements belong to different investors ({', '.join(sorted(names))}); the report is titled with the largest investor ({largest}) and holds all of them.")
+        else:
+            out["warnings"].append(f"Statements belong to different investors ({', '.join(sorted(names))}); the report is titled with the first and holds all of them.")
     if len({r.get("source_file") for r in out["rows"]}) > 1:
         out["xirr"] = None  # a statement's own XIRR covers only its holdings: recompute across every uploaded file
     summarize(out)

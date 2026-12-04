@@ -169,13 +169,6 @@ function MutualFunds() {
   // No section in the URL = the screener home: filters plus one card per view. A card opens that view in a new tab, full screen.
   const home = !params.has("section") && !params.has("q");  // a search link (?q=) goes straight to results
   useFullScreen(params.get("full") === "1");
-  // The screener is always the dark console: flip the page to dark while it is open, then put the theme back.
-  useEffect(() => {
-    const h = document.documentElement, wasDark = h.classList.contains("dark");
-    h.classList.add("dark", "fh-console-on");
-    return () => { h.classList.remove("fh-console-on"); if (!wasDark) h.classList.remove("dark"); };
-  }, []);
-
   const [sort, setSort] = useState("fh_score");
   const [order, setOrder] = useState<"asc" | "desc">("desc");
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
@@ -375,23 +368,23 @@ function MutualFunds() {
     );
 
   return (
-    <div className={`fh-console space-y-5 ${compare.selectedIds.length ? "pb-[88px]" : ""}`}>
+    <div className={`space-y-5 ${compare.selectedIds.length ? "pb-[88px]" : ""}`}>
       <header className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
         <div className="min-w-0">
-          <a href="/backoffice/mutual-funds" className="group mb-3.5 inline-flex items-center gap-2 text-[13px] text-[#a6ab9c] hover:text-[#d2f86a] transition-colors">
+          <a href="/backoffice/mutual-funds" className="group mb-3.5 inline-flex items-center gap-2 text-[13px] text-terminal-secondary hover:text-terminal-accent transition-colors">
             <span aria-hidden className="transition-transform group-hover:-translate-x-1">←</span> All views
-            <span className="text-[12px] text-[#626859]">/</span>
-            <span className="text-[11px] uppercase text-[#d2f86a]">FH Research</span>
+            <span className="text-[12px] text-terminal-secondary">/</span>
+            <span className="text-[11px] uppercase text-terminal-accent">FH Research</span>
           </a>
-          <h1 className="text-[28px] sm:text-[36px] font-medium text-[#f0f2e8] tracking-[-0.03em] leading-[1.1]">Mutual fund screener</h1>
+          <h1 className="text-[28px] sm:text-[36px] font-medium text-terminal-primary tracking-[-0.03em] leading-[1.1]">Mutual fund screener</h1>
         </div>
         <div className="flex flex-col sm:items-end gap-3">
           <button
             type="button"
             onClick={() => setViewMode("portfolio")}
-            className="group inline-flex h-[46px] items-center gap-2.5 border border-[#525a42] px-5 text-[14px] font-medium text-[#e4e9da] transition-all duration-200 hover:border-[#d2f86a] hover:bg-[#d2f86a]/10 hover:-translate-y-0.5 cursor-pointer"
+            className="group inline-flex h-[46px] items-center gap-2.5 border border-terminal-border px-5 text-[14px] font-medium text-terminal-primary transition-all duration-200 hover:border-terminal-accent hover:bg-terminal-accentBg hover:-translate-y-0.5 cursor-pointer"
           >
-            <span aria-hidden className="text-[#d2f86a]">▤</span> Upload portfolio PDF
+            <span aria-hidden className="text-terminal-accent">▤</span> Upload portfolio PDF
           </button>
           <div className="text-[11px] uppercase text-[#9ea590] sm:text-right">NAV {asOf ? formatISTDate(asOf) : "-"} &nbsp;/&nbsp; AMFI + mfapi.in</div>
         </div>
@@ -414,7 +407,7 @@ function MutualFunds() {
       )}
 
       <div className="relative flex flex-wrap items-center gap-3">
-        <span className="text-[10px] uppercase tracking-[0.1em] text-[#8d997c]">Universe</span>
+        <span className="text-[10px] uppercase tracking-[0.1em] text-terminal-secondary">Universe</span>
         <div className="contents">
           <button
             type="button"
@@ -493,7 +486,7 @@ function MutualFunds() {
 
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative flex-1 min-w-[220px]">
-          <span aria-hidden className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[22px] leading-none text-[#d2f86a]">⌕</span>
+          <span aria-hidden className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[22px] leading-none text-terminal-accent">⌕</span>
         <input
           ref={searchRef}
           type="text"
@@ -545,7 +538,7 @@ function MutualFunds() {
         </button>
         <button
           type="button"
-          className="fh-tall px-3 text-[14px] font-medium text-[#dde4d2] hover:text-[#d2f86a] transition-colors"
+          className="fh-tall px-3 text-[14px] font-medium text-terminal-primary hover:text-terminal-accent transition-colors"
           onClick={resetAll}
         >
           Reset
@@ -553,7 +546,7 @@ function MutualFunds() {
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
-        <span className="text-[10px] uppercase tracking-[0.1em] text-[#8d997c]">Quick screens</span>
+        <span className="text-[10px] uppercase tracking-[0.1em] text-terminal-secondary">Quick screens</span>
         <button
           type="button"
           aria-pressed={recommended}
@@ -583,7 +576,7 @@ function MutualFunds() {
           title="Custom FH score: a fund manager with 3 or more years gets full credit on the manager filter; below 3 years it scales by tenure/3. Fund age is not scored. All other filters are unchanged."
           className={`terminal-btn fh-custom ${custom ? "fh-on" : ""} text-[14px]`}
         >
-          <span className="text-[9px] uppercase text-[#d2f86a]">Custom</span> Manager 3y+ = 100%
+          <span className="text-[9px] uppercase text-terminal-accent">Custom</span> Manager 3y+ = 100%
         </button>
       </div>
 
@@ -633,7 +626,7 @@ function MutualFunds() {
 
       <div className={`flex flex-wrap items-center justify-between gap-4 border-t border-[#344029] pt-6 ${home ? "hidden" : ""}`}>
         <div className="flex items-center gap-3">
-          <span className="text-[42px] leading-none tabular-nums text-[#d2f86a]">{loading ? "…" : total.toLocaleString("en-IN")}</span>
+          <span className="text-[42px] leading-none tabular-nums text-terminal-accent">{loading ? "…" : total.toLocaleString("en-IN")}</span>
           <span>
             <span className="block text-[16px] font-medium text-[#ebf0e1]">funds in your universe</span>
             <span className="block text-[12px] text-[#93a080]">{selectedLabels.length ? selectedLabels.join(" & ") : "All categories"} · Growth option</span>

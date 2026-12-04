@@ -154,7 +154,7 @@ async def parse(me: Me, request: Request, files: Annotated[list[UploadFile], Fil
 
 
 @router.post("/v2/parse")
-async def parse_v2(me: Me, files: Annotated[list[UploadFile], File()], password: Annotated[str, Form()] = ""):
+async def parse_v2(me: Me, request: Request, files: Annotated[list[UploadFile], File()], password: Annotated[str, Form()] = ""):
     """Client report 2.0: any mix of files (PDF, Word, Excel, PowerPoint, Markdown, CSV, HTML, text, images).
     A Summary Report workbook among them is the truth and the rest are attached; otherwise the 1.0 universal reader builds the report."""
     if not files or len(files) > MAX_FILES:
@@ -166,11 +166,13 @@ async def parse_v2(me: Me, files: Annotated[list[UploadFile], File()], password:
             raise HTTPException(422, f"{f.filename}: larger than 15 MB.")
         blobs.append((f.filename or "file", b))
     wb_i = next((i for i, (_, b) in enumerate(blobs) if is_summary_workbook(b)), None)
+    device = audit.describe_device(request.headers.get("user-agent", ""), (request.headers.get("x-forwarded-for") or (request.client.host if request.client else "")).split(",")[0].strip())
     if wb_i is None:
         data = parse_files(blobs, password=password)
         if not data.get("rows"):
             raise HTTPException(422, "No holdings found. Upload a Summary Report workbook, a CAS, a valuation or PMS statement, or a spreadsheet.")
-        return {**data, "wb": None, "summary": summarize(data)}
+        audit_id = await run_in_threadpool(audit.record_run, me, blobs, data, password, None, device)
+        return {**data, "wb": None, "summary": summarize(data), "audit_id": audit_id}
     try:
         parsed = parse_workbook(blobs[wb_i][1])
     except Exception as e:  # openpyxl raises many types on a corrupt file
@@ -184,6 +186,7 @@ async def parse_v2(me: Me, files: Annotated[list[UploadFile], File()], password:
     for r in report["rows"]:  # the workbook's NAV date is the truth: the live NAV can be newer than the valuation date, which gate G5 blocks
         r["nav_date"] = r["to_date"]
     report["warnings"] = []  # the engine's plan-guess notes do not apply: the workbook already fixed every holding
+    report["audit_id"] = await run_in_threadpool(audit.record_run, me, blobs, report, password, None, device)
     return {**report, "wb": parsed["wb"], "summary": summarize(report)}
 
 
@@ -274,6 +277,35 @@ def resolve_customer(name: str, me: Me):
         raise HTTPException(409, "More than one customer with that exact name")
     _visible_customer(matches[0]["id"], me)
     return {"customer_id": matches[0]["id"], "name": matches[0]["name"], "email": matches[0].get("email") or ""}
+
+
+
+@router.get("/pending-statements")
+def pending_statements(me: Me, limit: int = 100):
+    """Files uploaded on the website that no report has been saved or emailed for yet.
+
+    Rule: every upload run is stored in the audit trail (report_audit_runs, with its files
+    in report_audit_files). A run is sent once its report is saved or emailed, which sets
+    report_audit_runs.report_id. A file is pending when the newest run that contains it
+    has no report_id. Uploads made before this endpoint existed were never recorded, so
+    they do not appear here; upload them again on the website to include them.
+    Returns an empty list, never an error, when there is nothing pending."""
+    try:
+        runs = audit.list_runs(500)
+    except Exception:
+        return {"files": []}
+    latest: dict[str, dict[str, Any]] = {}
+    for run in runs:
+        for f in run.get("files") or []:
+            sha = f.get("sha256") or ""
+            if sha and sha not in latest:
+                latest[sha] = {"sha": sha, "name": f.get("name") or "", "size": f.get("size") or 0,
+                               "uploaded_at": run.get("created_at") or "", "client_name": run.get("client_name") or "",
+                               "download_url": f"/api/backoffice/client-report/audit/files/{sha}",
+                               "_sent": bool(run.get("report_id"))}
+    files = [v for v in latest.values() if not v.pop("_sent")]
+    files.sort(key=lambda v: v["uploaded_at"], reverse=True)
+    return {"files": files[:max(1, min(limit, 100))]}
 
 
 @router.get("/audit")

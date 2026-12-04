@@ -14,6 +14,7 @@ interface Wb {
   members: Member[]; pms: Pms[]; notes: string[]; checks: Check[];
 }
 interface Report {
+  audit_id?: string | null;
   rows: { name: string; value: number; invested: number; div_payout: number; asset_class?: string }[];
   source_files?: { id: string; name: string; size: number }[]; wb: Wb | null; xirr?: number | null; client?: { name: string; date: string };
   warnings?: string[];
@@ -94,12 +95,12 @@ export default function ClientReport2({ customerId }: { customerId?: string }) {
     if (!window.open("/backoffice/operations/report-preview", "_blank")) setMsg({ ok: false, text: "Pop-up blocked. Allow pop-ups and retry." });
   };
 
-  const push = async () => {
+  const push = async (sendEmail: boolean) => {
     if (!report || !customerId) return;
     setBusy(true);
     try {
-      await call<{ emailed: boolean }>("/push", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ customer_id: customerId, report: payload(), send_email: false }) });
-      setMsg({ ok: true, text: "Saved to CRM." });
+      const d = await call<{ emailed: boolean }>("/push", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ customer_id: customerId, report: payload(), send_email: sendEmail }) });
+      setMsg({ ok: true, text: sendEmail ? (d.emailed ? "Saved to CRM and emailed to the client." : "Saved to CRM. Email was not sent.") : "Saved to CRM." });
     } catch (e) { setMsg({ ok: false, text: e instanceof Error ? e.message : "Could not save." }); } finally { setBusy(false); }
   };
 
@@ -159,7 +160,8 @@ export default function ClientReport2({ customerId }: { customerId?: string }) {
             </div>
             <div className="flex gap-2">
               <button className={btnPrimary} onClick={preview}>Preview &amp; download PDF</button>
-              <button className={btn} disabled={!customerId || busy} onClick={push} title={customerId ? "" : "Pick a client"}>Save to CRM</button>
+              <button className={btn} disabled={!customerId || busy} onClick={() => push(false)} title={customerId ? "" : "Pick a client"}>Save to CRM</button>
+              <button className={btnPrimary} disabled={!customerId || busy} onClick={() => push(true)} title={customerId ? "" : "Pick a client"}>Save and email to client</button>
             </div>
           </div>
           {(report.warnings ?? []).slice(0, 8).map((w) => <p key={w} className="mt-2 text-[12.5px] text-[#9A6700]">{w}</p>)}
@@ -175,7 +177,8 @@ export default function ClientReport2({ customerId }: { customerId?: string }) {
             </div>
             <div className="flex gap-2">
               <button className={btnPrimary} onClick={preview}>Preview &amp; download PDF</button>
-              <button className={btn} disabled={!customerId || busy} onClick={push} title={customerId ? "" : "Pick a client"}>Save to CRM</button>
+              <button className={btn} disabled={!customerId || busy} onClick={() => push(false)} title={customerId ? "" : "Pick a client"}>Save to CRM</button>
+              <button className={btnPrimary} disabled={!customerId || busy} onClick={() => push(true)} title={customerId ? "" : "Pick a client"}>Save and email to client</button>
             </div>
           </div>
           <dl className="mt-3 grid gap-x-6 gap-y-1 text-[13px] sm:grid-cols-[auto_1fr]">

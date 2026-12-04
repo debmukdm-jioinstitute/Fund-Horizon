@@ -108,7 +108,6 @@ export default function PortfolioReview({ customerId, customerName }: { customer
   const [active, setActive] = useState(0);
   const [searching, setSearching] = useState(false);
   const seq = useRef(0);
-  const [paste, setPaste] = useState("");
   const [compare, setCompare] = useState("");
   const [email, setEmail] = useState(false);
   const [branding, setBranding] = useState(true);
@@ -291,14 +290,6 @@ export default function PortfolioReview({ customerId, customerName }: { customer
     const cleanTitle = h.title.replace(/ - (Regular|Direct) Plan.*$/, "");
     const next = rows.some((x) => x.code === h.id) ? rows : [...rows, { code: h.id, name: cleanTitle, invested: "", value: "", from: "", to: "", inst: "" }];
     setRows(next); setHits([]); setQ(""); setOpen(false);
-    void refreshAnalysis(next);
-  };
-
-  const importPaste = () => {
-    const parsed: Row[] = paste.split("\n").map((l) => l.split(/[,\t]/).map((c) => c.trim().replace(/[₹]/g, ""))).filter((c) => /^\d{4,8}$/.test(c[0] ?? ""))
-      .map((c) => ({ code: c[0], name: "", invested: c[1] ?? "", value: c[2] ?? "", from: /^\d{4}-\d{2}$/.test(c[3] ?? "") ? c[3] : "", to: /^\d{4}-\d{2}$/.test(c[4] ?? "") ? c[4] : "", inst: c[5] ?? "" }));
-    const next = [...rows, ...parsed.filter((p) => !rows.some((x) => x.code === p.code))];
-    setRows(next); setPaste("");
     void refreshAnalysis(next);
   };
 
@@ -503,10 +494,6 @@ export default function PortfolioReview({ customerId, customerName }: { customer
             </ul>
           )}
         </div>
-        <details className="mt-2"><summary className="cursor-pointer text-[12.5px] font-semibold text-terminal-accent ">Paste many funds (scheme code, invested, value, first month, last month, instalments)</summary>
-          <textarea className={`${cell} mt-1 h-24`} value={paste} onChange={(e) => setPaste(e.target.value)} placeholder={"122640, 940934, 1600734, 2020-02, 2026-07, 71\n151812, 787969, 741958, 2026-02, 2026-02, 1"} />
-          <button type="button" className={`${btn} mt-1`} onClick={importPaste} disabled={!paste.trim()}>Add pasted funds</button>
-        </details>
       </div>
 
       {/* KPI summary cards when holdings exist */}
@@ -841,10 +828,6 @@ export default function PortfolioReview({ customerId, customerName }: { customer
         </details>
       )}
 
-      <details><summary className="cursor-pointer text-[12.5px] font-semibold text-terminal-accent ">Optional: same-instalment comparison data (JSON, computed from the client&apos;s Consolidated Account Statement, CAS)</summary>
-        <p className={`${hint} mt-1`}>portfolio_xirr = Extended Internal Rate of Return (annualised return on dated investments); nifty50_xirr and nifty500_xirr = the same instalments invested in those indices; ahead_inr_500 and ahead_inr_50 = rupees ahead of the Nifty 500 Total Return Index and the Nifty 50; per_fund = each fund&apos;s lead in % and ₹.</p>
-        <textarea className={`${cell} mt-1 h-24`} value={compare} onChange={(e) => setCompare(e.target.value)} placeholder='{"portfolio_xirr":10.42,"nifty50_xirr":5.62,"nifty500_xirr":8.31,"ahead_inr_500":449011,"ahead_inr_50":980886,"funds_ahead_50":22,"per_fund":{"122640":{"pct":3.0,"inr":170029}}}' />
-      </details>
 
       <div className="flex flex-wrap items-center gap-3 border-t border-terminal-border  pt-3">
         <button type="button" className={btn} onClick={download} disabled={busy !== null || !rows.length}>{busy === "pdf" ? "Building…" : "⬇ Download PDF"}</button>

@@ -444,7 +444,7 @@ html.dark .dropdown-close { background: rgba(255, 255, 255, 0.08); }
 
 /* ---------- Motion: gentle rise-in for cards, hover depth, pressed buttons. Off for reduced-motion users. ---------- */
 @keyframes fh-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: no-preference) {
+@media all {
   .terminal-panel, .card, main [class~="rounded-3xl"] { animation: fh-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
   .terminal-btn, .terminal-btn-accent, button { transition: transform 0.12s ease, box-shadow 0.15s ease, background-color 0.15s ease, filter 0.15s ease; }
   .terminal-btn:active, .terminal-btn-accent:active, button:active { transform: scale(0.97); }
@@ -491,7 +491,7 @@ html.dark .recharts-default-tooltip { background: rgba(18, 35, 58, 0.95) !import
 table[data-fh-resized] th, table[data-fh-resized] td { overflow: hidden; text-overflow: ellipsis; }
 
 /* ---------- Private access (login) + screener "Prism" motion. All off for reduced-motion users. ---------- */
-@media (prefers-reduced-motion: no-preference) {
+@media all {
   @keyframes fh-up { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
   @keyframes fh-ring { 0%, 100% { opacity: 0.35; transform: scale(0.985); } 50% { opacity: 1; transform: scale(1.012); } }
   @keyframes fh-sign { from { transform: scaleX(0); } to { transform: scaleX(1); } }
@@ -499,7 +499,7 @@ table[data-fh-resized] th, table[data-fh-resized] td { overflow: hidden; text-ov
   .fh-ring { transform-origin: center; animation: fh-ring 6s ease-in-out infinite; }
   .fh-sign { transform-origin: left; animation: fh-sign 0.9s 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
 }
-@media (prefers-reduced-motion: no-preference) {
+@media all {
   @keyframes fh-pop { from { opacity: 0; transform: translateY(-6px) scale(0.94); } to { opacity: 1; transform: none; } }
   .fh-pop { transform-origin: top center; animation: fh-pop 0.22s cubic-bezier(0.22, 1, 0.36, 1) both; }
 }
@@ -526,7 +526,7 @@ select:focus, input:focus, textarea:focus { border-color: var(--terminal-accent)
 
 /* ---------- Site-wide smoothness: soft scroll, colour easing, lift on hover, press feedback, 3D tilt cards, text reveal.
    All off for reduced-motion users. Transforms stay off .terminal-panel (it would trap position:fixed pop-ups). ---------- */
-@media (prefers-reduced-motion: no-preference) {
+@media all {
   html { scroll-behavior: smooth; }
   a, button, input, select, textarea, [role="tab"], [role="option"], [role="menuitem"], th, td, tr, summary, label {
     transition: background-color .2s ease, color .2s ease, border-color .2s ease, box-shadow .25s ease, opacity .2s ease, transform .2s cubic-bezier(.22,1,.36,1);
@@ -554,7 +554,7 @@ select:focus, input:focus, textarea:focus { border-color: var(--terminal-accent)
 /* ---------- Internal pages (PMS tracker, strategy drawer, fund pages): staggered reveals, modal/drawer entrances. ---------- */
 @keyframes fh-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes fh-slide { from { opacity: 0; transform: translateX(32px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: no-preference) {
+@media all {
   .fixed.inset-0[class*="bg-black"] { animation: fh-fade .22s ease both; }
   .fixed.inset-0[class*="bg-black"] > * { animation: fh-pop .28s cubic-bezier(.22,1,.36,1) both; }
   .fixed.inset-0[class*="bg-black"] > [class*="right-0"], .fixed.inset-0[class*="bg-black"] > [class*="ml-auto"] { animation-name: fh-slide; }
@@ -567,3 +567,14 @@ select:focus, input:focus, textarea:focus { border-color: var(--terminal-accent)
   main .grid > :nth-child(n+7), main tbody tr:nth-child(n+7) { animation-delay: .24s; }
   [role="tab"][aria-selected="true"], [role="tablist"] button[class*="border-b"] { animation: fh-fade .3s ease both; }
 }
+
+/* ---------- Click pulse, scroll reveal, stronger hover depth. Not gated on reduced-motion: the owner wants motion everywhere. ---------- */
+@keyframes fh-pulse { from { opacity: .55; transform: translate(-50%,-50%) scale(.2); } to { opacity: 0; transform: translate(-50%,-50%) scale(1.6); } }
+.fh-pulse { position: fixed; z-index: 2147483000; width: 56px; height: 56px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, var(--terminal-accent) 0%, transparent 70%); animation: fh-pulse .55s cubic-bezier(.22,1,.36,1) forwards; }
+.fh-reveal { opacity: 0; transform: translateY(24px) scale(.985); }
+.fh-reveal.fh-in { opacity: 1; transform: none; transition: opacity .6s cubic-bezier(.22,1,.36,1), transform .6s cubic-bezier(.22,1,.36,1); }
+main [class~="border"][class*="rounded"]:not(.fixed):hover { box-shadow: 0 14px 34px -16px rgba(26,115,232,.5); transform: translateY(-2px); }
+[data-tilt]:hover { transform: perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(1.015); }
+[data-tilt]:active { transform: perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(.985); }
+button:not(:disabled):hover, a[class*="border"]:hover, [role="tab"]:hover, select:hover { box-shadow: 0 8px 20px -10px rgba(26,115,232,.55); }

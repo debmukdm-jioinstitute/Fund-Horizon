@@ -22,6 +22,7 @@ def parse(text: str) -> list[dict]:
     account = folio = key = None
     held: dict[tuple, dict] = {}
     switch = {"IN": 0.0, "OUT": 0.0}
+    n_switch = 0
     for line in text.splitlines():
         if m := re.search(r"Account name\(s\)\s*:\s*(.+)", line):
             account = m[1].strip()
@@ -38,6 +39,7 @@ def parse(text: str) -> list[dict]:
             cash = tx_cashflow(kind, _num(m[3]))  # unknown type raises
             if kind.upper() in ("SWITCH IN", "SWITCH OUT"):
                 switch[kind.upper().split()[1]] += abs(_num(m[3]))
+                n_switch += 1
             units, bal = _num(m[8]), _num(m[9])
             h["_run"] = round(h["_run"] + units, 6)
             if abs(h["_run"] - bal) > 0.002:
@@ -77,7 +79,15 @@ def parse(text: str) -> list[dict]:
             cost = sum(u * p for u, p in h["_fifo"])
             if abs(h["value"] - cost - h["_gain"]) > max(1.0, 0.0005 * cost):
                 raise ValueError(f"Value less FIFO cost {h['value'] - cost:,.2f} does not equal the printed gain {h['_gain']:,.2f}: {k}")
-    if abs(switch["IN"] - switch["OUT"]) > 1:  # reconciliation 4: both legs of a switch are in the statement
+        # cost of the units still held: for a holding with money out (redemption / switch out) this is the invested
+        # figure the report shows, not net cash (net cash counts gains already switched out as if still in this fund).
+        h["fifo_cost"] = round(sum(u * p for u, p in h["_fifo"]), 2)
+    # reconciliation 4: both legs of a switch are in the statement. The tolerance scales with the number of
+    # switch legs: each leg's amount is units rounded to 3 decimals times NAV, so one leg can differ by ~Rs 1
+    # on high-NAV funds and the difference accumulates over hundreds of legs (observed Rs 1.21 over 763 legs
+    # on a real statement). A genuinely missing switch leg is at least a few hundred rupees, so this still catches it.
+    switch_diff = abs(switch["IN"] - switch["OUT"])
+    if switch_diff > max(10.0, 0.05 * n_switch):
         raise ValueError(f"Switch in {switch['IN']:,.2f} does not equal switch out {switch['OUT']:,.2f}")
     if g := re.search(r"Grand Total\s*:\s*([\d,]+\.\d\d)", text):  # reconciliation 3: holding values add up to the printed grand total
         total = sum(h["value"] for h in held.values())

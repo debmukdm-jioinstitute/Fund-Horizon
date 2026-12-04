@@ -31,7 +31,7 @@ function Page() {
 
   return (
     <div className="min-h-screen">
-      <div className="flex justify-center pt-6"><Logo size="lg" showSubtitle href="/" /></div>
+      <div className="flex justify-center pt-6 print:hidden"><Logo size="lg" showSubtitle href="/" /></div>
       {gone ? (
         <p className="mx-auto mt-10 max-w-md px-4 text-center text-sm text-terminal-secondary">
           This link is invalid or has expired. Please ask your advisor for a new one.

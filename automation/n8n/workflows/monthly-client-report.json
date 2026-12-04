@@ -422,6 +422,22 @@
           "name": "Fund Horizon Google Sheets"
         }
       }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "monthly-client-report",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "1fefcbc0-33c9-4755-a7ec-186364652816",
+      "name": "Run now webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        200
+      ]
     }
   ],
   "pinData": {},
@@ -599,6 +615,17 @@
         [
           {
             "node": "Log run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run now webhook": {
+      "main": [
+        [
+          {
+            "node": "List pending",
             "type": "main",
             "index": 0
           }

@@ -505,3 +505,17 @@ table[data-fh-resized] th, table[data-fh-resized] td { overflow: hidden; text-ov
 .fh-chip { background: var(--terminal-accent-bg); border: 1px solid var(--terminal-border); color: var(--terminal-text-primary); }
 .fh-chip button:hover { color: var(--terminal-accent); }
 .terminal-btn.fh-on { background: var(--terminal-accent-bg); border-color: var(--terminal-accent); }
+
+/* Visible box edges site-wide: near-black in light mode, light grey in dark mode. Boxes = panels, cards, buttons, form controls
+   and full-border (class "border") Tailwind boxes; table cells and single-side dividers keep their soft lines. */
+:root { --box-border: #111827; }
+html.dark { --box-border: rgba(237, 242, 247, 0.45); }
+.terminal-panel, .card, .terminal-btn, .terminal-input,
+select, input[type="text"], input[type="search"], input[type="email"], input[type="number"], input[type="date"],
+input[type="password"], input[type="tel"], textarea { border-color: var(--box-border); }
+select:not([class*="border"]), input:not([class*="border"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]),
+textarea:not([class*="border"]) { border-width: 1px; }
+:is(div, section, article, form, label, a, button, span, aside, header, footer, li, kbd)[class~="border"]:is(
+  [class~="border-terminal-border"], [class~="border-[#E5E5E5]"], [class~="border-[#E4E9EF]"], [class~="border-[#C9C7C5]"],
+  [class~="border-[#E3E6EA]"], [class~="border-[#DDDBDA]"], [class~="dark:border-[#2B3644]"]) { border-color: var(--box-border); }
+select:focus, input:focus, textarea:focus { border-color: var(--terminal-accent); }

@@ -124,7 +124,7 @@ export default function ScreenerHome(p: Props) {
             <p className="mt-2 text-[20px] text-terminal-secondary">One universe. Seven ways to find your next investment.</p>
           </div>
 
-          <form onSubmit={(e) => { e.preventDefault(); p.onSearch(); }} role="search" className="flex items-center gap-4 bg-terminal-surface px-5 py-5">
+          <form onSubmit={(e) => { e.preventDefault(); p.onSearch(); }} role="search" className="flex items-center gap-4 border border-terminal-border bg-terminal-surface px-5 py-5">
             <span aria-hidden style={{ color: LIME }}>⌕</span>
             <input value={p.query} onChange={(e) => p.setQuery(e.target.value)} placeholder="Search fund, AMC or scheme code" aria-label="Search fund, AMC or scheme code"
               className="min-w-0 flex-1 bg-transparent text-[20px] text-terminal-primary outline-none placeholder:text-terminal-secondary" />

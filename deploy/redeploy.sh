@@ -84,3 +84,8 @@ $D tag fh-api:new fh-api:latest
 [ "$cur" != none ] && { sleep 15; $D rm -f fh-api-$cur >/dev/null 2>&1 || true; }  # let in-flight requests finish
 $D image prune -f >/dev/null 2>&1 || true  # keep the small disk free
 echo "API up on $FH_IMAGE (fh-api-$new)"
+
+# Best effort: start n8n if its deploy script sits beside this one. Never fail the API deploy.
+if [ -f "$(dirname "$0")/n8n-deploy.sh" ]; then
+  bash "$(dirname "$0")/n8n-deploy.sh" >/dev/null 2>&1 || echo "n8n start skipped; API is live." >&2
+fi

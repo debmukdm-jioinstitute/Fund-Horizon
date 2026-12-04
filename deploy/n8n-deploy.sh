@@ -2,8 +2,9 @@
 # n8n (Community Edition, free) on the same EC2 as the Fund Horizon API.
 # Plain `docker run`, same pattern as deploy/redeploy.sh: no compose, no build
 # on the server. Started by .github/workflows/deploy-n8n.yml over AWS SSM.
-# Needs /home/ubuntu/n8n.env on the server (owner creates it once, never in
-# the repo): N8N_BASIC_AUTH_USER, N8N_BASIC_AUTH_PASSWORD, FH_API_URL,
+# Needs /home/ubuntu/n8n.env on the server (written by Deploy n8n from GitHub
+# secrets, or created once by the owner, never in the repo):
+# N8N_BASIC_AUTH_USER, N8N_BASIC_AUTH_PASSWORD, FH_API_URL,
 # FH_API_TOKEN (staff Bearer token), FH_OWNER_EMAIL, FH_DRIVE_FOLDER_ID,
 # FH_RUN_LOG_SHEET_ID. See automation/n8n/README.md.
 # n8n listens only on 127.0.0.1:5678. It is not published to the internet.
@@ -28,7 +29,14 @@ $D run -d --name n8n --restart unless-stopped --network fhnet \
   n8nio/n8n:latest >/dev/null
 for _ in $(seq 1 24); do
   sleep 5
-  curl -sf http://127.0.0.1:5678/healthz >/dev/null 2>&1 && { echo "n8n up on 127.0.0.1:5678"; exit 0; }
+  curl -sf http://127.0.0.1:5678/healthz >/dev/null 2>&1 && break
 done
-echo "n8n did not become healthy; check: sudo docker logs n8n" >&2
-exit 1
+curl -sf http://127.0.0.1:5678/healthz >/dev/null 2>&1 || { echo "n8n did not become healthy; check: sudo docker logs n8n" >&2; exit 1; }
+echo "n8n up on 127.0.0.1:5678"
+# Best effort: import the monthly report workflow so no manual import is needed.
+if curl -fsSL https://raw.githubusercontent.com/debmukdm-jioinstitute/Fund-Horizon/main/automation/n8n/workflows/monthly-client-report.json -o $H/n8n-workflow.json; then
+  $D cp $H/n8n-workflow.json n8n:/tmp/workflow.json >/dev/null 2>&1 || true
+  $D exec -u node n8n n8n import:workflow --input /tmp/workflow.json >/dev/null 2>&1 || echo "Workflow import skipped; import it once in n8n." >&2
+  $D exec -u node n8n n8n update:workflow --id c2180832-97f5-49e1-945d-359bd92f0fa3 --active=true >/dev/null 2>&1 || echo "Workflow not auto-activated; activate it once in n8n." >&2
+fi
+exit 0

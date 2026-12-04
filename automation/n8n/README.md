@@ -8,8 +8,12 @@ and the EC2 is already running. It never touches the API container.
 
 - Push to `main` touching `automation/n8n/**`, `deploy/n8n-deploy.sh` or
   `.github/workflows/deploy-n8n.yml` runs Deploy n8n (AWS). GitHub Actions
-  tells the EC2 over AWS SSM to run `deploy/n8n-deploy.sh`, which pulls
-  `n8nio/n8n:latest` and restarts the `n8n` container. No SSH, no manual step.
+  writes `/home/ubuntu/n8n.env` from repo secrets, then tells the EC2 over
+  AWS SSM to run `deploy/n8n-deploy.sh`, which pulls `n8nio/n8n:latest`,
+  restarts the `n8n` container, and imports the monthly report workflow.
+  No SSH, no manual import.
+- `deploy/redeploy.sh` also starts n8n, best effort, after a successful
+  API deploy, so n8n comes back on the next API deploy too.
 - One-time: the workflow file lives here as `deploy-n8n.yml` because the
   GitHub App cannot write under `.github/workflows/`. Move it there once
   with the GitHub web UI (Add file > Upload files). After that, pushes
@@ -19,30 +23,25 @@ and the EC2 is already running. It never touches the API container.
   then `http://localhost:5678`. Basic auth protects it.
 - Workflows and data live in `/home/ubuntu/n8n-data` on the EC2, so a
   container restart keeps them.
-- `deploy/compose.internal.yml` is intentionally untouched: the live EC2
-  does not run compose, it uses `n8n-deploy.sh`, and editing that file
-  through the API would risk its secret env values.
 
 ## One-time setup (owner, once)
 
-1. On the EC2, create `/home/ubuntu/n8n.env` with these values (never in the
-   repo):
-   - `N8N_BASIC_AUTH_USER` and `N8N_BASIC_AUTH_PASSWORD`: your n8n login.
-   - `FH_API_URL`: `https://api.fundhorizon.website`
-   - `FH_API_TOKEN`: a staff Bearer token (the API accepts a session token
-     in an `Authorization: Bearer` header).
-   - `FH_OWNER_EMAIL`: where gate-failure alerts go.
-   - `FH_DRIVE_FOLDER_ID`: Google Drive folder with the monthly statements.
-   - `FH_RUN_LOG_SHEET_ID`: Google Sheet used as the run log (tab `Runs`).
-2. In n8n, import `workflows/monthly-client-report.json` (Workflows >
-   Import from file). It imports inactive.
-3. In n8n, create the credentials it names: `Fund Horizon staff Bearer
-   token` (Header Auth, header `Authorization`, value `Bearer <token>`),
-   `Fund Horizon Google Drive`, `Fund Horizon Gmail`, `Fund Horizon Google
-   Sheets`.
-4. In the `Build report` node, fill `CUSTOMER_BY_FILE` with each statement
-   file name and its CRM customer id. That is the only per-client setup.
-5. Activate the workflow.
+1. Add these repo secrets once (GitHub > Settings > Secrets and variables >
+   Actions): `N8N_BASIC_AUTH_USER`, `N8N_BASIC_AUTH_PASSWORD`,
+   `FH_API_TOKEN` (a staff Bearer token), `FH_OWNER_EMAIL`,
+   `FH_DRIVE_FOLDER_ID`, `FH_RUN_LOG_SHEET_ID`. No secret values go in
+   the repo. Without them, create `/home/ubuntu/n8n.env` once on the EC2
+   with the same names instead.
+2. In n8n, create the credentials the workflow names: `Fund Horizon staff
+   Bearer token` (Header Auth, header `Authorization`, value
+   `Bearer <token>`), `Fund Horizon Google Drive`, `Fund Horizon Gmail`,
+   `Fund Horizon Google Sheets`.
+3. Check the workflow `Monthly client report` is active. The deploy
+   script imports it and tries to activate it; if it did not activate,
+   activate it once in n8n. There is no per-client setup: the workflow
+   calls `GET /api/backoffice/client-report/resolve-customer?name=...`,
+   which matches the statement holder name exactly to one CRM customer
+   (404 if none, 409 if more than one, never guesses).
 
 ## What the workflow does
 
@@ -53,18 +52,20 @@ the 3rd of the month, 07:00 IST, after month-end NAVs):
    transaction-wise PDFs, PMS PDFs: Buoyant, Carnelian, Sundaram, Stallion).
 2. Downloads each file and posts it to
    `POST /api/backoffice/client-report/v2/parse`.
-3. Posts the parsed report to `POST /api/backoffice/client-report/pdf`.
+3. Resolves the client name from the parsed report to a CRM customer id.
+   If no exact match is found, the run stops, the owner is alerted, and
+   no client is emailed.
+4. Posts the parsed report to `POST /api/backoffice/client-report/pdf`.
    The report engine runs its gates here (invested from signed row sums,
    market value from units times full-precision NAV, XIRR recomputed
    ACT/365).
-4. If every gate passes, posts to
+5. If every gate passes, posts to
    `POST /api/backoffice/client-report/push`, which stores the PDF on the
    CRM record and emails it to the client.
-5. If any gate fails, or the NAV date is missing, or a scheme is unknown:
+6. If any gate fails, or the NAV date is missing, or a scheme is unknown:
    no PDF, no client email. Gmail alerts only the owner, and the run is
    logged in the Sheet.
-6. Every run is logged in the Sheet, and the same file is never pushed
-   twice in one run because the Drive list only returns new files.
+7. Every run is logged in the Sheet.
 
 ## Limits to know
 

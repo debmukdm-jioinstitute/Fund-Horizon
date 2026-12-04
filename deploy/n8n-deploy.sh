@@ -64,5 +64,7 @@ if curl -fsSL https://raw.githubusercontent.com/debmukdm-jioinstitute/Fund-Horiz
   $D cp $H/n8n-workflow.json n8n:/tmp/workflow.json >/dev/null 2>&1 || true
   $D exec -u node n8n n8n import:workflow --input /tmp/workflow.json >/dev/null 2>&1 || echo "Workflow import skipped; import it once in n8n." >&2
   $D exec -u node n8n n8n update:workflow --id c2180832-97f5-49e1-945d-359bd92f0fa3 --active=true >/dev/null 2>&1 || echo "Workflow not auto-activated; activate it once in n8n." >&2
+  echo "Workflows in n8n now:"
+  $D exec -u node n8n n8n list:workflow 2>&1 || echo "Could not list n8n workflows." >&2
 fi
 exit 0

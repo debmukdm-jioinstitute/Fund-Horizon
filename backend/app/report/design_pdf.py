@@ -709,7 +709,7 @@ def fy_page(p: Pages) -> None:
     t = summarize(d)
     if fy.get("net_new") is not None and abs(t["invested"] - fy["net_new"]) > 1:
         bo, so = [yy.get("bought") for yy in yrs], [yy.get("sold") for yy in yrs]
-        rows_ = ([("Purchases (all years)", num(sum(bo))), ("Withdrawals / redemptions (all years)", num(sum(so)))] if all(v is not None for v in bo + so) else []) + \
+        rows_ = ([("Purchases and switch-ins (all years)", num(sum(bo))), ("Withdrawals / redemptions (all years)", num(sum(so)))] if all(v is not None for v in bo + so) else []) + \
                 [("Net investment (purchases − withdrawals)", num(fy["net_new"])), ("Invested amount (cost of units still held)", num(t["invested"])), ("Difference", num(t["invested"] - fy["net_new"]))]
         p.gap(10)
         p.room(43 + 38 * len(rows_) + 90)
@@ -718,8 +718,9 @@ def fy_page(p: Pages) -> None:
         for i, (lb, v) in enumerate(rows_):
             p.row([(74, 700, "l"), (700, 1000, "r")], [lb, v], 38, fill=BAND if i % 2 == 0 else None, size=17, bold=i >= len(rows_) - 3, w=940)
         p.gap(10)
-        p.note("Invested amount is the cost of the units still held. Net investment is cash put in less cash taken out, so a redeemed unit adds its cost to purchases and its sale proceeds to withdrawals. "
-               "The difference is therefore the gain (or loss) already taken out through redemptions, plus any dividends reinvested.")
+        p.note("Invested amount is the cost of the units still held. Net investment is cash put in less cash taken out. "
+               "The difference is therefore the gain (or loss) already taken out through redemptions or switches and reinvested, plus any dividends reinvested: those gains sit inside the cost of the units still held, but net investment counts only cash in less cash out. "
+               "A switch-in counts as a purchase although no new money came in; only the gain on the switch-out stays behind as extra cost.")
     subs = list(dict.fromkeys(k for yy in yrs for k in (yy.get("alloc_sub") or {})))
     sy = [yy for yy in yrs if yy.get("alloc_sub")]
     if subs and sy:

@@ -267,7 +267,7 @@ export default function StaffPermissionsPage() {
             placeholder="Search staff"
             autoComplete="off"
             aria-label="Search staff"
-            className="terminal-input pl-8"
+            className="terminal-input w-full pl-8"
           />
         </div>
         <select value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)} aria-label="Filter by role" className="terminal-input">

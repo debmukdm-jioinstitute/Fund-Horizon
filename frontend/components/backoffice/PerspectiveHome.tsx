@@ -47,7 +47,6 @@ export function TopBar({ badge, meta }: { badge: string; meta?: React.ReactNode 
 }
 
 function Card({ v, n, big, newTab }: { v: HomeView; n: number; big?: boolean; newTab?: boolean }) {
-  const t = v.tag.split(" · ");
   const props = newTab ? { target: "_blank", rel: "noopener noreferrer" } : {};
   const Cmp = v.href.startsWith("/") && !v.href.includes("#") ? Link : "a";
   if (big)
@@ -58,7 +57,6 @@ function Card({ v, n, big, newTab }: { v: HomeView; n: number; big?: boolean; ne
           <div className="min-w-0">
             <div className="flex items-center gap-4"><span className="text-[30px]">{v.title}</span><span className={`${tag} px-2 py-1`} style={{ background: LIME, color: INK }}>Start here</span></div>
             <p className="mt-2 text-[18px] text-terminal-secondary">{v.text}</p>
-            <p className={`${tag} mt-3 flex flex-wrap gap-x-5`}><span style={{ color: LIME }}>{t[0]}</span>{t.slice(1).map((x) => <span key={x} className="text-terminal-secondary">{x}</span>)}</p>
           </div>
         </div>
         <span className="px-6 py-4 text-[18px]" style={{ background: LIME, color: INK }}>Open {v.title} ↗</span>
@@ -69,7 +67,7 @@ function Card({ v, n, big, newTab }: { v: HomeView; n: number; big?: boolean; ne
       <div className="flex justify-between font-mono text-[14px]" style={{ color: LIME }}><span>{String(n).padStart(2, "0")}</span><span aria-hidden>↗</span></div>
       <div className="mt-4 text-[26px]">{v.title}</div>
       <p className="mt-3 flex-1 text-[17px] leading-7 text-terminal-secondary">{v.text}</p>
-      <div className="flex items-end justify-between"><span className={`${tag} text-terminal-secondary`}>{v.tag}</span><span className="text-[16px]" style={{ color: LIME }}>Explore</span></div>
+      <div className="flex items-end justify-end"><span className="text-[16px]" style={{ color: LIME }}>Explore</span></div>
     </Cmp>
   );
 }

@@ -111,7 +111,7 @@ export default function SelectMenu() {
   };
 
   return (
-    <div ref={menu} role="listbox" style={style} className="fh-pop z-[200] overflow-auto  border border-[#D6E3F7] bg-white p-1.5 shadow-[0_24px_60px_-18px_rgba(26,115,232,0.4)] dark:border-[#26344A] dark:bg-[#12233A]">
+    <div ref={menu} role="listbox" style={style} className="fh-pop z-[200] overflow-auto rounded-2xl border border-[#D6E3F7] bg-white p-1.5 shadow-[0_24px_60px_-18px_rgba(26,115,232,0.4)] dark:border-[#26344A] dark:bg-[#12233A]">
       {o.items.map((it, i) =>
         isOpt(it) ? (
           <div
@@ -119,8 +119,8 @@ export default function SelectMenu() {
             onMouseEnter={() => !it.disabled && setO({ ...o, active: i })}
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => pick.current(o, i)}
-            className={`flex cursor-pointer items-center justify-between gap-3  px-3.5 py-2.5 text-[15px] leading-5 text-terminal-primary ${
-              it.disabled ? "cursor-not-allowed opacity-40" : it.selected ? "bg-[#F3F5EE] font-semibold dark:bg-[#11304F]" : i === o.active ? "bg-[#F3F5EE] ring-1 ring-inset ring-[#D6E3F7] dark:bg-[#16243A] dark:ring-[#26344A]" : ""
+            className={`flex cursor-pointer items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-[15px] leading-5 text-terminal-primary ${
+              it.disabled ? "cursor-not-allowed opacity-40" : it.selected ? "bg-[#E3EEFF] font-semibold dark:bg-[#11304F]" : i === o.active ? "bg-[#EEF4FF] ring-1 ring-inset ring-[#D6E3F7] dark:bg-[#16243A] dark:ring-[#26344A]" : ""
             }`}
           >
             <span className="min-w-0">{it.label}</span>

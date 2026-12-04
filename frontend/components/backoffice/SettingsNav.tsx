@@ -76,10 +76,10 @@ export default function SettingsNav() {
           <Link
             key={item.href}
             href={item.href}
-            className={`w-full  px-2 py-2.5 flex flex-col items-center justify-center gap-1 text-center text-[13px] font-medium transition ${
+            className={`w-full rounded-lg px-2 py-2.5 flex flex-col items-center justify-center gap-1 text-center text-[13px] font-medium transition ${
               isActive
-                ? "bg-gradient-to-b from-[#0E110D] to-[#0E110D] text-white shadow-[0_3px_0_#00A1E0]"
-                : "text-[#032D60] dark:text-[#CFE6FC] hover:bg-[#F3F5EE] dark:hover:bg-[#11304F]"
+                ? "bg-gradient-to-b from-[#1B96FF] to-[#0176D3] text-white shadow-[0_3px_0_#00A1E0]"
+                : "text-[#032D60] dark:text-[#CFE6FC] hover:bg-[#EAF5FE] dark:hover:bg-[#11304F]"
             }`}
           >
             <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">

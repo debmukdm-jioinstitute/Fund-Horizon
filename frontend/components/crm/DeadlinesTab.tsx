@@ -11,7 +11,7 @@ import { useCanWrite } from "./useCanWrite";
 const KINDS = [["renewals", "SIP & Strategy renewals"], ["maturities", "FD maturities"]] as const;
 const DAYS = [30, 60, 90];
 const selCls =
-  "px-2.5 py-1.5 text-xs rounded border bg-white dark:bg-[#171E27] border-[#D9DDD3] dark:border-[#2B3644] text-[#0E110D] dark:text-[#EDF2F7]";
+  "px-2.5 py-1.5 text-xs rounded border bg-white dark:bg-[#171E27] border-[#E5E5E5] dark:border-[#2B3644] text-[#181818] dark:text-[#EDF2F7]";
 const fmt = (d: string | null) => (d ? new Date(d + "T00:00:00+05:30").toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }) : "–");
 
 const POLICY_TYPES = [
@@ -210,7 +210,7 @@ export default function DeadlinesTab() {
         </select>
         {rows && <span className={`text-xs ${mutedCls}`}>{rows.length} {rows.length === 1 ? "item" : "items"}</span>}
         {canWrite && !adding && (
-          <button type="button" onClick={() => setAdding(true)} className="ml-auto inline-flex items-center gap-1  bg-[#0E110D] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1B2417] focus:outline-none focus:ring-2 focus:ring-[#6B8A12]">
+          <button type="button" onClick={() => setAdding(true)} className="ml-auto inline-flex items-center gap-1 rounded-lg bg-[#0176D3] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#014486] focus:outline-none focus:ring-2 focus:ring-[#0176D3]">
             <span aria-hidden className="text-base leading-none">+</span> {kind === "renewals" ? "Add deadline / policy" : "Add FD"}
           </button>
         )}
@@ -234,14 +234,14 @@ export default function DeadlinesTab() {
               const p = r as RenewalItem & MaturityItem;
               const typeLabel = INSTRUMENT_META[p.policy_type]?.label ?? p.policy_type;
               return (
-                <tr key={r.id} className="border-t border-[#D9DDD3] dark:border-[#2B3644]">
+                <tr key={r.id} className="border-t border-[#E5E5E5] dark:border-[#2B3644]">
                   <td className={tdCls}>
                     {kind === "renewals" ? (
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="rounded bg-[#F3F5EE] dark:bg-[#0F2A4A] text-[#6B8A12] dark:text-[#75B6F2] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide">
+                        <span className="rounded bg-[#EAF5FE] dark:bg-[#0F2A4A] text-[#0176D3] dark:text-[#75B6F2] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide">
                           {typeLabel}
                         </span>
-                        <span className="font-medium text-[#0E110D] dark:text-[#EDF2F7]">
+                        <span className="font-medium text-[#181818] dark:text-[#EDF2F7]">
                           {[p.insurer, p.policy_no].filter(Boolean).join(" · ") || typeLabel}
                         </span>
                       </div>

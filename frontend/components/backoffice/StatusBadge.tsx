@@ -30,7 +30,7 @@ export function StatusBadge({
       case "needs_key":
         return "bg-amber-50 text-amber-700 border-amber-200";
       case "manual_only":
-        return "bg-[#F3F5EE] text-[#6B8A12] border-[#D9DDD3]";
+        return "bg-blue-50 text-blue-700 border-blue-200";
       case "blocked":
       case "schema_error":
         return "bg-rose-50 text-rose-700 border-rose-200";
@@ -45,7 +45,7 @@ export function StatusBadge({
       case "current":
         return "text-emerald-600";
       case "market_closed":
-        return "text-[#6B8A12]";
+        return "text-blue-600";
       case "stale":
       default:
         return "text-amber-600";
@@ -101,7 +101,7 @@ export function StatusBadge({
               href={sourceUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[#6B8A12] underline hover:text-[#6B8A12]"
+              className="text-[#0176D3] underline hover:text-[#014486]"
             >
               {sourceName}
             </a>

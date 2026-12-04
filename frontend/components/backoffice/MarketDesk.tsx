@@ -290,11 +290,11 @@ export default function MarketDesk({ path = "" }: { path?: string }) {
   }, [path, theme, downloadExcel]);
 
   return (
-    <div className="relative min-h-[70vh] overflow-hidden  border border-[#D9DDD3] bg-white dark:border-[#2B3644] dark:bg-[#151515]">
+    <div className="relative min-h-[70vh] overflow-hidden rounded-xl border border-[#E5E5E5] bg-white dark:border-[#2B3644] dark:bg-[#151515]">
       <MarketDeskNav path={path} placement="top" onExcel={hasTables ? downloadExcel : undefined} excelBusy={excelBusy} />
       {busy && (
-        <div className="flex items-center justify-center gap-2 py-16 text-[13px] text-[#6B7064] dark:text-[#A8B4C4]">
-          <svg className="h-4 w-4 animate-spin text-[#6B8A12] dark:text-[#1B96FF]" viewBox="0 0 24 24" fill="none">
+        <div className="flex items-center justify-center gap-2 py-16 text-[13px] text-[#706E6B] dark:text-[#A8B4C4]">
+          <svg className="h-4 w-4 animate-spin text-[#0176D3] dark:text-[#1B96FF]" viewBox="0 0 24 24" fill="none">
             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
           </svg>

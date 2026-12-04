@@ -15,11 +15,11 @@ const STATS = [["avg", "Avg Rtn (%)"], ["max", "Max Rtn (%)"], ["min", "Min Rtn 
 const SIZES = [10, 15, 25, 50, DEFAULT_PAGE_SIZE, 0]; // 0 = all
 const FALLBACK_TYPES = ["Equity Schemes", "Debt Schemes", "Hybrid Schemes", "Index Fund", "Fund Of Funds", "ETFs"];
 const FALLBACK_PERIODS = [["ytd", "YTD"], ["1w", "1 Week"], ["1m", "1 Month"], ["3m", "3 Months"], ["6m", "6 Months"], ["1y", "1 Year"], ["3y", "3 Years"], ["5y", "5 Years"], ["10y", "10 Years"]];
-const card = " border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A]";
-const field = " border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-2.5 py-1.5 text-[13.5px]";
-const btn = "inline-flex items-center gap-1.5  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-3 py-1.5 text-[12.5px] font-semibold hover:border-[#0E110D] disabled:opacity-40";
-const btnPrimary = "inline-flex items-center gap-1.5  bg-[#0E110D] px-4 py-2 text-[13.5px] font-semibold text-white hover:bg-[#1B2417] disabled:opacity-40";
-const hint = "text-[12px] text-[#6B7064] dark:text-[#9AA3B2]";
+const card = "rounded-[10px] border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A]";
+const field = "rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-2.5 py-1.5 text-[13.5px]";
+const btn = "inline-flex items-center gap-1.5 rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-3 py-1.5 text-[12.5px] font-semibold hover:border-[#006F64] disabled:opacity-40";
+const btnPrimary = "inline-flex items-center gap-1.5 rounded-lg bg-[#006F64] px-4 py-2 text-[13.5px] font-semibold text-white hover:bg-[#00554D] disabled:opacity-40";
+const hint = "text-[12px] text-[#667085] dark:text-[#9AA3B2]";
 const tone = (v: number | null) => (v == null ? "" : v < 0 ? "text-[#B42318] dark:text-[#FDA29B]" : "text-[#067647] dark:text-[#75E1A0]");
 
 async function get<T>(path: string): Promise<T> {
@@ -99,7 +99,7 @@ export default function CategoryReturns() {
       <div className={`${card} space-y-4 p-5`}>
         <div>
           <h2 className="text-lg font-bold">Mutual fund category returns</h2>
-          <p className="mt-1 text-[13.5px] text-[#6B7064] dark:text-[#9AA3B2]">Average, maximum, minimum and median return of every category, for one fund type and the periods you pick.</p>
+          <p className="mt-1 text-[13.5px] text-[#667085] dark:text-[#9AA3B2]">Average, maximum, minimum and median return of every category, for one fund type and the periods you pick.</p>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="text-[12px] font-semibold">Fund type
@@ -110,10 +110,10 @@ export default function CategoryReturns() {
         <fieldset>
           <legend className="text-[12px] font-semibold">Select period</legend>
           <div className="mt-1.5 flex flex-wrap gap-2">
-            <label className={`cursor-pointer  border px-3 py-1.5 text-[12.5px] font-semibold ${allSelected ? "border-[#0E110D] bg-[#F3F5EE] text-[#6B8A12] dark:bg-[#0C2B28] dark:text-[#75E1CE]" : "border-[#D9DDD3] dark:border-[#2B3644]"}`}>
+            <label className={`cursor-pointer rounded-lg border px-3 py-1.5 text-[12.5px] font-semibold ${allSelected ? "border-[#006F64] bg-[#E6F2F0] text-[#006F64] dark:bg-[#0C2B28] dark:text-[#75E1CE]" : "border-[#E4E9EF] dark:border-[#2B3644]"}`}>
               <input type="checkbox" className="sr-only" checked={allSelected} onChange={toggleAll} />Select all</label>
             {(data?.all_periods.map((p) => [p.key, p.label]) ?? FALLBACK_PERIODS).map(([k, l]) => (
-              <label key={k} className={`cursor-pointer  border px-3 py-1.5 text-[12.5px] font-semibold ${periods.includes(k) ? "border-[#0E110D] bg-[#F3F5EE] text-[#6B8A12] dark:bg-[#0C2B28] dark:text-[#75E1CE]" : "border-[#D9DDD3] dark:border-[#2B3644]"}`}>
+              <label key={k} className={`cursor-pointer rounded-lg border px-3 py-1.5 text-[12.5px] font-semibold ${periods.includes(k) ? "border-[#006F64] bg-[#E6F2F0] text-[#006F64] dark:bg-[#0C2B28] dark:text-[#75E1CE]" : "border-[#E4E9EF] dark:border-[#2B3644]"}`}>
                 <input type="checkbox" className="sr-only" checked={periods.includes(k)} onChange={() => toggle(k)} />{l}</label>
             ))}
           </div>
@@ -123,7 +123,7 @@ export default function CategoryReturns() {
           <a className={btn} href={exportUrl("pdf")} download>PDF</a>
           <a className={btn} href={exportUrl("xlsx")} download>Excel</a>
         </div>
-        {err && <p role="alert" className=" bg-[#FDECEC] px-3 py-2 text-[13px] font-medium text-[#B42318] dark:bg-[#3A1C1C] dark:text-[#FDA29B]">{err}</p>}
+        {err && <p role="alert" className="rounded-lg bg-[#FDECEC] px-3 py-2 text-[13px] font-medium text-[#B42318] dark:bg-[#3A1C1C] dark:text-[#FDA29B]">{err}</p>}
       </div>
 
       {data && (
@@ -147,13 +147,13 @@ export default function CategoryReturns() {
               </thead>
               <tbody>
                 {shown.map((r) => (
-                  <tr key={r.category} className="border-b border-[#D9DDD3] dark:border-[#2B3644] odd:bg-[#F5F7FB] dark:odd:bg-[#1B2433]">
+                  <tr key={r.category} className="border-b border-[#E4E9EF] dark:border-[#2B3644] odd:bg-[#F5F7FB] dark:odd:bg-[#1B2433]">
                     <td className="px-2 py-1.5 text-[12.5px] font-semibold">{r.category}</td>
                     <td className="px-2 py-1.5 text-right text-[12.5px] tabular-nums">{r.funds}</td>
                     {data.periods.flatMap((p) => STATS.map(([s]) => { const v = (r[p.key] as Stat)[s]; return <td key={`${p.key}${s}`} className={`px-2 py-1.5 text-right text-[12.5px] tabular-nums ${tone(v)}`}>{v == null ? "-" : v.toFixed(2)}</td>; }))}
                   </tr>
                 ))}
-                {!shown.length && <tr><td colSpan={2 + data.periods.length * 4} className="px-2 py-6 text-center text-[13px] text-[#6B7064]">{data.rows.length ? "No category matches the search." : "No schemes found for this fund type."}</td></tr>}
+                {!shown.length && <tr><td colSpan={2 + data.periods.length * 4} className="px-2 py-6 text-center text-[13px] text-[#667085]">{data.rows.length ? "No category matches the search." : "No schemes found for this fund type."}</td></tr>}
               </tbody>
             </table>
           </div>

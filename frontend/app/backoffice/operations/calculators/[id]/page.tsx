@@ -10,13 +10,13 @@ import { download, pdfBlob, renderCard, renderReport, toBlob } from "@/lib/calcE
 import { vizFor } from "@/lib/calcViz";
 import { CALCULATORS, calculate, type Calculator, type Metric, type Result } from "@/lib/calculators";
 
-const card = " border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A]";
-const soft = "bg-[#F7F8F4] dark:bg-[#1B2432]";
-const muted = "text-[#6B7064] dark:text-[#9AA6B8]";
-const ink = "text-[#0E110D] dark:text-[#EDF1F6]";
-const teal = "text-[#6B8A12] dark:text-[#75E1CE]";
-const btn = "inline-flex items-center gap-1.5  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-3 py-1.5 text-[12.5px] font-semibold text-[#0E110D] dark:text-[#EDF1F6] hover:border-[#0E110D] hover:text-[#6B8A12]";
-const btnPrimary = "inline-flex items-center gap-1.5  bg-[#0E110D] px-4 py-2 text-[13.5px] font-semibold text-white hover:bg-[#1B2417]";
+const card = "rounded-[10px] border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A]";
+const soft = "bg-[#F8FAFB] dark:bg-[#1B2432]";
+const muted = "text-[#667085] dark:text-[#9AA6B8]";
+const ink = "text-[#172033] dark:text-[#EDF1F6]";
+const teal = "text-[#006F64] dark:text-[#75E1CE]";
+const btn = "inline-flex items-center gap-1.5 rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-3 py-1.5 text-[12.5px] font-semibold text-[#172033] dark:text-[#EDF1F6] hover:border-[#006F64] hover:text-[#006F64]";
+const btnPrimary = "inline-flex items-center gap-1.5 rounded-lg bg-[#006F64] px-4 py-2 text-[13.5px] font-semibold text-white hover:bg-[#00554D]";
 
 const inr = (n: number) => `${n < 0 ? "−" : ""}₹${Math.abs(Math.round(n)).toLocaleString("en-IN")}`;
 const words = (n: number) => {
@@ -95,7 +95,7 @@ function CalcPanel({ calc, client, initial, onSaved }: { calc: Calculator; clien
               const on = Object.entries(p.vals).every(([k, x]) => Number(vals[k]) === x);
               return (
                 <button key={p.label} type="button" aria-pressed={on} onClick={() => setVals({ ...vals, ...Object.fromEntries(Object.entries(p.vals).map(([k, x]) => [k, String(x)])) })}
-                  className={` border px-3 py-2.5 text-left ${on ? "border-[#0E110D] bg-[#F3F5EE] dark:bg-[#11304F]" : "border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A]"}`}>
+                  className={`rounded-xl border px-3 py-2.5 text-left ${on ? "border-[#1A73E8] bg-[#E3EEFF] dark:bg-[#11304F]" : "border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A]"}`}>
                   <span className={`block text-[13px] font-semibold ${ink}`}>{p.label}</span>
                   <span className={`block text-[12px] ${muted}`}>{p.hint}</span>
                 </button>
@@ -107,7 +107,7 @@ function CalcPanel({ calc, client, initial, onSaved }: { calc: Calculator; clien
           {calc.fields.filter((f) => !/^r\d+$/.test(f.key) || calc.id !== "pms-fees" || Number(f.key.slice(1)) <= Number(vals.years || 0)).map((f) => (
             <label key={f.key} className="block">
               <span className={`mb-1 block text-[12.5px] font-semibold ${ink}`}>{f.label}{f.optional && <span className={`font-normal ${muted}`}> (optional)</span>}</span>
-              <span className="flex overflow-hidden  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] focus-within:border-[#0E110D]">
+              <span className="flex overflow-hidden rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] focus-within:border-[#006F64]">
                 {f.unit === "₹" && <span className={`px-2.5 py-2 text-[14px] ${soft} ${muted}`}>₹</span>}
                 <input type="number" inputMode="decimal" min={f.min} max={f.max} step={f.step ?? "any"} value={vals[f.key]}
                   onChange={(e) => setVals({ ...vals, [f.key]: e.target.value })}
@@ -126,7 +126,7 @@ function CalcPanel({ calc, client, initial, onSaved }: { calc: Calculator; clien
 
       <div aria-live="polite">
         {result && !result.ok && (
-          <div role="alert" className=" border border-[#F4C7C3] bg-[#FEF3F2] dark:border-[#5C2B2B] dark:bg-[#2A1517] p-4 text-[13.5px] text-[#B42318] dark:text-[#FF7D86]">
+          <div role="alert" className="rounded-[10px] border border-[#F4C7C3] bg-[#FEF3F2] dark:border-[#5C2B2B] dark:bg-[#2A1517] p-4 text-[13.5px] text-[#B42318] dark:text-[#FF7D86]">
             <ul className="list-disc space-y-0.5 pl-5">{result.errors.map((m) => <li key={m}>{m}</li>)}</ul>
           </div>
         )}
@@ -185,7 +185,7 @@ function Results({ calc, r, vals, parsed, client, onSaved }: { calc: Calculator;
         {hero.kind === "inr" && words(hero.value) && <div className={`text-[13px] ${muted}`}>{words(hero.value)}</div>}
         <dl className="mt-4 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
           {rest.map((m) => (
-            <div key={m.label} className={` border border-[#D9DDD3] dark:border-[#2B3644] ${soft} px-3 py-2`}>
+            <div key={m.label} className={`rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] ${soft} px-3 py-2`}>
               <dt className={`text-[12px] ${muted}`}>{m.label}</dt>
               <dd className={`text-[15px] font-semibold tabular-nums ${ink}`}>{m.text || m.kind === "text" ? show(m) : <CountUp value={m.value} fmt={(n) => show({ ...m, value: n })} />}{m.kind === "inr" && words(m.value) && <span className={`ml-1.5 text-[12px] font-normal ${muted}`}>{words(m.value)}</span>}</dd>
             </div>
@@ -207,7 +207,7 @@ function Results({ calc, r, vals, parsed, client, onSaved }: { calc: Calculator;
             <thead><tr className={soft}>{r.table.cols.map((c) => <th key={c} className={`px-3 py-2 font-semibold ${muted}`}>{c}</th>)}</tr></thead>
             <tbody>
               {r.table.rows.map((row, i) => (
-                <tr key={i} className="border-t border-[#D9DDD3] dark:border-[#2B3644]">
+                <tr key={i} className="border-t border-[#E4E9EF] dark:border-[#2B3644]">
                   {row.map((c, j) => <td key={j} className={`px-3 py-1.5 tabular-nums ${ink}`}>{typeof c === "number" && r.table?.money?.includes(j) ? inr(c) : c}</td>)}
                 </tr>
               ))}

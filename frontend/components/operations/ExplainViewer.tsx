@@ -54,7 +54,7 @@ function Page({ doc, n, width, onTip, ctx }: { doc: PDFDocumentProxy; n: number;
   return (
     <div ref={wrap} className="relative mb-3 bg-white shadow" style={{ width, height: h }} onPointerMove={at} onPointerDown={at} onPointerLeave={() => { setHl(null); onTip(null); }}>
       <canvas ref={cv} style={{ width, height: h }} />
-      {hl && <div className="pointer-events-none absolute rounded-sm bg-[#0E110D]/15 ring-1 ring-[#6B8A12]" style={{ left: hl.x - 2, top: hl.y - 2, width: hl.w + 4, height: hl.h + 4 }} />}
+      {hl && <div className="pointer-events-none absolute rounded-sm bg-[#006F64]/15 ring-1 ring-[#006F64]" style={{ left: hl.x - 2, top: hl.y - 2, width: hl.w + 4, height: hl.h + 4 }} />}
     </div>
   );
 }
@@ -93,17 +93,17 @@ export default function ExplainViewer({ blob, id, ctx }: { blob: Blob; id: strin
   const top = tip ? (tip.y + 200 > window.innerHeight ? Math.max(8, tip.y - 190) : tip.y + 16) : 0;
 
   return (
-    <div ref={box} className="h-[78vh] w-full overflow-auto  border border-[#D9DDD3] dark:border-[#2B3644] bg-[#EEF1F5] dark:bg-[#0F151F] p-2">
+    <div ref={box} className="h-[78vh] w-full overflow-auto rounded-[10px] border border-[#E4E9EF] dark:border-[#2B3644] bg-[#EEF1F5] dark:bg-[#0F151F] p-2">
       {err && <p role="alert" className="text-[12.5px] text-[#B42318]">{err}</p>}
       {doc && width > 0 && Array.from({ length: doc.numPages }, (_, i) => <Page key={`${id}-${i}`} doc={doc} n={i + 1} width={width} onTip={setTip} ctx={ctx} />)}
       {!doc && !err && <p className="text-[13px]">Opening the report…</p>}
       {tip && (
-        <div role="tooltip" className="pointer-events-none fixed z-50  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-3 text-[12.5px] leading-snug shadow-xl" style={{ left, top, width: W }}>
-          <p className="text-[13px] font-bold text-[#6B8A12] dark:text-[#75E1CE]">{tip.e.title}</p>
-          <p className="mt-0.5 text-[11.5px] text-[#6B7064] dark:text-[#9AA3B2]">{tip.e.row ? `${tip.e.row} · ` : ""}This box: {tip.e.value}</p>
+        <div role="tooltip" className="pointer-events-none fixed z-50 rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] p-3 text-[12.5px] leading-snug shadow-xl" style={{ left, top, width: W }}>
+          <p className="text-[13px] font-bold text-[#006F64] dark:text-[#75E1CE]">{tip.e.title}</p>
+          <p className="mt-0.5 text-[11.5px] text-[#667085] dark:text-[#9AA3B2]">{tip.e.row ? `${tip.e.row} · ` : ""}This box: {tip.e.value}</p>
           <p className="mt-1.5"><b>How it is worked out:</b> {tip.e.how}</p>
           {tip.e.calc && <p className="mt-1.5 rounded bg-[#F4FBF9] dark:bg-[#112220] px-2 py-1 font-semibold tabular-nums">This row: {tip.e.calc}</p>}
-          <p className="mt-1.5 text-[11.5px] text-[#6B7064] dark:text-[#9AA3B2]"><b>Data from:</b> {tip.e.src}</p>
+          <p className="mt-1.5 text-[11.5px] text-[#667085] dark:text-[#9AA3B2]"><b>Data from:</b> {tip.e.src}</p>
         </div>
       )}
     </div>

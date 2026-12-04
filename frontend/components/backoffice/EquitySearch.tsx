@@ -80,11 +80,11 @@ export default function EquitySearch({ onPick, onResearch, pickLabel = "Open", i
         id={id} value={q} autoComplete="off" role="combobox" aria-expanded={open} aria-controls={`${id ?? "eqs"}-list`}
         onChange={(e) => { setQ(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)} onKeyDown={onKey}
         placeholder={placeholder}
-        className="w-full  border border-[#D9DDD3] bg-white/80 py-2.5 pl-9 pr-9 text-sm outline-none backdrop-blur focus:border-[#6B8A12] focus:ring-2 focus:ring-[#6B8A12]/15"
+        className="w-full rounded-xl border border-[#D9DDD3] bg-white/80 py-2.5 pl-9 pr-9 text-sm outline-none backdrop-blur focus:border-[#6B8A12] focus:ring-2 focus:ring-[#6B8A12]/15"
       />
       {busy && <span aria-label="Searching" className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin rounded-full border-2 border-[#D9DDD3] border-t-[#6B8A12]" />}
       {open && (
-        <ul id={`${id ?? "eqs"}-list`} role="listbox" className="absolute z-30 mt-1.5 max-h-96 w-full overflow-auto  border border-[#D9DDD3] bg-white/95 p-1 shadow-[0_18px_40px_-18px_rgba(26,115,232,0.45)] backdrop-blur">
+        <ul id={`${id ?? "eqs"}-list`} role="listbox" className="absolute z-30 mt-1.5 max-h-96 w-full overflow-auto rounded-xl border border-[#D9DDD3] bg-white/95 p-1 shadow-[0_18px_40px_-18px_rgba(26,115,232,0.45)] backdrop-blur">
           {term.length < MIN_CHARS && recent.length > 0 && <li className="px-3 pb-1 pt-2 text-[11px] font-medium uppercase tracking-wider text-[#6B7064]">Recent</li>}
           {term.length < MIN_CHARS && recent.length === 0 && <li className="px-3 py-3 text-xs text-[#6B7064]">Type {MIN_CHARS}+ letters of a company name or ticker.</li>}
           {term.length >= MIN_CHARS && !busy && failed && <li className="px-3 py-3 text-xs text-[#B42332]">Search is unavailable right now. Try again in a moment.</li>}
@@ -94,7 +94,7 @@ export default function EquitySearch({ onPick, onResearch, pickLabel = "Open", i
             const up = (x.change_pct ?? 0) >= 0;
             return (
               <li key={x.symbol} role="option" aria-selected={i === hi} onMouseEnter={() => setHi(i)}
-                className={`flex items-center gap-3  px-3 py-2 ${i === hi ? "bg-[#EAF2FF]" : ""}`}>
+                className={`flex items-center gap-3 rounded-lg px-3 py-2 ${i === hi ? "bg-[#EAF2FF]" : ""}`}>
                 <button type="button" className="min-w-0 flex-1 text-left" onClick={() => pick(x)}>
                   <div className="truncate text-sm font-medium text-[#0E110D]"><Hl text={x.name} q={term} /></div>
                   <div className="flex flex-wrap items-center gap-x-2 text-xs text-[#6B7064]">
@@ -111,7 +111,7 @@ export default function EquitySearch({ onPick, onResearch, pickLabel = "Open", i
                 )}
                 <div className="flex shrink-0 flex-col items-end gap-1">
                   <button type="button" disabled={added} onClick={() => pick(x)}
-                    className=" bg-[#6B8A12] px-2.5 py-1 text-xs font-medium text-white hover:bg-[#0E110D] disabled:bg-[#D9DDD3] disabled:text-[#6B7064]">
+                    className="rounded-lg bg-[#6B8A12] px-2.5 py-1 text-xs font-medium text-white hover:bg-[#0E110D] disabled:bg-[#D9DDD3] disabled:text-[#6B7064]">
                     {added ? "Added" : pickLabel}
                   </button>
                   {onResearch && <button type="button" onClick={() => { onResearch(x); setOpen(false); }} className="text-xs text-[#6B8A12] hover:underline">Research ↗</button>}

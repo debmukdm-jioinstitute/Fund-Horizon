@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { MARKET_SECTIONS, homeHref, parentHref, sectionIndex } from "./marketDeskNavData";
 
 const btn =
-  "inline-flex h-8 shrink-0 items-center gap-1.5 rounded border border-[#C9C7C5] bg-white px-2.5 text-[12px] font-semibold text-[#0E110D] hover:border-[#0E110D] hover:text-[#6B8A12] dark:border-[#2B3644] dark:bg-[#171E27] dark:text-[#EDF2F7] dark:hover:border-[#1B96FF] dark:hover:text-[#1B96FF]";
+  "inline-flex h-8 shrink-0 items-center gap-1.5 rounded border border-[#C9C7C5] bg-white px-2.5 text-[12px] font-semibold text-[#181818] hover:border-[#0176D3] hover:text-[#0176D3] dark:border-[#2B3644] dark:bg-[#171E27] dark:text-[#EDF2F7] dark:hover:border-[#1B96FF] dark:hover:text-[#1B96FF]";
 const btnOff = `${btn} pointer-events-none opacity-40`;
 
 function IconBack() {
@@ -107,7 +107,7 @@ function CornerButtons({
           name="q"
           type="search"
           placeholder="Search markets"
-          className="h-8 w-full min-w-0 rounded border border-[#C9C7C5] bg-white px-2.5 text-[12px] text-[#0E110D] placeholder:text-[#6B7064] dark:border-[#2B3644] dark:bg-[#171E27] dark:text-[#EDF2F7]"
+          className="h-8 w-full min-w-0 rounded border border-[#C9C7C5] bg-white px-2.5 text-[12px] text-[#181818] placeholder:text-[#706E6B] dark:border-[#2B3644] dark:bg-[#171E27] dark:text-[#EDF2F7]"
         />
       </form>
       <div className="flex min-w-0 items-center gap-1.5">
@@ -142,14 +142,14 @@ export default function MarketDeskNav({
 
   if (placement === "top") {
     return (
-      <nav aria-label="Market page" className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D9DDD3] bg-[#F3F5EE] px-2.5 py-2 dark:border-[#2B3644] dark:bg-[#0F2A45]">
+      <nav aria-label="Market page" className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E5E5] bg-[#F3F9FE] px-2.5 py-2 dark:border-[#2B3644] dark:bg-[#0F2A45]">
         <CornerButtons path={path} onOverview={onOverview} onExcel={onExcel} excelBusy={excelBusy} searchId="market-q-top" />
       </nav>
     );
   }
 
   return (
-    <nav aria-label="Market sections" className="border-t border-[#D9DDD3] bg-[#F3F5EE] px-2.5 py-2 dark:border-[#2B3644] dark:bg-[#0F2A45]">
+    <nav aria-label="Market sections" className="border-t border-[#E5E5E5] bg-[#F3F9FE] px-2.5 py-2 dark:border-[#2B3644] dark:bg-[#0F2A45]">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <CornerButtons path={path} onOverview={onOverview} onExcel={onExcel} excelBusy={excelBusy} searchId="market-q-footer" />
       </div>
@@ -160,7 +160,7 @@ export default function MarketDeskNav({
               href={s.href}
               aria-current={current && s.href === current.href ? "page" : undefined}
               className={`text-[12px] font-semibold hover:underline ${
-                current && s.href === current.href ? "text-[#6B8A12] dark:text-[#1B96FF]" : "text-[#6B7064] dark:text-[#A8B4C4]"
+                current && s.href === current.href ? "text-[#0176D3] dark:text-[#1B96FF]" : "text-[#706E6B] dark:text-[#A8B4C4]"
               }`}
             >
               {s.label}

@@ -18,8 +18,8 @@ function parseTier(val: string): { tier: number; label: string; badgeCls: string
     return {
       tier: 2,
       label: "Q2 · Upper Mid",
-      badgeCls: "bg-[#F3F5EE] text-[#6B8A12] border-[#D9DDD3] dark:bg-blue-950/50 dark:text-[#8AB8FF] dark:border-blue-800/60",
-      dotCls: "bg-[#0E110D]",
+      badgeCls: "bg-blue-50 text-[#0176D3] border-blue-200 dark:bg-blue-950/50 dark:text-[#8AB8FF] dark:border-blue-800/60",
+      dotCls: "bg-blue-500",
       desc: "Top 25% – 50%",
     };
   }
@@ -55,7 +55,7 @@ function Meter({ tier }: { tier: number }) {
                 ? tier === 1
                   ? "bg-emerald-500 shadow-sm"
                   : tier === 2
-                  ? "bg-[#0E110D]"
+                  ? "bg-blue-500"
                   : tier === 3
                   ? "bg-amber-500"
                   : "bg-rose-400"
@@ -79,7 +79,7 @@ export default function QuartileRankings({ data }: { data: FundQuartiles }) {
             <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 tracking-tight">
               Quartile Rankings &amp; Consistency
             </h2>
-            <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#F3F5EE] text-[#6B8A12] border border-[#D9DDD3] dark:bg-blue-950/60 dark:text-[#8AB8FF] dark:border-blue-800/60">
+            <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-[#0176D3] border border-blue-200 dark:bg-blue-950/60 dark:text-[#8AB8FF] dark:border-blue-800/60">
               {cat}
             </span>
           </div>
@@ -104,11 +104,11 @@ export default function QuartileRankings({ data }: { data: FundQuartiles }) {
               return (
                 <div
                   key={period}
-                  className=" border border-slate-200/80 dark:border-slate-800/80 bg-white/60 dark:bg-slate-900/40 p-3.5 space-y-2 shadow-sm"
+                  className="rounded-xl border border-slate-200/80 dark:border-slate-800/80 bg-white/60 dark:bg-slate-900/40 p-3.5 space-y-2 shadow-sm"
                 >
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-bold text-slate-900 dark:text-slate-100">{period} Horizon</span>
-                    <span className={`inline-flex items-center gap-1 px-2 py-0.5  text-[11px] font-semibold border ${info.badgeCls}`}>
+                    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold border ${info.badgeCls}`}>
                       <span className={`w-1.5 h-1.5 rounded-full ${info.dotCls}`} />
                       {info.label}
                     </span>
@@ -137,7 +137,7 @@ export default function QuartileRankings({ data }: { data: FundQuartiles }) {
               return (
                 <div
                   key={year}
-                  className=" border border-slate-200/70 dark:border-slate-800/70 bg-slate-50/50 dark:bg-slate-900/30 p-2.5 text-center space-y-1"
+                  className="rounded-xl border border-slate-200/70 dark:border-slate-800/70 bg-slate-50/50 dark:bg-slate-900/30 p-2.5 text-center space-y-1"
                 >
                   <div className="text-xs font-bold text-slate-900 dark:text-slate-100">{year}</div>
                   <div className={`inline-block px-2 py-0.5 rounded text-[11px] font-semibold border ${info.badgeCls}`}>

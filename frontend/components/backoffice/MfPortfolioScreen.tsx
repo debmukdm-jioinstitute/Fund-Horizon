@@ -167,16 +167,16 @@ export default function MfPortfolioScreen({ onBackToScreener }: Props) {
   return (
     <div className="space-y-6 pb-12 font-sans">
       {/* Header Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#D9DDD3] dark:border-[#2B3644] pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E5E5E5] dark:border-[#2B3644] pb-4">
         <div>
           <button
             type="button"
             onClick={onBackToScreener}
-            className="text-[13px] font-semibold text-[#6B8A12] dark:text-[#1B96FF] hover:underline flex items-center gap-1 mb-1.5"
+            className="text-[13px] font-semibold text-[#0176D3] dark:text-[#1B96FF] hover:underline flex items-center gap-1 mb-1.5"
           >
             ← Back to Mutual Fund Screener
           </button>
-          <h1 className="text-[26px] font-bold text-[#0E110D] dark:text-[#EDF2F7] tracking-tight">
+          <h1 className="text-[26px] font-bold text-[#181818] dark:text-[#EDF2F7] tracking-tight">
             Portfolio Screening
           </h1>
         </div>
@@ -184,7 +184,7 @@ export default function MfPortfolioScreen({ onBackToScreener }: Props) {
           <button
             type="button"
             onClick={resetAll}
-            className="self-start  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E27] px-3.5 py-2 text-[13px] font-semibold text-[#0E110D] dark:text-[#EDF2F7] hover:border-[#0E110D]"
+            className="self-start rounded-lg border border-[#E5E5E5] dark:border-[#2B3644] bg-white dark:bg-[#171E27] px-3.5 py-2 text-[13px] font-semibold text-[#181818] dark:text-[#EDF2F7] hover:border-[#0176D3]"
           >
             Upload Another Statement
           </button>
@@ -200,9 +200,9 @@ export default function MfPortfolioScreen({ onBackToScreener }: Props) {
             const f = e.dataTransfer.files?.[0];
             if (f) handleFileSelect(f);
           }}
-          className=" border border-dashed border-[#CBD5E1] dark:border-[#334155] bg-white dark:bg-[#131B26] p-6 sm:p-10 text-center max-w-2xl mx-auto shadow-sm"
+          className="rounded-2xl border border-dashed border-[#CBD5E1] dark:border-[#334155] bg-white dark:bg-[#131B26] p-6 sm:p-10 text-center max-w-2xl mx-auto shadow-sm"
         >
-          <div className="mx-auto flex h-14 w-14 items-center justify-center  bg-[#F3F5EE] dark:bg-[#11304F] text-[#6B8A12] dark:text-[#1B96FF] mb-4">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EAF5FE] dark:bg-[#11304F] text-[#0176D3] dark:text-[#1B96FF] mb-4">
             <svg className="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
               <polyline points="14 2 14 8 20 8" />
@@ -211,10 +211,10 @@ export default function MfPortfolioScreen({ onBackToScreener }: Props) {
             </svg>
           </div>
 
-          <h2 className="text-[18px] font-bold text-[#0E110D] dark:text-[#EDF2F7]">
+          <h2 className="text-[18px] font-bold text-[#181818] dark:text-[#EDF2F7]">
             Upload client portfolio statement
           </h2>
-          <p className="text-[13.5px] text-[#6B7064] dark:text-[#A8B4C4] mt-1 max-w-md mx-auto">
+          <p className="text-[13.5px] text-[#706E6B] dark:text-[#A8B4C4] mt-1 max-w-md mx-auto">
             Supports CAS statements (CAMS, KFintech, CDSL, NSDL) and distributor/broker reports in any format: PDF, Excel, CSV, Word, HTML, text or a photo/scan. Statements are processed strictly in memory and never stored.
           </p>
 
@@ -234,17 +234,17 @@ export default function MfPortfolioScreen({ onBackToScreener }: Props) {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="w-full  border border-[#0E110D] bg-[#F3F5EE] dark:bg-[#11304F] py-3 text-[14px] font-bold text-[#6B8A12] dark:text-[#1B96FF] hover:bg-[#D5EBFE] transition"
+                className="w-full rounded-xl border border-[#0176D3] bg-[#EAF5FE] dark:bg-[#11304F] py-3 text-[14px] font-bold text-[#0176D3] dark:text-[#1B96FF] hover:bg-[#D5EBFE] transition"
               >
                 Choose Statement File
               </button>
             ) : (
-              <div className=" border border-[#D9DDD3] dark:border-[#2B3644] bg-[#F7F8F4] dark:bg-[#171E27] p-3 text-left flex items-center justify-between">
+              <div className="rounded-xl border border-[#E5E5E5] dark:border-[#2B3644] bg-[#F8FAFC] dark:bg-[#171E27] p-3 text-left flex items-center justify-between">
                 <div className="min-w-0 pr-2">
-                  <span className="block text-[13.5px] font-bold text-[#0E110D] dark:text-[#EDF2F7] truncate">
+                  <span className="block text-[13.5px] font-bold text-[#181818] dark:text-[#EDF2F7] truncate">
                     {file.name}
                   </span>
-                  <span className="text-[12px] text-[#6B7064] dark:text-[#A8B4C4]">
+                  <span className="text-[12px] text-[#706E6B] dark:text-[#A8B4C4]">
                     {(file.size / (1024 * 1024)).toFixed(2)} MB
                   </span>
                 </div>
@@ -265,7 +265,7 @@ export default function MfPortfolioScreen({ onBackToScreener }: Props) {
 
             {(needPassword || (file && /\.pdf$/i.test(file.name))) && (
               <div className="text-left space-y-1">
-                <label className="text-[12px] font-bold text-[#6B7064] dark:text-[#A8B4C4] uppercase tracking-wider">
+                <label className="text-[12px] font-bold text-[#706E6B] dark:text-[#A8B4C4] uppercase tracking-wider">
                   PDF Password (if encrypted) {needPassword && <span className="text-[#B42332]">* Required</span>}
                 </label>
                 <input
@@ -273,13 +273,13 @@ export default function MfPortfolioScreen({ onBackToScreener }: Props) {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter PAN or statement password (if encrypted)"
-                  className="w-full  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E27] px-3 py-2 text-[13.5px] text-[#0E110D] dark:text-[#EDF2F7]"
+                  className="w-full rounded-lg border border-[#E5E5E5] dark:border-[#2B3644] bg-white dark:bg-[#171E27] px-3 py-2 text-[13.5px] text-[#181818] dark:text-[#EDF2F7]"
                 />
               </div>
             )}
 
             {error && (
-              <div className=" bg-[#FEF3F2] dark:bg-[#331114] border border-[#FECDCA] dark:border-[#7A271A] p-3 text-[13px] text-[#B42318] dark:text-[#FDA29B] text-left">
+              <div className="rounded-lg bg-[#FEF3F2] dark:bg-[#331114] border border-[#FECDCA] dark:border-[#7A271A] p-3 text-[13px] text-[#B42318] dark:text-[#FDA29B] text-left">
                 {error}
               </div>
             )}
@@ -287,7 +287,7 @@ export default function MfPortfolioScreen({ onBackToScreener }: Props) {
             <button
               type="submit"
               disabled={loading || !file}
-              className="w-full  bg-[#0E110D] hover:bg-[#1B2417] py-3 text-[14px] font-bold text-white transition disabled:opacity-50 shadow-sm"
+              className="w-full rounded-xl bg-[#0176D3] hover:bg-[#014486] py-3 text-[14px] font-bold text-white transition disabled:opacity-50 shadow-sm"
             >
               {loading ? "Analyzing and Screening Portfolio..." : "Screen Portfolio Holdings"}
             </button>
@@ -299,103 +299,103 @@ export default function MfPortfolioScreen({ onBackToScreener }: Props) {
       {data && (
         <div className="space-y-6">
           {error && (
-            <div className=" bg-[#FEF3F2] dark:bg-[#331114] border border-[#FECDCA] dark:border-[#7A271A] p-3 text-[13px] text-[#B42318] dark:text-[#FDA29B]">
+            <div className="rounded-lg bg-[#FEF3F2] dark:bg-[#331114] border border-[#FECDCA] dark:border-[#7A271A] p-3 text-[13px] text-[#B42318] dark:text-[#FDA29B]">
               {error}
             </div>
           )}
           {/* Summary KPI Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
-            <div className=" border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E27] p-3.5">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-[#6B7064] dark:text-[#A8B4C4]">
+            <div className="rounded-xl border border-[#E5E5E5] dark:border-[#2B3644] bg-white dark:bg-[#171E27] p-3.5">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-[#706E6B] dark:text-[#A8B4C4]">
                 Statement Value
               </div>
-              <div className="text-[19px] font-bold text-[#0E110D] dark:text-[#EDF2F7] mt-0.5">
+              <div className="text-[19px] font-bold text-[#181818] dark:text-[#EDF2F7] mt-0.5">
                 {formatCurrency(data.summary.total_value)}
               </div>
               {data.summary.statement_date && (
-                <div className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4] mt-0.5">
+                <div className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4] mt-0.5">
                   As of {data.summary.statement_date}
                 </div>
               )}
             </div>
 
-            <div className=" border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E27] p-3.5">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-[#6B7064] dark:text-[#A8B4C4]">
+            <div className="rounded-xl border border-[#E5E5E5] dark:border-[#2B3644] bg-white dark:bg-[#171E27] p-3.5">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-[#706E6B] dark:text-[#A8B4C4]">
                 Total Holdings
               </div>
-              <div className="text-[19px] font-bold text-[#0E110D] dark:text-[#EDF2F7] mt-0.5">
+              <div className="text-[19px] font-bold text-[#181818] dark:text-[#EDF2F7] mt-0.5">
                 {data.summary.holdings_count}
               </div>
-              <div className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4] mt-0.5">
+              <div className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4] mt-0.5">
                 {data.summary.matched_count} matched
               </div>
             </div>
 
-            <div className=" border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E27] p-3.5">
+            <div className="rounded-xl border border-[#E5E5E5] dark:border-[#2B3644] bg-white dark:bg-[#171E27] p-3.5">
               <div className="text-[11px] font-bold uppercase tracking-wider text-[#027A48] dark:text-[#75E1CE]">
                 Buy Signal
               </div>
               <div className="text-[19px] font-bold text-[#027A48] dark:text-[#75E1CE] mt-0.5">
                 {data.summary.buy_count}
               </div>
-              <div className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4] mt-0.5">
+              <div className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4] mt-0.5">
                 4-5 star rated
               </div>
             </div>
 
-            <div className=" border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E27] p-3.5">
+            <div className="rounded-xl border border-[#E5E5E5] dark:border-[#2B3644] bg-white dark:bg-[#171E27] p-3.5">
               <div className="text-[11px] font-bold uppercase tracking-wider text-[#B54708] dark:text-[#FDB022]">
                 Hold Signal
               </div>
               <div className="text-[19px] font-bold text-[#B54708] dark:text-[#FDB022] mt-0.5">
                 {data.summary.hold_count}
               </div>
-              <div className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4] mt-0.5">
+              <div className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4] mt-0.5">
                 3 star rated
               </div>
             </div>
 
-            <div className=" border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E27] p-3.5">
+            <div className="rounded-xl border border-[#E5E5E5] dark:border-[#2B3644] bg-white dark:bg-[#171E27] p-3.5">
               <div className="text-[11px] font-bold uppercase tracking-wider text-[#B42318] dark:text-[#FDA29B]">
                 Sell Signal
               </div>
               <div className="text-[19px] font-bold text-[#B42318] dark:text-[#FDA29B] mt-0.5">
                 {data.summary.sell_count}
               </div>
-              <div className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4] mt-0.5">
+              <div className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4] mt-0.5">
                 1-2 star rated
               </div>
             </div>
 
-            <div className=" border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E27] p-3.5">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-[#6B7064] dark:text-[#98A2B3]">
+            <div className="rounded-xl border border-[#E5E5E5] dark:border-[#2B3644] bg-white dark:bg-[#171E27] p-3.5">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-[#475467] dark:text-[#98A2B3]">
                 Needs Review
               </div>
-              <div className="text-[19px] font-bold text-[#6B7064] dark:text-[#98A2B3] mt-0.5">
+              <div className="text-[19px] font-bold text-[#475467] dark:text-[#98A2B3] mt-0.5">
                 {data.summary.needs_review_count}
               </div>
-              <div className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4] mt-0.5">
+              <div className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4] mt-0.5">
                 IDCW, ambiguous, unverified
               </div>
             </div>
 
-            <div className=" border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E27] p-3.5">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-[#6B7064] dark:text-[#A8B4C4]">
+            <div className="rounded-xl border border-[#E5E5E5] dark:border-[#2B3644] bg-white dark:bg-[#171E27] p-3.5">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-[#706E6B] dark:text-[#A8B4C4]">
                 Screening As Of
               </div>
-              <div className="text-[15px] font-bold text-[#0E110D] dark:text-[#EDF2F7] mt-1.5 truncate">
+              <div className="text-[15px] font-bold text-[#181818] dark:text-[#EDF2F7] mt-1.5 truncate">
                 {data.summary.screening_date || "Latest NAV"}
               </div>
-              <div className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4] mt-0.5">
+              <div className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4] mt-0.5">
                 AMFI / mfapi.in
               </div>
             </div>
           </div>
 
           {/* Filter & Search Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E27] p-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E5E5E5] dark:border-[#2B3644] bg-white dark:bg-[#171E27] p-3">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[12px] font-bold text-[#6B7064] dark:text-[#A8B4C4] uppercase mr-1">
+              <span className="text-[12px] font-bold text-[#706E6B] dark:text-[#A8B4C4] uppercase mr-1">
                 Signal:
               </span>
               {[
@@ -409,10 +409,10 @@ export default function MfPortfolioScreen({ onBackToScreener }: Props) {
                   key={k}
                   type="button"
                   onClick={() => setSignalFilter(k)}
-                  className={` px-2.5 py-1 text-[12.5px] font-semibold transition ${
+                  className={`rounded-lg px-2.5 py-1 text-[12.5px] font-semibold transition ${
                     signalFilter === k
-                      ? "bg-[#0E110D] text-white"
-                      : "bg-[#F4F6F8] dark:bg-[#10151C] text-[#6B7064] dark:text-[#A8B4C4] hover:text-[#0E110D] dark:hover:text-[#EDF2F7]"
+                      ? "bg-[#0176D3] text-white"
+                      : "bg-[#F4F6F8] dark:bg-[#10151C] text-[#706E6B] dark:text-[#A8B4C4] hover:text-[#181818] dark:hover:text-[#EDF2F7]"
                   }`}
                 >
                   {lbl}
@@ -421,7 +421,7 @@ export default function MfPortfolioScreen({ onBackToScreener }: Props) {
 
               <span className="text-[#E5E5E5] dark:text-[#2B3644] mx-1">|</span>
 
-              <span className="text-[12px] font-bold text-[#6B7064] dark:text-[#A8B4C4] uppercase mr-1">
+              <span className="text-[12px] font-bold text-[#706E6B] dark:text-[#A8B4C4] uppercase mr-1">
                 Match:
               </span>
               {[
@@ -433,10 +433,10 @@ export default function MfPortfolioScreen({ onBackToScreener }: Props) {
                   key={k}
                   type="button"
                   onClick={() => setReviewFilter(k)}
-                  className={` px-2.5 py-1 text-[12.5px] font-semibold transition ${
+                  className={`rounded-lg px-2.5 py-1 text-[12.5px] font-semibold transition ${
                     reviewFilter === k
-                      ? "bg-[#0E110D] text-white"
-                      : "bg-[#F4F6F8] dark:bg-[#10151C] text-[#6B7064] dark:text-[#A8B4C4] hover:text-[#0E110D] dark:hover:text-[#EDF2F7]"
+                      ? "bg-[#0176D3] text-white"
+                      : "bg-[#F4F6F8] dark:bg-[#10151C] text-[#706E6B] dark:text-[#A8B4C4] hover:text-[#181818] dark:hover:text-[#EDF2F7]"
                   }`}
                 >
                   {lbl}
@@ -450,58 +450,58 @@ export default function MfPortfolioScreen({ onBackToScreener }: Props) {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search holding or ISIN..."
-                className="w-full  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#10151C] px-3 py-1.5 text-[13px] text-[#0E110D] dark:text-[#EDF2F7]"
+                className="w-full rounded-lg border border-[#E5E5E5] dark:border-[#2B3644] bg-white dark:bg-[#10151C] px-3 py-1.5 text-[13px] text-[#181818] dark:text-[#EDF2F7]"
               />
             </div>
           </div>
 
           {/* Results Table */}
-          <div className=" border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E27] overflow-x-auto shadow-sm">
+          <div className="rounded-xl border border-[#E5E5E5] dark:border-[#2B3644] bg-white dark:bg-[#171E27] overflow-x-auto shadow-sm">
             <table className="w-full border-collapse text-left text-[13.5px]">
               <thead>
-                <tr className="border-b border-[#D9DDD3] dark:border-[#2B3644] bg-[#F7F8F4] dark:bg-[#131B26]">
-                  <th className="py-3 px-4 font-bold text-[12px] uppercase tracking-wider text-[#6B7064] dark:text-[#A8B4C4]">
+                <tr className="border-b border-[#E5E5E5] dark:border-[#2B3644] bg-[#F8FAFC] dark:bg-[#131B26]">
+                  <th className="py-3 px-4 font-bold text-[12px] uppercase tracking-wider text-[#706E6B] dark:text-[#A8B4C4]">
                     Fund &amp; Scheme
                   </th>
-                  <th className="py-3 px-3 font-bold text-[12px] uppercase tracking-wider text-[#6B7064] dark:text-[#A8B4C4]">
+                  <th className="py-3 px-3 font-bold text-[12px] uppercase tracking-wider text-[#706E6B] dark:text-[#A8B4C4]">
                     <div className="flex items-center gap-1">
                       Category / Plan
                       <InfoTip metric="benchmark" />
                     </div>
                   </th>
-                  <th className="py-3 px-3 font-bold text-[12px] uppercase tracking-wider text-[#6B7064] dark:text-[#A8B4C4] text-right">
+                  <th className="py-3 px-3 font-bold text-[12px] uppercase tracking-wider text-[#706E6B] dark:text-[#A8B4C4] text-right">
                     Statement Value
                   </th>
-                  <th className="py-3 px-3 font-bold text-[12px] uppercase tracking-wider text-[#6B7064] dark:text-[#A8B4C4] text-right">
+                  <th className="py-3 px-3 font-bold text-[12px] uppercase tracking-wider text-[#706E6B] dark:text-[#A8B4C4] text-right">
                     Weight
                   </th>
-                  <th className="py-3 px-3 font-bold text-[12px] uppercase tracking-wider text-[#6B7064] dark:text-[#A8B4C4] text-center">
+                  <th className="py-3 px-3 font-bold text-[12px] uppercase tracking-wider text-[#706E6B] dark:text-[#A8B4C4] text-center">
                     <div className="flex items-center justify-center gap-1">
                       FH Score / 100
                       <InfoTip metric="fh_score" />
                     </div>
                   </th>
-                  <th className="py-3 px-3 font-bold text-[12px] uppercase tracking-wider text-[#6B7064] dark:text-[#A8B4C4] text-center">
+                  <th className="py-3 px-3 font-bold text-[12px] uppercase tracking-wider text-[#706E6B] dark:text-[#A8B4C4] text-center">
                     <div className="flex items-center justify-center gap-1">
                       FH Rating / 5★
                       <InfoTip metric="fh_rating" />
                     </div>
                   </th>
-                  <th className="py-3 px-3 font-bold text-[12px] uppercase tracking-wider text-[#6B7064] dark:text-[#A8B4C4]">
+                  <th className="py-3 px-3 font-bold text-[12px] uppercase tracking-wider text-[#706E6B] dark:text-[#A8B4C4]">
                     <div className="flex items-center gap-1">
                       FH Signal
                       <InfoTip metric="fh_signal" />
                     </div>
                   </th>
-                  <th className="py-3 px-4 font-bold text-[12px] uppercase tracking-wider text-[#6B7064] dark:text-[#A8B4C4]">
+                  <th className="py-3 px-4 font-bold text-[12px] uppercase tracking-wider text-[#706E6B] dark:text-[#A8B4C4]">
                     Screening Evidence
                   </th>
-                  <th className="py-3 px-3 font-bold text-[12px] uppercase tracking-wider text-[#6B7064] dark:text-[#A8B4C4]">
+                  <th className="py-3 px-3 font-bold text-[12px] uppercase tracking-wider text-[#706E6B] dark:text-[#A8B4C4]">
                     Action
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#D9DDD3] dark:divide-[#2B3644]">
+              <tbody className="divide-y divide-[#E5E5E5] dark:divide-[#2B3644]">
                 {filteredHoldings.map((h) => {
                   const isExpanded = expandedRow === h.id;
                   const signalStyle =
@@ -511,21 +511,21 @@ export default function MfPortfolioScreen({ onBackToScreener }: Props) {
                       ? "bg-[#FFFAEB] text-[#B54708] dark:bg-[#2D2006] dark:text-[#FDB022] border border-[#FEDF89] dark:border-[#4E370B]"
                       : h.fh_signal === "Sell"
                       ? "bg-[#FEF3F2] text-[#B42318] dark:bg-[#331114] dark:text-[#FDA29B] border border-[#FECDCA] dark:border-[#7A271A]"
-                      : "bg-[#F7F8F4] text-[#6B7064] dark:bg-[#1D2939] dark:text-[#98A2B3] border border-[#D9DDD3] dark:border-[#344054]";
+                      : "bg-[#F2F4F7] text-[#475467] dark:bg-[#1D2939] dark:text-[#98A2B3] border border-[#D0D5DD] dark:border-[#344054]";
 
                   return (
                     <React.Fragment key={h.id}>
-                      <tr className="hover:bg-[#F7F8F4] dark:hover:bg-[#1B2432]/60 transition-colors">
+                      <tr className="hover:bg-[#F8FAFC] dark:hover:bg-[#1B2432]/60 transition-colors">
                         {/* Scheme Name & Identification */}
                         <td className="py-3.5 px-4 align-top max-w-[320px]">
                           <div className="flex items-start gap-2.5">
                             {h.amc && <AmcLogo amc={h.amc} className="h-6 min-w-6 max-w-[2.5rem] mt-0.5 shrink-0" />}
                             <div className="min-w-0">
-                              <div className="font-bold text-[#0E110D] dark:text-[#EDF2F7] leading-snug">
+                              <div className="font-bold text-[#181818] dark:text-[#EDF2F7] leading-snug">
                                 {h.canonical_name ? (
                                   <Link
                                     href={`/backoffice/mutual-funds/${h.amfi_code}`}
-                                    className="hover:text-[#6B8A12] dark:hover:text-[#1B96FF] hover:underline"
+                                    className="hover:text-[#0176D3] dark:hover:text-[#1B96FF] hover:underline"
                                   >
                                     {h.canonical_name}
                                   </Link>
@@ -534,12 +534,12 @@ export default function MfPortfolioScreen({ onBackToScreener }: Props) {
                                 )}
                               </div>
                               {h.canonical_name && h.canonical_name !== h.raw_name && (
-                                <div className="text-[12px] text-[#6B7064] dark:text-[#A8B4C4] truncate" title={`Statement: ${h.raw_name}`}>
+                                <div className="text-[12px] text-[#706E6B] dark:text-[#A8B4C4] truncate" title={`Statement: ${h.raw_name}`}>
                                   Stmt: {h.raw_name}
                                 </div>
                               )}
-                              <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[#6B7064] dark:text-[#A8B4C4] mt-1">
-                                {h.isin && <span className="font-mono bg-[#F7F8F4] dark:bg-[#1B2432] px-1.5 py-0.5 rounded">{h.isin}</span>}
+                              <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[#706E6B] dark:text-[#A8B4C4] mt-1">
+                                {h.isin && <span className="font-mono bg-[#F2F4F7] dark:bg-[#1B2432] px-1.5 py-0.5 rounded">{h.isin}</span>}
                                 {h.folio && <span>Folio: {h.folio}</span>}
                                 {h.units && <span>· {formatNumber(h.units, 2)} units</span>}
                               </div>
@@ -549,12 +549,12 @@ export default function MfPortfolioScreen({ onBackToScreener }: Props) {
 
                         {/* Category & Plan */}
                         <td className="py-3.5 px-3 align-top whitespace-nowrap">
-                          <div className="font-semibold text-[#0E110D] dark:text-[#EDF2F7]">{h.category || "—"}</div>
-                          <div className="text-[12px] text-[#6B7064] dark:text-[#A8B4C4]">
+                          <div className="font-semibold text-[#181818] dark:text-[#EDF2F7]">{h.category || "—"}</div>
+                          <div className="text-[12px] text-[#706E6B] dark:text-[#A8B4C4]">
                             {h.plan || "—"} · {h.option || "Growth"}
                           </div>
                           {h.benchmark && (
-                            <div className="text-[11px] text-[#6B8A12] dark:text-[#1B96FF] mt-0.5 truncate max-w-[200px]" title={`SEBI Benchmark: ${h.benchmark}`}>
+                            <div className="text-[11px] text-[#0176D3] dark:text-[#1B96FF] mt-0.5 truncate max-w-[200px]" title={`SEBI Benchmark: ${h.benchmark}`}>
                               Bench: {h.benchmark}
                             </div>
                           )}
@@ -562,18 +562,18 @@ export default function MfPortfolioScreen({ onBackToScreener }: Props) {
 
                         {/* Statement Value */}
                         <td className="py-3.5 px-3 align-top text-right tabular-nums">
-                          <div className="font-bold text-[#0E110D] dark:text-[#EDF2F7]">
+                          <div className="font-bold text-[#181818] dark:text-[#EDF2F7]">
                             {formatCurrency(h.statement_value)}
                           </div>
                           {h.statement_nav && (
-                            <div className="text-[12px] text-[#6B7064] dark:text-[#A8B4C4]">
+                            <div className="text-[12px] text-[#706E6B] dark:text-[#A8B4C4]">
                               NAV ₹{h.statement_nav.toFixed(2)}
                             </div>
                           )}
                         </td>
 
                         {/* Portfolio Weight */}
-                        <td className="py-3.5 px-3 align-top text-right tabular-nums font-semibold text-[#0E110D] dark:text-[#EDF2F7]">
+                        <td className="py-3.5 px-3 align-top text-right tabular-nums font-semibold text-[#181818] dark:text-[#EDF2F7]">
                           {h.portfolio_weight_pct != null ? `${h.portfolio_weight_pct.toFixed(1)}%` : "—"}
                         </td>
 
@@ -581,9 +581,9 @@ export default function MfPortfolioScreen({ onBackToScreener }: Props) {
                         <td className="py-3.5 px-3 align-top text-center tabular-nums">
                           {h.fh_score != null ? (
                             <div className="inline-flex flex-col items-center">
-                              <span className="font-bold text-[14.5px] text-[#0E110D] dark:text-[#EDF2F7]">
+                              <span className="font-bold text-[14.5px] text-[#181818] dark:text-[#EDF2F7]">
                                 {Math.round(h.fh_score)}
-                                <span className="text-[11px] font-normal text-[#6B7064] dark:text-[#A8B4C4]"> / 100</span>
+                                <span className="text-[11px] font-normal text-[#706E6B] dark:text-[#A8B4C4]"> / 100</span>
                               </span>
                             </div>
                           ) : (
@@ -598,7 +598,7 @@ export default function MfPortfolioScreen({ onBackToScreener }: Props) {
                               <span className="font-bold text-[#D97706] text-[13.5px]">
                                 {"★".repeat(Math.round(h.fh_rating))}
                               </span>
-                              <span className="text-[11px] font-semibold text-[#6B7064] dark:text-[#A8B4C4]">
+                              <span className="text-[11px] font-semibold text-[#706E6B] dark:text-[#A8B4C4]">
                                 {Math.round(h.fh_rating)} / 5
                               </span>
                             </div>
@@ -617,16 +617,16 @@ export default function MfPortfolioScreen({ onBackToScreener }: Props) {
 
                         {/* Concise Reasons */}
                         <td className="py-3.5 px-4 align-top max-w-[280px]">
-                          <ul className="space-y-1 text-[12.5px] leading-tight text-[#6B7064] dark:text-[#D0D5DD]">
+                          <ul className="space-y-1 text-[12.5px] leading-tight text-[#344054] dark:text-[#D0D5DD]">
                             {h.fh_signal_reasons && h.fh_signal_reasons.length > 0 ? (
                               h.fh_signal_reasons.map((r, i) => (
                                 <li key={i} className="flex items-start gap-1.5">
-                                  <span className="text-[#6B8A12] dark:text-[#1B96FF] mt-0.5">•</span>
+                                  <span className="text-[#0176D3] dark:text-[#1B96FF] mt-0.5">•</span>
                                   <span>{r}</span>
                                 </li>
                               ))
                             ) : (
-                              <li className="text-[#6B7064] dark:text-[#A8B4C4]">No screening reasons available</li>
+                              <li className="text-[#706E6B] dark:text-[#A8B4C4]">No screening reasons available</li>
                             )}
                           </ul>
                         </td>
@@ -636,14 +636,14 @@ export default function MfPortfolioScreen({ onBackToScreener }: Props) {
                           <button
                             type="button"
                             onClick={() => setExpandedRow(isExpanded ? null : h.id)}
-                            className="text-[12px] font-semibold text-[#6B8A12] dark:text-[#1B96FF] hover:underline block"
+                            className="text-[12px] font-semibold text-[#0176D3] dark:text-[#1B96FF] hover:underline block"
                           >
                             {isExpanded ? "Hide details" : "Why this signal?"}
                           </button>
                           {h.detail_path && (
                             <Link
                               href={h.detail_path}
-                              className="text-[12px] text-[#6B7064] dark:text-[#A8B4C4] hover:underline block mt-1"
+                              className="text-[12px] text-[#706E6B] dark:text-[#A8B4C4] hover:underline block mt-1"
                             >
                               Fund detail →
                             </Link>
@@ -653,7 +653,7 @@ export default function MfPortfolioScreen({ onBackToScreener }: Props) {
                               type="button"
                               onClick={() => askAi(h)}
                               disabled={ai[h.id]?.loading}
-                              className="mt-2 inline-flex items-center gap-1 rounded-full bg-[#0E110D] px-3 py-1 text-[12px] font-semibold text-white hover:bg-[#1B2417] disabled:opacity-60"
+                              className="mt-2 inline-flex items-center gap-1 rounded-full bg-[#0176D3] px-3 py-1 text-[12px] font-semibold text-white hover:bg-[#014486] disabled:opacity-60"
                             >
                               {ai[h.id]?.loading ? "Thinking…" : ai[h.id]?.result ? "Ask AI again" : "Ask AI"}
                             </button>
@@ -663,23 +663,23 @@ export default function MfPortfolioScreen({ onBackToScreener }: Props) {
 
                       {/* Expandable detail row */}
                       {isExpanded && (
-                        <tr className="bg-[#F7F8F4] dark:bg-[#131B26]">
-                          <td colSpan={9} className="p-4 border-t border-dotted border-[#D9DDD3] dark:border-[#2B3644]">
+                        <tr className="bg-[#F8FAFC] dark:bg-[#131B26]">
+                          <td colSpan={9} className="p-4 border-t border-dotted border-[#E5E5E5] dark:border-[#2B3644]">
                             <div className="space-y-3 max-w-4xl">
-                              <div className="flex flex-wrap items-center justify-between text-[12px] text-[#6B7064] dark:text-[#A8B4C4] border-b border-[#D9DDD3] dark:border-[#2B3644] pb-2">
+                              <div className="flex flex-wrap items-center justify-between text-[12px] text-[#706E6B] dark:text-[#A8B4C4] border-b border-[#E5E5E5] dark:border-[#2B3644] pb-2">
                                 <div>
                                   <b>Identification:</b> Match type:{" "}
-                                  <span className="font-semibold text-[#0E110D] dark:text-[#EDF2F7]">
+                                  <span className="font-semibold text-[#181818] dark:text-[#EDF2F7]">
                                     {h.match_type.replace("_", " ")}
                                   </span>{" "}
                                   · Statement valuation date:{" "}
-                                  <span className="font-semibold text-[#0E110D] dark:text-[#EDF2F7]">
+                                  <span className="font-semibold text-[#181818] dark:text-[#EDF2F7]">
                                     {h.valuation_date || "Not recorded"}
                                   </span>
                                   {h.benchmark && (
                                     <span>
                                       {" "}· Category Benchmark:{" "}
-                                      <span className="font-semibold text-[#6B8A12] dark:text-[#1B96FF]">
+                                      <span className="font-semibold text-[#0176D3] dark:text-[#1B96FF]">
                                         {h.benchmark}
                                       </span>
                                     </span>
@@ -687,7 +687,7 @@ export default function MfPortfolioScreen({ onBackToScreener }: Props) {
                                 </div>
                                 <div>
                                   Screening metrics date:{" "}
-                                  <span className="font-semibold text-[#0E110D] dark:text-[#EDF2F7]">
+                                  <span className="font-semibold text-[#181818] dark:text-[#EDF2F7]">
                                     {h.data_as_of || "Latest NAV"}
                                   </span>
                                 </div>
@@ -696,79 +696,79 @@ export default function MfPortfolioScreen({ onBackToScreener }: Props) {
                               {/* Underlying Metrics Grid */}
                               {h.underlying_metrics && (
                                 <div>
-                                  <div className="text-[11.5px] font-bold uppercase tracking-wider text-[#6B7064] dark:text-[#A8B4C4] mb-1.5 flex items-center gap-1.5">
+                                  <div className="text-[11.5px] font-bold uppercase tracking-wider text-[#706E6B] dark:text-[#A8B4C4] mb-1.5 flex items-center gap-1.5">
                                     <span>Underlying Metric Contributions &amp; Calculations</span>
                                   </div>
                                   <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-4 lg:grid-cols-8 gap-2 text-center text-[12.5px]">
-                                    <div className=" bg-white dark:bg-[#171E27] p-2 border border-[#D9DDD3] dark:border-[#2B3644]">
-                                      <div className="flex items-center justify-center gap-1 text-[#6B7064] dark:text-[#A8B4C4] text-[11px]">
+                                    <div className="rounded-lg bg-white dark:bg-[#171E27] p-2 border border-[#E5E5E5] dark:border-[#2B3644]">
+                                      <div className="flex items-center justify-center gap-1 text-[#706E6B] dark:text-[#A8B4C4] text-[11px]">
                                         <span>Sortino 3Y</span>
                                         <InfoTip metric="sortino_3y" />
                                       </div>
-                                      <div className="font-bold text-[#0E110D] dark:text-[#EDF2F7]">
+                                      <div className="font-bold text-[#181818] dark:text-[#EDF2F7]">
                                         {h.underlying_metrics.sortino_3y != null ? h.underlying_metrics.sortino_3y.toFixed(2) : "—"}
                                       </div>
                                     </div>
-                                    <div className=" bg-white dark:bg-[#171E27] p-2 border border-[#D9DDD3] dark:border-[#2B3644]">
-                                      <div className="flex items-center justify-center gap-1 text-[#6B7064] dark:text-[#A8B4C4] text-[11px]">
+                                    <div className="rounded-lg bg-white dark:bg-[#171E27] p-2 border border-[#E5E5E5] dark:border-[#2B3644]">
+                                      <div className="flex items-center justify-center gap-1 text-[#706E6B] dark:text-[#A8B4C4] text-[11px]">
                                         <span>Sharpe 3Y</span>
                                         <InfoTip metric="sharpe_3y" />
                                       </div>
-                                      <div className="font-bold text-[#0E110D] dark:text-[#EDF2F7]">
+                                      <div className="font-bold text-[#181818] dark:text-[#EDF2F7]">
                                         {h.underlying_metrics.sharpe_3y != null ? h.underlying_metrics.sharpe_3y.toFixed(2) : "—"}
                                       </div>
                                     </div>
-                                    <div className=" bg-white dark:bg-[#171E27] p-2 border border-[#D9DDD3] dark:border-[#2B3644]">
-                                      <div className="flex items-center justify-center gap-1 text-[#6B7064] dark:text-[#A8B4C4] text-[11px]">
+                                    <div className="rounded-lg bg-white dark:bg-[#171E27] p-2 border border-[#E5E5E5] dark:border-[#2B3644]">
+                                      <div className="flex items-center justify-center gap-1 text-[#706E6B] dark:text-[#A8B4C4] text-[11px]">
                                         <span>3Y vs Cat</span>
                                         <InfoTip metric="out_3y" />
                                       </div>
-                                      <div className="font-bold text-[#0E110D] dark:text-[#EDF2F7]">
+                                      <div className="font-bold text-[#181818] dark:text-[#EDF2F7]">
                                         {h.underlying_metrics.out_3y != null ? `${h.underlying_metrics.out_3y > 0 ? "+" : ""}${h.underlying_metrics.out_3y.toFixed(1)}%` : "—"}
                                       </div>
                                     </div>
-                                    <div className=" bg-white dark:bg-[#171E27] p-2 border border-[#D9DDD3] dark:border-[#2B3644]">
-                                      <div className="flex items-center justify-center gap-1 text-[#6B7064] dark:text-[#A8B4C4] text-[11px]">
+                                    <div className="rounded-lg bg-white dark:bg-[#171E27] p-2 border border-[#E5E5E5] dark:border-[#2B3644]">
+                                      <div className="flex items-center justify-center gap-1 text-[#706E6B] dark:text-[#A8B4C4] text-[11px]">
                                         <span>1Y vs Cat</span>
                                         <InfoTip metric="out_1y" />
                                       </div>
-                                      <div className="font-bold text-[#0E110D] dark:text-[#EDF2F7]">
+                                      <div className="font-bold text-[#181818] dark:text-[#EDF2F7]">
                                         {h.underlying_metrics.out_1y != null ? `${h.underlying_metrics.out_1y > 0 ? "+" : ""}${h.underlying_metrics.out_1y.toFixed(1)}%` : "—"}
                                       </div>
                                     </div>
-                                    <div className=" bg-white dark:bg-[#171E27] p-2 border border-[#D9DDD3] dark:border-[#2B3644]">
-                                      <div className="flex items-center justify-center gap-1 text-[#6B7064] dark:text-[#A8B4C4] text-[11px]">
+                                    <div className="rounded-lg bg-white dark:bg-[#171E27] p-2 border border-[#E5E5E5] dark:border-[#2B3644]">
+                                      <div className="flex items-center justify-center gap-1 text-[#706E6B] dark:text-[#A8B4C4] text-[11px]">
                                         <span>3Y CAGR</span>
                                         <InfoTip metric="cagr_3y" />
                                       </div>
-                                      <div className="font-bold text-[#0E110D] dark:text-[#EDF2F7]">
+                                      <div className="font-bold text-[#181818] dark:text-[#EDF2F7]">
                                         {h.underlying_metrics.cagr_3y != null ? `${h.underlying_metrics.cagr_3y.toFixed(1)}%` : "—"}
                                       </div>
                                     </div>
-                                    <div className=" bg-white dark:bg-[#171E27] p-2 border border-[#D9DDD3] dark:border-[#2B3644]">
-                                      <div className="flex items-center justify-center gap-1 text-[#6B7064] dark:text-[#A8B4C4] text-[11px]">
+                                    <div className="rounded-lg bg-white dark:bg-[#171E27] p-2 border border-[#E5E5E5] dark:border-[#2B3644]">
+                                      <div className="flex items-center justify-center gap-1 text-[#706E6B] dark:text-[#A8B4C4] text-[11px]">
                                         <span>Tenure</span>
                                         <InfoTip metric="manager_tenure" />
                                       </div>
-                                      <div className="font-bold text-[#0E110D] dark:text-[#EDF2F7]">
+                                      <div className="font-bold text-[#181818] dark:text-[#EDF2F7]">
                                         {h.underlying_metrics.manager_tenure_years != null ? `${h.underlying_metrics.manager_tenure_years.toFixed(1)}y` : "—"}
                                       </div>
                                     </div>
-                                    <div className=" bg-white dark:bg-[#171E27] p-2 border border-[#D9DDD3] dark:border-[#2B3644]">
-                                      <div className="flex items-center justify-center gap-1 text-[#6B7064] dark:text-[#A8B4C4] text-[11px]">
+                                    <div className="rounded-lg bg-white dark:bg-[#171E27] p-2 border border-[#E5E5E5] dark:border-[#2B3644]">
+                                      <div className="flex items-center justify-center gap-1 text-[#706E6B] dark:text-[#A8B4C4] text-[11px]">
                                         <span>Expense</span>
                                         <InfoTip metric="ter" />
                                       </div>
-                                      <div className="font-bold text-[#0E110D] dark:text-[#EDF2F7]">
+                                      <div className="font-bold text-[#181818] dark:text-[#EDF2F7]">
                                         {h.underlying_metrics.ter != null ? `${h.underlying_metrics.ter.toFixed(2)}%` : "—"}
                                       </div>
                                     </div>
-                                    <div className=" bg-white dark:bg-[#171E27] p-2 border border-[#D9DDD3] dark:border-[#2B3644]">
-                                      <div className="flex items-center justify-center gap-1 text-[#6B7064] dark:text-[#A8B4C4] text-[11px]">
+                                    <div className="rounded-lg bg-white dark:bg-[#171E27] p-2 border border-[#E5E5E5] dark:border-[#2B3644]">
+                                      <div className="flex items-center justify-center gap-1 text-[#706E6B] dark:text-[#A8B4C4] text-[11px]">
                                         <span>Benchmark</span>
                                         <InfoTip metric="benchmark" />
                                       </div>
-                                      <div className="font-bold text-[11px] text-[#6B8A12] dark:text-[#1B96FF] truncate" title={h.benchmark || "SEBI TRI"}>
+                                      <div className="font-bold text-[11px] text-[#0176D3] dark:text-[#1B96FF] truncate" title={h.benchmark || "SEBI TRI"}>
                                         {h.benchmark ? h.benchmark.replace(" Total Return Index", " TRI") : "SEBI TRI"}
                                       </div>
                                     </div>
@@ -778,7 +778,7 @@ export default function MfPortfolioScreen({ onBackToScreener }: Props) {
 
                               {/* Candidate Resolution for Ambiguous Match */}
                               {h.candidates && h.candidates.length > 0 && (
-                                <div className=" border border-[#FEDF89] dark:border-[#7A541A] bg-[#FFFAEB] dark:bg-[#2D2006] p-3.5 space-y-2">
+                                <div className="rounded-xl border border-[#FEDF89] dark:border-[#7A541A] bg-[#FFFAEB] dark:bg-[#2D2006] p-3.5 space-y-2">
                                   <div className="text-[13px] font-bold text-[#B54708] dark:text-[#FDB022]">
                                     Staff Resolution Needed: Select the matching AMFI Scheme
                                   </div>
@@ -786,13 +786,13 @@ export default function MfPortfolioScreen({ onBackToScreener }: Props) {
                                     {h.candidates.map((c) => (
                                       <div
                                         key={c.code}
-                                        className=" bg-white dark:bg-[#171E27] p-2.5 border border-[#FEDF89] dark:border-[#7A541A] flex items-center justify-between gap-2"
+                                        className="rounded-lg bg-white dark:bg-[#171E27] p-2.5 border border-[#FEDF89] dark:border-[#7A541A] flex items-center justify-between gap-2"
                                       >
                                         <div className="min-w-0">
-                                          <div className="font-bold text-[13px] text-[#0E110D] dark:text-[#EDF2F7] truncate">
+                                          <div className="font-bold text-[13px] text-[#181818] dark:text-[#EDF2F7] truncate">
                                             {c.name}
                                           </div>
-                                          <div className="text-[11.5px] text-[#6B7064] dark:text-[#A8B4C4]">
+                                          <div className="text-[11.5px] text-[#706E6B] dark:text-[#A8B4C4]">
                                             {c.plan} · {c.cat_label} · Score: {c.fh_score ?? "—"} ({c.fh_signal ?? "No signal"})
                                           </div>
                                         </div>
@@ -800,7 +800,7 @@ export default function MfPortfolioScreen({ onBackToScreener }: Props) {
                                           type="button"
                                           disabled={resolvingId === h.id}
                                           onClick={() => handleCandidateResolve(h, c)}
-                                          className="shrink-0 rounded bg-[#0E110D] hover:bg-[#1B2417] px-2.5 py-1 text-[11.5px] font-bold text-white transition disabled:opacity-50"
+                                          className="shrink-0 rounded bg-[#0176D3] hover:bg-[#014486] px-2.5 py-1 text-[11.5px] font-bold text-white transition disabled:opacity-50"
                                         >
                                           {resolvingId === h.id ? "Assigning..." : "Assign"}
                                         </button>
@@ -814,16 +814,16 @@ export default function MfPortfolioScreen({ onBackToScreener }: Props) {
                         </tr>
                       )}
                       {(ai[h.id]?.result || ai[h.id]?.error) && (
-                        <tr className="bg-[#F7F8F4] dark:bg-[#131B26]">
-                          <td colSpan={9} className="p-4 border-t border-dotted border-[#D9DDD3] dark:border-[#2B3644]">
+                        <tr className="bg-[#F8FAFC] dark:bg-[#131B26]">
+                          <td colSpan={9} className="p-4 border-t border-dotted border-[#E5E5E5] dark:border-[#2B3644]">
                             {ai[h.id]?.error ? (
                               <div className="text-[13px] text-[#BA0517] dark:text-[#FF8A8A]">{ai[h.id]?.error}</div>
                             ) : (
                               ai[h.id]?.result && (
-                                <div className="max-w-4xl space-y-2 text-[13px] text-[#0E110D] dark:text-[#EDF2F7]">
+                                <div className="max-w-4xl space-y-2 text-[13px] text-[#181818] dark:text-[#EDF2F7]">
                                   <div className="flex items-center gap-2">
-                                    <span className="text-[11.5px] font-bold uppercase tracking-wider text-[#6B7064] dark:text-[#A8B4C4]">AI view</span>
-                                    <span className="rounded-full border border-[#0E110D] px-2.5 py-0.5 text-[12px] font-bold text-[#6B8A12] dark:border-[#1B96FF] dark:text-[#1B96FF]">
+                                    <span className="text-[11.5px] font-bold uppercase tracking-wider text-[#706E6B] dark:text-[#A8B4C4]">AI view</span>
+                                    <span className="rounded-full border border-[#0176D3] px-2.5 py-0.5 text-[12px] font-bold text-[#0176D3] dark:border-[#1B96FF] dark:text-[#1B96FF]">
                                       {ai[h.id]!.result!.stance}
                                       {ai[h.id]!.result!.confidence ? ` · ${ai[h.id]!.result!.confidence} confidence` : ""}
                                     </span>
@@ -842,7 +842,7 @@ export default function MfPortfolioScreen({ onBackToScreener }: Props) {
                                   ] as const).map(([title, text]) =>
                                     text ? (
                                       <div key={title}>
-                                        <div className="text-[11.5px] font-bold uppercase tracking-wider text-[#6B7064] dark:text-[#A8B4C4]">{title}</div>
+                                        <div className="text-[11.5px] font-bold uppercase tracking-wider text-[#706E6B] dark:text-[#A8B4C4]">{title}</div>
                                         <p>{text}</p>
                                       </div>
                                     ) : null,
@@ -851,7 +851,7 @@ export default function MfPortfolioScreen({ onBackToScreener }: Props) {
                                     ([title, items]) =>
                                       items && items.length > 0 ? (
                                         <div key={title}>
-                                          <div className="text-[11.5px] font-bold uppercase tracking-wider text-[#6B7064] dark:text-[#A8B4C4]">{title}</div>
+                                          <div className="text-[11.5px] font-bold uppercase tracking-wider text-[#706E6B] dark:text-[#A8B4C4]">{title}</div>
                                           <ul className="list-disc pl-5">
                                             {items.map((t, i) => (
                                               <li key={i}>{t}</li>
@@ -865,7 +865,7 @@ export default function MfPortfolioScreen({ onBackToScreener }: Props) {
                                       <b>What would change this view:</b> {ai[h.id]!.result!.what_would_change_view}
                                     </p>
                                   )}
-                                  <p className="text-[11.5px] text-[#6B7064] dark:text-[#A8B4C4]">{ai[h.id]!.result!.disclaimer}</p>
+                                  <p className="text-[11.5px] text-[#706E6B] dark:text-[#A8B4C4]">{ai[h.id]!.result!.disclaimer}</p>
                                 </div>
                               )
                             )}
@@ -878,7 +878,7 @@ export default function MfPortfolioScreen({ onBackToScreener }: Props) {
 
                 {filteredHoldings.length === 0 && (
                   <tr>
-                    <td colSpan={9} className="py-8 text-center text-[#6B7064] dark:text-[#A8B4C4]">
+                    <td colSpan={9} className="py-8 text-center text-[#706E6B] dark:text-[#A8B4C4]">
                       No holdings match the current signal or search filters.
                     </td>
                   </tr>

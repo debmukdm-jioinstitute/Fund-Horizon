@@ -13,8 +13,8 @@ import PerspectiveHome, { ResearchFrame } from "@/components/backoffice/Perspect
 
 function TabLoading() {
   return (
-    <div className="flex h-36 items-center justify-center text-xs text-[#6B7064] dark:text-[#A8B4C4]">
-      <svg className="mr-2 h-4 w-4 animate-spin text-[#6B8A12]" viewBox="0 0 24 24" fill="none">
+    <div className="flex h-36 items-center justify-center text-xs text-[#706E6B] dark:text-[#A8B4C4]">
+      <svg className="mr-2 h-4 w-4 animate-spin text-[#0176D3]" viewBox="0 0 24 24" fill="none">
         <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
         <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
       </svg>
@@ -48,13 +48,13 @@ class TabErrorBoundary extends React.Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className=" border border-rose-200 bg-rose-50 p-6 text-xs text-rose-800 space-y-3 dark:border-rose-900/60 dark:bg-rose-950/30 dark:text-rose-300">
+        <div className="rounded-xl border border-rose-200 bg-rose-50 p-6 text-xs text-rose-800 space-y-3 dark:border-rose-900/60 dark:bg-rose-950/30 dark:text-rose-300">
           <div className="font-bold text-sm">Failed to render {this.props.tabName}</div>
           <div className="font-mono break-words">{this.state.error?.message || "Unexpected rendering error"}</div>
           <button
             type="button"
             onClick={() => this.setState({ hasError: false, error: null })}
-            className=" bg-rose-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-rose-800 transition"
+            className="rounded-lg bg-rose-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-rose-800 transition"
           >
             Try again
           </button>
@@ -91,8 +91,8 @@ function TableOrBoard({ table, board, boardLabel, defaultView, newLabel }: { tab
       aria-pressed={view === v}
       className={`px-3 py-1.5 text-xs font-medium border first:rounded-l-lg last:rounded-r-lg ${
         view === v
-          ? "bg-[#0E110D] text-white border-[#0E110D]"
-          : "bg-white dark:bg-[#171E27] text-[#6B7064] dark:text-[#A8B4C4] border-[#D9DDD3] dark:border-[#2B3644]"
+          ? "bg-[#0176D3] text-white border-[#0176D3]"
+          : "bg-white dark:bg-[#171E27] text-[#706E6B] dark:text-[#A8B4C4] border-[#E5E5E5] dark:border-[#2B3644]"
       }`}
     >
       {text}
@@ -107,7 +107,7 @@ function TableOrBoard({ table, board, boardLabel, defaultView, newLabel }: { tab
         </div>
         {newLabel && (
           <button type="button" onClick={goNew} aria-label={newLabel} title={newLabel}
-            className="inline-flex items-center gap-1  bg-[#0E110D] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1B2417] focus:outline-none focus:ring-2 focus:ring-[#6B8A12]">
+            className="inline-flex items-center gap-1 rounded-lg bg-[#0176D3] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#014486] focus:outline-none focus:ring-2 focus:ring-[#0176D3]">
             <span aria-hidden className="text-base leading-none">+</span> {newLabel}
           </button>
         )}

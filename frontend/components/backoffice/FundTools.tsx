@@ -14,10 +14,10 @@ type Cell = string | number | null;
 interface Table { title: string; columns: { key: string; label: string; group: string | null; kind: string | null }[]; rows: Record<string, Cell>[]; note: string; as_of: string; overlap?: unknown }
 type Val = string | number | string[] | Pick[] | Pick | null;
 
-const card = " border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A]";
-const field = " border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-2.5 py-1.5 text-[13.5px]";
-const btnPrimary = "inline-flex items-center gap-1.5  bg-[#0E110D] px-4 py-2 text-[13.5px] font-semibold text-white hover:bg-[#1B2417] disabled:opacity-40";
-const hint = "text-[12px] text-[#6B7064] dark:text-[#9AA3B2]";
+const card = "rounded-[10px] border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A]";
+const field = "rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-2.5 py-1.5 text-[13.5px]";
+const btnPrimary = "inline-flex items-center gap-1.5 rounded-lg bg-[#006F64] px-4 py-2 text-[13.5px] font-semibold text-white hover:bg-[#00554D] disabled:opacity-40";
+const hint = "text-[12px] text-[#667085] dark:text-[#9AA3B2]";
 const lbl = "text-[12px] font-semibold";
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const resolveDate = (d: unknown): string => {
@@ -96,11 +96,11 @@ export default function FundTools() {
       case "date": return <label key={f.key} className={lbl}>{f.label}<input type="date" className={`${field} mt-1 w-full`} max={iso(new Date())} value={String(v)} onChange={(e) => set(f.key, e.target.value)} /></label>;
       case "number": return <label key={f.key} className={lbl}>{f.label}<input className={`${field} mt-1 w-full`} inputMode="decimal" value={String(v)} onChange={(e) => set(f.key, e.target.value.replace(/[^\d.]/g, ""))} /></label>;
       case "multi": return <fieldset key={f.key} className={cls}><legend className={lbl}>{f.label}</legend><div className="mt-1 flex flex-wrap gap-2">
-        {f.options?.map((o) => { const on = (v as string[]).includes(o); return <label key={o} className={`cursor-pointer  border px-3 py-1 text-[12.5px] font-semibold ${on ? "border-[#0E110D] bg-[#F3F5EE] text-[#6B8A12] dark:bg-[#0C2B28] dark:text-[#75E1CE]" : "border-[#D9DDD3] dark:border-[#2B3644]"}`}>
+        {f.options?.map((o) => { const on = (v as string[]).includes(o); return <label key={o} className={`cursor-pointer rounded-lg border px-3 py-1 text-[12.5px] font-semibold ${on ? "border-[#006F64] bg-[#E6F2F0] text-[#006F64] dark:bg-[#0C2B28] dark:text-[#75E1CE]" : "border-[#E4E9EF] dark:border-[#2B3644]"}`}>
           <input type="checkbox" className="sr-only" checked={on} onChange={() => set(f.key, on ? (v as string[]).filter((x) => x !== o) : [...(v as string[]), o])} />{o}</label>; })}</div></fieldset>;
       case "funds": return <div key={f.key} className={cls}><div className={lbl}>{f.label} <span className={hint}>(up to {f.max ?? 5})</span></div><div className="mt-1"><FundPicker picks={v as Pick[]} setPicks={(p) => set(f.key, p)} max={f.max ?? 5} /></div></div>;
       case "fund": return <div key={f.key} className={cls}><div className={lbl}>{f.label}</div><div className="mt-1 space-y-2">
-        {v ? <span className="inline-flex items-center gap-1.5  bg-[#F3F5EE] px-2.5 py-1 text-[12.5px] font-semibold text-[#6B8A12] dark:bg-[#0C2B28] dark:text-[#75E1CE]">{(v as Pick).name}<button type="button" aria-label={`Remove ${(v as Pick).name}`} onClick={() => set(f.key, null)}>×</button></span>
+        {v ? <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#E6F2F0] px-2.5 py-1 text-[12.5px] font-semibold text-[#006F64] dark:bg-[#0C2B28] dark:text-[#75E1CE]">{(v as Pick).name}<button type="button" aria-label={`Remove ${(v as Pick).name}`} onClick={() => set(f.key, null)}>×</button></span>
           : <FundSearch id={`tool-${f.key}`} placeholder="Type a fund name or scheme code" onPick={(h) => set(f.key, { code: h.code, name: h.name })} />}</div></div>;
     }
   };
@@ -110,15 +110,15 @@ export default function FundTools() {
       <div className={`${card} space-y-4 p-5`}>
         <div>
           <h2 className="text-lg font-bold">Fund tools</h2>
-          <p className="mt-1 text-[13.5px] text-[#6B7064] dark:text-[#9AA3B2]">SIP, STP and SWP simulators, rolling returns, portfolio and drawdown tools, benchmark returns and rankings.</p>
+          <p className="mt-1 text-[13.5px] text-[#667085] dark:text-[#9AA3B2]">SIP, STP and SWP simulators, rolling returns, portfolio and drawdown tools, benchmark returns and rankings.</p>
         </div>
         <div role="tablist" aria-label="Tool groups" className="flex flex-wrap gap-2">
           {groups.map((g) => <button key={g} role="tab" type="button" aria-selected={group === g} onClick={() => choose(spec!.tools.find((t) => t.group === g)!.id)}
-            className={` px-3 py-1.5 text-[13px] font-semibold ${group === g ? "bg-[#183883] text-white" : "border border-[#D9DDD3] dark:border-[#2B3644] hover:border-[#183883]"}`}>{g}</button>)}
+            className={`rounded-lg px-3 py-1.5 text-[13px] font-semibold ${group === g ? "bg-[#183883] text-white" : "border border-[#E4E9EF] dark:border-[#2B3644] hover:border-[#183883]"}`}>{g}</button>)}
         </div>
         <div className="flex flex-wrap gap-2">
           {spec?.tools.filter((t) => t.group === group).map((t) => <button key={t.id} type="button" aria-pressed={toolId === t.id} onClick={() => choose(t.id)}
-            className={` px-3 py-1.5 text-[12.5px] font-semibold ${toolId === t.id ? "bg-[#0E110D] text-white" : "border border-[#D9DDD3] dark:border-[#2B3644] hover:border-[#0E110D]"}`}>{t.title}</button>)}
+            className={`rounded-lg px-3 py-1.5 text-[12.5px] font-semibold ${toolId === t.id ? "bg-[#006F64] text-white" : "border border-[#E4E9EF] dark:border-[#2B3644] hover:border-[#006F64]"}`}>{t.title}</button>)}
         </div>
         {tool && (
           <>
@@ -127,7 +127,7 @@ export default function FundTools() {
             <div className="flex items-center gap-2"><button type="button" className={btnPrimary} onClick={submit} disabled={loading}>{loading ? "Loading…" : "Submit"}</button></div>
           </>
         )}
-        {err && <p role="alert" className=" bg-[#FDECEC] px-3 py-2 text-[13px] font-medium text-[#B42318] dark:bg-[#3A1C1C] dark:text-[#FDA29B]">{err}</p>}
+        {err && <p role="alert" className="rounded-lg bg-[#FDECEC] px-3 py-2 text-[13px] font-medium text-[#B42318] dark:bg-[#3A1C1C] dark:text-[#FDA29B]">{err}</p>}
       </div>
       {table?.overlap ? <OverlapReport key={`${toolId}-${table.rows.length}-${table.as_of}`} t={table as unknown as OverlapTable} /> : table && <Result key={`${toolId}-${table.rows.length}-${table.columns.length}-${table.as_of}`} t={table} />}
     </div>

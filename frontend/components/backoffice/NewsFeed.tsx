@@ -47,8 +47,8 @@ export function NewsFeed({ limit = 25, compact = false, showFilters = true }: { 
             <button
               key={c.id}
               onClick={() => setCategory(c.id)}
-              className={`px-3 py-1  text-xs font-medium border transition-colors ${
-                category === c.id ? "bg-[#0E110D] text-white border-[#0E110D]" : "bg-white text-sand-700 border-sand-300 hover:bg-sand-50"
+              className={`px-3 py-1 rounded-xl text-xs font-medium border transition-colors ${
+                category === c.id ? "bg-[#0176D3] text-white border-[#0176D3]" : "bg-white text-sand-700 border-sand-300 hover:bg-sand-50"
               }`}
             >
               {c.label}
@@ -56,15 +56,15 @@ export function NewsFeed({ limit = 25, compact = false, showFilters = true }: { 
           ))}
         </div>
       )}
-      {error && <div className="p-3 bg-red-50 border border-red-200  text-xs text-red-700">{error}</div>}
+      {error && <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700">{error}</div>}
       {loading ? (
         <div className="text-xs text-sand-500 font-mono">Loading headlines…</div>
       ) : items.length === 0 ? (
-        <div className="p-6 text-center text-xs text-sand-500 bg-white  border border-sand-200">
+        <div className="p-6 text-center text-xs text-sand-500 bg-white rounded-2xl border border-sand-200">
           No headlines collected yet. Open RSS feeds are fetched automatically every 10 minutes.
         </div>
       ) : (
-        <ul className="divide-y divide-sand-100 bg-white  border border-sand-200 overflow-hidden">
+        <ul className="divide-y divide-sand-100 bg-white rounded-2xl border border-sand-200 overflow-hidden">
           {items.map((n) => (
             <li key={n.id} className="p-3 hover:bg-sand-50/70">
               <a href={n.link} target="_blank" rel="noopener noreferrer" className="block">

@@ -29,7 +29,7 @@ import Logo from "@/components/Logo";
 import { formatISTDate } from "@/lib/terminal-format";
 
 import { useUrlState } from "@/lib/useUrlState";
-const BLUE = "#6B8A12";
+const BLUE = "#0176D3";
 const CAT = "#9CA3AF";
 const UP = "#0B7A4B";
 const DOWN = "#B42332";
@@ -48,9 +48,9 @@ const tone = (v?: number) => (v === undefined ? "" : v > 0 ? "text-[#0B7A4B] dar
 function Stat({ label, value, sub, signed }: { label: string; value: string; sub?: string; signed?: number }) {
   return (
     <div className="terminal-panel p-3">
-      <div className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4] font-medium">{label}</div>
-      <div className={`text-[18px] font-medium tabular-nums mt-0.5 ${tone(signed) || "text-[#0E110D] dark:text-[#EDF2F7]"}`}>{value}</div>
-      {sub && <div className="text-[10px] text-[#6B7064] dark:text-[#A8B4C4] mt-0.5">{sub}</div>}
+      <div className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4] font-medium">{label}</div>
+      <div className={`text-[18px] font-medium tabular-nums mt-0.5 ${tone(signed) || "text-[#181818] dark:text-[#EDF2F7]"}`}>{value}</div>
+      {sub && <div className="text-[10px] text-[#706E6B] dark:text-[#A8B4C4] mt-0.5">{sub}</div>}
     </div>
   );
 }
@@ -59,9 +59,9 @@ function Panel({ title, note, children }: { title?: string; note?: string; child
   return (
     <div className="terminal-panel overflow-hidden">
       {(title || note) && (
-        <div className="px-3 py-2 border-b border-[#D9DDD3] dark:border-[#2B3644] flex items-baseline justify-between gap-2">
-          {title && <span className="text-[12px] font-medium text-[#0E110D] dark:text-[#EDF2F7]">{title}</span>}
-          {note && <span className="text-[10px] text-[#6B7064] dark:text-[#A8B4C4]">{note}</span>}
+        <div className="px-3 py-2 border-b border-[#E5E5E5] dark:border-[#2B3644] flex items-baseline justify-between gap-2">
+          {title && <span className="text-[12px] font-medium text-[#181818] dark:text-[#EDF2F7]">{title}</span>}
+          {note && <span className="text-[10px] text-[#706E6B] dark:text-[#A8B4C4]">{note}</span>}
         </div>
       )}
       <div className="p-3">{children}</div>
@@ -187,7 +187,7 @@ export default function MfOnePager({ row, onClose }: { row: MfScreenerRow | null
   return createPortal(
     <PrintCtx.Provider value={printing}>
     <div className="mf-onepager fixed inset-0 z-50 bg-black/60 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label={`${name} one-pager`} onClick={onClose}>
-      <div className="mf-op-inner absolute inset-0 bg-[#F3F5EE] dark:bg-[#10151C] flex flex-col" onClick={(e) => e.stopPropagation()}>
+      <div className="mf-op-inner absolute inset-0 bg-[#F3F3F3] dark:bg-[#10151C] flex flex-col" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-2.5 bg-[#0B2A4A] print:[print-color-adjust:exact] text-white">
           <Logo variant="dark" size="sm" href="#" />
           <span className="hidden sm:block text-[11px] uppercase tracking-wider opacity-80">Fund One-Pager · NAV as of {r.nav_date ? formatISTDate(String(r.nav_date)) : "-"}</span>
@@ -206,27 +206,27 @@ export default function MfOnePager({ row, onClose }: { row: MfScreenerRow | null
             <div className="terminal-panel p-4 border-l-4 border-l-[#0176D3] flex flex-wrap items-start justify-between gap-4">
               <div className="space-y-1.5 min-w-0">
                 <div className="flex flex-wrap items-center gap-1.5 text-[10px] uppercase">
-                  {r.is_fh_recommended && <span className="px-1.5 py-0.5 rounded bg-[#0E110D] text-white">★ FH Recommended</span>}
-                  <span className="px-1.5 py-0.5 rounded border border-[#D9DDD3] dark:border-[#2B3644]">{r.plan} · Growth</span>
-                  <span className="px-1.5 py-0.5 rounded border border-[#D9DDD3] dark:border-[#2B3644]">{String(r.cat_label ?? r.cat)}</span>
-                  <span className="px-1.5 py-0.5 rounded border border-[#D9DDD3] dark:border-[#2B3644]">AMFI {r.code}</span>
+                  {r.is_fh_recommended && <span className="px-1.5 py-0.5 rounded bg-[#0176D3] text-white">★ FH Recommended</span>}
+                  <span className="px-1.5 py-0.5 rounded border border-[#E5E5E5] dark:border-[#2B3644]">{r.plan} · Growth</span>
+                  <span className="px-1.5 py-0.5 rounded border border-[#E5E5E5] dark:border-[#2B3644]">{String(r.cat_label ?? r.cat)}</span>
+                  <span className="px-1.5 py-0.5 rounded border border-[#E5E5E5] dark:border-[#2B3644]">AMFI {r.code}</span>
                 </div>
-                <h2 className="text-[20px] font-medium text-[#0E110D] dark:text-[#EDF2F7] leading-snug">{name}</h2>
-                <div className="text-[12px] text-[#6B7064] dark:text-[#A8B4C4] flex items-center gap-2">
+                <h2 className="text-[20px] font-medium text-[#181818] dark:text-[#EDF2F7] leading-snug">{name}</h2>
+                <div className="text-[12px] text-[#706E6B] dark:text-[#A8B4C4] flex items-center gap-2">
                   {r.amc && <AmcLogo amc={r.amc} className="h-6 min-w-6 max-w-[4rem] text-[8px]" />}
                   {r.amc ?? "-"} · Benchmark: {String(r.benchmark ?? "-")}
                 </div>
               </div>
               <div className="flex items-center gap-5">
                 <div className="text-right">
-                  <div className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4]">FH Checklist Score</div>
-                  <div className="text-[30px] leading-none font-medium text-[#6B8A12] dark:text-[#1B96FF] tabular-nums">
+                  <div className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4]">FH Checklist Score</div>
+                  <div className="text-[30px] leading-none font-medium text-[#0176D3] dark:text-[#1B96FF] tabular-nums">
                     {f(r.score, 0)}
-                    <span className="text-[13px] text-[#6B7064]"> / 100</span>
+                    <span className="text-[13px] text-[#706E6B]"> / 100</span>
                   </div>
                 </div>
                 <div className="text-right">
-                  <div className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4]">FH Star Rating</div>
+                  <div className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4]">FH Star Rating</div>
                   <div className="text-[18px] text-[#B45309] dark:text-[#FBBF24]">{stars ? "★".repeat(stars) + "☆".repeat(5 - stars) : "-"}</div>
                 </div>
               </div>
@@ -250,9 +250,9 @@ export default function MfOnePager({ row, onClose }: { row: MfScreenerRow | null
                 ))}
               </div>
               {perf === undefined ? (
-                <div className="h-[260px] flex items-center justify-center text-[12px] text-[#6B7064]">Loading history…</div>
+                <div className="h-[260px] flex items-center justify-center text-[12px] text-[#706E6B]">Loading history…</div>
               ) : view.length < 2 ? (
-                <div className="h-[260px] flex items-center justify-center text-[12px] text-[#6B7064]">No NAV history for this scheme.</div>
+                <div className="h-[260px] flex items-center justify-center text-[12px] text-[#706E6B]">No NAV history for this scheme.</div>
               ) : (
                 <div className="h-[260px]">
                   <ResponsiveContainer>
@@ -274,7 +274,7 @@ export default function MfOnePager({ row, onClose }: { row: MfScreenerRow | null
                   </ResponsiveContainer>
                 </div>
               )}
-              <div className="mt-2 text-[10px] text-[#6B7064] dark:text-[#A8B4C4]">
+              <div className="mt-2 text-[10px] text-[#706E6B] dark:text-[#A8B4C4]">
                 {hasBench ? (
                   <>
                     Benchmark: {perf?.benchmark?.name}, drawn with {perf?.benchmark?.proxy_name} as a tracker (index fund NAV, net of its expense ratio, so it lags the TRI slightly).
@@ -326,7 +326,7 @@ export default function MfOnePager({ row, onClose }: { row: MfScreenerRow | null
 
               <Panel title="Calendar-year returns" note="From month-end NAV history">
                 {yearly.length === 0 ? (
-                  <div className="h-[250px] flex items-center justify-center text-[12px] text-[#6B7064]">Not enough history.</div>
+                  <div className="h-[250px] flex items-center justify-center text-[12px] text-[#706E6B]">Not enough history.</div>
                 ) : (
                   <div className="h-[250px]">
                     <ResponsiveContainer>
@@ -348,7 +348,7 @@ export default function MfOnePager({ row, onClose }: { row: MfScreenerRow | null
 
               <Panel title="Drawdown from peak" note="Max drawdown (all) shown below">
                 {series.length < 2 ? (
-                  <div className="h-[250px] flex items-center justify-center text-[12px] text-[#6B7064]">Not enough history.</div>
+                  <div className="h-[250px] flex items-center justify-center text-[12px] text-[#706E6B]">Not enough history.</div>
                 ) : (
                   <div className="h-[250px]">
                     <ResponsiveContainer>
@@ -366,7 +366,7 @@ export default function MfOnePager({ row, onClose }: { row: MfScreenerRow | null
 
               <Panel title="Rolling returns" note="1Y / 3Y / 5Y annualised, from NAV history">
                 {series.length < 2 ? (
-                  <div className="h-[250px] flex items-center justify-center text-[12px] text-[#6B7064]">Not enough history.</div>
+                  <div className="h-[250px] flex items-center justify-center text-[12px] text-[#706E6B]">Not enough history.</div>
                 ) : (
                   <div className="h-[250px]">
                     <ResponsiveContainer>
@@ -396,20 +396,20 @@ export default function MfOnePager({ row, onClose }: { row: MfScreenerRow | null
                 </div>
                 {pos !== undefined && (
                   <div className="mt-4">
-                    <div className="flex justify-between text-[10px] text-[#6B7064] dark:text-[#A8B4C4]">
+                    <div className="flex justify-between text-[10px] text-[#706E6B] dark:text-[#A8B4C4]">
                       <span>52W low ₹{lo!.toFixed(2)}</span>
                       <span>52W high ₹{hi!.toFixed(2)}</span>
                     </div>
                     <div className="relative mt-1 h-2 rounded bg-[#E5E5E5] dark:bg-[#2B3644]">
-                      <div className="absolute top-1/2 h-4 w-1.5 -translate-y-1/2 rounded bg-[#0E110D]" style={{ left: `calc(${pos}% - 3px)` }} />
+                      <div className="absolute top-1/2 h-4 w-1.5 -translate-y-1/2 rounded bg-[#0176D3]" style={{ left: `calc(${pos}% - 3px)` }} />
                     </div>
-                    <div className="mt-1 text-center text-[10px] text-[#6B7064] dark:text-[#A8B4C4]">NAV sits {pos.toFixed(0)}% of the way up its 52-week range</div>
+                    <div className="mt-1 text-center text-[10px] text-[#706E6B] dark:text-[#A8B4C4]">NAV sits {pos.toFixed(0)}% of the way up its 52-week range</div>
                   </div>
                 )}
               </Panel>
             </div>
 
-            <p className="text-[10px] text-[#6B7064] dark:text-[#A8B4C4] pb-4">
+            <p className="text-[10px] text-[#706E6B] dark:text-[#A8B4C4] pb-4">
               Source: AMFI + mfapi.in. Alpha, beta and Treynor are measured against the median of the fund&apos;s category and plan, not an index. FH Star Rating is Fund Horizon&apos;s own
               risk-adjusted rank, not Morningstar&apos;s. Past performance is not a guide to future returns.
             </p>

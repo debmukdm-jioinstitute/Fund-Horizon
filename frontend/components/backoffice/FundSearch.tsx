@@ -8,7 +8,7 @@ export interface FundHit { code: string; name: string; cat: string; amc: string;
 interface Row { code: string; name: string; cat_label?: string; amc?: string; plan?: string; aum_cr?: number | null; ter?: number | null; ret_1y?: number | null; cagr_3y?: number | null; fh_score?: number | null }
 
 const CACHE = new Map<string, FundHit[]>();  // per tab; the server frame refreshes every 5 min, so a stale hit list is harmless
-const hint ="text-[11.5px] text-[#6B7064] dark:text-[#9AA3B2]";
+const hint ="text-[11.5px] text-[#667085] dark:text-[#9AA3B2]";
 const cols = "sm:grid-cols-[minmax(0,1fr)_92px_64px_72px_72px_56px]";
 const pct = (v: number | null) => (v == null ? "-" : `${v.toFixed(2)}%`);
 const tone = (v: number | null) => (v == null ? "" : v < 0 ? "text-[#B42318] dark:text-[#FDA29B]" : "text-[#067647] dark:text-[#75E1A0]");
@@ -62,7 +62,7 @@ export default function FundSearch({ onPick, onUnpick, onClear, selected = [], e
   const dash = (v: number | null, f: (n: number) => string) => (v == null ? "—" : f(v));
   return (
     <div className="relative">
-      <div className="flex items-center gap-2  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-3 py-2 focus-within:border-[#0E110D]">
+      <div className="flex items-center gap-2 rounded-xl border border-[#D0D5DD] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-3 py-2 focus-within:border-[#006F64]">
         <svg aria-hidden width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="9" cy="9" r="6" /><path d="m14 14 4 4" /></svg>
         <input className="min-w-0 flex-1 bg-transparent text-[14px] outline-none" role="combobox" aria-expanded={open} aria-controls={id} autoComplete="off" value={q}
           placeholder={placeholder ?? "Type a fund name or scheme code"} onChange={(e) => { setQ(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)} onBlur={() => setOpen(false)}
@@ -72,14 +72,14 @@ export default function FundSearch({ onPick, onUnpick, onClear, selected = [], e
             else if (e.key === "Enter" && hits[active]) { e.preventDefault(); pick(hits[active]); }
             else if (e.key === "Escape") setOpen(false);
           }} />
-        {q && <kbd className="hidden rounded border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 py-0.5 text-[10.5px] text-[#6B7064] sm:inline">esc</kbd>}
-        {q && <button type="button" aria-label="Clear search" className="px-1 text-[16px] leading-none text-[#6B7064]" onMouseDown={(e) => { e.preventDefault(); reset(); }}>×</button>}
+        {q && <kbd className="hidden rounded border border-[#D0D5DD] dark:border-[#2B3644] px-1.5 py-0.5 text-[10.5px] text-[#667085] sm:inline">esc</kbd>}
+        {q && <button type="button" aria-label="Clear search" className="px-1 text-[16px] leading-none text-[#667085]" onMouseDown={(e) => { e.preventDefault(); reset(); }}>×</button>}
       </div>
       {open && q.trim().length >= 2 && (
         <div id={id} role="listbox" aria-multiselectable={multi} onMouseDown={(e) => e.preventDefault()}
-          className="absolute z-30 mt-2 w-full overflow-hidden  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] shadow-xl">
+          className="absolute z-30 mt-2 w-full overflow-hidden rounded-xl border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] shadow-xl">
           <div className="flex items-center justify-between gap-2 px-4 pt-3 text-[13px]"><b>Matching funds</b><span className={hint}>{multi ? "Choose a fund to add to your selection" : "Choose a fund"}</span></div>
-          <div className={`hidden gap-3 px-4 pb-1 pt-3 text-[10.5px] font-semibold uppercase tracking-wide text-[#6B7064] sm:grid ${cols}`}>
+          <div className={`hidden gap-3 px-4 pb-1 pt-3 text-[10.5px] font-semibold uppercase tracking-wide text-[#667085] sm:grid ${cols}`}>
             <span>Fund</span><span className="text-right">AUM</span><span className="text-right">TER</span><span className="text-right">1Y return</span><span className="text-right">3Y return</span><span className="text-right">FH score</span>
           </div>
           <ul className="max-h-[22rem] overflow-auto px-2 pb-2">
@@ -88,9 +88,9 @@ export default function FundSearch({ onPick, onUnpick, onClear, selected = [], e
               const blocked = multi && !on && full;
               return (
                 <li key={h.code} role="option" aria-selected={on} aria-disabled={blocked} onMouseEnter={() => setActive(i)} onMouseDown={(e) => { e.preventDefault(); pick(h); }}
-                  className={`grid cursor-pointer items-center gap-x-3 gap-y-1  px-2 py-2.5 ${cols} ${on ? "bg-[#F7F8F4] dark:bg-[#1B2433]" : i === active ? "bg-[#F9FAFB] dark:bg-[#1B2433]/60" : ""} ${blocked || (on && !multi) ? "opacity-50" : ""}`}>
+                  className={`grid cursor-pointer items-center gap-x-3 gap-y-1 rounded-lg px-2 py-2.5 ${cols} ${on ? "bg-[#F2F4F7] dark:bg-[#1B2433]" : i === active ? "bg-[#F9FAFB] dark:bg-[#1B2433]/60" : ""} ${blocked || (on && !multi) ? "opacity-50" : ""}`}>
                   <div className="flex min-w-0 items-center gap-3">
-                    {multi && <span aria-hidden className={`grid h-[18px] w-[18px] shrink-0 place-items-center rounded border text-[12px] leading-none text-white ${on ? "border-[#12B76A] bg-[#12B76A]" : "border-[#D9DDD3] dark:border-[#475467]"}`}>{on ? "✓" : ""}</span>}
+                    {multi && <span aria-hidden className={`grid h-[18px] w-[18px] shrink-0 place-items-center rounded border text-[12px] leading-none text-white ${on ? "border-[#12B76A] bg-[#12B76A]" : "border-[#D0D5DD] dark:border-[#475467]"}`}>{on ? "✓" : ""}</span>}
                     {h.amc ? <AmcLogo amc={h.amc} className="h-9 min-w-9 max-w-[3.5rem] shrink-0 text-[9px]" /> : null}
                     <div className="min-w-0">
                       <div className="truncate text-[14px] font-semibold">{h.name}</div>
@@ -112,14 +112,14 @@ export default function FundSearch({ onPick, onUnpick, onClear, selected = [], e
             {!hits.length && <li className={`px-3 py-3 ${hint}`}>{busy ? "Searching…" : "No fund found. Check the spelling or try the scheme code."}</li>}
           </ul>
           {multi && (
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#D9DDD3] dark:border-[#2B3644] px-4 py-3 text-[13px]">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E4E9EF] dark:border-[#2B3644] px-4 py-3 text-[13px]">
               <div className="min-w-[10rem]">
                 <div>{chosen.length}{max != null ? ` of ${max}` : ""} fund{chosen.length === 1 ? "" : "s"} selected</div>
                 {max != null && <div className="mt-1 h-[3px] rounded bg-[#D0D5DD] dark:bg-[#2B3644]"><div className="h-full rounded bg-[#12B76A]" style={{ width: `${Math.min(100, (chosen.length / max) * 100)}%` }} /></div>}
               </div>
               <div className="flex items-center gap-3">
-                {onClear && <button type="button" className="text-[#6B7064] dark:text-[#D0D5DD]" disabled={!chosen.length} onMouseDown={(e) => { e.preventDefault(); onClear(); }}>Clear selection</button>}
-                <button type="button" className=" bg-[#101828] px-4 py-2 font-semibold text-white dark:bg-white dark:text-[#101828]" onMouseDown={(e) => { e.preventDefault(); reset(); }}>Done</button>
+                {onClear && <button type="button" className="text-[#344054] dark:text-[#D0D5DD]" disabled={!chosen.length} onMouseDown={(e) => { e.preventDefault(); onClear(); }}>Clear selection</button>}
+                <button type="button" className="rounded-lg bg-[#101828] px-4 py-2 font-semibold text-white dark:bg-white dark:text-[#101828]" onMouseDown={(e) => { e.preventDefault(); reset(); }}>Done</button>
               </div>
             </div>
           )}

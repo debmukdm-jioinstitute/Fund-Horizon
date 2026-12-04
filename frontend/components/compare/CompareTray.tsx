@@ -14,18 +14,18 @@ export default function CompareTray({ labels, onRemove, onClear, onCompare }: Co
 
   return (
     <div
-      className="sticky bottom-4 z-40 mx-6 flex flex-wrap items-center gap-2  border border-[#D9DDD3] bg-[#FFFFFF]/95 p-3 shadow-lg backdrop-blur dark:border-[#2B3644] dark:bg-[#10151C]/95"
+      className="sticky bottom-4 z-40 mx-6 flex flex-wrap items-center gap-2 rounded-xl border border-[#E4E9EF] bg-[#FFFFFF]/95 p-3 shadow-lg backdrop-blur dark:border-[#2B3644] dark:bg-[#10151C]/95"
       style={{ marginLeft: 24, marginRight: 24 }}
     >
       {labels.map((chip) => (
         <span
           key={chip.id}
-          className="inline-flex max-w-[200px] items-center gap-1 truncate  border border-[#D9DDD3] bg-[#F7F8F4] px-2 py-1 text-[12px] font-medium text-[#0E110D] dark:border-[#2B3644] dark:bg-[#171E27] dark:text-[#EDF2F7]"
+          className="inline-flex max-w-[200px] items-center gap-1 truncate rounded-lg border border-[#E4E9EF] bg-[#F7F9FB] px-2 py-1 text-[12px] font-medium text-[#172033] dark:border-[#2B3644] dark:bg-[#171E27] dark:text-[#EDF2F7]"
         >
           <span className="truncate">{chip.name}</span>
           <button
             type="button"
-            className="shrink-0 text-[#6B7064] hover:text-[#0E110D] dark:text-[#A8B4C4] dark:hover:text-[#EDF2F7]"
+            className="shrink-0 text-[#536176] hover:text-[#172033] dark:text-[#A8B4C4] dark:hover:text-[#EDF2F7]"
             aria-label={`Remove ${chip.name}`}
             onClick={() => onRemove(chip.id)}
           >
@@ -39,7 +39,7 @@ export default function CompareTray({ labels, onRemove, onClear, onCompare }: Co
       <button
         type="button"
         disabled={labels.length < 2}
-        className="terminal-btn text-[12px] py-1 px-3 bg-[#0E110D] text-white border-[#0E110D] disabled:opacity-40 dark:bg-[#1B96FF] dark:text-[#10151C] dark:border-[#1B96FF] font-medium"
+        className="terminal-btn text-[12px] py-1 px-3 bg-[#0176D3] text-white border-[#0176D3] disabled:opacity-40 dark:bg-[#1B96FF] dark:text-[#10151C] dark:border-[#1B96FF] font-medium"
         onClick={onCompare}
       >
         Compare ({labels.length})

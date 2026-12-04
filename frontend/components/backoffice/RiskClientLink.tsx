@@ -53,7 +53,7 @@ export default function RiskClientLink() {
         <label className={label}>Email (optional)<input type="email" value={f.email} onChange={(e) => set("email", e.target.value)} className="terminal-input mt-1 w-full" /></label>
         <button disabled={busy} className="terminal-btn-accent h-9 px-4 text-sm disabled:opacity-50">{busy ? "Creating…" : "Create link"}</button>
       </form>
-      {error && <div role="alert" className=" border border-[#B42332]/40 bg-[#B42332]/5 p-2.5 text-xs text-[#B42332]">{error}</div>}
+      {error && <div role="alert" className="rounded-lg border border-[#B42332]/40 bg-[#B42332]/5 p-2.5 text-xs text-[#B42332]">{error}</div>}
       {made && (
         <div className="space-y-2 border-t border-terminal-border pt-3">
           <div className="flex flex-wrap gap-2">

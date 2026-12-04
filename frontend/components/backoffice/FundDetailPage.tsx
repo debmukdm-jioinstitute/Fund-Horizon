@@ -32,15 +32,15 @@ const TABS = [
   { id: "holdings", label: "Holdings" }, { id: "fund-overview", label: "Overview" }, { id: "about", label: "About" },
   { id: "compare", label: "Compare Funds" }, { id: "faqs", label: "FAQs" },
 ];
-const MUTED = "text-[#6B7064] dark:text-[#A8B4C4]";
-const H2 = "text-[20px] sm:text-[22px] font-semibold text-[#0E110D] dark:text-[#EDF2F7]";
+const MUTED = "text-[#706E6B] dark:text-[#A8B4C4]";
+const H2 = "text-[20px] sm:text-[22px] font-semibold text-[#181818] dark:text-[#EDF2F7]";
 
 /** A value tile, tinted green or red by sign like the design; plain when `plain`. */
 function Tile({ label, value, unit = "%", plain = false, digits = 2 }: { label: string; value?: number | string | null; unit?: string; plain?: boolean; digits?: number }) {
   const n = typeof value === "number" ? value : undefined;
-  const tint = plain || n === undefined ? "bg-[#F3F5EE] dark:bg-[#171E27]" : n < 0 ? "bg-[#FDE7E9] dark:bg-[#3A1519]" : "bg-[#E6F4EA] dark:bg-[#10291B]";
+  const tint = plain || n === undefined ? "bg-[#F3F3F3] dark:bg-[#171E27]" : n < 0 ? "bg-[#FDE7E9] dark:bg-[#3A1519]" : "bg-[#E6F4EA] dark:bg-[#10291B]";
   return (
-    <div className={` p-3 ${tint}`}>
+    <div className={`rounded-md p-3 ${tint}`}>
       <div className={`text-[12px] ${MUTED}`}>{label}</div>
       <div className="mt-1 text-[17px] font-semibold tabular-nums">
         {n === undefined ? "—" : plain ? `${n.toFixed(digits)}${unit}` : <SignedValue value={n} unit={unit} decimals={digits} />}
@@ -90,7 +90,7 @@ function NavHistory({ perf, code }: { perf: MfPerformance; code: string }) {
   return (
     <Section id="nav-history" title="NAV history" sub="Browse historical snapshots without a long scroll.">
       <div className="flex flex-wrap items-center gap-2">
-        <div className="inline-flex overflow-hidden  border border-[#D9DDD3] dark:border-[#2B3644]">
+        <div className="inline-flex overflow-hidden rounded-md border border-[#E5E5E5] dark:border-[#2B3644]">
           {(["monthly", "quarterly", "yearly"] as const).map((v) => (
             <button key={v} type="button" onClick={() => { setView(v); setPage(0); }} className={`px-3 py-1.5 text-[13px] capitalize ${view === v ? "bg-[#E8F1FB] text-[#0B5CAB] dark:bg-[#10243A] dark:text-[#1B96FF]" : ""}`}>{v}</button>
           ))}
@@ -253,9 +253,9 @@ export default function FundDetailPage({ scheme }: { scheme: MutualFundItem & { 
     <Section title="Fund manager">
       {manager ? (
         <div className="text-[14px]">
-          <button type="button" onClick={() => setManagerOpen(true)} className="text-[18px] font-semibold text-[#6B8A12] dark:text-[#1B96FF] hover:underline">{manager.manager_name}</button>
+          <button type="button" onClick={() => setManagerOpen(true)} className="text-[18px] font-semibold text-[#0176D3] dark:text-[#1B96FF] hover:underline">{manager.manager_name}</button>
           <div className={MUTED}>Since {manager.manager_start ? formatISTDate(manager.manager_start) : "—"}{manager.tenure_years != null ? ` · ${manager.tenure_years.toFixed(1)} years` : ""}</div>
-          <button type="button" onClick={() => setManagerOpen(true)} className="mt-1 text-[#6B8A12] dark:text-[#1B96FF] hover:underline">View all funds by this manager →</button>
+          <button type="button" onClick={() => setManagerOpen(true)} className="mt-1 text-[#0176D3] dark:text-[#1B96FF] hover:underline">View all funds by this manager →</button>
         </div>
       ) : <p className={`text-[13px] ${MUTED}`}>No manager on file for this scheme.</p>}
     </Section>
@@ -279,7 +279,7 @@ export default function FundDetailPage({ scheme }: { scheme: MutualFundItem & { 
 
   return (
     <div className="w-full space-y-6 px-4 py-4 sm:px-6">
-      <nav className={`text-[13px] ${MUTED}`}><Link href="/backoffice/mutual-funds" className="hover:underline">Mutual funds</Link> / <span className="text-[#0E110D] dark:text-[#EDF2F7]">{shortDisplayName(scheme.scheme_name)}</span></nav>
+      <nav className={`text-[13px] ${MUTED}`}><Link href="/backoffice/mutual-funds" className="hover:underline">Mutual funds</Link> / <span className="text-[#181818] dark:text-[#EDF2F7]">{shortDisplayName(scheme.scheme_name)}</span></nav>
 
       <header className="space-y-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
@@ -307,24 +307,24 @@ export default function FundDetailPage({ scheme }: { scheme: MutualFundItem & { 
         </div>
         {msg && <p className={`text-[12px] ${MUTED}`}>{msg}</p>}
         <div className="flex flex-wrap gap-1.5 text-[12px]">
-          {[scheme.category, scheme.benchmark || row?.benchmark, classified.plan, classified.option, code].filter(Boolean).map((t) => <span key={String(t)} className=" bg-[#EEF1F5] dark:bg-[#202936] px-2.5 py-1">{t}</span>)}
-          <button type="button" onClick={() => rec.toggleMf(code, scheme.scheme_name)} title="Toggle FH Recommended" className={` px-2.5 py-1 ${rec.isMfRecommended(code) ? "bg-[#0E110D] text-white dark:bg-[#1B96FF] dark:text-[#10151C]" : "bg-[#EEF1F5] dark:bg-[#202936]"}`}>★ {rec.isMfRecommended(code) ? "FH Recommended" : "Mark recommended"}</button>
-          {isNavStale(scheme.nav_date) && <span className=" bg-[#FFF4D6] px-2.5 py-1 text-[#7A5600] dark:bg-[#3A2E0A] dark:text-[#FBBF24]">Stale NAV</span>}
+          {[scheme.category, scheme.benchmark || row?.benchmark, classified.plan, classified.option, code].filter(Boolean).map((t) => <span key={String(t)} className="rounded-md bg-[#EEF1F5] dark:bg-[#202936] px-2.5 py-1">{t}</span>)}
+          <button type="button" onClick={() => rec.toggleMf(code, scheme.scheme_name)} title="Toggle FH Recommended" className={`rounded-md px-2.5 py-1 ${rec.isMfRecommended(code) ? "bg-[#0176D3] text-white dark:bg-[#1B96FF] dark:text-[#10151C]" : "bg-[#EEF1F5] dark:bg-[#202936]"}`}>★ {rec.isMfRecommended(code) ? "FH Recommended" : "Mark recommended"}</button>
+          {isNavStale(scheme.nav_date) && <span className="rounded-md bg-[#FFF4D6] px-2.5 py-1 text-[#7A5600] dark:bg-[#3A2E0A] dark:text-[#FBBF24]">Stale NAV</span>}
         </div>
       </header>
 
-      <div className="grid gap-4 border-y border-[#D9DDD3] dark:border-[#2B3644] py-4 sm:grid-cols-3 sm:divide-x sm:divide-[#D9DDD3] dark:sm:divide-[#2B3644]">
+      <div className="grid gap-4 border-y border-[#E5E5E5] dark:border-[#2B3644] py-4 sm:grid-cols-3 sm:divide-x sm:divide-[#E5E5E5] dark:sm:divide-[#2B3644]">
         <div><div className={`text-[13px] ${MUTED}`}>Latest NAV</div><div className="text-[28px] font-semibold tabular-nums">{nav}</div><div className={`text-[13px] ${MUTED}`}>As of {formatISTDate(scheme.nav_date)}</div></div>
         <div className="sm:pl-6"><div className={`text-[13px] ${MUTED}`}>Expense ratio (TER)</div><div className="text-[28px] font-semibold tabular-nums">{scheme.ter_pct ? `${Number(scheme.ter_pct).toFixed(2)}%` : "—"}</div></div>
         <div className="sm:pl-6"><div className={`text-[13px] ${MUTED}`}>Fund manager</div>
-          {manager ? <><button type="button" onClick={() => setManagerOpen(true)} className="text-[20px] font-semibold text-[#6B8A12] dark:text-[#1B96FF] hover:underline">{manager.manager_name}</button><div className={`text-[13px] ${MUTED}`}>Since {manager.manager_start ? formatISTDate(manager.manager_start) : "—"}</div></> : <div className="text-[20px] font-semibold">—</div>}
+          {manager ? <><button type="button" onClick={() => setManagerOpen(true)} className="text-[20px] font-semibold text-[#0176D3] dark:text-[#1B96FF] hover:underline">{manager.manager_name}</button><div className={`text-[13px] ${MUTED}`}>Since {manager.manager_start ? formatISTDate(manager.manager_start) : "—"}</div></> : <div className="text-[20px] font-semibold">—</div>}
         </div>
       </div>
 
       <FundTabs
         tabs={TABS}
         barCls="bg-white dark:bg-[#10151C]"
-        activeCls="border-[#0E110D] font-semibold text-[#6B8A12] dark:border-[#1B96FF] dark:text-[#1B96FF]"
+        activeCls="border-[#0176D3] font-semibold text-[#0176D3] dark:border-[#1B96FF] dark:text-[#1B96FF]"
       />
 
       {perf === undefined && <p className={`text-[13px] ${MUTED}`}>Loading performance…</p>}
@@ -398,32 +398,32 @@ export default function FundDetailPage({ scheme }: { scheme: MutualFundItem & { 
           </p>
 
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 pt-1">
-            <div className=" border border-[#D9DDD3] bg-[#F7F8F4] p-3.5 dark:border-[#2B3644] dark:bg-[#151D28]">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#6B7064] dark:text-[#A8B4C4]">Fund House</span>
+            <div className="rounded-xl border border-[#E5E5E5] bg-[#F8FAFC] p-3.5 dark:border-[#2B3644] dark:bg-[#151D28]">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#706E6B] dark:text-[#A8B4C4]">Fund House</span>
               <p className="mt-1 text-sm font-bold text-[#181C22] dark:text-white truncate">{scheme.amc_name || "—"}</p>
-              <span className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4]">Registered AMC</span>
+              <span className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4]">Registered AMC</span>
             </div>
 
-            <div className=" border border-[#D9DDD3] bg-[#F7F8F4] p-3.5 dark:border-[#2B3644] dark:bg-[#151D28]">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#6B7064] dark:text-[#A8B4C4]">Category &amp; Style</span>
+            <div className="rounded-xl border border-[#E5E5E5] bg-[#F8FAFC] p-3.5 dark:border-[#2B3644] dark:bg-[#151D28]">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#706E6B] dark:text-[#A8B4C4]">Category &amp; Style</span>
               <p className="mt-1 text-sm font-bold text-[#181C22] dark:text-white truncate">{scheme.category || "Equity"}</p>
-              <span className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4]">{classified.plan || "Regular Plan"}</span>
+              <span className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4]">{classified.plan || "Regular Plan"}</span>
             </div>
 
-            <div className=" border border-[#D9DDD3] bg-[#F7F8F4] p-3.5 dark:border-[#2B3644] dark:bg-[#151D28]">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#6B7064] dark:text-[#A8B4C4]">Track Record</span>
+            <div className="rounded-xl border border-[#E5E5E5] bg-[#F8FAFC] p-3.5 dark:border-[#2B3644] dark:bg-[#151D28]">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#706E6B] dark:text-[#A8B4C4]">Track Record</span>
               <p className="mt-1 text-sm font-bold text-[#181C22] dark:text-white">{m.history_years ? `${m.history_years} Years` : "—"}</p>
-              <span className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4]">NAV history on record</span>
+              <span className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4]">NAV history on record</span>
             </div>
 
-            <div className=" border border-[#D9DDD3] bg-[#F7F8F4] p-3.5 dark:border-[#2B3644] dark:bg-[#151D28]">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#6B7064] dark:text-[#A8B4C4]">Latest NAV</span>
-              <p className="mt-1 text-sm font-bold text-[#6B8A12] dark:text-[#1B96FF]">{nav}</p>
-              <span className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4]">As of {formatISTDate(scheme.nav_date)}</span>
+            <div className="rounded-xl border border-[#E5E5E5] bg-[#F8FAFC] p-3.5 dark:border-[#2B3644] dark:bg-[#151D28]">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#706E6B] dark:text-[#A8B4C4]">Latest NAV</span>
+              <p className="mt-1 text-sm font-bold text-[#0176D3] dark:text-[#1B96FF]">{nav}</p>
+              <span className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4]">As of {formatISTDate(scheme.nav_date)}</span>
             </div>
           </div>
 
-          <div className=" border border-[#C5DDF7] bg-[#F0F7FD] p-3.5 dark:border-[#1E4976] dark:bg-[#0B2138] text-xs text-[#204066] dark:text-[#CBE4FC] flex items-start gap-2.5">
+          <div className="rounded-xl border border-[#C5DDF7] bg-[#F0F7FD] p-3.5 dark:border-[#1E4976] dark:bg-[#0B2138] text-xs text-[#204066] dark:text-[#CBE4FC] flex items-start gap-2.5">
             <span className="text-base leading-none">💡</span>
             <div>
               <span className="font-semibold text-[#0B3A6E] dark:text-white">Investor takeaway: </span>
@@ -444,14 +444,14 @@ export default function FundDetailPage({ scheme }: { scheme: MutualFundItem & { 
 
       <Section id="faqs" title="Frequently asked questions">
         {faqs.map(([q, a]) => (
-          <details key={q} className="group border-b border-[#D9DDD3] py-2 dark:border-[#2B3644]">
+          <details key={q} className="group border-b border-[#E5E5E5] py-2 dark:border-[#2B3644]">
             <summary className="flex cursor-pointer list-none items-center justify-between text-[14px] font-medium">{q}<span className="ml-2 transition-transform group-open:rotate-45">+</span></summary>
             <p className={`mt-1.5 text-[13px] ${MUTED}`}>{a}</p>
           </details>
         ))}
       </Section>
 
-      <p className={`border-t border-[#D9DDD3] dark:border-[#2B3644] pt-3 text-[12px] ${MUTED}`}>Past performance is not a guide to future returns. Descriptive data, not investment advice. Source: AMFI, mfapi.in, Advisorkhoj.</p>
+      <p className={`border-t border-[#E5E5E5] dark:border-[#2B3644] pt-3 text-[12px] ${MUTED}`}>Past performance is not a guide to future returns. Descriptive data, not investment advice. Source: AMFI, mfapi.in, Advisorkhoj.</p>
       {managerOpen && manager && <MfManagerDrawer manager={manager} onClose={() => setManagerOpen(false)} />}
     </div>
   );

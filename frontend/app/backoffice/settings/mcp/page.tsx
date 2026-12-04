@@ -6,16 +6,16 @@ import McpCapabilities from "@/components/McpCapabilities";
 import { MCP_URL, createMcpToken, downloadConnector, listMcpTokens, revokeMcpToken, type McpToken } from "@/lib/mcp";
 import { formatISTDate } from "@/lib/terminal-format";
 
-const card = " border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#10151C] p-5";
-const muted = "text-[#6B7064] dark:text-[#A8B4C4]";
-const big = " bg-[#0E110D] px-6 py-3 text-[16px] font-semibold text-white hover:bg-[#005a52] disabled:opacity-50";
+const card = "rounded-xl border border-[#E5E5E5] dark:border-[#2B3644] bg-white dark:bg-[#10151C] p-5";
+const muted = "text-[#706E6B] dark:text-[#A8B4C4]";
+const big = "rounded-lg bg-[#006F64] px-6 py-3 text-[16px] font-semibold text-white hover:bg-[#005a52] disabled:opacity-50";
 const small = "terminal-btn text-[13px] py-1.5 px-3";
 
 function Step({ n, children }: { n: number; children: React.ReactNode }) {
   return (
     <li className="flex items-start gap-3">
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#0E110D] text-[15px] font-bold text-white dark:bg-[#13A89E]">{n}</span>
-      <span className="pt-1 text-[16px] text-[#0E110D] dark:text-[#EDF2F7]">{children}</span>
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#0B2545] text-[15px] font-bold text-white dark:bg-[#13A89E]">{n}</span>
+      <span className="pt-1 text-[16px] text-[#181818] dark:text-[#EDF2F7]">{children}</span>
     </li>
   );
 }
@@ -45,12 +45,12 @@ export default function McpSettingsPage() {
 
   return (
     <div className="space-y-5">
-      <div className="pb-2 border-b border-[#D9DDD3] dark:border-[#2B3644]">
-        <h2 className="text-[18px] font-semibold text-[#0E110D] dark:text-[#EDF2F7]">Claude connection (MCP)</h2>
+      <div className="pb-2 border-b border-[#E5E5E5] dark:border-[#2B3644]">
+        <h2 className="text-[18px] font-semibold text-[#181818] dark:text-[#EDF2F7]">Claude connection (MCP)</h2>
         <p className={`text-[12px] ${muted} mt-0.5`}>Create a personal token to use Fund Horizon inside Claude.</p>
       </div>
 
-      {msg && <p role={msg.ok ? "status" : "alert"} className={` border p-3 text-[15px] ${msg.ok ? "border-[#2E844A] text-[#1B5E20] dark:text-[#A5D6A7]" : "border-[#B42332] text-[#B42332] dark:text-[#FF7D86]"}`}>{msg.text}</p>}
+      {msg && <p role={msg.ok ? "status" : "alert"} className={`rounded-lg border p-3 text-[15px] ${msg.ok ? "border-[#2E844A] text-[#1B5E20] dark:text-[#A5D6A7]" : "border-[#B42332] text-[#B42332] dark:text-[#FF7D86]"}`}>{msg.text}</p>}
 
       <section className={`${card} space-y-4`}>
         <h2 className="text-[18px] font-semibold">Claude Desktop (the Claude app on your computer)</h2>

@@ -14,7 +14,7 @@ import {
 const PAGE_SIZE = DEFAULT_PAGE_SIZE;
 
 const ROLE_STYLES: Record<AccountRole, string> = {
-  customer: "bg-[#F3F5EE] text-[#6B8A12] border-[#D9DDD3]",
+  customer: "bg-sky-50 text-sky-800 border-sky-200",
   rm: "bg-amber-50 text-amber-800 border-amber-200",
   admin: "bg-rose-50 text-rose-700 border-rose-200",
 };
@@ -98,7 +98,7 @@ export default function AdminCustomersView() {
 
   return (
     <div className="space-y-6">
-      <div className="bg-white p-5  border border-navy-100 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white p-5 rounded-2xl border border-navy-100 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h2 className="text-lg font-bold text-navy-950">Customers</h2>
           <p className="text-xs text-navy-500">
@@ -108,19 +108,19 @@ export default function AdminCustomersView() {
         </div>
         <button
           onClick={load}
-          className="px-3 py-2 text-xs font-semibold bg-navy-50 hover:bg-navy-100 text-navy-700  transition self-start md:self-auto"
+          className="px-3 py-2 text-xs font-semibold bg-navy-50 hover:bg-navy-100 text-navy-700 rounded-xl transition self-start md:self-auto"
         >
           Refresh
         </button>
       </div>
 
       {error && (
-        <div className="p-4  bg-rose-50 border border-rose-200 text-xs font-medium text-rose-700">
+        <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs font-medium text-rose-700">
           {error}
         </div>
       )}
 
-      <div className="bg-white  border border-navy-100 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-2xl border border-navy-100 shadow-sm overflow-hidden">
         {loading ? (
           <div className="p-12 text-center text-xs text-navy-500">Loading customers...</div>
         ) : customers.length === 0 ? (
@@ -142,7 +142,7 @@ export default function AdminCustomersView() {
               </thead>
               <tbody className="divide-y divide-navy-100 text-navy-800">
                 {customers.map((c) => (
-                  <tr key={c.id} className="hover:bg-[#F3F5EE]/20 transition">
+                  <tr key={c.id} className="hover:bg-teal-50/20 transition">
                     <td className="px-5 py-4">
                       <div className="font-bold text-navy-950 text-sm">{c.name}</div>
                       <div className="text-xs text-navy-600 font-mono mt-0.5">
@@ -165,7 +165,7 @@ export default function AdminCustomersView() {
                           value={c.role}
                           disabled={savingId === c.id}
                           onChange={(e) => handleRoleChange(c, e.target.value as AccountRole)}
-                          className="text-xs font-medium border border-navy-200  px-2 py-1 bg-white text-navy-800 focus:outline-none focus:ring-2 focus:ring-[#6B8A12] disabled:opacity-50"
+                          className="text-xs font-medium border border-navy-200 rounded-lg px-2 py-1 bg-white text-navy-800 focus:outline-none focus:ring-2 focus:ring-teal-500 disabled:opacity-50"
                         >
                           <option value="customer">Customer</option>
                           <option value="rm">Relationship manager</option>
@@ -179,7 +179,7 @@ export default function AdminCustomersView() {
                         value={c.assigned_rm_id ?? ""}
                         disabled={savingId === c.id}
                         onChange={(e) => handleRmAssign(c, e.target.value)}
-                        className="text-xs font-medium border border-navy-200  px-2 py-1 bg-white text-navy-800 focus:outline-none focus:ring-2 focus:ring-[#6B8A12] disabled:opacity-50 max-w-[10rem]"
+                        className="text-xs font-medium border border-navy-200 rounded-lg px-2 py-1 bg-white text-navy-800 focus:outline-none focus:ring-2 focus:ring-teal-500 disabled:opacity-50 max-w-[10rem]"
                       >
                         <option value="">Unassigned</option>
                         {rms.map((r) => (

@@ -66,7 +66,7 @@ export default function AdminFundsTab() {
   return (
     <div className="space-y-6">
       {/* Search & Filter Bar */}
-      <div className="bg-white p-5  border border-navy-100 shadow-sm space-y-4">
+      <div className="bg-white p-5 rounded-2xl border border-navy-100 shadow-sm space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
             <h2 className="text-lg font-bold text-navy-950">Mutual Fund Master Catalog</h2>
@@ -85,7 +85,7 @@ export default function AdminFundsTab() {
                 setOrder("asc");
                 setPage(0);
               }}
-              className="px-3 py-1.5 text-xs text-navy-600 hover:text-navy-900 border border-navy-200  hover:bg-navy-50"
+              className="px-3 py-1.5 text-xs text-navy-600 hover:text-navy-900 border border-navy-200 rounded-lg hover:bg-navy-50"
             >
               Reset Filters
             </button>
@@ -104,7 +104,7 @@ export default function AdminFundsTab() {
                 setPage(0);
               }}
               placeholder="Search scheme name or code..."
-              className="w-full pl-9 pr-3 py-2 text-xs border border-navy-200  focus:outline-none focus:ring-2 focus:ring-[#6B8A12] text-navy-900"
+              className="w-full pl-9 pr-3 py-2 text-xs border border-navy-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 text-navy-900"
             />
             <svg
               className="w-4 h-4 text-navy-600 absolute left-3 top-2.5"
@@ -124,7 +124,7 @@ export default function AdminFundsTab() {
                 setSelectedAmc(e.target.value);
                 setPage(0);
               }}
-              className="w-full px-3 py-2 text-xs border border-navy-200  focus:outline-none focus:ring-2 focus:ring-[#6B8A12] text-navy-900 bg-white"
+              className="w-full px-3 py-2 text-xs border border-navy-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 text-navy-900 bg-white"
             >
               <option value="">All AMCs ({amcs.length})</option>
               {amcs.map((a) => (
@@ -143,7 +143,7 @@ export default function AdminFundsTab() {
                 setSelectedCat(e.target.value);
                 setPage(0);
               }}
-              className="w-full px-3 py-2 text-xs border border-navy-200  focus:outline-none focus:ring-2 focus:ring-[#6B8A12] text-navy-900 bg-white"
+              className="w-full px-3 py-2 text-xs border border-navy-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 text-navy-900 bg-white"
             >
               <option value="">All Categories ({categories.length})</option>
               {categories.map((c) => (
@@ -162,7 +162,7 @@ export default function AdminFundsTab() {
                 setSelectedPlan(e.target.value);
                 setPage(0);
               }}
-              className="w-full px-3 py-2 text-xs border border-navy-200  focus:outline-none focus:ring-2 focus:ring-[#6B8A12] text-navy-900 bg-white"
+              className="w-full px-3 py-2 text-xs border border-navy-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 text-navy-900 bg-white"
             >
               <option value="">All Plans</option>
               <option value="Regular">Regular Only</option>
@@ -173,7 +173,7 @@ export default function AdminFundsTab() {
       </div>
 
       {/* Schemes Table */}
-      <div className="bg-white  border border-navy-100 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-2xl border border-navy-100 shadow-sm overflow-hidden">
         {loading ? (
           <div className="p-12 text-center text-xs text-navy-500">Loading scheme directory...</div>
         ) : schemes.length === 0 ? (
@@ -228,14 +228,14 @@ export default function AdminFundsTab() {
               </thead>
               <tbody className="divide-y divide-navy-100 text-navy-800">
                 {schemes.map((s) => (
-                  <tr key={s.scheme_code} className="hover:bg-[#F3F5EE]/20 transition">
+                  <tr key={s.scheme_code} className="hover:bg-teal-50/20 transition">
                     <td className="px-5 py-3.5 max-w-xs">
                       <div className="font-bold text-navy-950 truncate" title={s.scheme_name}>
                         {s.scheme_name}
                       </div>
                       <div className="flex items-center gap-2 mt-0.5 text-xs text-navy-600 font-mono">
                         <span>Code: {s.scheme_code}</span>
-                        <span className={`px-1.5 py-0.2 rounded font-semibold text-xs ${s.plan === "Direct" ? "bg-[#F3F5EE] text-[#6B8A12]" : "bg-navy-50 text-navy-700"}`}>
+                        <span className={`px-1.5 py-0.2 rounded font-semibold text-xs ${s.plan === "Direct" ? "bg-teal-50 text-teal-700" : "bg-navy-50 text-navy-700"}`}>
                           {s.plan}
                         </span>
                       </div>
@@ -256,7 +256,7 @@ export default function AdminFundsTab() {
 
                     <td className="px-3 py-3.5 text-right font-medium">
                       {s.ret_1y !== undefined && s.ret_1y !== null ? (
-                        <span className={s.ret_1y >= 0 ? "text-[#6B8A12] font-semibold" : "text-rose-700 font-semibold"}>
+                        <span className={s.ret_1y >= 0 ? "text-teal-700 font-semibold" : "text-rose-700 font-semibold"}>
                           {pct(s.ret_1y)}
                         </span>
                       ) : (
@@ -266,7 +266,7 @@ export default function AdminFundsTab() {
 
                     <td className="px-3 py-3.5 text-right font-medium">
                       {s.cagr_3y !== undefined && s.cagr_3y !== null ? (
-                        <span className={s.cagr_3y >= 0 ? "text-[#6B8A12] font-semibold" : "text-rose-700"}>
+                        <span className={s.cagr_3y >= 0 ? "text-teal-800 font-semibold" : "text-rose-700"}>
                           {pct(s.cagr_3y)}
                         </span>
                       ) : (
@@ -284,7 +284,7 @@ export default function AdminFundsTab() {
 
                     <td className="px-3 py-3.5 text-right font-mono">
                       {s.sharpe_3y !== undefined && s.sharpe_3y !== null ? (
-                        <span className={`px-1.5 py-0.5 rounded text-xs font-semibold ${s.sharpe_3y > 1 ? "bg-[#F3F5EE] text-[#6B8A12]" : "bg-navy-50 text-navy-700"}`}>
+                        <span className={`px-1.5 py-0.5 rounded text-xs font-semibold ${s.sharpe_3y > 1 ? "bg-teal-50 text-teal-800" : "bg-navy-50 text-navy-700"}`}>
                           {s.sharpe_3y.toFixed(2)}
                         </span>
                       ) : (
@@ -300,7 +300,7 @@ export default function AdminFundsTab() {
                       <Link
                         href={`/funds/${s.scheme_code}`}
                         target="_blank"
-                        className="px-2.5 py-1 text-xs font-semibold bg-[#F3F5EE] hover:bg-[#F3F5EE] text-[#6B8A12] rounded transition inline-flex items-center gap-1"
+                        className="px-2.5 py-1 text-xs font-semibold bg-teal-50 hover:bg-teal-100 text-teal-800 rounded transition inline-flex items-center gap-1"
                       >
                         Analytics →
                       </Link>

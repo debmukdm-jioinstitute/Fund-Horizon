@@ -18,36 +18,36 @@ export default function GlobalHeader() {
   }
 
   return (
-    <header className="h-[52px] border-b border-[#D9DDD3] dark:border-[#2B3644] bg-[#FFFFFF] dark:bg-[#10151C] px-4 sm:px-6 flex items-center justify-between sticky top-0 z-40 select-none">
+    <header className="h-[52px] border-b border-[#E4E9EF] dark:border-[#2B3644] bg-[#FFFFFF] dark:bg-[#10151C] px-4 sm:px-6 flex items-center justify-between sticky top-0 z-40 select-none">
       <div className="flex items-center gap-6">
         <Link href={customer?.is_staff ? "/backoffice" : "/"} className="flex items-center gap-2">
           <Logo size="sm" showSubtitle={false} href="" />
-          <span className="text-[11px] font-semibold tracking-wider uppercase text-[#6B8A12] dark:text-[#75E1CE] bg-[#E7F5F2] dark:bg-[#1A3034] px-1.5 py-0.5 rounded">
+          <span className="text-[11px] font-semibold tracking-wider uppercase text-[#006F64] dark:text-[#75E1CE] bg-[#E7F5F2] dark:bg-[#1A3034] px-1.5 py-0.5 rounded">
             Terminal
           </span>
         </Link>
-        <nav className="hidden md:flex items-center gap-1 text-[13px] font-medium text-[#6B7064] dark:text-[#A8B4C4]">
+        <nav className="hidden md:flex items-center gap-1 text-[13px] font-medium text-[#536176] dark:text-[#A8B4C4]">
           <Link
             href="/backoffice"
-            className="px-2.5 py-1 rounded hover:text-[#0E110D] dark:hover:text-[#EDF2F7] hover:bg-[#F7F8F4] dark:hover:bg-[#171E27] transition-colors"
+            className="px-2.5 py-1 rounded hover:text-[#172033] dark:hover:text-[#EDF2F7] hover:bg-[#F7F9FB] dark:hover:bg-[#171E27] transition-colors"
           >
             Terminal Overview
           </Link>
           <Link
             href="/tax"
-            className="px-2.5 py-1 rounded hover:text-[#0E110D] dark:hover:text-[#EDF2F7] hover:bg-[#F7F8F4] dark:hover:bg-[#171E27] transition-colors"
+            className="px-2.5 py-1 rounded hover:text-[#172033] dark:hover:text-[#EDF2F7] hover:bg-[#F7F9FB] dark:hover:bg-[#171E27] transition-colors"
           >
             Tax Simulator
           </Link>
           <Link
             href="/cas"
-            className="px-2.5 py-1 rounded hover:text-[#0E110D] dark:hover:text-[#EDF2F7] hover:bg-[#F7F8F4] dark:hover:bg-[#171E27] transition-colors"
+            className="px-2.5 py-1 rounded hover:text-[#172033] dark:hover:text-[#EDF2F7] hover:bg-[#F7F9FB] dark:hover:bg-[#171E27] transition-colors"
           >
             CAS Analysis
           </Link>
           <Link
             href="/learn"
-            className="px-2.5 py-1 rounded hover:text-[#0E110D] dark:hover:text-[#EDF2F7] hover:bg-[#F7F8F4] dark:hover:bg-[#171E27] transition-colors"
+            className="px-2.5 py-1 rounded hover:text-[#172033] dark:hover:text-[#EDF2F7] hover:bg-[#F7F9FB] dark:hover:bg-[#171E27] transition-colors"
           >
             Scheme Master
           </Link>
@@ -60,7 +60,7 @@ export default function GlobalHeader() {
           type="button"
           onClick={toggleTheme}
           aria-label="Toggle theme"
-          className="h-8 w-8 rounded flex items-center justify-center text-[#6B7064] dark:text-[#A8B4C4] hover:bg-[#F7F8F4] dark:hover:bg-[#171E27] border border-[#D9DDD3] dark:border-[#2B3644] transition-colors"
+          className="h-8 w-8 rounded flex items-center justify-center text-[#536176] dark:text-[#A8B4C4] hover:bg-[#F7F9FB] dark:hover:bg-[#171E27] border border-[#E4E9EF] dark:border-[#2B3644] transition-colors"
         >
           {theme === "dark" ? (
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -75,7 +75,7 @@ export default function GlobalHeader() {
 
         {customer ? (
           <div className="flex items-center gap-2">
-            <span className="text-[12px] font-medium text-[#0E110D] dark:text-[#EDF2F7]">
+            <span className="text-[12px] font-medium text-[#172033] dark:text-[#EDF2F7]">
               {customer.email}
             </span>
             <button
@@ -88,7 +88,7 @@ export default function GlobalHeader() {
         ) : (
           <Link
             href="/login"
-            className="text-[12px] font-medium text-[#6B8A12] dark:text-[#75E1CE] bg-[#E7F5F2] dark:bg-[#1A3034] px-2.5 py-1 rounded"
+            className="text-[12px] font-medium text-[#006F64] dark:text-[#75E1CE] bg-[#E7F5F2] dark:bg-[#1A3034] px-2.5 py-1 rounded"
           >
             Staff Sign In
           </Link>

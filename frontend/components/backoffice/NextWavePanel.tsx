@@ -27,14 +27,14 @@ const PARTS: { key: string; name: string; short: string; weight: number; what: s
 
 const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
 const f = (v: number | null, d = 1) => (v == null ? "not available" : v.toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d }));
-const MUTED = "text-[#6B7064] dark:text-[#A8B4C4]";
+const MUTED = "text-[#5B6B85] dark:text-[#A8B4C4]";
 // quartile 1 = top quarter of the category and plan
 const QCHIP: Record<number, string> = { 1: "bg-[#E6F4EA] text-[#137333] dark:bg-[#0F2A1B] dark:text-[#7EE2A0]", 2: "bg-[#E8F1FD] text-[#0B5CAB] dark:bg-[#10243A] dark:text-[#7FB2FF]",
   3: "bg-[#FEF7E0] text-[#B06000] dark:bg-[#2D2006] dark:text-[#FDB022]", 4: "bg-[#FCE8E6] text-[#B3261E] dark:bg-[#2D1210] dark:text-[#FDA29B]" };
-//  makes the global rise-in animation apply (it respects reduced motion); hover lifts the card a little.
-const CARD = " border border-white/70 bg-white/75 p-5 shadow-[0_10px_30px_-14px_rgba(26,115,232,0.28)] backdrop-blur transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_36px_-14px_rgba(26,115,232,0.38)] motion-reduce:transition-none dark:border-white/10 dark:bg-white/5 sm:p-6";
+// rounded-3xl makes the global rise-in animation apply (it respects reduced motion); hover lifts the card a little.
+const CARD = "rounded-3xl border border-white/70 bg-white/75 p-5 shadow-[0_10px_30px_-14px_rgba(26,115,232,0.28)] backdrop-blur transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_36px_-14px_rgba(26,115,232,0.38)] motion-reduce:transition-none dark:border-white/10 dark:bg-white/5 sm:p-6";
 const tone = (ratio: number) => (ratio >= 0.75 ? { bar: "bg-[#2E844A]", chip: "bg-[#E6F4EA] text-[#137333] dark:bg-[#0F2A1B] dark:text-[#7EE2A0]", word: "Strong" }
-  : ratio >= 0.4 ? { bar: "bg-[#0E110D] dark:bg-[#1B96FF]", chip: "bg-[#E8F1FD] text-[#0B5CAB] dark:bg-[#10243A] dark:text-[#7FB2FF]", word: "Average" }
+  : ratio >= 0.4 ? { bar: "bg-[#0176D3] dark:bg-[#1B96FF]", chip: "bg-[#E8F1FD] text-[#0B5CAB] dark:bg-[#10243A] dark:text-[#7FB2FF]", word: "Average" }
   : { bar: "bg-[#E8A317]", chip: "bg-[#FEF7E0] text-[#B06000] dark:bg-[#2D2006] dark:text-[#FDB022]", word: "Weak" });
 
 function Gauge({ score, pass }: { score: number | null; pass: boolean }) {
@@ -47,7 +47,7 @@ function Gauge({ score, pass }: { score: number | null; pass: boolean }) {
       <svg viewBox="0 0 160 160" className="h-full w-full -rotate-90">
         <circle cx="80" cy="80" r={R} fill="none" strokeWidth="12" className="stroke-[#DCE6F5] dark:stroke-[#2B3644]" />
         <circle cx="80" cy="80" r={R} fill="none" strokeWidth="12" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - shown / 100)}
-          className={`${pass ? "stroke-[#2E844A]" : "stroke-[#6B8A12] dark:stroke-[#1B96FF]"} transition-[stroke-dashoffset] duration-[1100ms] ease-out motion-reduce:transition-none`} />
+          className={`${pass ? "stroke-[#2E844A]" : "stroke-[#0176D3] dark:stroke-[#1B96FF]"} transition-[stroke-dashoffset] duration-[1100ms] ease-out motion-reduce:transition-none`} />
       </svg>
       <svg viewBox="0 0 160 160" className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden>
         <line x1={80 + (R - 11) * Math.cos(tick)} y1={80 + (R - 11) * Math.sin(tick)} x2={80 + (R + 11) * Math.cos(tick)} y2={80 + (R + 11) * Math.sin(tick)} strokeWidth="2.5" className="stroke-[#1B2B45] dark:stroke-white" />
@@ -96,34 +96,34 @@ export default function NextWavePanel({ row }: { row: MfScreenerRow }) {
   ];
 
   return (
-    <div className="space-y-5 text-[15px] leading-relaxed text-[#0E110D] dark:text-[#EDF2F7] sm:space-y-6">
+    <div className="space-y-5 text-[15px] leading-relaxed text-[#1B2B45] dark:text-[#EDF2F7] sm:space-y-6">
       {/* Hero */}
       <section className={`${CARD} grid gap-6 lg:grid-cols-[auto_minmax(0,1fr)_minmax(0,18rem)] lg:items-center lg:gap-10`}>
         <Gauge score={score} pass={pass} />
         <div className="min-w-0 space-y-4">
           <div className="flex flex-wrap items-center gap-2">
-            <span className={`rounded-full px-3.5 py-1.5 text-[13px] font-medium ${pass ? "bg-[#2E844A] text-white" : "bg-white/90 text-[#6B7064] dark:bg-white/10 dark:text-[#A8B4C4]"}`}>
+            <span className={`rounded-full px-3.5 py-1.5 text-[13px] font-medium ${pass ? "bg-[#2E844A] text-white" : "bg-white/90 text-[#5B6B85] dark:bg-white/10 dark:text-[#A8B4C4]"}`}>
               {pass ? "◈ Passes the Next Wave screen" : score != null ? "Below the pass mark of 70" : "Not scored"}
             </span>
             <span className={`text-[13px] ${MUTED}`}>Pass mark: 70 or more</span>
             <button type="button" onClick={() => setMethod(true)} aria-label="How this score works, with examples" title="How this score works, with examples"
-              className="flex h-7 w-7 items-center justify-center rounded-full border border-[#0E110D] text-[14px] font-medium italic text-[#6B8A12] outline-none transition-colors hover:bg-[#0E110D] hover:text-white focus-visible:ring-2 focus-visible:ring-[#6B8A12] dark:border-[#1B96FF] dark:text-[#7FB2FF]">i</button>
+              className="flex h-7 w-7 items-center justify-center rounded-full border border-[#0176D3] text-[14px] font-medium italic text-[#0176D3] outline-none transition-colors hover:bg-[#0176D3] hover:text-white focus-visible:ring-2 focus-visible:ring-[#0176D3] dark:border-[#1B96FF] dark:text-[#7FB2FF]">i</button>
           </div>
           <ul className="space-y-1.5">
             {nudges.map((t) => (
-              <li key={t} className="flex gap-2.5 text-[15px]"><span aria-hidden className="mt-[0.55em] h-1.5 w-1.5 shrink-0 rounded-full bg-[#0E110D] dark:bg-[#1B96FF]" /><span>{t}</span></li>
+              <li key={t} className="flex gap-2.5 text-[15px]"><span aria-hidden className="mt-[0.55em] h-1.5 w-1.5 shrink-0 rounded-full bg-[#0176D3] dark:bg-[#1B96FF]" /><span>{t}</span></li>
             ))}
           </ul>
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
             {tiles.map(([k, v]) => (
-              <div key={k} className=" bg-white/80 px-3.5 py-2.5 dark:bg-white/10">
+              <div key={k} className="rounded-2xl bg-white/80 px-3.5 py-2.5 dark:bg-white/10">
                 <p className={`text-[12px] uppercase tracking-wide ${MUTED}`}>{k}</p>
                 <p className="mt-0.5 text-[16px] font-medium tabular-nums">{v}</p>
               </div>
             ))}
           </div>
         </div>
-        <div className=" bg-white/80 p-4 dark:bg-white/10">
+        <div className="rounded-2xl bg-white/80 p-4 dark:bg-white/10">
           <p className={`text-[12px] uppercase tracking-wide ${MUTED}`}>Beside the FH score</p>
           <p className="mt-1 text-[28px] font-medium leading-tight tabular-nums">{f(num(r.fh_score))}<span className={`text-[14px] ${MUTED}`}> / 100</span></p>
           <p className={`mt-1 text-[14px] ${MUTED}`}>{f(num(r.fh_rating), 0)} of 5 stars · {String(r.fh_signal ?? "no signal")}</p>
@@ -143,7 +143,7 @@ export default function NextWavePanel({ row }: { row: MfScreenerRow }) {
             return (
               <button key={p.key} type="button" role="listitem" onClick={() => go(p.key)} onMouseEnter={() => setActive(p.key)} onMouseLeave={() => setActive(null)} onFocus={() => setActive(p.key)} onBlur={() => setActive(null)}
                 style={{ flexGrow: p.weight, flexBasis: 0, minWidth: "3.4rem" }} title={`${p.name}: ${p.pts != null ? f(p.pts) : "no data"} of ${p.weight}`}
-                className={`group min-w-0  text-left outline-none transition-transform duration-150 hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-[#6B8A12] motion-reduce:transition-none ${active === p.key ? "ring-2 ring-[#6B8A12]" : ""}`}>
+                className={`group min-w-0 rounded-xl text-left outline-none transition-transform duration-150 hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-[#0176D3] motion-reduce:transition-none ${active === p.key ? "ring-2 ring-[#0176D3]" : ""}`}>
                 <div className="h-3.5 overflow-hidden rounded-full bg-[#DCE6F5] dark:bg-[#2B3644]">
                   <div className={`h-full rounded-full ${t ? t.bar : "bg-transparent"} transition-[width] duration-[900ms] ease-out motion-reduce:transition-none`} style={{ width: `${on && p.ratio != null ? p.ratio * 100 : 0}%` }} />
                 </div>
@@ -155,7 +155,7 @@ export default function NextWavePanel({ row }: { row: MfScreenerRow }) {
         </div>
       </section>
 
-      <p className={`flex items-center gap-2 px-1 text-[14px] ${MUTED}`}><span aria-hidden className="rounded-full bg-[#0E110D] px-2 py-0.5 text-[11px] font-medium text-white">Tip</span>Tap any value for the history behind it, or the rank to see how every peer compares.</p>
+      <p className={`flex items-center gap-2 px-1 text-[14px] ${MUTED}`}><span aria-hidden className="rounded-full bg-[#0176D3] px-2 py-0.5 text-[11px] font-medium text-white">Tip</span>Tap any value for the history behind it, or the rank to see how every peer compares.</p>
       <div className="grid gap-5 sm:gap-6 xl:grid-cols-12">
         {/* Parts */}
         <div className="grid gap-5 sm:gap-6 md:grid-cols-2 xl:col-span-8">
@@ -164,13 +164,13 @@ export default function NextWavePanel({ row }: { row: MfScreenerRow }) {
             return (
               <article key={p.key} id={`nw-part-${p.key}`} onMouseEnter={() => setActive(p.key)} onMouseLeave={() => setActive(null)}
                 style={{ animationDelay: `${idx * 70}ms` }}
-                className={`${CARD} scroll-mt-28 ${active === p.key ? "ring-2 ring-[#6B8A12]/70" : ""} ${p.key === "cost" ? "md:col-span-2" : ""} ${p.pts == null ? "opacity-80" : ""}`}>
+                className={`${CARD} scroll-mt-28 ${active === p.key ? "ring-2 ring-[#0176D3]/70" : ""} ${p.key === "cost" ? "md:col-span-2" : ""} ${p.pts == null ? "opacity-80" : ""}`}>
                 <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0">
                     {p.key === "quartile"
                       ? <button type="button" onClick={() => setDetail({ input: "q_level", label: "Quartile: all details", unit: " of 1", kind: "history" })} title="See every quartile detail for this fund"
-                          className="group -mx-1.5  px-1.5 text-left text-[18px] font-medium outline-none transition-colors hover:bg-[#F3F5EE] focus-visible:ring-2 focus-visible:ring-[#6B8A12] dark:hover:bg-[#10243A]">
-                          <span className="underline decoration-dotted decoration-[#6B8A12]/60 underline-offset-4">{p.name}</span><span aria-hidden className="ml-1 inline-block text-[#6B8A12] transition-transform group-hover:translate-x-0.5">›</span></button>
+                          className="group -mx-1.5 rounded-lg px-1.5 text-left text-[18px] font-medium outline-none transition-colors hover:bg-[#EAF5FE] focus-visible:ring-2 focus-visible:ring-[#0176D3] dark:hover:bg-[#10243A]">
+                          <span className="underline decoration-dotted decoration-[#0176D3]/60 underline-offset-4">{p.name}</span><span aria-hidden className="ml-1 inline-block text-[#0176D3] transition-transform group-hover:translate-x-0.5">›</span></button>
                       : <h4 className="text-[18px] font-medium">{p.name}</h4>}
                     <p className={`text-[13px] ${MUTED}`}>Worth up to {p.weight} points</p>
                   </div>
@@ -185,7 +185,7 @@ export default function NextWavePanel({ row }: { row: MfScreenerRow }) {
                     {([[`${year} so far`, "cal_q_ytd"], [`${year - 1}`, "cal_q_py1"], [`${year - 2}`, "cal_q_py2"], ["Last 1 year", "quartile_1y"], ["Last 3 years", "quartile_3y"], ["Last 5 years", "quartile_5y"]] as [string, string][]).map(([l, k]) => {
                       const q = num(r[k]);
                       return (
-                        <span key={k} className={` px-3 py-1.5 text-[13px] ${q != null ? QCHIP[q] ?? "" : "bg-[#EEF2F8] text-[#6B7064] dark:bg-white/10 dark:text-[#A8B4C4]"}`}>
+                        <span key={k} className={`rounded-2xl px-3 py-1.5 text-[13px] ${q != null ? QCHIP[q] ?? "" : "bg-[#EEF2F8] text-[#5B6B85] dark:bg-white/10 dark:text-[#A8B4C4]"}`}>
                           {l}: <strong className="tabular-nums">{q != null ? `Quartile ${q}` : "n/a"}</strong>
                         </span>
                       );
@@ -200,18 +200,18 @@ export default function NextWavePanel({ row }: { row: MfScreenerRow }) {
                       <li key={i.pct}>
                         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-[14px]">
                           <button type="button" onClick={() => setDetail({ input: i.pct, label: i.label, unit: i.unit, kind: "history" })} title="See the history behind this number"
-                            className="group -mx-1.5  px-1.5 py-0.5 text-left outline-none transition-colors hover:bg-[#F3F5EE] focus-visible:ring-2 focus-visible:ring-[#6B8A12] dark:hover:bg-[#10243A]">
-                            {i.label}: <span className="font-medium tabular-nums underline decoration-dotted decoration-[#6B8A12]/60 underline-offset-4">{v != null ? `${f(v, 2)}${i.unit}` : "not available"}</span>
-                            <span aria-hidden className="ml-1 inline-block text-[#6B8A12] transition-transform group-hover:translate-x-0.5">›</span>
+                            className="group -mx-1.5 rounded-lg px-1.5 py-0.5 text-left outline-none transition-colors hover:bg-[#EAF5FE] focus-visible:ring-2 focus-visible:ring-[#0176D3] dark:hover:bg-[#10243A]">
+                            {i.label}: <span className="font-medium tabular-nums underline decoration-dotted decoration-[#0176D3]/60 underline-offset-4">{v != null ? `${f(v, 2)}${i.unit}` : "not available"}</span>
+                            <span aria-hidden className="ml-1 inline-block text-[#0176D3] transition-transform group-hover:translate-x-0.5">›</span>
                           </button>
                           <button type="button" onClick={() => setDetail({ input: i.pct, label: i.label, unit: i.unit, kind: "peers" })} title="See the peer ranking for this input"
-                            className={`group -mx-1.5  px-1.5 py-0.5 tabular-nums outline-none transition-colors hover:bg-[#F3F5EE] focus-visible:ring-2 focus-visible:ring-[#6B8A12] dark:hover:bg-[#10243A] ${MUTED}`}>
+                            className={`group -mx-1.5 rounded-lg px-1.5 py-0.5 tabular-nums outline-none transition-colors hover:bg-[#EAF5FE] focus-visible:ring-2 focus-visible:ring-[#0176D3] dark:hover:bg-[#10243A] ${MUTED}`}>
                             {pc != null ? `better than ${f(pc, 0)}% of peers` : "no rank"}
-                            <span aria-hidden className="ml-1 inline-block text-[#6B8A12] transition-transform group-hover:translate-x-0.5">›</span>
+                            <span aria-hidden className="ml-1 inline-block text-[#0176D3] transition-transform group-hover:translate-x-0.5">›</span>
                           </button>
                         </div>
                         <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[#DCE6F5] dark:bg-[#2B3644]" aria-hidden>
-                          <div className={`h-full rounded-full ${t ? t.bar : "bg-[#0E110D]"} transition-[width] duration-[900ms] ease-out motion-reduce:transition-none`} style={{ width: `${on ? pc ?? 0 : 0}%`, transitionDelay: `${150 + idx * 70 + j * 90}ms` }} />
+                          <div className={`h-full rounded-full ${t ? t.bar : "bg-[#0176D3]"} transition-[width] duration-[900ms] ease-out motion-reduce:transition-none`} style={{ width: `${on ? pc ?? 0 : 0}%`, transitionDelay: `${150 + idx * 70 + j * 90}ms` }} />
                         </div>
                       </li>
                     );
@@ -236,7 +236,7 @@ export default function NextWavePanel({ row }: { row: MfScreenerRow }) {
               ].map(([title, body], i, all) => (
                 <li key={String(title)} className="relative flex gap-3.5">
                   {i < all.length - 1 && <span aria-hidden className="absolute left-[15px] top-8 h-[calc(100%-0.5rem)] w-px bg-[#C9D8EE] dark:bg-white/15" />}
-                  <span className={`relative z-[1] flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[14px] font-medium text-white ${i === all.length - 1 ? "bg-[#2E844A]" : "bg-[#0E110D]"}`}>{i + 1}</span>
+                  <span className={`relative z-[1] flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[14px] font-medium text-white ${i === all.length - 1 ? "bg-[#2E844A]" : "bg-[#0176D3]"}`}>{i + 1}</span>
                   <div className="min-w-0"><p className="font-medium">{title as string}</p><p className={`text-[14px] ${MUTED}`}>{body}</p></div>
                 </li>
               ))}
@@ -260,7 +260,7 @@ export default function NextWavePanel({ row }: { row: MfScreenerRow }) {
             <p className={`mt-3 text-[13px] ${MUTED}`}>There is no 5 year age rule. A fund passes the screen at 70 or more.</p>
           </section>
 
-          <section className=" border border-[#F2D58A] bg-[#FFF8E6] p-5 dark:border-[#5C4510] dark:bg-[#2A2008] sm:p-6">
+          <section className="rounded-3xl border border-[#F2D58A] bg-[#FFF8E6] p-5 dark:border-[#5C4510] dark:bg-[#2A2008] sm:p-6">
             <h3 className="text-[18px] font-medium text-[#7A4A00] dark:text-[#FDD48A]">Read this before using it</h3>
             <ul className="mt-2 list-disc space-y-1.5 pl-5 text-[14px] text-[#6B4A10] dark:text-[#E8CFA0]">
               <li>In our past data tests this screen showed no reliable edge over the FH score or over a simple last year return rule. Use it to build a research shortlist, not as a prediction.</li>

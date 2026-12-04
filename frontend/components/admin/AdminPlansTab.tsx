@@ -59,7 +59,7 @@ export default function AdminPlansTab({ onInspectPlan }: AdminPlansTabProps) {
   return (
     <div className="space-y-6">
       {/* Header & Search Bar */}
-      <div className="bg-white p-5  border border-navy-100 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white p-5 rounded-2xl border border-navy-100 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h2 className="text-lg font-bold text-navy-950">Client Planning Repository</h2>
           <p className="text-xs text-navy-500">
@@ -77,7 +77,7 @@ export default function AdminPlansTab({ onInspectPlan }: AdminPlansTabProps) {
                 setPage(0);
               }}
               placeholder="Search by client name or ID..."
-              className="w-full pl-9 pr-4 py-2  text-xs border border-navy-200 focus:outline-none focus:ring-2 focus:ring-[#6B8A12] focus:border-transparent text-navy-900"
+              className="w-full pl-9 pr-4 py-2 rounded-xl text-xs border border-navy-200 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent text-navy-900"
             />
             <svg
               className="w-4 h-4 text-navy-600 absolute left-3 top-2.5"
@@ -96,7 +96,7 @@ export default function AdminPlansTab({ onInspectPlan }: AdminPlansTabProps) {
 
           <button
             onClick={loadPlans}
-            className="px-3 py-2 text-xs font-semibold bg-navy-50 hover:bg-navy-100 text-navy-700  transition"
+            className="px-3 py-2 text-xs font-semibold bg-navy-50 hover:bg-navy-100 text-navy-700 rounded-xl transition"
           >
             Refresh
           </button>
@@ -122,7 +122,7 @@ export default function AdminPlansTab({ onInspectPlan }: AdminPlansTabProps) {
       </div>
 
       {/* Plans Table */}
-      <div className="bg-white  border border-navy-100 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-2xl border border-navy-100 shadow-sm overflow-hidden">
         {loading ? (
           <div className="p-12 text-center text-xs text-navy-500">Loading client plans...</div>
         ) : filteredPlans.length === 0 ? (
@@ -145,7 +145,7 @@ export default function AdminPlansTab({ onInspectPlan }: AdminPlansTabProps) {
               </thead>
               <tbody className="divide-y divide-navy-100 text-navy-800">
                 {filteredPlans.map((p) => (
-                  <tr key={p.id} className="hover:bg-[#F3F5EE]/20 transition">
+                  <tr key={p.id} className="hover:bg-teal-50/20 transition">
                     <td className="px-5 py-4">
                       <div className="font-bold text-navy-950 text-sm">{p.client_name}</div>
                       <div className="text-xs text-navy-600 font-mono mt-0.5">
@@ -172,7 +172,7 @@ export default function AdminPlansTab({ onInspectPlan }: AdminPlansTabProps) {
                       {shortInr(p.target_corpus)}
                     </td>
 
-                    <td className="px-4 py-4 font-semibold text-[#6B8A12]">
+                    <td className="px-4 py-4 font-semibold text-teal-700">
                       {p.total_sip ? inr(p.total_sip) : "–"}
                     </td>
 
@@ -201,7 +201,7 @@ export default function AdminPlansTab({ onInspectPlan }: AdminPlansTabProps) {
                         <Link
                           href={`/plan/${p.id}`}
                           target="_blank"
-                          className="px-2.5 py-1 text-xs font-semibold bg-[#F3F5EE] hover:bg-[#F3F5EE] text-[#6B8A12] rounded transition"
+                          className="px-2.5 py-1 text-xs font-semibold bg-teal-50 hover:bg-teal-100 text-teal-800 rounded transition"
                         >
                           View
                         </Link>

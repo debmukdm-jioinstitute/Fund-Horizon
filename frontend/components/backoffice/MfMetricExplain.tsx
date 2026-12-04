@@ -57,13 +57,13 @@ function PartRow({ p }: { p: MfExplainPart }) {
       </div>
       {pct != null && (
         <>
-          <div className="h-1 rounded bg-[#E5E5E5] dark:bg-[#2B3644]" aria-hidden><div className="h-1 rounded bg-[#0E110D] dark:bg-[#1B96FF]" style={{ width: `${pct}%` }} /></div>
-          <p className="text-[12px] text-[#6B7064] dark:text-[#A8B4C4]">
+          <div className="h-1 rounded bg-[#E5E5E5] dark:bg-[#2B3644]" aria-hidden><div className="h-1 rounded bg-[#0176D3] dark:bg-[#1B96FF]" style={{ width: `${pct}%` }} /></div>
+          <p className="text-[12px] text-[#706E6B] dark:text-[#A8B4C4]">
             Rank {p.rank} of {p.peers_with_data} peers, better than {n(pct, 0)}% of them. Peer median {n(p.median)}, best {n(p.best)}.
           </p>
         </>
       )}
-      {pct == null && p.median != null && <p className="text-[12px] text-[#6B7064] dark:text-[#A8B4C4]">Peer median {n(p.median)} across {p.peers_with_data} peers.</p>}
+      {pct == null && p.median != null && <p className="text-[12px] text-[#706E6B] dark:text-[#A8B4C4]">Peer median {n(p.median)} across {p.peers_with_data} peers.</p>}
     </li>
   );
 }
@@ -97,17 +97,17 @@ export default function MfMetricExplain({ metric, row, onClose, custom = false }
   if (!mounted || !metric || !row) return null;
   if (metric.key === "nw_score") {
     return createPortal(
-      <div className="fixed inset-0 z-[9999] overflow-y-auto bg-gradient-to-br from-[#DCE9FF] via-[#F3F5EE] to-[#D5E6FF] dark:from-[#0B1626] dark:via-[#0E1B2E] dark:to-[#0A1422]" role="dialog" aria-label="FH Next Wave score">
+      <div className="fixed inset-0 z-[9999] overflow-y-auto bg-gradient-to-br from-[#DCE9FF] via-[#EEF4FF] to-[#D5E6FF] dark:from-[#0B1626] dark:via-[#0E1B2E] dark:to-[#0A1422]" role="dialog" aria-label="FH Next Wave score">
         <header className="sticky top-0 z-10 border-b border-white/60 dark:border-white/10 bg-white/50 dark:bg-[#0E1B2E]/60 backdrop-blur-xl">
           <div className="mx-auto flex max-w-[110rem] items-center justify-between gap-4 px-4 py-4 sm:px-8 lg:px-12">
             <div className="flex min-w-0 items-center gap-3">
-              {row.amc && <AmcLogo amc={String(row.amc)} className="h-10 min-w-10 max-w-[4.5rem] shrink-0  bg-white/80 shadow-sm" />}
+              {row.amc && <AmcLogo amc={String(row.amc)} className="h-10 min-w-10 max-w-[4.5rem] shrink-0 rounded-xl bg-white/80 shadow-sm" />}
               <div className="min-w-0">
-                <h2 className="truncate text-[18px] font-medium text-[#0E110D] dark:text-[#EDF2F7]">{row.name}</h2>
-                <p className="text-[13px] text-[#6B7064] dark:text-[#A8B4C4]">FH Next Wave · {row.amc ? `${row.amc} · ` : ""}{row.plan} plan</p>
+                <h2 className="truncate text-[18px] font-medium text-[#1B2B45] dark:text-[#EDF2F7]">{row.name}</h2>
+                <p className="text-[13px] text-[#5B6B85] dark:text-[#A8B4C4]">FH Next Wave · {row.amc ? `${row.amc} · ` : ""}{row.plan} plan</p>
               </div>
             </div>
-            <button type="button" aria-label="Close" onClick={onClose} className="shrink-0  border border-white/70 dark:border-white/10 bg-white/70 dark:bg-white/10 px-4 py-2 text-[13px] shadow-sm hover:bg-white">Close ✕</button>
+            <button type="button" aria-label="Close" onClick={onClose} className="shrink-0 rounded-lg border border-white/70 dark:border-white/10 bg-white/70 dark:bg-white/10 px-4 py-2 text-[13px] shadow-sm hover:bg-white">Close ✕</button>
           </div>
         </header>
         <main className="mx-auto max-w-[110rem] px-4 py-6 sm:px-8 lg:px-12 lg:py-8">
@@ -125,24 +125,24 @@ export default function MfMetricExplain({ metric, row, onClose, custom = false }
   if (data?.fh) {
     // The FH score gets the whole screen: a tinted glass sheet with soft light blobs behind it for depth.
     return createPortal(
-      <div className="fixed inset-0 z-[9999] overflow-y-auto bg-gradient-to-br from-[#DCE9FF] via-[#F3F5EE] to-[#D5E6FF] dark:from-[#0B1626] dark:via-[#0E1B2E] dark:to-[#0A1422]" role="dialog" aria-label="FH score">
+      <div className="fixed inset-0 z-[9999] overflow-y-auto bg-gradient-to-br from-[#DCE9FF] via-[#EEF4FF] to-[#D5E6FF] dark:from-[#0B1626] dark:via-[#0E1B2E] dark:to-[#0A1422]" role="dialog" aria-label="FH score">
         <div className="pointer-events-none fixed -top-40 -left-32 h-[28rem] w-[28rem] rounded-full bg-[#7FB2FF]/40 blur-3xl" aria-hidden />
         <div className="pointer-events-none fixed top-1/3 -right-40 h-[32rem] w-[32rem] rounded-full bg-[#A9D0FF]/50 blur-3xl dark:bg-[#1A73E8]/20" aria-hidden />
         <header className="sticky top-0 z-10 border-b border-white/60 dark:border-white/10 bg-white/50 dark:bg-[#0E1B2E]/60 backdrop-blur-xl">
           <div className="mx-auto flex max-w-[110rem] items-center justify-between gap-4 px-6 py-4 sm:px-10">
             <div className="flex min-w-0 items-center gap-4">
-              {row.amc && <AmcLogo amc={String(row.amc)} className="h-12 min-w-12 max-w-[5rem] shrink-0  bg-white/80 shadow-sm" />}
+              {row.amc && <AmcLogo amc={String(row.amc)} className="h-12 min-w-12 max-w-[5rem] shrink-0 rounded-xl bg-white/80 shadow-sm" />}
               <div className="min-w-0">
-              <h2 className="truncate text-[20px] font-medium text-[#0E110D] dark:text-[#EDF2F7]">{row.name}</h2>
-              <p className="text-[13px] text-[#6B7064] dark:text-[#A8B4C4]">FH score · {row.amc ? `${row.amc} · ` : ""}{row.plan} plan</p>
+              <h2 className="truncate text-[20px] font-medium text-[#1B2B45] dark:text-[#EDF2F7]">{row.name}</h2>
+              <p className="text-[13px] text-[#5B6B85] dark:text-[#A8B4C4]">FH score · {row.amc ? `${row.amc} · ` : ""}{row.plan} plan</p>
               </div>
             </div>
-            <button type="button" aria-label="Close" onClick={onClose} className="shrink-0  border border-white/70 dark:border-white/10 bg-white/70 dark:bg-white/10 px-4 py-2 text-[13px] shadow-sm backdrop-blur hover:bg-white">Close ✕</button>
+            <button type="button" aria-label="Close" onClick={onClose} className="shrink-0 rounded-lg border border-white/70 dark:border-white/10 bg-white/70 dark:bg-white/10 px-4 py-2 text-[13px] shadow-sm backdrop-blur hover:bg-white">Close ✕</button>
           </div>
         </header>
         <main className="relative mx-auto max-w-[110rem] px-6 py-10 sm:px-10">
           <PanelBoundary><FhScorePanel fh={data.fh} row={row} /></PanelBoundary>
-          <p className="mt-10 text-[12px] text-[#6B7064] dark:text-[#A8B4C4]">
+          <p className="mt-10 text-[12px] text-[#5B6B85] dark:text-[#A8B4C4]">
             Computed live from the latest NAV data{data.nav_date ? ` (NAV as of ${formatISTDate(String(data.nav_date))})` : ""}. Past performance is not a guide to future returns. This is descriptive data, not investment advice.
           </p>
         </main>
@@ -154,16 +154,16 @@ export default function MfMetricExplain({ metric, row, onClose, custom = false }
   return createPortal(
     <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40 p-4" onClick={onClose}>
       <div role="dialog" aria-label={`${metric.label} explained`} onClick={(ev) => ev.stopPropagation()}
-        className="w-full max-w-lg max-h-[90vh] overflow-y-auto  bg-white dark:bg-[#10161D] border border-[#D9DDD3] dark:border-[#2B3644] p-4 space-y-3 text-[13px]">
+        className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-lg bg-white dark:bg-[#10161D] border border-[#E5E5E5] dark:border-[#2B3644] p-4 space-y-3 text-[13px]">
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 className="text-[15px] font-semibold">{metric.label}{period && ` (${period})`}</h2>
-            <p className="text-[12px] text-[#6B7064] dark:text-[#A8B4C4]">{row.name} · {row.plan}</p>
+            <p className="text-[12px] text-[#706E6B] dark:text-[#A8B4C4]">{row.name} · {row.plan}</p>
           </div>
           <button type="button" aria-label="Close" onClick={onClose} className="terminal-btn text-[12px] py-0.5 px-2">✕</button>
         </div>
         {err && <p role="alert" className="text-[#9B1C2E] dark:text-[#FFA9B5]">{err}</p>}
-        {!data && !err && <p className="text-[#6B7064] dark:text-[#A8B4C4]">Computing live from the latest data…</p>}
+        {!data && !err && <p className="text-[#706E6B] dark:text-[#A8B4C4]">Computing live from the latest data…</p>}
         {data?.fh && <FhScorePanel fh={data.fh} row={row} />}
         {data && !data.fh && (
           <>
@@ -187,22 +187,22 @@ export default function MfMetricExplain({ metric, row, onClose, custom = false }
               const diff = mine != null && avg != null ? mine - avg : null;
               const why = getMfMissingReason(data.metric, typeof row.history_years === "number" ? row.history_years : null);
               const tile = (label: string, body: React.ReactNode, cls = "") => (
-                <div className=" border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-2.5">
-                  <div className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4]">{label}</div>
+                <div className="rounded-lg border border-[#E5E5E5] dark:border-[#2B3644] px-2 py-2.5">
+                  <div className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4]">{label}</div>
                   <div className={`mt-0.5 text-[17px] font-semibold tabular-nums ${cls}`}>{body}</div>
                 </div>
               );
               return (
                 <section className="space-y-2">
-                  <p className="text-[12px] text-[#6B7064] dark:text-[#A8B4C4]">{data.category} · {data.plan} plan · {part.peers_with_data} funds with data</p>
+                  <p className="text-[12px] text-[#706E6B] dark:text-[#A8B4C4]">{data.category} · {data.plan} plan · {part.peers_with_data} funds with data</p>
                   <div className="grid grid-cols-3 gap-2 text-center">
                     {tile("This fund", mine != null ? `${n(mine)}${u}` : <span className="text-[13px]" title={why.tooltip}>{why.short}</span>)}
                     {tile("Category average", avg != null ? `${n(avg)}${u}` : <span className="text-[13px]">n/a</span>)}
                     {tile("Difference", diff != null ? `${diff >= 0 ? "+" : ""}${n(diff)}${u ? " percentage points" : ""}` : <span className="text-[13px]">n/a</span>, diff == null ? "" : diff >= 0 ? "text-[#0B7A4B] dark:text-[#5FD3A2]" : "text-[#B42332] dark:text-[#FF7D86]")}
                   </div>
-                  {mine == null && <p className="text-[12px] text-[#6B7064] dark:text-[#A8B4C4]">{why.tooltip}</p>}
-                  {part.percentile != null && <p className="text-[12px] text-[#6B7064] dark:text-[#A8B4C4]">Rank {part.rank} of {part.peers_with_data} · better than {n(part.percentile, 0)}% of peers · best {n(part.best)}</p>}
-                  {g && <p className="text-[12px] text-[#6B7064] dark:text-[#A8B4C4] pt-1 border-t border-[#D9DDD3] dark:border-[#2B3644]">{g.what}</p>}
+                  {mine == null && <p className="text-[12px] text-[#706E6B] dark:text-[#A8B4C4]">{why.tooltip}</p>}
+                  {part.percentile != null && <p className="text-[12px] text-[#706E6B] dark:text-[#A8B4C4]">Rank {part.rank} of {part.peers_with_data} · better than {n(part.percentile, 0)}% of peers · best {n(part.best)}</p>}
+                  {g && <p className="text-[12px] text-[#706E6B] dark:text-[#A8B4C4] pt-1 border-t border-[#E5E5E5] dark:border-[#2B3644]">{g.what}</p>}
                 </section>
               );
             })() : (
@@ -212,8 +212,8 @@ export default function MfMetricExplain({ metric, row, onClose, custom = false }
                 {data.parts.length > 0 && (
                   <section>
                     <h3 className="font-semibold">Why this fund got this value</h3>
-                    <p className="text-[12px] text-[#6B7064] dark:text-[#A8B4C4]">Compared with {data.peers} {data.category} funds in the {data.plan} plan.</p>
-                    <ul className="mt-1 divide-y divide-[#D9DDD3] dark:divide-[#2B3644] border border-[#D9DDD3] dark:border-[#2B3644] rounded">
+                    <p className="text-[12px] text-[#706E6B] dark:text-[#A8B4C4]">Compared with {data.peers} {data.category} funds in the {data.plan} plan.</p>
+                    <ul className="mt-1 divide-y divide-[#E5E5E5] dark:divide-[#2B3644] border border-[#E5E5E5] dark:border-[#2B3644] rounded">
                       {data.parts.map((p) => <PartRow key={p.key} p={p} />)}
                     </ul>
                   </section>
@@ -223,7 +223,7 @@ export default function MfMetricExplain({ metric, row, onClose, custom = false }
             )}
           </>
         )}
-        <p className="text-[11px] text-[#6B7064] dark:text-[#A8B4C4]">
+        <p className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4]">
           Computed live from the latest NAV data{data?.nav_date ? ` (NAV as of ${formatISTDate(String(data.nav_date))})` : ""}. Past performance is not a guide to future returns; descriptive data, not investment advice.
         </p>
       </div>

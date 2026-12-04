@@ -31,7 +31,7 @@ export default function AdminCasTab() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="bg-white p-5  border border-navy-100 shadow-sm flex items-center justify-between">
+      <div className="bg-white p-5 rounded-2xl border border-navy-100 shadow-sm flex items-center justify-between">
         <div>
           <h2 className="text-lg font-bold text-navy-950">CAS Portfolio Statements</h2>
           <p className="text-xs text-navy-500">
@@ -40,14 +40,14 @@ export default function AdminCasTab() {
         </div>
         <button
           onClick={loadSessions}
-          className="px-3 py-2 text-xs font-semibold bg-navy-50 hover:bg-navy-100 text-navy-700  transition"
+          className="px-3 py-2 text-xs font-semibold bg-navy-50 hover:bg-navy-100 text-navy-700 rounded-xl transition"
         >
           Refresh
         </button>
       </div>
 
       {/* CAS Table */}
-      <div className="bg-white  border border-navy-100 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-2xl border border-navy-100 shadow-sm overflow-hidden">
         {loading ? (
           <div className="p-12 text-center text-xs text-navy-500">Loading CAS statement sessions...</div>
         ) : sessions.length === 0 ? (
@@ -70,7 +70,7 @@ export default function AdminCasTab() {
               </thead>
               <tbody className="divide-y divide-navy-100 text-navy-800">
                 {sessions.map((s) => (
-                  <tr key={s.session_id} className="hover:bg-[#F3F5EE]/20 transition">
+                  <tr key={s.session_id} className="hover:bg-teal-50/20 transition">
                     <td className="px-5 py-4">
                       <div className="font-bold text-navy-950 text-sm">{s.investor_name}</div>
                       <div className="text-xs text-navy-600 font-mono mt-0.5">
@@ -84,7 +84,7 @@ export default function AdminCasTab() {
 
                     <td className="px-4 py-4">
                       {s.xirr !== undefined && s.xirr !== null ? (
-                        <span className="px-2.5 py-0.5 rounded-full font-bold text-xs bg-[#F3F5EE] text-[#6B8A12]">
+                        <span className="px-2.5 py-0.5 rounded-full font-bold text-xs bg-teal-100 text-teal-800">
                           {pct(s.xirr)}
                         </span>
                       ) : (
@@ -107,7 +107,7 @@ export default function AdminCasTab() {
                         <div className="h-2 w-full rounded-full bg-navy-100 overflow-hidden flex">
                           <div
                             style={{ width: `${s.direct_pct}%` }}
-                            className="bg-[#0E110D] h-full"
+                            className="bg-teal-500 h-full"
                             title={`Direct: ${s.direct_pct}%`}
                           />
                           <div
@@ -146,7 +146,7 @@ export default function AdminCasTab() {
       {/* CAS Session Details Modal */}
       {inspectSession && (
         <div className="fixed inset-0 z-50 overflow-hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white  max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl">
+          <div className="bg-white rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl">
             <div className="p-5 border-b border-navy-100 flex items-center justify-between bg-navy-950 text-white rounded-t-2xl">
               <div>
                 <h3 className="font-bold text-lg">{inspectSession.investor_name} - Portfolio Breakdown</h3>
@@ -160,10 +160,10 @@ export default function AdminCasTab() {
               </button>
             </div>
             <div className="p-6 overflow-y-auto space-y-4 text-xs">
-              <div className="grid grid-cols-2 gap-3 p-3 bg-navy-50 ">
+              <div className="grid grid-cols-2 gap-3 p-3 bg-navy-50 rounded-xl">
                 <div>
                   <span className="text-navy-500">Calculated Portfolio XIRR</span>
-                  <p className="font-bold text-sm text-[#6B8A12]">
+                  <p className="font-bold text-sm text-teal-800">
                     {inspectSession.xirr ? pct(inspectSession.xirr) : "–"}
                   </p>
                 </div>
@@ -187,7 +187,7 @@ export default function AdminCasTab() {
                     value?: number;
                     plan?: string;
                   }>) || []).map((h, i) => (
-                    <div key={i} className="p-3 border border-navy-100  flex justify-between items-center">
+                    <div key={i} className="p-3 border border-navy-100 rounded-lg flex justify-between items-center">
                       <div>
                         <p className="font-bold text-navy-950">{h.scheme_name || h.name}</p>
                         <p className="text-xs text-navy-500">
@@ -197,7 +197,7 @@ export default function AdminCasTab() {
                       <div className="text-right">
                         <p className="font-bold text-navy-950">{inr(h.current_value || h.value)}</p>
                         {h.plan && (
-                          <span className={`text-xs px-1.5 py-0.5 rounded font-semibold ${h.plan === "Direct" ? "bg-[#F3F5EE] text-[#6B8A12]" : "bg-navy-100 text-navy-800"}`}>
+                          <span className={`text-xs px-1.5 py-0.5 rounded font-semibold ${h.plan === "Direct" ? "bg-teal-100 text-teal-800" : "bg-navy-100 text-navy-800"}`}>
                             {h.plan}
                           </span>
                         )}

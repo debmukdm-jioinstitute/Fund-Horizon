@@ -12,8 +12,8 @@ export interface Client { id: string; name: string; household_id: string; mobile
 export interface Saved { id: string; calc: string; vals: Record<string, string>; at: string; summary: string }
 
 const TAG = "fhcalc:";
-const field = " border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-2.5 py-1.5 text-[13.5px] text-[#0E110D] dark:text-[#EDF1F6] outline-none focus:border-[#0E110D]";
-const small = " border border-[#D9DDD3] dark:border-[#2B3644] px-3 py-1.5 text-[12.5px] font-semibold text-[#0E110D] dark:text-[#EDF1F6] hover:border-[#0E110D] hover:text-[#6B8A12] disabled:opacity-50";
+const field = "rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-2.5 py-1.5 text-[13.5px] text-[#172033] dark:text-[#EDF1F6] outline-none focus:border-[#006F64]";
+const small = "rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] px-3 py-1.5 text-[12.5px] font-semibold text-[#172033] dark:text-[#EDF1F6] hover:border-[#006F64] hover:text-[#006F64] disabled:opacity-50";
 
 export async function saveCalc(client: Client, title: string, calc: string, vals: Record<string, string>, summary: string) {
   const payload = JSON.stringify({ calc, contact: client.id, vals });
@@ -66,28 +66,28 @@ export function ClientPicker({ client, onChange }: { client: Client | null; onCh
   };
 
   return (
-    <div className="relative  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-5 py-3">
+    <div className="relative rounded-[10px] border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-5 py-3">
       <div className="flex flex-wrap items-center gap-3">
-        <span className="text-[12px] font-bold uppercase tracking-wider text-[#6B7064] dark:text-[#9AA6B8]">Customer</span>
+        <span className="text-[12px] font-bold uppercase tracking-wider text-[#667085] dark:text-[#9AA6B8]">Customer</span>
         {client ? (
           <>
-            <span className="text-[14px] font-semibold text-[#6B8A12] dark:text-[#75E1CE]">{client.name}</span>
+            <span className="text-[14px] font-semibold text-[#006F64] dark:text-[#75E1CE]">{client.name}</span>
             <button type="button" className={small} onClick={() => onChange(null)}>Change</button>
           </>
         ) : (
           <>
             <input className={`${field} w-64`} placeholder="Search customers by name, mobile, email" value={q} onFocus={() => setOpen(true)} onChange={(e) => { setQ(e.target.value); setOpen(true); }} aria-label="Search customers" />
             <button type="button" className={small} onClick={() => { setAdding(true); setOpen(false); }}>+ New customer</button>
-            <span className="text-[12px] text-[#6B7064] dark:text-[#9AA6B8]">Optional. Pick one to save results and brand the report with their name.</span>
+            <span className="text-[12px] text-[#667085] dark:text-[#9AA6B8]">Optional. Pick one to save results and brand the report with their name.</span>
           </>
         )}
       </div>
       {open && !client && hits.length > 0 && (
-        <ul className="absolute left-5 top-full z-20 mt-1 w-80 overflow-hidden  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] shadow-lg">
+        <ul className="absolute left-5 top-full z-20 mt-1 w-80 overflow-hidden rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] shadow-lg">
           <DropdownClose onClose={() => setOpen(false)} as="li" />
           {hits.map((h) => (
-            <li key={h.id}><button type="button" className="block w-full px-3 py-2 text-left text-[13.5px] text-[#0E110D] dark:text-[#EDF1F6] hover:bg-[#F7F8F4] dark:hover:bg-[#1B2432]" onClick={() => { onChange(h); setOpen(false); setQ(""); }}>
-              {h.name}<span className="ml-2 text-[12px] text-[#6B7064]">{h.mobile ?? h.email ?? ""}</span></button></li>
+            <li key={h.id}><button type="button" className="block w-full px-3 py-2 text-left text-[13.5px] text-[#172033] dark:text-[#EDF1F6] hover:bg-[#F8FAFB] dark:hover:bg-[#1B2432]" onClick={() => { onChange(h); setOpen(false); setQ(""); }}>
+              {h.name}<span className="ml-2 text-[12px] text-[#667085]">{h.mobile ?? h.email ?? ""}</span></button></li>
           ))}
         </ul>
       )}

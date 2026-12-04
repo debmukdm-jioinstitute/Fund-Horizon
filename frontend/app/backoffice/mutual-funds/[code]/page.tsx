@@ -28,7 +28,7 @@ function Detail() {
   }, [passed, code]);
 
   const scheme = passed ?? looked;
-  if (scheme === undefined) return <p className="p-6 text-[13px] text-[#6B7064] dark:text-[#A8B4C4]">Loading fund…</p>;
+  if (scheme === undefined) return <p className="p-6 text-[13px] text-[#706E6B] dark:text-[#A8B4C4]">Loading fund…</p>;
   return (
     <ResearchFrame badge="Mutual funds" title="Fund detail" back={{ label: "Mutual funds", href: "/backoffice/mutual-funds" }}>
       <FundDetailPage scheme={scheme ?? ({ scheme_code: code, scheme_name: code } as MutualFundItem)} />

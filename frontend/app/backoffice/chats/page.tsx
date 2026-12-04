@@ -11,7 +11,7 @@ export default function StaffChatsPage() {
     router.replace("/backoffice/crm?tab=chats");
   }, [router]);
   return (
-    <div className="p-4 text-[13px] text-[#6B7064]">
+    <div className="p-4 text-[13px] text-[#536176]">
       Customer chats moved into CRM.{" "}
       <Link href="/backoffice/crm?tab=chats" className="underline">Open chats in CRM</Link>
     </div>

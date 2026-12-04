@@ -7,7 +7,7 @@ import {
 import { CATEGORY_LABELS, pct, shortInr } from "@/lib/format";
 import type { FanPoint } from "@/lib/types";
 
-export const PALETTE = ["#6B8A12", "#0E7C74", "#B45309", "#4F7CAC", "#8E5572", "#6B7A8F", "#13A89E", "#98C1D9", "#C9A227"];
+export const PALETTE = ["#0B2545", "#0E7C74", "#B45309", "#4F7CAC", "#8E5572", "#6B7A8F", "#13A89E", "#98C1D9", "#C9A227"];
 
 export function Donut({ data, labels }: { data: Record<string, number>; labels?: Record<string, string> }) {
   const rows = Object.entries(data).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1])
@@ -76,7 +76,7 @@ export function FanChart({ fan, target }: { fan: FanPoint[]; target: number }) {
             label={{ value: "Goal (inflated)", fill: "#B42318", fontSize: 11, position: "insideTopLeft" }} />
           <Area type="monotone" dataKey="base" stackId="a" stroke="none" fill="transparent" isAnimationActive={false} />
           <Area type="monotone" dataKey="band" stackId="a" stroke="none" fill="#13A89E" fillOpacity={0.3} isAnimationActive={false} name="band" />
-          <Line type="monotone" dataKey="p50" stroke="#6B8A12" strokeWidth={2} dot={false} isAnimationActive={false} name="p50" />
+          <Line type="monotone" dataKey="p50" stroke="#0B2545" strokeWidth={2} dot={false} isAnimationActive={false} name="p50" />
         </ComposedChart>
       </ResponsiveContainer>
     </div>
@@ -96,7 +96,7 @@ export function Gauge({ value }: { value: number }) {
     <svg viewBox="0 0 120 72" className="h-20 w-36" role="img" aria-label={`Chance of reaching goal: ${pct(v, 0)}`}>
       <path d={`M ${arc(0)} A ${r} ${r} 0 0 1 ${arc(1)}`} fill="none" stroke="#DCE6F2" strokeWidth={10} strokeLinecap="round" />
       {v > 0 && <path d={`M ${arc(0)} A ${r} ${r} 0 0 1 ${arc(v)}`} fill="none" stroke={color} strokeWidth={10} strokeLinecap="round" />}
-      <text x={cx} y={56} textAnchor="middle" fontSize={20} fontWeight={700} fill="#6B8A12">{pct(v, 0)}</text>
+      <text x={cx} y={56} textAnchor="middle" fontSize={20} fontWeight={700} fill="#0B2545">{pct(v, 0)}</text>
     </svg>
   );
 }

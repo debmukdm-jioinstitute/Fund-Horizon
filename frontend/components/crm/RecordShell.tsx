@@ -19,9 +19,9 @@ const KIND_LABEL: Record<Kind, { singular: string; plural: string; tab: string }
   opportunities: { singular: "Opportunity", plural: "Opportunities", tab: "opportunities" },
 };
 
-export const card = " border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#10151C] p-4";
-export const muted = "text-[#6B7064] dark:text-[#A8B4C4]";
-export const btn = "px-3 py-1.5 text-xs font-bold rounded bg-[#0E110D] text-white hover:opacity-90 disabled:opacity-50";
+export const card = "rounded-lg border border-[#E5E5E5] dark:border-[#2B3644] bg-white dark:bg-[#10151C] p-4";
+export const muted = "text-[#706E6B] dark:text-[#A8B4C4]";
+export const btn = "px-3 py-1.5 text-xs font-bold rounded bg-[#0176D3] text-white hover:opacity-90 disabled:opacity-50";
 
 export function Layout({ kind, title, chips, owner, actions, path, left, right }: {
   kind: Kind; title: string; chips?: React.ReactNode; owner?: React.ReactNode; actions?: React.ReactNode;
@@ -35,8 +35,8 @@ export function Layout({ kind, title, chips, owner, actions, path, left, right }
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <p className={`text-[11px] font-semibold uppercase tracking-wide ${muted}`}>{singular}</p>
-            <h1 className="text-xl font-bold text-[#0E110D] dark:text-[#EDF2F7] break-words">{title}</h1>
-            <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">{chips}{owner && <span className={muted}>Owner: <span className="text-[#0E110D] dark:text-[#EDF2F7]">{owner}</span></span>}</div>
+            <h1 className="text-xl font-bold text-[#181818] dark:text-[#EDF2F7] break-words">{title}</h1>
+            <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">{chips}{owner && <span className={muted}>Owner: <span className="text-[#181818] dark:text-[#EDF2F7]">{owner}</span></span>}</div>
           </div>
           {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
         </div>

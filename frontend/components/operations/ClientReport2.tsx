@@ -22,18 +22,18 @@ interface Report {
 
 const inr = (v: number | null | undefined, d = 0) => (v == null ? "–" : v.toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d }));
 const pct = (v: number | null | undefined, d = 2) => (v == null ? "–" : `${(v * 100).toFixed(d)}%`);
-const card = " border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A]";
-const th = "px-2.5 py-1.5 text-right text-[11.5px] font-bold uppercase tracking-wide text-[#6B7064] dark:text-[#9AA3B2]";
+const card = "rounded-[10px] border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A]";
+const th = "px-2.5 py-1.5 text-right text-[11.5px] font-bold uppercase tracking-wide text-[#667085] dark:text-[#9AA3B2]";
 const td = "px-2.5 py-1.5 text-right tabular-nums text-[13px]";
 const hl = "bg-[#FDF1E7] font-bold dark:bg-[#2A2118]";
 const line = "border-b border-[#EEF1F5] dark:border-[#242E3D]";
-const btnPrimary = "inline-flex items-center gap-1.5  bg-[#0E110D] px-3 py-1.5 text-[12.5px] font-semibold text-white hover:bg-[#1B2417] disabled:opacity-40";
-const btn = "inline-flex items-center gap-1.5  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-3 py-1.5 text-[12.5px] font-semibold hover:border-[#0E110D] disabled:opacity-40";
-const H = ({ children }: { children: React.ReactNode }) => <h3 className="mb-2 mt-5 text-[12px] font-bold uppercase tracking-[0.08em] text-[#6B8A12] dark:text-[#75E1CE]">{children}</h3>;
+const btnPrimary = "inline-flex items-center gap-1.5 rounded-lg bg-[#006F64] px-3 py-1.5 text-[12.5px] font-semibold text-white hover:bg-[#00554D] disabled:opacity-40";
+const btn = "inline-flex items-center gap-1.5 rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-3 py-1.5 text-[12.5px] font-semibold hover:border-[#006F64] disabled:opacity-40";
+const H = ({ children }: { children: React.ReactNode }) => <h3 className="mb-2 mt-5 text-[12px] font-bold uppercase tracking-[0.08em] text-[#006F64] dark:text-[#75E1CE]">{children}</h3>;
 const Table = ({ head, children }: { head: string[]; children: React.ReactNode }) => (
   <div className="overflow-x-auto">
     <table className="w-full min-w-[560px]">
-      <thead><tr className="border-b border-[#D9DDD3] dark:border-[#2B3644]">{head.map((h, i) => <th key={h} className={`${th} ${i === 0 ? "!text-left" : ""}`}>{h}</th>)}</tr></thead>
+      <thead><tr className="border-b border-[#E4E9EF] dark:border-[#2B3644]">{head.map((h, i) => <th key={h} className={`${th} ${i === 0 ? "!text-left" : ""}`}>{h}</th>)}</tr></thead>
       <tbody>{children}</tbody>
     </table>
   </div>
@@ -51,13 +51,13 @@ const IconUp = icon("M12 16V4M7 9l5-5 5 5M5 20h14");
 function DropCard({ tone, icon: ic, badge, title, files, onFiles, button, primary }: { tone: "indigo" | "green"; icon: React.ReactNode; badge: string; title: string; files: File[]; onFiles: (f: File[]) => void; button: string; primary?: boolean }) {
   const t = tone === "indigo" ? "border-[#DAD7F2] bg-[#F1EFFD] dark:border-[#2E3158] dark:bg-[#22244A]" : "border-[#D9E6DF] bg-[#EEF4F0] dark:border-[#24382F] dark:bg-[#17241E]";
   return (
-    <div className={` border p-5 ${t}`} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); onFiles(Array.from(e.dataTransfer.files)); }}>
+    <div className={`rounded-2xl border p-5 ${t}`} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); onFiles(Array.from(e.dataTransfer.files)); }}>
       <div className="flex items-start justify-between gap-3">
-        <span className="flex h-10 w-10 items-center justify-center  bg-white text-[#2B2F52] dark:bg-[#161826] dark:text-white" aria-hidden>{ic}</span>
+        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#2B2F52] dark:bg-[#161826] dark:text-white" aria-hidden>{ic}</span>
         <span className="text-[12.5px] text-[#4B4F6E] dark:text-[#B8BBDD]">{badge}</span>
       </div>
       <h3 className="mt-5 text-[16px] font-semibold text-[#1F2340] dark:text-white">{title}</h3>
-      <label className={`mt-4 inline-flex cursor-pointer items-center gap-2  px-5 py-3 text-[14.5px] font-semibold ${primary ? "bg-[#4F46E5] text-white hover:bg-[#4338CA]" : "border border-[#D5D8DD] bg-white text-[#1F2340] hover:border-[#4F46E5] dark:border-[#2E3158] dark:bg-[#161826] dark:text-white"}`}>
+      <label className={`mt-4 inline-flex cursor-pointer items-center gap-2 rounded-lg px-5 py-3 text-[14.5px] font-semibold ${primary ? "bg-[#4F46E5] text-white hover:bg-[#4338CA]" : "border border-[#D5D8DD] bg-white text-[#1F2340] hover:border-[#4F46E5] dark:border-[#2E3158] dark:bg-[#161826] dark:text-white"}`}>
         <IconUp className="h-4 w-4" />{button}
         <input type="file" multiple className="hidden" onChange={(e) => { onFiles(Array.from(e.target.files ?? [])); e.target.value = ""; }} />
       </label>
@@ -120,14 +120,14 @@ export default function ClientReport2({ customerId }: { customerId?: string }) {
   ];
 
   return (
-    <div className="space-y-4  bg-[#F5F4FE] p-3 dark:bg-[#161826] sm:p-6">
-      <section className=" bg-[#EAE8FB] p-5 dark:bg-[#22244A] sm:p-8">
+    <div className="space-y-4 rounded-2xl bg-[#F5F4FE] p-3 dark:bg-[#161826] sm:p-6">
+      <section className="rounded-3xl bg-[#EAE8FB] p-5 dark:bg-[#22244A] sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="flex h-14 w-14 shrink-0 items-center justify-center  bg-[#4F46E5] text-white" aria-hidden><IconBook className="h-7 w-7" /></span>
-            <h2 className="text-[28px] font-semibold leading-none text-[#1F2340] dark:text-white sm:text-[34px]">Client report <span className="ml-1  bg-white px-3 py-1 text-[#4F46E5] dark:bg-[#161826] dark:text-[#A5A0FF]">2.0</span></h2>
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#4F46E5] text-white" aria-hidden><IconBook className="h-7 w-7" /></span>
+            <h2 className="text-[28px] font-semibold leading-none text-[#1F2340] dark:text-white sm:text-[34px]">Client report <span className="ml-1 rounded-xl bg-white px-3 py-1 text-[#4F46E5] dark:bg-[#161826] dark:text-[#A5A0FF]">2.0</span></h2>
           </div>
-          <span className=" bg-[#4F46E5] px-3 py-1.5 text-[12px] font-semibold uppercase tracking-wide text-white">New version</span>
+          <span className="rounded-lg bg-[#4F46E5] px-3 py-1.5 text-[12px] font-semibold uppercase tracking-wide text-white">New version</span>
         </div>
         <p className="mt-3 text-[15px] text-[#4F46E5] dark:text-[#A5A0FF]">Summary Report workbook</p>
         <p className="mt-3 max-w-4xl text-[14.5px] leading-relaxed text-[#2B2F52] dark:text-[#D5D7F0]">
@@ -135,7 +135,7 @@ export default function ClientReport2({ customerId }: { customerId?: string }) {
         </p>
       </section>
 
-      <section className=" border border-[#E4E2F5] bg-white p-4 dark:border-[#2E3158] dark:bg-[#1B1E36] sm:p-6">
+      <section className="rounded-3xl border border-[#E4E2F5] bg-white p-4 dark:border-[#2E3158] dark:bg-[#1B1E36] sm:p-6">
         <div className="grid gap-4 md:grid-cols-2">
           <DropCard tone="indigo" icon={<IconFile className="h-5 w-5" />} badge="Required workbook" title="Workbook (.xlsx) or any statement" files={files} onFiles={setFiles} button="Choose files" primary />
           <DropCard tone="green" icon={<IconFiles className="h-5 w-5" />} badge="Optional attachments" title="Supporting statements" files={extra} onFiles={setExtra} button="Add statements" />
@@ -145,8 +145,8 @@ export default function ClientReport2({ customerId }: { customerId?: string }) {
             {msg ? msg.text : files.length ? `${files.length + extra.length} file(s) ready.` : "Upload a file to build."}
           </p>
           <div className="flex flex-wrap items-center gap-2.5">
-            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="PDF password (if any)" aria-label="PDF password" className="w-44  border border-[#DAD7F2] bg-white px-2.5 py-2 text-[13px] dark:border-[#2E3158] dark:bg-[#161826]" />
-            <button className=" bg-[#4F46E5] px-5 py-2.5 text-[14.5px] font-semibold text-white hover:bg-[#4338CA] disabled:bg-[#ECEAF8] disabled:text-[#8A8DA8] dark:disabled:bg-[#2E3158]" disabled={!files.length || busy} onClick={build}>{busy ? "Working…" : "Build report"}</button>
+            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="PDF password (if any)" aria-label="PDF password" className="w-44 rounded-lg border border-[#DAD7F2] bg-white px-2.5 py-2 text-[13px] dark:border-[#2E3158] dark:bg-[#161826]" />
+            <button className="rounded-lg bg-[#4F46E5] px-5 py-2.5 text-[14.5px] font-semibold text-white hover:bg-[#4338CA] disabled:bg-[#ECEAF8] disabled:text-[#8A8DA8] dark:disabled:bg-[#2E3158]" disabled={!files.length || busy} onClick={build}>{busy ? "Working…" : "Build report"}</button>
           </div>
         </div>
       </section>
@@ -156,7 +156,7 @@ export default function ClientReport2({ customerId }: { customerId?: string }) {
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 className="text-lg font-bold">{report.client?.name || "Client"} · {report.client?.date}</h2>
-              <p className="text-[13px] text-[#6B7064] dark:text-[#9AA3B2]">{report.rows.length} holding(s) · total value ₹{inr(report.rows.reduce((s, r) => s + r.value, 0))}{report.xirr != null ? ` · XIRR ${report.xirr.toFixed(2)}%` : ""}</p>
+              <p className="text-[13px] text-[#667085] dark:text-[#9AA3B2]">{report.rows.length} holding(s) · total value ₹{inr(report.rows.reduce((s, r) => s + r.value, 0))}{report.xirr != null ? ` · XIRR ${report.xirr.toFixed(2)}%` : ""}</p>
             </div>
             <div className="flex gap-2">
               <button className={btnPrimary} onClick={preview}>Preview &amp; download PDF</button>
@@ -173,7 +173,7 @@ export default function ClientReport2({ customerId }: { customerId?: string }) {
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 className="text-lg font-bold">{wb.title}</h2>
-              <p className="text-[12.5px] text-[#6B7064] dark:text-[#9AA3B2]">Fund Horizon | AMFI Registered Mutual Fund Distributor | ARN-345439</p>
+              <p className="text-[12.5px] text-[#667085] dark:text-[#9AA3B2]">Fund Horizon | AMFI Registered Mutual Fund Distributor | ARN-345439</p>
             </div>
             <div className="flex gap-2">
               <button className={btnPrimary} onClick={preview}>Preview &amp; download PDF</button>
@@ -260,7 +260,7 @@ export default function ClientReport2({ customerId }: { customerId?: string }) {
               <ul className="space-y-1 text-[13px]">{report.source_files.map((f) => <li key={f.id}>{f.name} · {(f.size / 1024).toFixed(0)} KB</li>)}</ul>
             </>
           )}
-          <div className="mt-4 space-y-0.5 text-[11.5px] italic text-[#6B7064] dark:text-[#9AA3B2]">{wb.notes.map((n) => <p key={n}>{n}</p>)}</div>
+          <div className="mt-4 space-y-0.5 text-[11.5px] italic text-[#667085] dark:text-[#9AA3B2]">{wb.notes.map((n) => <p key={n}>{n}</p>)}</div>
         </div>
       )}
     </div>

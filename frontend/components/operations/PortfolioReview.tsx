@@ -45,17 +45,17 @@ interface Analysis {
 }
 interface HistoryItem { id: string; report_date: string; emailed_at: string | null; created_at: string }
 
-const cell = "w-full rounded border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-1.5 py-1 text-[12.5px] tabular-nums";
-const card = " border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A]";
-const btn = "inline-flex items-center gap-1.5  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-3 py-1.5 text-[12.5px] font-semibold hover:border-[#0E110D] disabled:opacity-40";
-const btnPrimary = "inline-flex items-center gap-1.5  bg-[#0E110D] px-3 py-1.5 text-[12.5px] font-semibold text-white hover:bg-[#1B2417] disabled:opacity-40";
+const cell = "w-full rounded border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-1.5 py-1 text-[12.5px] tabular-nums";
+const card = "rounded-[10px] border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A]";
+const btn = "inline-flex items-center gap-1.5 rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-3 py-1.5 text-[12.5px] font-semibold hover:border-[#006F64] disabled:opacity-40";
+const btnPrimary = "inline-flex items-center gap-1.5 rounded-lg bg-[#006F64] px-3 py-1.5 text-[12.5px] font-semibold text-white hover:bg-[#00554D] disabled:opacity-40";
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const ym = (v: string) => (/^\d{4}-\d{2}$/.test(v) ? `${MON[+v.slice(5) - 1]}-${v.slice(2, 4)}` : "");
 const longDate = (v: string) => (v ? new Date(`${v}T00:00:00`).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) : "");
 /** Feb-20 – Jul-26 | Feb-26 (one-time) | Since Feb-19 | "" */
 const periodLabel = (from: string, to: string) => (!from ? "" : !to ? `Since ${ym(from)}` : from === to ? `${ym(from)} (one-time)` : `${ym(from)} – ${ym(to)}`);
-const hint = "text-[11.5px] font-normal text-[#6B7064] dark:text-[#9AA3B2]";
+const hint = "text-[11.5px] font-normal text-[#667085] dark:text-[#9AA3B2]";
 const inr = (v: number, d = 0) => Math.abs(v).toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d });
 const rsSigned = (v: number) => `${v >= 0 ? "+" : "−"}₹${inr(v)}`;
 const pctSigned = (v: number, d = 2) => `${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(d)}%`;
@@ -64,7 +64,7 @@ const SIG_BADGE: Record<string, string> = {
   Buy: "bg-[#E7F5EB] text-[#147A3D] dark:bg-[#12301D] dark:text-[#6EE7A0]",
   Hold: "bg-[#FFF6E0] text-[#9A6700] dark:bg-[#332A10] dark:text-[#F5C451]",
   Sell: "bg-[#FDECEB] text-[#B42318] dark:bg-[#3B181B] dark:text-[#FF7D86]",
-  "Needs review": "bg-[#F7F8F4] text-[#6B7064] dark:bg-[#242E3D] dark:text-[#9AA3B2]",
+  "Needs review": "bg-[#F2F4F7] text-[#475467] dark:bg-[#242E3D] dark:text-[#9AA3B2]",
 };
 
 const KIND_LABEL: Record<string, string> = {
@@ -352,7 +352,7 @@ export default function PortfolioReview({ customerId, customerName }: { customer
     <div className={`${card} space-y-4 p-5`}>
       <div>
         <h2 className="text-lg font-bold">Portfolio review — your portfolio vs the market</h2>
-        <p className="mt-1 text-[13.5px] text-[#6B7064] dark:text-[#9AA3B2]">Upload the client&apos;s statements (CAS, ProAffluence, FundsIndia, Excel, CSV or scanned PDF/image) to scrape all holdings, dates, instalments and returns automatically — or add and edit funds below. Fund Horizon adds live net asset value (NAV) dates, Fund Horizon (FH) scores and Buy / Hold / Sell signals, up-market and down-market capture ratios, worst falls, same-instalment Nifty index comparisons, portfolio observations and a stress test.</p>
+        <p className="mt-1 text-[13.5px] text-[#667085] dark:text-[#9AA3B2]">Upload the client&apos;s statements (CAS, ProAffluence, FundsIndia, Excel, CSV or scanned PDF/image) to scrape all holdings, dates, instalments and returns automatically — or add and edit funds below. Fund Horizon adds live net asset value (NAV) dates, Fund Horizon (FH) scores and Buy / Hold / Sell signals, up-market and down-market capture ratios, worst falls, same-instalment Nifty index comparisons, portfolio observations and a stress test.</p>
       </div>
 
       {/* Statement upload bar */}
@@ -363,10 +363,10 @@ export default function PortfolioReview({ customerId, customerName }: { customer
           const dropped = Array.from(e.dataTransfer.files ?? []);
           if (dropped.length) uploadFiles(dropped, rows.length > 0);
         }}
-        className=" border-[1.5px] border-dashed border-[#0E110D]/60 bg-[#F4FBF9] dark:bg-[#112220] p-3.5"
+        className="rounded-xl border-[1.5px] border-dashed border-[#006F64]/60 bg-[#F4FBF9] dark:bg-[#112220] p-3.5"
       >
         <div className="flex flex-wrap items-center gap-2.5">
-          <label className="inline-flex cursor-pointer items-center gap-2  bg-[#0E110D] px-3.5 py-2 text-[13px] font-semibold text-white hover:bg-[#1B2417]">
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#006F64] px-3.5 py-2 text-[13px] font-semibold text-white hover:bg-[#00554D]">
             {busy === "parse" ? "Scraping statements…" : "⬆ Upload statements & scrape data"}
             <input
               type="file"
@@ -434,7 +434,7 @@ export default function PortfolioReview({ customerId, customerName }: { customer
             </button>
           )}
         </div>
-        <p className="mt-1.5 text-[13px] font-semibold text-[#6B7064] dark:text-[#E4E7EC]">
+        <p className="mt-1.5 text-[13px] font-semibold text-[#344054] dark:text-[#E4E7EC]">
           Please upload a transaction-wise portfolio valuation report, not a folio-wise report.
         </p>
         <p className={hint}>
@@ -448,8 +448,8 @@ export default function PortfolioReview({ customerId, customerName }: { customer
             {fileResults.map((f, i) => (
               <span
                 key={`${f.name}-${i}`}
-                className={`inline-flex items-center gap-1.5  border px-2 py-0.5 text-[12px] ${
-                  f.error ? "border-[#F5C451] bg-[#FFF8E6] text-[#9A6700] dark:border-[#8A6A1A] dark:bg-[#2A2210] dark:text-[#F5C451]" : "border-[#C9E8E2] bg-white text-[#0E110D] dark:border-[#24443F] dark:bg-[#171E2A] dark:text-[#EDF1F6]"
+                className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[12px] ${
+                  f.error ? "border-[#F5C451] bg-[#FFF8E6] text-[#9A6700] dark:border-[#8A6A1A] dark:bg-[#2A2210] dark:text-[#F5C451]" : "border-[#C9E8E2] bg-white text-[#172033] dark:border-[#24443F] dark:bg-[#171E2A] dark:text-[#EDF1F6]"
                 }`}
               >
                 <span className="font-semibold">{f.name}</span>
@@ -465,7 +465,7 @@ export default function PortfolioReview({ customerId, customerName }: { customer
       </div>
 
       {warnings.length > 0 && (
-        <div role="alert" className=" border border-[#E8B84B] bg-[#FFF8E6] dark:border-[#8A6A1A] dark:bg-[#2A2210] px-3.5 py-2 text-[12.5px]">
+        <div role="alert" className="rounded-lg border border-[#E8B84B] bg-[#FFF8E6] dark:border-[#8A6A1A] dark:bg-[#2A2210] px-3.5 py-2 text-[12.5px]">
           <span className="font-semibold">Notes from statement scrape:</span>
           <ul className="mt-1 list-disc space-y-0.5 pl-5">
             {warnings.map((w, i) => <li key={i}>{w}</li>)}
@@ -490,12 +490,12 @@ export default function PortfolioReview({ customerId, customerName }: { customer
               else if (e.key === "Escape") setOpen(false);
             }} />
           {open && q.trim().length >= 2 && (
-            <ul id="fund-hits" role="listbox" className="absolute z-20 mt-1 max-h-72 w-full overflow-auto  border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] shadow-lg">
+            <ul id="fund-hits" role="listbox" className="absolute z-20 mt-1 max-h-72 w-full overflow-auto rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] shadow-lg">
               {hits.map((h, i) => (
                 <li key={h.id} role="option" aria-selected={i === active}
                   className={`cursor-pointer px-3 py-1.5 text-[12.5px] ${i === active ? "bg-[#E8F3F1] dark:bg-[#1B2F2C]" : ""} ${rows.some((x) => x.code === h.id) ? "opacity-50" : ""}`}
                   onMouseEnter={() => setActive(i)} onMouseDown={(e) => { e.preventDefault(); add(h); }}>
-                  <div className="font-semibold">{h.title.replace(/ - (Regular|Direct) Plan.*$/, "")} <span className="font-normal text-[#6B7064] dark:text-[#9AA3B2]">· {h.id}</span></div>
+                  <div className="font-semibold">{h.title.replace(/ - (Regular|Direct) Plan.*$/, "")} <span className="font-normal text-[#667085] dark:text-[#9AA3B2]">· {h.id}</span></div>
                   {h.sub && <div className={hint}>{h.sub}{rows.some((x) => x.code === h.id) ? " · already added" : ""}</div>}
                 </li>
               ))}
@@ -503,7 +503,7 @@ export default function PortfolioReview({ customerId, customerName }: { customer
             </ul>
           )}
         </div>
-        <details className="mt-2"><summary className="cursor-pointer text-[12.5px] font-semibold text-[#6B8A12] dark:text-[#75E1CE]">Paste many funds (scheme code, invested, value, first month, last month, instalments)</summary>
+        <details className="mt-2"><summary className="cursor-pointer text-[12.5px] font-semibold text-[#006F64] dark:text-[#75E1CE]">Paste many funds (scheme code, invested, value, first month, last month, instalments)</summary>
           <textarea className={`${cell} mt-1 h-24`} value={paste} onChange={(e) => setPaste(e.target.value)} placeholder={"122640, 940934, 1600734, 2020-02, 2026-07, 71\n151812, 787969, 741958, 2026-02, 2026-02, 1"} />
           <button type="button" className={`${btn} mt-1`} onClick={importPaste} disabled={!paste.trim()}>Add pasted funds</button>
         </details>
@@ -512,17 +512,17 @@ export default function PortfolioReview({ customerId, customerName }: { customer
       {/* KPI summary cards when holdings exist */}
       {rows.length > 0 && (
         <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
-          <div className=" bg-[#E8EEFB] dark:bg-[#1B2740] px-3.5 py-2.5">
+          <div className="rounded-xl bg-[#E8EEFB] dark:bg-[#1B2740] px-3.5 py-2.5">
             <div className="text-[11px] uppercase tracking-wide text-[#5B6577] dark:text-[#9AA3B2]">Invested ({rows.length} funds)</div>
             <div className="text-[17px] font-bold tabular-nums">₹{inr(totals.inv)}</div>
           </div>
-          <div className=" bg-[#E8EEFB] dark:bg-[#1B2740] px-3.5 py-2.5">
+          <div className="rounded-xl bg-[#E8EEFB] dark:bg-[#1B2740] px-3.5 py-2.5">
             <div className="text-[11px] uppercase tracking-wide text-[#5B6577] dark:text-[#9AA3B2]">Value today · Gain</div>
             <div className="text-[17px] font-bold tabular-nums">
               ₹{inr(totals.val)} <span className={`text-[13px] ${totals.gain >= 0 ? "text-[#147A3D] dark:text-[#6EE7A0]" : "text-[#B42318] dark:text-[#FF7D86]"}`}>({rsSigned(totals.gain)})</span>
             </div>
           </div>
-          <div className=" bg-[#E8EEFB] dark:bg-[#1B2740] px-3.5 py-2.5">
+          <div className="rounded-xl bg-[#E8EEFB] dark:bg-[#1B2740] px-3.5 py-2.5">
             <div className="text-[11px] uppercase tracking-wide text-[#5B6577] dark:text-[#9AA3B2]">
               {parsedCompare?.portfolio_xirr != null ? "Your XIRR vs Nifty 500 TRI" : "Absolute return"}
             </div>
@@ -537,7 +537,7 @@ export default function PortfolioReview({ customerId, customerName }: { customer
               ) : `${totals.abs.toFixed(2)}%`}
             </div>
           </div>
-          <div className=" bg-[#E8EEFB] dark:bg-[#1B2740] px-3.5 py-2.5">
+          <div className="rounded-xl bg-[#E8EEFB] dark:bg-[#1B2740] px-3.5 py-2.5">
             <div className="text-[11px] uppercase tracking-wide text-[#5B6577] dark:text-[#9AA3B2]">
               {parsedCompare?.ahead_inr_500 != null ? "vs Nifty 500 TRI (same instalments)" : "Live FH signals"}
             </div>
@@ -563,7 +563,7 @@ export default function PortfolioReview({ customerId, customerName }: { customer
             <thead>
               <tr className="bg-[#E8EEFB] dark:bg-[#1B2740]">
                 {["Code", "Fund", "Invested (₹)", "Value today (₹)", "Invested from → to (month)", "Instalments", "Return %", "FH view / vs Nifty 500", ""].map((h) => (
-                  <th key={h} className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 py-1.5 text-left font-semibold">{h}</th>
+                  <th key={h} className="border border-[#C9D2E3] dark:border-[#2B3644] px-1.5 py-1.5 text-left font-semibold">{h}</th>
                 ))}
               </tr>
             </thead>
@@ -574,8 +574,8 @@ export default function PortfolioReview({ customerId, customerName }: { customer
                 const sig = lv?.fh_signal ?? (lv?.reason ? "Data excluded" : undefined);
                 return (
                   <tr key={r.code}>
-                    <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 tabular-nums">{r.code}</td>
-                    <td className="border border-[#D9DDD3] dark:border-[#2B3644] p-0.5">
+                    <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-1.5 tabular-nums">{r.code}</td>
+                    <td className="border border-[#E4E9EF] dark:border-[#2B3644] p-0.5">
                       <input className={cell} value={r.name} placeholder="(from Fund Horizon)" onChange={(e) => patch(i, { name: e.target.value })} />
                       {(lv?.cat_label || r.typ) && (
                         <div className={`${hint} px-1`}>
@@ -586,11 +586,11 @@ export default function PortfolioReview({ customerId, customerName }: { customer
                       )}
                     </td>
                     {(["invested", "value"] as const).map((k) => (
-                      <td key={k} className="border border-[#D9DDD3] dark:border-[#2B3644] p-0.5">
+                      <td key={k} className="border border-[#E4E9EF] dark:border-[#2B3644] p-0.5">
                         <input className={`${cell} text-right`} inputMode="decimal" value={r[k]} placeholder={k === "invested" ? "e.g. 500000" : "e.g. 612000"} onChange={(e) => patch(i, { [k]: e.target.value })} />
                       </td>
                     ))}
-                    <td className="border border-[#D9DDD3] dark:border-[#2B3644] p-0.5">
+                    <td className="border border-[#E4E9EF] dark:border-[#2B3644] p-0.5">
                       <div className="flex items-center gap-1">
                         <input type="month" aria-label="First investment month" className={cell} value={r.from} max={date.slice(0, 7)} onChange={(e) => patch(i, { from: e.target.value })} />
                         <span aria-hidden>→</span>
@@ -598,20 +598,20 @@ export default function PortfolioReview({ customerId, customerName }: { customer
                       </div>
                       {r.from && <div className={`${hint} px-1`}>{periodLabel(r.from, r.to)}</div>}
                     </td>
-                    <td className="border border-[#D9DDD3] dark:border-[#2B3644] p-0.5 w-24">
+                    <td className="border border-[#E4E9EF] dark:border-[#2B3644] p-0.5 w-24">
                       <input className={cell} inputMode="numeric" value={r.inst} placeholder="e.g. 36" onChange={(e) => patch(i, { inst: e.target.value })} />
                     </td>
-                    <td className="border border-[#D9DDD3] dark:border-[#2B3644] p-0.5 w-24">
+                    <td className="border border-[#E4E9EF] dark:border-[#2B3644] p-0.5 w-24">
                       <input className={`${cell} text-right`} inputMode="decimal" value={r.ret ?? ""} placeholder="auto" onChange={(e) => patch(i, { ret: e.target.value })} />
                     </td>
-                    <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5 py-1 text-[11.5px] tabular-nums">
+                    <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-1.5 py-1 text-[11.5px] tabular-nums">
                       <div className="flex flex-wrap items-center gap-1">
                         {sig && (
                           <span className={`rounded px-1.5 py-0.5 font-semibold ${SIG_BADGE[sig] ?? SIG_BADGE["Needs review"]}`}>
                             {sig}{lv?.fh_score != null ? ` · ${lv.fh_score.toFixed(1)}` : ""}
                           </span>
                         )}
-                        {lv?.recommended && <span className="rounded bg-[#0E110D] px-1.5 py-0.5 text-[10.5px] font-semibold text-white">FH list</span>}
+                        {lv?.recommended && <span className="rounded bg-[#006F64] px-1.5 py-0.5 text-[10.5px] font-semibold text-white">FH list</span>}
                       </div>
                       {pf && (pf.pct != null || pf.inr != null) && (
                         <div className={`mt-0.5 font-semibold ${(pf.pct ?? 0) >= 0 ? "text-[#147A3D] dark:text-[#6EE7A0]" : "text-[#B42318] dark:text-[#FF7D86]"}`}>
@@ -620,7 +620,7 @@ export default function PortfolioReview({ customerId, customerName }: { customer
                         </div>
                       )}
                     </td>
-                    <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-1.5">
+                    <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-1.5">
                       <button type="button" aria-label={`Remove ${r.code}`} onClick={() => setRows((x) => x.filter((_, j) => j !== i))}>✕</button>
                     </td>
                   </tr>
@@ -633,8 +633,8 @@ export default function PortfolioReview({ customerId, customerName }: { customer
 
       {/* Live analysis & market comparison preview */}
       {rows.length > 0 && analysis && (
-        <details open className=" border border-[#D9DDD3] dark:border-[#2B3644] bg-[#F7F8F4] dark:bg-[#1B2432] p-4">
-          <summary className="cursor-pointer text-[13.5px] font-bold text-[#0E110D] dark:text-[#EDF1F6]">
+        <details open className="rounded-xl border border-[#E4E9EF] dark:border-[#2B3644] bg-[#F8FAFB] dark:bg-[#1B2432] p-4">
+          <summary className="cursor-pointer text-[13.5px] font-bold text-[#172033] dark:text-[#EDF1F6]">
             Portfolio analysis preview — 4-index Nifty matrix, official benchmark mapping, FH observations &amp; stress test
           </summary>
           <div className="mt-3 space-y-4">
@@ -677,7 +677,7 @@ export default function PortfolioReview({ customerId, customerName }: { customer
                     <tbody>
                       {parsedCompare.matrix_rows.map((mr, idx) => (
                         <tr key={idx}>
-                          <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1.5 font-semibold">
+                          <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1.5 font-semibold">
                             <div>{mr.name}</div>
                             {(mr.bench_label || mr.period) && (
                               <div className={hint}>
@@ -685,16 +685,16 @@ export default function PortfolioReview({ customerId, customerName }: { customer
                               </div>
                             )}
                           </td>
-                          <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1.5 text-center font-bold">
+                          <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1.5 text-center font-bold">
                             {mr.ret.toFixed(2)}%
                           </td>
                           {(["n50", "n500", "mid150", "small250"] as const).map((k) => {
                             const c = mr.cells?.[k];
                             return (
-                              <td key={k} className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1 text-center">
+                              <td key={k} className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-center">
                                 {c ? (
                                   <>
-                                    <div className="text-[11px] text-[#6B7064] dark:text-[#9AA3B2]">{pctSigned(c.idx)}</div>
+                                    <div className="text-[11px] text-[#667085] dark:text-[#9AA3B2]">{pctSigned(c.idx)}</div>
                                     <div className={`font-bold ${c.lead >= 0 ? "text-[#147A3D] dark:text-[#6EE7A0]" : "text-[#B42318] dark:text-[#FF7D86]"}`}>
                                       You {pctSigned(c.lead)}
                                     </div>
@@ -703,7 +703,7 @@ export default function PortfolioReview({ customerId, customerName }: { customer
                               </td>
                             );
                           })}
-                          <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1.5 text-center font-bold">
+                          <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1.5 text-center font-bold">
                             {mr.beaten} of 4
                           </td>
                         </tr>
@@ -711,17 +711,17 @@ export default function PortfolioReview({ customerId, customerName }: { customer
                       {parsedCompare.index_totals && (
                         <>
                           <tr className="bg-[#F3F6FC] dark:bg-[#1B2432] font-bold">
-                            <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1.5">Total portfolio</td>
-                            <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1.5 text-center">
+                            <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1.5">Total portfolio</td>
+                            <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1.5 text-center">
                               {(parsedCompare.portfolio_xirr ?? 0).toFixed(2)}%
                             </td>
                             {(["n50", "n500", "mid150", "small250"] as const).map((k) => {
                               const tc = parsedCompare.index_totals?.[k];
                               return (
-                                <td key={k} className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1 text-center">
+                                <td key={k} className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-center">
                                   {tc ? (
                                     <>
-                                      <div className="text-[11px] font-normal text-[#6B7064] dark:text-[#9AA3B2]">{pctSigned(tc.idx)}</div>
+                                      <div className="text-[11px] font-normal text-[#667085] dark:text-[#9AA3B2]">{pctSigned(tc.idx)}</div>
                                       <div className={tc.lead >= 0 ? "text-[#147A3D] dark:text-[#6EE7A0]" : "text-[#B42318] dark:text-[#FF7D86]"}>
                                         You {pctSigned(tc.lead)}
                                       </div>
@@ -730,26 +730,26 @@ export default function PortfolioReview({ customerId, customerName }: { customer
                                 </td>
                               );
                             })}
-                            <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1.5 text-center">
+                            <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1.5 text-center">
                               {parsedCompare.indices_beaten ?? 0} of 4
                             </td>
                           </tr>
                           <tr className="bg-[#E8EEFB]/60 dark:bg-[#1B2740]/60 text-[11.5px]">
-                            <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1">
+                            <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1">
                               ₹{((parsedCompare.total_invested ?? totals.inv) / 1e5).toFixed(1)} lakh SIPs worth today
                             </td>
-                            <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1 text-center font-bold">
+                            <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-center font-bold">
                               ₹{inr(parsedCompare.total_value ?? totals.val)}
                             </td>
                             {(["n50", "n500", "mid150", "small250"] as const).map((k) => {
                               const tc = parsedCompare.index_totals?.[k];
                               return (
-                                <td key={k} className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1 text-center">
+                                <td key={k} className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-center">
                                   {tc?.val ? `₹${inr(tc.val)}` : "—"}
                                 </td>
                               );
                             })}
-                            <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1" />
+                            <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1" />
                           </tr>
                         </>
                       )}
@@ -770,22 +770,22 @@ export default function PortfolioReview({ customerId, customerName }: { customer
                     <thead>
                       <tr className="bg-[#E8EEFB] dark:bg-[#1B2740]">
                         {["Fund", "Nifty index", "Period", "Your return", "Index", "Lead", "₹ vs index"].map((h) => (
-                          <th key={h} className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1 text-left font-semibold">{h}</th>
+                          <th key={h} className="border border-[#C9D2E3] dark:border-[#2B3644] px-2 py-1 text-left font-semibold">{h}</th>
                         ))}
                       </tr>
                     </thead>
                     <tbody>
                       {parsedCompare.index_rows.map((ir, idx) => (
                         <tr key={idx}>
-                          <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1 font-semibold">{ir.name}</td>
-                          <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1">{ir.index}</td>
-                          <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1">{ir.period}</td>
-                          <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1 text-right">{pctSigned(ir.ret)}</td>
-                          <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1 text-right">{pctSigned(ir.idx)}</td>
-                          <td className={`border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1 text-right font-semibold ${ir.lead >= 0 ? "text-[#147A3D] dark:text-[#6EE7A0]" : "text-[#B42318] dark:text-[#FF7D86]"}`}>
+                          <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 font-semibold">{ir.name}</td>
+                          <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1">{ir.index}</td>
+                          <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1">{ir.period}</td>
+                          <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-right">{pctSigned(ir.ret)}</td>
+                          <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-right">{pctSigned(ir.idx)}</td>
+                          <td className={`border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-right font-semibold ${ir.lead >= 0 ? "text-[#147A3D] dark:text-[#6EE7A0]" : "text-[#B42318] dark:text-[#FF7D86]"}`}>
                             {pctSigned(ir.lead, 1)}
                           </td>
-                          <td className={`border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1 text-right font-semibold ${ir.inr >= 0 ? "text-[#147A3D] dark:text-[#6EE7A0]" : "text-[#B42318] dark:text-[#FF7D86]"}`}>
+                          <td className={`border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-right font-semibold ${ir.inr >= 0 ? "text-[#147A3D] dark:text-[#6EE7A0]" : "text-[#B42318] dark:text-[#FF7D86]"}`}>
                             {rsSigned(ir.inr)}
                           </td>
                         </tr>
@@ -803,9 +803,9 @@ export default function PortfolioReview({ customerId, customerName }: { customer
                 </h4>
                 <ul className="mt-1.5 space-y-1.5 text-[12.5px]">
                   {analysis.recommendations.map((rec, i) => (
-                    <li key={i} className=" border border-[#D9DDD3] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-3 py-2">
+                    <li key={i} className="rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-3 py-2">
                       <div className="font-bold text-[#1B2A6B] dark:text-[#75E1CE]">{rec.title}</div>
-                      <div className="mt-0.5 text-[#6B7064] dark:text-[#9AA3B2]">{rec.body}</div>
+                      <div className="mt-0.5 text-[#475467] dark:text-[#9AA3B2]">{rec.body}</div>
                     </li>
                   ))}
                 </ul>
@@ -819,17 +819,17 @@ export default function PortfolioReview({ customerId, customerName }: { customer
                     <thead>
                       <tr className="bg-[#E8EEFB] dark:bg-[#1B2740]">
                         {["Scenario", "Covered", "Est. change", "On covered"].map((h) => (
-                          <th key={h} className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1 text-left font-semibold">{h}</th>
+                          <th key={h} className="border border-[#C9D2E3] dark:border-[#2B3644] px-2 py-1 text-left font-semibold">{h}</th>
                         ))}
                       </tr>
                     </thead>
                     <tbody>
                       {analysis.stress_test.map((st, i) => (
                         <tr key={i}>
-                          <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1">{st.scenario}</td>
-                          <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1 text-center">{st.covered}</td>
-                          <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1 text-right font-semibold text-[#B42318] dark:text-[#FF7D86]">{st.change_inr}</td>
-                          <td className="border border-[#D9DDD3] dark:border-[#2B3644] px-2 py-1 text-right font-semibold text-[#B42318] dark:text-[#FF7D86]">{st.change_pct}</td>
+                          <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1">{st.scenario}</td>
+                          <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-center">{st.covered}</td>
+                          <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-right font-semibold text-[#B42318] dark:text-[#FF7D86]">{st.change_inr}</td>
+                          <td className="border border-[#E4E9EF] dark:border-[#2B3644] px-2 py-1 text-right font-semibold text-[#B42318] dark:text-[#FF7D86]">{st.change_pct}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -841,12 +841,12 @@ export default function PortfolioReview({ customerId, customerName }: { customer
         </details>
       )}
 
-      <details><summary className="cursor-pointer text-[12.5px] font-semibold text-[#6B8A12] dark:text-[#75E1CE]">Optional: same-instalment comparison data (JSON, computed from the client&apos;s Consolidated Account Statement, CAS)</summary>
+      <details><summary className="cursor-pointer text-[12.5px] font-semibold text-[#006F64] dark:text-[#75E1CE]">Optional: same-instalment comparison data (JSON, computed from the client&apos;s Consolidated Account Statement, CAS)</summary>
         <p className={`${hint} mt-1`}>portfolio_xirr = Extended Internal Rate of Return (annualised return on dated investments); nifty50_xirr and nifty500_xirr = the same instalments invested in those indices; ahead_inr_500 and ahead_inr_50 = rupees ahead of the Nifty 500 Total Return Index and the Nifty 50; per_fund = each fund&apos;s lead in % and ₹.</p>
         <textarea className={`${cell} mt-1 h-24`} value={compare} onChange={(e) => setCompare(e.target.value)} placeholder='{"portfolio_xirr":10.42,"nifty50_xirr":5.62,"nifty500_xirr":8.31,"ahead_inr_500":449011,"ahead_inr_50":980886,"funds_ahead_50":22,"per_fund":{"122640":{"pct":3.0,"inr":170029}}}' />
       </details>
 
-      <div className="flex flex-wrap items-center gap-3 border-t border-[#D9DDD3] dark:border-[#2B3644] pt-3">
+      <div className="flex flex-wrap items-center gap-3 border-t border-[#E4E9EF] dark:border-[#2B3644] pt-3">
         <button type="button" className={btn} onClick={download} disabled={busy !== null || !rows.length}>{busy === "pdf" ? "Building…" : "⬇ Download PDF"}</button>
         <button type="button" className={btnPrimary} onClick={push} disabled={busy !== null || !rows.length || !customerId} title={customerId ? undefined : "Select a client above first"}>{busy === "push" ? "Saving…" : `Save to ${customerName ?? "client"} CRM`}</button>
         <label className="inline-flex items-center gap-1.5 text-[13px]"><input type="checkbox" checked={branding} onChange={(e) => setBranding(e.target.checked)} /> Do you want Fund Horizon branding on the PDF?</label>
@@ -856,7 +856,7 @@ export default function PortfolioReview({ customerId, customerName }: { customer
       {msg && <p role="status" className={`text-[13px] ${msg.ok ? "text-[#147A3D] dark:text-[#6EE7A0]" : "text-[#B42318] dark:text-[#FF7D86]"}`}>{msg.text}</p>}
 
       {customerId && history.length > 0 && (
-        <div className="border-t border-[#D9DDD3] dark:border-[#2B3644] pt-3">
+        <div className="border-t border-[#E4E9EF] dark:border-[#2B3644] pt-3">
           <h3 className="text-[13px] font-bold">Saved portfolio reviews for this client</h3>
           <div className="mt-1.5 flex flex-wrap gap-2">
             {history.map((h) => (

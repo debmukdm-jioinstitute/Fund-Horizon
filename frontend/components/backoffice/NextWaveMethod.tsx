@@ -3,8 +3,8 @@
 import React, { useEffect } from "react";
 import { createPortal } from "react-dom";
 
-const MUTED = "text-[#6B7064] dark:text-[#A8B4C4]";
-const CARD = " border border-white/70 bg-white/80 p-5 shadow-[0_10px_30px_-14px_rgba(26,115,232,0.28)] backdrop-blur dark:border-white/10 dark:bg-white/5 sm:p-6";
+const MUTED = "text-[#5B6B85] dark:text-[#A8B4C4]";
+const CARD = "rounded-3xl border border-white/70 bg-white/80 p-5 shadow-[0_10px_30px_-14px_rgba(26,115,232,0.28)] backdrop-blur dark:border-white/10 dark:bg-white/5 sm:p-6";
 const TH = "px-3 py-2 text-left font-medium";
 const TD = "px-3 py-2 align-top";
 
@@ -49,11 +49,11 @@ export default function NextWaveMethod({ onClose }: { onClose: () => void }) {
     <div className="fixed inset-0 z-[10000] overflow-y-auto bg-gradient-to-br from-[#E4EEFF] via-[#F2F7FF] to-[#DDEBFF] dark:from-[#0B1626] dark:via-[#0E1B2E] dark:to-[#0A1422]" role="dialog" aria-label="How the FH Next Wave score works">
       <header className="sticky top-0 z-10 border-b border-white/60 bg-white/60 backdrop-blur-xl dark:border-white/10 dark:bg-[#0E1B2E]/70">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3 sm:px-8">
-          <h2 className="text-[20px] font-medium text-[#0E110D] dark:text-[#EDF2F7]">How the FH Next Wave score works</h2>
-          <button type="button" aria-label="Close" onClick={onClose} className=" border border-white/70 bg-white/80 px-4 py-2 text-[14px] shadow-sm hover:bg-white dark:border-white/10 dark:bg-white/10">Close ✕</button>
+          <h2 className="text-[20px] font-medium text-[#1B2B45] dark:text-[#EDF2F7]">How the FH Next Wave score works</h2>
+          <button type="button" aria-label="Close" onClick={onClose} className="rounded-lg border border-white/70 bg-white/80 px-4 py-2 text-[14px] shadow-sm hover:bg-white dark:border-white/10 dark:bg-white/10">Close ✕</button>
         </div>
       </header>
-      <main className="mx-auto max-w-4xl space-y-5 px-4 py-6 text-[15px] leading-relaxed text-[#0E110D] dark:text-[#EDF2F7] sm:space-y-6 sm:px-8">
+      <main className="mx-auto max-w-4xl space-y-5 px-4 py-6 text-[15px] leading-relaxed text-[#1B2B45] dark:text-[#EDF2F7] sm:space-y-6 sm:px-8">
         <section className={CARD}>
           <h3 className="text-[18px] font-medium">What it looks for</h3>
           <p className="mt-2">Funds that could become the next big performer: funds in quartile 2 or 3 of their category that are moving up, with improving and steady performance, and a fund size that still lets the manager add value. Past return size is a small part on purpose. High returns alone would always put last year&apos;s winners first.</p>
@@ -96,7 +96,7 @@ export default function NextWaveMethod({ onClose }: { onClose: () => void }) {
           <p className={`mt-3 text-[14px] ${MUTED}`}>A part with no data is dropped and its points are spread over the other parts, never counted as zero. A fund needs 3 years of history, 8 funds in its category and plan, and data for at least 60 of the 100 points.</p>
         </section>
 
-        <section className=" border border-[#F2D58A] bg-[#FFF8E6] p-5 text-[14px] text-[#6B4A10] dark:border-[#5C4510] dark:bg-[#2A2008] dark:text-[#E8CFA0] sm:p-6">
+        <section className="rounded-3xl border border-[#F2D58A] bg-[#FFF8E6] p-5 text-[14px] text-[#6B4A10] dark:border-[#5C4510] dark:bg-[#2A2008] dark:text-[#E8CFA0] sm:p-6">
           <p>This is a research screen, not a forecast. Use it to build a shortlist. Descriptive data, not investment advice.</p>
         </section>
       </main>

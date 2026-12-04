@@ -152,6 +152,33 @@ def window_fall(nav, start: str, end: str) -> float | None:
     return round(float((s / s.cummax() - 1).min() * 100), 1) if len(s) >= 2 else None
 
 
+def drawdown_recovery(nav, years: float | None = None) -> dict | None:
+    """Largest peak-to-trough fall inside the window (whole history, or the last `years`) and the months from its trough
+    back to the prior peak. None when NAV is missing or the fund never fell. recovered=False: still below the old peak."""
+    if nav is None or len(nav) < 2:
+        return None
+    s = nav.loc[nav.index[-1] - pd.DateOffset(years=years):] if years else nav
+    if len(s) < 2:
+        return None
+    dd = s / s.cummax() - 1
+    trough = dd.idxmin()
+    if dd[trough] >= 0:
+        return None
+    peak = float(s.loc[:trough].max())
+    after = s.loc[trough:]
+    back = after[after >= peak]
+    end = back.index[0] if len(back) else s.index[-1]
+    return {"depth": round(float(dd[trough]) * 100, 1), "trough": trough.strftime("%Y-%m-%d"), "recovered": bool(len(back)),
+            "months": int(round((end - trough).days / 30.44))}
+
+
+def _rec_txt(r: dict | None) -> str:
+    if not r:
+        return "Unavailable"
+    m = f"{r['months']} month" + ("" if r["months"] == 1 else "s")
+    return m if r["recovered"] else f"Not yet recovered ({m} since low)"
+
+
 class _Deck:
     def __init__(self, buf: io.BytesIO, foot: str, branded: bool = True):
         self.pdf, self.foot, self.n, self.branded = PdfPages(buf), foot, 0, branded
@@ -447,7 +474,7 @@ def build_portfolio_review(d: dict, live: dict[str, dict]) -> bytes:
     cl, cmp_ = d["client"], d.get("compare") or {}
     ist = datetime.now(ZoneInfo("Asia/Kolkata")).strftime("%d %b %Y, %H:%M IST")
     s = summarize_review(d, live)
-    hold, inv, val, gain, xirr, order, recs, stress_rws = s["hold"], s["inv"], s["val"], s["gain"], s["xirr"], s["order"], s["recs"], s["stress_rows"]
+    hold, inv, val, gain, xirr, order, recs = s["hold"], s["inv"], s["val"], s["gain"], s["xirr"], s["order"], s["recs"]
     branded = d.get("branding", True)
     foot = ("Fund Horizon  ·  " if branded else "") + f"{cl['name']}  ·  Valuation as on {cl['date']}" + (f"  ·  Live NAV as on {s['nav_date']}" if s["nav_date"] else "")
     buf = io.BytesIO()
@@ -565,8 +592,8 @@ def build_portfolio_review(d: dict, live: dict[str, dict]) -> bytes:
                 _note(a, "Same instalments, same dates, against each fund's official SEBI category Nifty TRI benchmark.", 674)
                 dk.save(f)
 
-    def lv_pages(title, header, widths, notes, key, fmt_row):
-        rows = [h for h in hold if h["lv"].get(key) is not None]
+    def lv_pages(title, header, widths, notes, key, fmt_row, all_funds=False):
+        rows = hold if all_funds else [h for h in hold if h["lv"].get(key) is not None]
         chunks = [rows[i : i + 13] for i in range(0, len(rows), 13)]
         for ci, ch in enumerate(chunks, 1):
             f, a = dk.page()
@@ -578,19 +605,24 @@ def build_portfolio_review(d: dict, live: dict[str, dict]) -> bytes:
 
     def cap_row(h):
         lv = h["lv"]
-        up, dn, ra = lv["cap_up_3y"], lv["cap_down_3y"], lv.get("cap_ratio_3y")
-        return ([h["name"], pc(lv.get("cagr_3y"), 2, False), f"{up:.0f}%", f"{dn:.0f}%", f"{ra:.2f}" if ra is not None else "-"],
-                [None, col(lv.get("cagr_3y") or 0), GREEN if up > 100 else RED, GREEN if dn < 100 else RED, GREEN if (ra or 0) >= 1 else RED],
-                [None] * 4 + ["#E3F2E3" if (ra or 0) >= 1 else "#FBE5E5"])
-    lv_pages("Rising and falling markets: capture ratios", ["Fund", "3-yr CAGR", "Up-market capture", "Down-market\ncapture", "Capture ratio"], [420, 200, 220, 215, 158],
-             "Last 3 years, Fund Horizon capture-ratio engine. Up capture > 100% and down capture < 100% are good; ratio (up / down) > 1 is good. Funds under 3 years old are not shown.", "cap_up_3y", cap_row)
+        up, dn, ra = lv.get("cap_up_3y"), lv.get("cap_down_3y"), lv.get("cap_ratio_3y")
+        if up is None or dn is None:
+            why = lv.get("cap_note") or lv.get("reason") or ("Not in FH universe" if not lv else "Insufficient data")
+            return ([h["name"], pc(lv.get("cagr_3y"), 2, False) if lv.get("cagr_3y") is not None else "-", "-", "-", "-", why], [None, col(lv.get("cagr_3y") or 0), GREY, GREY, GREY, GREY], [None] * 6)
+        return ([h["name"], pc(lv.get("cagr_3y"), 2, False) if lv.get("cagr_3y") is not None else "-", f"{up:.0f}%", f"{dn:.0f}%", f"{ra:.2f}" if ra is not None else "-", lv.get("cap_src") or "AdvisorKhoj"],
+                [None, col(lv.get("cagr_3y") or 0), GREEN if up > 100 else RED, GREEN if dn < 100 else RED, GREEN if (ra or 0) >= 1 else RED, GREY],
+                [None] * 4 + ["#E3F2E3" if (ra or 0) >= 1 else "#FBE5E5", None])
+    lv_pages("Rising and falling markets: capture ratios", ["Fund", "3-yr CAGR", "Up-market\ncapture", "Down-market\ncapture", "Capture\nratio", "Source / status"], [330, 130, 150, 150, 130, 323],
+             "Last 3 years vs the fund's benchmark. Up capture > 100% and down capture < 100% are good; ratio (up / down) > 1 is good. Source: AdvisorKhoj where published, else Fund Horizon's own calculation from month-end NAVs; funds without 3 years of history or a benchmark show the reason instead of a figure.", "cagr_3y", cap_row, True)
 
     def dd_row(h):
         lv = h["lv"]
-        return ([h["name"], pc(lv.get("max_dd_3y"), 1, False) if lv.get("max_dd_3y") is not None else "-", pc(lv.get("max_dd_all"), 1, False) if lv.get("max_dd_all") is not None else "-", f"{lv['history_years']:.1f} yrs" if lv.get("history_years") else "-"],
-                [None, RED, RED, None], [None] * 4)
-    lv_pages("Worst falls: last 3 years and full history", ["Fund", "Worst fall, last 3 yrs", "Worst fall, full history", "History"], [430, 280, 280, 223],
-             "Maximum drawdown = largest fall from a previous high, from Fund Horizon's NAV history (live).", "max_dd_all", dd_row)
+        fall = lambda k: pc(lv.get(k), 1, False) if lv.get(k) is not None else "-"  # noqa: E731
+        return ([h["name"], fall("max_dd_3y"), _rec_txt(lv.get("rec_3y")), fall("max_dd_all"), _rec_txt(lv.get("rec_all")), f"{lv['history_years']:.1f} yrs" if lv.get("history_years") else "-"],
+                [None, RED, None, RED, None, None], [None] * 6)
+    lv_pages("Worst falls and recovery: last 3 years and full history", ["Fund", "Worst fall,\nlast 3 yrs", "Recovery time,\nlast 3 yrs", "Worst fall,\nfull history", "Recovery time,\nfull history", "History"],
+             [300, 150, 215, 150, 215, 183],
+             "Maximum drawdown = largest fall from a previous high, from Fund Horizon's NAV history (live). Recovery time = months from the lowest point back to that previous high, measured on month-end NAVs; 'Unavailable' = NAV history missing.", "max_dd_all", dd_row)
 
     # Fund Horizon live view (12 rows per page)
     fh_rows = sorted(hold, key=lambda h: -h["value"])
@@ -619,12 +651,7 @@ def build_portfolio_review(d: dict, live: dict[str, dict]) -> bytes:
     _note(a, "Rule-based observations from the portfolio and Fund Horizon live data. Research data, not personalised investment advice; adviser suitability review required.", 682)
     dk.save(f)
 
-    # Stress test
-    f, a = dk.page()
-    _title(a, "Stress test: what if markets fall again?")
-    _table(a, 60, 132, ["Scenario", "Value covered", "Estimated change (₹)", "On covered value"], stress_rws, [640, 170, 230, 173], rh=45, fs=10.0, aligns=["l", "c", "r", "r"], colors=[[None, None, RED, RED]] * len(stress_rws))
-    a.text(60, 560, wrap(f"Portfolio value today: ₹{inr(val)}. Historical rows use each fund's own measured peak-to-trough fall from its month-end NAV history; funds that did not exist in that window are excluded and the covered share is shown. Parametric rows are simple shocks, not forecasts.", 170), fontsize=10, color=GREY, va="top", linespacing=1.4)
-    dk.save(f)
+    # Stress-test page removed from the deck for now; stress rows are still computed by summarize_review (used by the web preview).
 
     # Key takeaways
     f, a = dk.page()

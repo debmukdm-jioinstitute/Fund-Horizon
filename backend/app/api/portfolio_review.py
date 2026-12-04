@@ -28,7 +28,7 @@ from app.engine import cas
 from app.mailer import MailerError, send_email
 from app.repo_crm_core import get_crm_repository
 from app.report import client_report, statements
-from app.report.portfolio_review import STRESS_WINDOWS, build_portfolio_review, summarize_review, window_fall
+from app.report.portfolio_review import STRESS_WINDOWS, build_portfolio_review, drawdown_recovery, summarize_review, window_fall
 
 router = APIRouter(prefix="/api/backoffice/portfolio-review", tags=["portfolio-review"])
 MAX_FILES, MAX_BYTES = 10, 15 * 1024 * 1024
@@ -215,6 +215,23 @@ def _period_label(from_ym: str, to_ym: str) -> str:
     return f"{_ym_label(from_ym)} (one-time)" if from_ym == to_ym else f"{_ym_label(from_ym)} – {_ym_label(to_ym)}"
 
 
+def _fh_capture(nav, cat: str, name: str) -> tuple[dict | None, str]:
+    """3-yr capture vs the fund's benchmark from month-end NAVs: ({up, down, ratio}, "") or (None, reason). Never estimated."""
+    bench = _infer_benchmark(cat, name)
+    if not bench:
+        return None, "Not applicable (debt, gold or liquid fund)"
+    start = (nav.index[-1] - pd.DateOffset(years=3)) if nav is not None and len(nav) else None
+    if nav is None or nav.index[0] > start + pd.Timedelta(days=31):
+        return None, "Under 3 years of history"
+    idx = _index_series(bench[0])
+    r = an.capture_ratios(nav.loc[start:], idx.loc[start:]) if idx is not None else {}
+    up, dn = r.get("upside_capture"), r.get("downside_capture")
+    if up is None or not dn or dn <= 0:
+        return None, "Insufficient data"
+    up, dn = round(up, 1), round(dn, 1)
+    return {"up": up, "down": dn, "ratio": round(up / dn, 2)}, ""  # ratio from the rounded figures shown, so the row adds up
+
+
 def live_data(codes: list[str]) -> dict[str, dict]:
     """Per scheme code: screener fields + each fund's own fall in the stress windows. Unknown codes are simply absent."""
     fr = _frame()
@@ -231,6 +248,13 @@ def live_data(codes: list[str]) -> dict[str, dict]:
         d["recommended"] = bool(d.pop("is_fh_recommended"))
         nav = _nav(code)
         d["falls"] = {k: window_fall(nav, a, b) for k, (a, b, _) in STRESS_WINDOWS.items()}
+        d["rec_3y"], d["rec_all"] = drawdown_recovery(nav, 3), drawdown_recovery(nav)
+        if d.get("cap_up_3y") is None or d.get("cap_down_3y") is None:  # AdvisorKhoj covers a subset; fill the rest from our own NAV data
+            c, d["cap_note"] = _fh_capture(nav, d["cat"], d["name"])
+            if c:
+                d.update(cap_up_3y=c["up"], cap_down_3y=c["down"], cap_ratio_3y=c["ratio"], cap_src="Fund Horizon calculation")
+        else:
+            d["cap_src"] = "AdvisorKhoj"
         out[code] = d
     return out
 

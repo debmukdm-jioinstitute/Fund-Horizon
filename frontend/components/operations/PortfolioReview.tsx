@@ -434,6 +434,12 @@ export default function PortfolioReview({ customerId, customerName }: { customer
             </button>
           )}
         </div>
+        <p className="mt-1.5 text-[13px] font-semibold text-[#344054] dark:text-[#E4E7EC]">
+          Please upload a transaction-wise portfolio valuation report, not a folio-wise report.
+        </p>
+        <p className={hint}>
+          A transaction-wise report lists every purchase, including the date of each SIP instalment. Fund Horizon needs those dates to measure performance (same-instalment comparisons and XIRR); a folio-wise report gives only totals per folio.
+        </p>
         <p className={`${hint} mt-1.5`}>
           Supports CAMS / KFintech / NSDL / CDSL Consolidated Account Statements (CAS), ProAffluence MF Summary &amp; Transaction Reports, FundsIndia Folio-Wise Valuation &amp; portfolio printouts, Excel (.xlsx/.xls), CSV, Word, or scanned images (OCR). You can also drag and drop files here.
         </p>

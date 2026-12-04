@@ -282,3 +282,53 @@ def test_total_check_flags_missing_fund():
     txt = "Grand Total 450000 0 0 0 449977 530263 17.84 10.03"
     assert _total_check(txt, [{"statement_value": 530263.0}]) == []
     assert "530,263" in _total_check(txt, [{"statement_value": 186344.0}])[0]
+
+
+def _pdf_text(pdf: bytes) -> str:
+    import io
+
+    from pypdf import PdfReader
+    return "\n".join(p.extract_text() for p in PdfReader(io.BytesIO(pdf)).pages)
+
+
+def test_drawdown_recovery_months_not_recovered_and_unavailable():
+    from app.report.portfolio_review import drawdown_recovery
+    ix = pd.to_datetime(["2020-01-31", "2020-02-29", "2020-03-31", "2020-04-30", "2020-05-31", "2020-06-30"])
+    r = drawdown_recovery(pd.Series([100, 90, 70, 85, 100, 110], index=ix))
+    assert r["depth"] == -30.0 and r["trough"] == "2020-03-31" and r["recovered"] and r["months"] == 2
+    r = drawdown_recovery(pd.Series([100, 90, 70, 85, 90, 95], index=ix))
+    assert r["depth"] == -30.0 and not r["recovered"] and r["months"] == 3  # still below the old peak, 3 months since the low
+    assert drawdown_recovery(pd.Series([1, 2, 3, 4, 5, 6], index=ix)) is None  # never fell
+    assert drawdown_recovery(None) is None
+
+
+def test_live_data_adds_recovery_and_fills_capture_only_when_calculable(monkeypatch):
+    ix = pd.date_range("2022-06-30", "2026-11-30", freq="ME")
+    nav = pd.Series([100 + 2 * i + (-15 if i % 5 == 0 else 0) for i in range(len(ix))], index=ix, dtype=float)
+    bench = pd.Series([100 + 1.5 * i + (-8 if i % 4 == 0 else 0) for i in range(len(ix))], index=ix, dtype=float)
+    fr = pd.DataFrame([
+        {**FRAME.iloc[0].to_dict(), "cap_up_3y": None, "cap_down_3y": None, "cap_ratio_3y": None},  # equity, no AdvisorKhoj figure
+        {**FRAME.iloc[0].to_dict(), "code": "999999", "cat": "flexi_cap"},  # AdvisorKhoj figure present: left untouched
+        {**FRAME.iloc[1].to_dict(), "code": "888888"},  # gold: no benchmark, so no ratio
+    ])
+    monkeypatch.setattr(api, "_frame", lambda: fr)
+    monkeypatch.setattr(api, "_nav", lambda c: nav.iloc[-20:] if c == "888888" else nav)
+    monkeypatch.setattr(api, "_index_series", lambda c: bench)
+    d = api.live_data(["122640", "999999", "888888"])
+    a = d["122640"]
+    assert a["cap_src"] == "Fund Horizon calculation" and a["cap_up_3y"] is not None and a["cap_ratio_3y"] == round(a["cap_up_3y"] / a["cap_down_3y"], 2)
+    assert d["999999"]["cap_src"] == "AdvisorKhoj" and d["999999"]["cap_up_3y"] == 69.0
+    assert d["888888"]["cap_up_3y"] is None and "Not applicable" in d["888888"]["cap_note"]
+    assert a["rec_all"] and a["rec_3y"]
+
+
+def test_pdf_has_recovery_all_capture_rows_and_no_stress_page(live):
+    rv = api.Review(client={"name": "A B Test", "date": "26 Oct 2026"}, holdings=H)
+    live_d = api.live_data([h.code for h in rv.holdings])
+    live_d["150579"].update(cap_note="Not applicable (debt, gold or liquid fund)")
+    txt = _pdf_text(build_portfolio_review(rv.model_dump(), live_d))
+    assert "Stress test" not in txt and "Covid" not in txt
+    assert "Recovery time" in txt and "Unavailable" in txt  # 150579 has no NAV in the fixture: never invented
+    assert "Not applicable" in txt and "Edelweiss Gold" in txt  # funds without a ratio are listed with the reason, not dropped
+    assert "Quant Small Cap" in txt  # excluded fund still listed on the capture page
+    assert "stress_rows" in api.summarize_review(rv.model_dump(), live_d)  # calculation kept for the web preview

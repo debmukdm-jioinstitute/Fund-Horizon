@@ -1,14 +1,13 @@
 "use client";
 
 import React from "react";
-import Breadcrumb from "@/components/Breadcrumb";
+import { ResearchFrame } from "@/components/backoffice/PerspectiveHome";
 import FundPerformance from "@/components/backoffice/FundPerformance";
 
 export default function FundPerformancePage() {
   return (
-    <div className="space-y-4 p-4 sm:p-6">
-      <Breadcrumb tone="blue" items={[{ label: "Mutual funds", href: "/backoffice/mutual-funds" }, { label: "Fund performance" }]} />
+    <ResearchFrame badge="Mutual funds" title="Fund performance" back={{ label: "Mutual funds", href: "/backoffice/mutual-funds" }}>
       <FundPerformance />
-    </div>
+    </ResearchFrame>
   );
 }

@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
 import EmailDialog, { type Recipient } from "@/components/crm/EmailDialog";
 import UpdatesFeed from "@/components/operations/UpdatesFeed";
 import ClientReport from "@/components/operations/ClientReport";
@@ -19,6 +18,7 @@ import { domain, isReference, JOBS, type Job, jobForms } from "@/lib/operations"
 
 import { useUrlState, useUrlFlag } from "@/lib/useUrlState";
 type Tab = "updates" | "tasks" | "library" | "register" | "report" | "report2" | "review" | "history";
+import PerspectiveHome, { ResearchFrame, box, inkBtn, label, limeBtn, limeStyle } from "@/components/backoffice/PerspectiveHome";
 interface Filling { source: PdfSource; prefill?: Partial<ClientDetails>; context?: FillContext }
 interface Filters { q: string; sources: Set<string>; amc: string; cat: string; amcQ: string }
 
@@ -450,294 +450,50 @@ export default function OperationsPage() {
 
   if (view === "forms") {
     return (
-      <div className="space-y-3">
-        <button type="button" className={`${btn} mb-2`} onClick={() => go("home")}>
-          ← Operations
-        </button>
+      <ResearchFrame badge="Operations" title="Form filling" back={{ label: "Operations", href: "/backoffice/operations", onClick: () => go("home") }}>
         <FormFilling initialTab={initialTab} />
-      </div>
+      </ResearchFrame>
     );
   }
 
   if (view === "download") {
     return (
-      <div className="space-y-4">
-        <button type="button" className={`${btn} mb-2`} onClick={() => go("home")}>
-          ← Operations
-        </button>
+      <ResearchFrame badge="Operations" title="Download content" subtitle="Only download content you own or have permission to use." back={{ label: "Operations", href: "/backoffice/operations", onClick: () => go("home") }}>
         <DownloadContent />
-      </div>
+      </ResearchFrame>
     );
   }
 
+  const views = [
+    { key: "forms", title: "Form filling", tag: "Client servicing · Forms", text: "CAMS, KFintech, AMC and PMS forms · Upload PDF · Filings register", href: "#forms" },
+    { key: "calc", title: "Calculators", tag: "Financial planning · Tools", text: "11 tools: SIP, goals, retirement, SWP, CAGR, rebalancing and term cover", href: "/backoffice/operations/calculators" },
+    { key: "download", title: "Download content", tag: "Content utilities · Media", text: "Save video, audio and images from a link", href: "#download" },
+    { key: "emails", title: "Sent emails", tag: "Communication · CRM", text: "View CRM emails, recipients, dates and attachments", href: "/backoffice/operations/emails" },
+    ...(showArchives ? [
+      { key: "valuation", title: "Valuation", tag: "Archived · Legacy", text: "Legacy valuation tool kept for historical reference.", href: "/backoffice/operations/valuation" },
+      { key: "paperwork", title: "Paperwork", tag: "Archived · Legacy", text: "Legacy paperwork tool kept for historical reference.", href: "/backoffice/operations/paperwork" },
+    ] : []),
+  ];
   return (
-    <div className="w-full py-2 pb-14 space-y-7">
-      {/* Top Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <div className="mb-1.5 text-[13px] font-medium text-[#667085] dark:text-[#9AA6B8]">
-            Backoffice <span className="mx-1 text-[#CBD5E1] dark:text-[#475569]">/</span> Operations
-          </div>
-          <h1 className="text-[32px] sm:text-[36px] font-bold tracking-tight text-[#172033] dark:text-[#EDF1F6] leading-tight">
-            Operations
-          </h1>
-        </div>
-        <button
-          type="button"
-          onClick={() => go("forms", "tasks")}
-          className="inline-flex items-center justify-center rounded-lg bg-[#0052CC] hover:bg-[#0747A6] px-5 py-2.5 text-[14px] font-semibold text-white transition-colors shadow-sm self-start"
-        >
-          Start a form
-        </button>
-      </div>
-
-      {/* Categories & Actions List */}
-      <div className="space-y-6 pt-2">
-        {/* Section 1: Client Servicing */}
-        <div className="flex flex-col md:flex-row md:items-start gap-4 md:gap-8">
-          <div className="w-48 shrink-0 pt-3 text-[11.5px] font-bold uppercase tracking-wider text-[#667085] dark:text-[#9AA6B8]">
-            CLIENT SERVICING
-          </div>
-          <div className="flex-1 space-y-1">
-            <button
-              type="button"
-              onClick={() => go("forms", "updates")}
-              className="group flex w-full items-center gap-4 rounded-xl p-3 text-left transition hover:bg-[#F4F7FA] dark:hover:bg-[#1E293B]/50"
-            >
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EAF2FE] dark:bg-[#162A4A] text-[#1D5BD8] dark:text-[#60A5FA]">
-                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h7" />
-                  <path d="M14 2v6h6" />
-                  <path d="M18.5 12.5a2.121 2.121 0 0 1 3 3L14 23l-4 1 1-4 7.5-7.5z" />
-                  <path d="M7 13h4" />
-                  <path d="M7 17h3" />
-                </svg>
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-[16.5px] font-bold text-[#172033] dark:text-[#EDF1F6] group-hover:text-[#0052CC] dark:group-hover:text-[#60A5FA] transition-colors">
-                  Form filling
-                </span>
-                <span className="block text-[13.5px] text-[#667085] dark:text-[#9AA6B8]">
-                  CAMS, KFintech, AMC and PMS forms · Upload PDF · Filings register
-                </span>
-              </span>
-              <svg className="h-4 w-4 text-[#9AA6B8] group-hover:text-[#172033] dark:group-hover:text-[#EDF1F6] group-hover:translate-x-0.5 transition-all shrink-0" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
-                <polyline points="9 18 15 12 9 6" />
-              </svg>
-            </button>
-          </div>
-        </div>
-
-        <div className="border-b border-dotted border-[#D4DCE5] dark:border-[#2B3644]" />
-
-        {/* Section 2: Financial Planning */}
-        <div className="flex flex-col md:flex-row md:items-start gap-4 md:gap-8">
-          <div className="w-48 shrink-0 pt-3 text-[11.5px] font-bold uppercase tracking-wider text-[#667085] dark:text-[#9AA6B8]">
-            FINANCIAL PLANNING
-          </div>
-          <div className="flex-1">
-            <Link
-              href="/backoffice/operations/calculators"
-              className="group flex w-full items-center gap-4 rounded-xl p-3 text-left transition hover:bg-[#F4F7FA] dark:hover:bg-[#1E293B]/50"
-            >
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EAF2FE] dark:bg-[#162A4A] text-[#1D5BD8] dark:text-[#60A5FA]">
-                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <rect x="4" y="2" width="16" height="20" rx="2.5" />
-                  <line x1="8" y1="6" x2="16" y2="6" strokeWidth="2" />
-                  <circle cx="8" cy="11" r="1" fill="currentColor" />
-                  <circle cx="12" cy="11" r="1" fill="currentColor" />
-                  <circle cx="16" cy="11" r="1" fill="currentColor" />
-                  <circle cx="8" cy="15" r="1" fill="currentColor" />
-                  <circle cx="12" cy="15" r="1" fill="currentColor" />
-                  <circle cx="16" cy="15" r="1" fill="currentColor" />
-                </svg>
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-[16.5px] font-bold text-[#172033] dark:text-[#EDF1F6] group-hover:text-[#0052CC] dark:group-hover:text-[#60A5FA] transition-colors">
-                  Calculators
-                </span>
-                <span className="block text-[13.5px] text-[#667085] dark:text-[#9AA6B8]">
-                  11 tools: SIP, goals, retirement, SWP, CAGR, rebalancing and term cover
-                </span>
-              </span>
-              <svg className="h-4 w-4 text-[#9AA6B8] group-hover:text-[#172033] dark:group-hover:text-[#EDF1F6] group-hover:translate-x-0.5 transition-all shrink-0" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
-                <polyline points="9 18 15 12 9 6" />
-              </svg>
-            </Link>
-          </div>
-        </div>
-
-        <div className="border-b border-dotted border-[#D4DCE5] dark:border-[#2B3644]" />
-
-        {/* Section 3: Content Utilities */}
-        <div className="flex flex-col md:flex-row md:items-start gap-4 md:gap-8">
-          <div className="w-48 shrink-0 pt-3 text-[11.5px] font-bold uppercase tracking-wider text-[#667085] dark:text-[#9AA6B8]">
-            CONTENT UTILITIES
-          </div>
-          <div className="flex-1">
-            <button
-              type="button"
-              onClick={() => go("download")}
-              className="group flex w-full items-center gap-4 rounded-xl p-3 text-left transition hover:bg-[#F4F7FA] dark:hover:bg-[#1E293B]/50"
-            >
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EAF2FE] dark:bg-[#162A4A] text-[#1D5BD8] dark:text-[#60A5FA]">
-                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                  <polyline points="7 10 12 15 17 10" />
-                  <line x1="12" y1="15" x2="12" y2="3" />
-                </svg>
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-[16.5px] font-bold text-[#172033] dark:text-[#EDF1F6] group-hover:text-[#0052CC] dark:group-hover:text-[#60A5FA] transition-colors">
-                  Download content
-                </span>
-                <span className="block text-[13.5px] text-[#667085] dark:text-[#9AA6B8]">
-                  Save video, audio and images from a link
-                </span>
-              </span>
-              <svg className="h-4 w-4 text-[#9AA6B8] group-hover:text-[#172033] dark:group-hover:text-[#EDF1F6] group-hover:translate-x-0.5 transition-all shrink-0" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
-                <polyline points="9 18 15 12 9 6" />
-              </svg>
-            </button>
-          </div>
-        </div>
-
-        <div className="border-b border-dotted border-[#D4DCE5] dark:border-[#2B3644]" />
-
-        {/* Section 4: Communication */}
-        <div className="flex flex-col md:flex-row md:items-start gap-4 md:gap-8">
-          <div className="w-48 shrink-0 pt-3 text-[11.5px] font-bold uppercase tracking-wider text-[#667085] dark:text-[#9AA6B8]">
-            COMMUNICATION
-          </div>
-          <div className="flex-1">
-            <Link
-              href="/backoffice/operations/emails"
-              className="group flex w-full items-center gap-4 rounded-xl p-3 text-left transition hover:bg-[#F4F7FA] dark:hover:bg-[#1E293B]/50"
-            >
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EAF2FE] dark:bg-[#162A4A] text-[#1D5BD8] dark:text-[#60A5FA]">
-                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <rect x="3" y="5" width="18" height="14" rx="2" />
-                  <polyline points="3 7 12 13 21 7" />
-                </svg>
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-[16.5px] font-bold text-[#172033] dark:text-[#EDF1F6] group-hover:text-[#0052CC] dark:group-hover:text-[#60A5FA] transition-colors">
-                  Sent emails
-                </span>
-                <span className="block text-[13.5px] text-[#667085] dark:text-[#9AA6B8]">
-                  View CRM emails, recipients, dates and attachments
-                </span>
-              </span>
-              <svg className="h-4 w-4 text-[#9AA6B8] group-hover:text-[#172033] dark:group-hover:text-[#EDF1F6] group-hover:translate-x-0.5 transition-all shrink-0" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
-                <polyline points="9 18 15 12 9 6" />
-              </svg>
-            </Link>
-          </div>
-        </div>
-
-        <div className="border-b border-dotted border-[#D4DCE5] dark:border-[#2B3644]" />
-
-        {/* Section 5: Archives */}
-        <div className="flex flex-col md:flex-row md:items-start gap-4 md:gap-8">
-          <div className="w-48 shrink-0 pt-3 text-[11.5px] font-bold uppercase tracking-wider text-[#667085] dark:text-[#9AA6B8]">
-            ARCHIVES
-          </div>
-          <div className="flex-1 space-y-3">
-            <div className="flex items-center justify-between gap-3">
-              <span className="text-[13.5px] text-[#667085] dark:text-[#9AA6B8]">
-                Discontinued or legacy operational tools kept for historical reference.
-              </span>
-              <button
-                type="button"
-                onClick={() => setShowArchives(!showArchives)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-3 py-1.5 text-[12.5px] font-semibold text-[#172033] dark:text-[#EDF1F6] hover:border-[#0052CC] hover:text-[#0052CC] transition-colors"
-                aria-expanded={showArchives}
-              >
-                {showArchives ? (
-                  <>
-                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-                    </svg>
-                    Hide archived tools
-                  </>
-                ) : (
-                  <>
-                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-                    </svg>
-                    Show archived tools (2)
-                  </>
-                )}
-              </button>
-            </div>
-
-            {showArchives && (
-              <div className="space-y-2 pt-1 animate-in fade-in duration-200">
-                <Link
-                  href="/backoffice/operations/valuation"
-                  className="group flex w-full items-center gap-4 rounded-xl p-3 text-left transition hover:bg-[#F4F7FA] dark:hover:bg-[#1E293B]/50 border border-dashed border-[#E4E9EF] dark:border-[#2B3644]"
-                >
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400">
-                    <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M3 3v18h18" />
-                      <path d="M7 15l4-4 3 3 5-6" />
-                    </svg>
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="flex items-center gap-2">
-                      <span className="text-[16px] font-bold text-[#172033] dark:text-[#EDF1F6] group-hover:text-[#0052CC] dark:group-hover:text-[#60A5FA] transition-colors">
-                        Monthly valuation
-                      </span>
-                      <span className="rounded bg-amber-100 dark:bg-amber-950/80 px-2 py-0.5 text-[11px] font-semibold text-amber-800 dark:text-amber-300 uppercase tracking-wide">
-                        Archived
-                      </span>
-                    </span>
-                    <span className="block text-[13px] text-[#667085] dark:text-[#9AA6B8]">
-                      FundsIndia, ProAffluence and Stallion statements · Reconciliation · Consolidated PDF
-                    </span>
-                  </span>
-                  <svg className="h-4 w-4 text-[#9AA6B8] group-hover:text-[#172033] dark:group-hover:text-[#EDF1F6] group-hover:translate-x-0.5 transition-all shrink-0" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
-                    <polyline points="9 18 15 12 9 6" />
-                  </svg>
-                </Link>
-
-                <Link
-                  href="/backoffice/operations/paperwork"
-                  className="group flex w-full items-center gap-4 rounded-xl p-3 text-left transition hover:bg-[#F4F7FA] dark:hover:bg-[#1E293B]/50 border border-dashed border-[#E4E9EF] dark:border-[#2B3644]"
-                >
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400">
-                    <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h6" />
-                      <path d="M14 2v6h6" />
-                      <path d="M8 12h5" />
-                      <path d="M8 16h3" />
-                      <circle cx="17.5" cy="17.5" r="4.5" fill="currentColor" fillOpacity="0.18" stroke="currentColor" strokeWidth="1.8" />
-                      <path d="M15.5 17.5l1.5 1.5 3-3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="flex items-center gap-2">
-                      <span className="text-[16px] font-bold text-[#172033] dark:text-[#EDF1F6] group-hover:text-[#0052CC] dark:group-hover:text-[#60A5FA] transition-colors">
-                        Paperwork processing
-                      </span>
-                      <span className="rounded bg-amber-100 dark:bg-amber-950/80 px-2 py-0.5 text-[11px] font-semibold text-amber-800 dark:text-amber-300 uppercase tracking-wide">
-                        Archived
-                      </span>
-                    </span>
-                    <span className="block text-[13px] text-[#667085] dark:text-[#9AA6B8]">
-                      Build monthly reports · Review numbers · Download · Save to CRM · Email
-                    </span>
-                  </span>
-                  <svg className="h-4 w-4 text-[#9AA6B8] group-hover:text-[#172033] dark:group-hover:text-[#EDF1F6] group-hover:translate-x-0.5 transition-all shrink-0" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
-                    <polyline points="9 18 15 12 9 6" />
-                  </svg>
-                </Link>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-    </div>
+    <PerspectiveHome
+      badge="Operations"
+      kicker="Backoffice / Operations"
+      title="Operations"
+      subtitle={`One workspace. ${views.length} ways to get client work done.`}
+      views={views}
+      meta={<button type="button" onClick={() => go("forms", "tasks")} className={`${inkBtn}`}>Start a form</button>}
+      rail={
+        <>
+          <div className={label}>Your workspace</div>
+          <div className="text-[64px] leading-none text-[#6B8A12]">{views.length}<span className="ml-3 text-[20px] text-[#9AA093]">tools</span></div>
+          <div className={label}>Archives</div>
+          <button type="button" aria-pressed={showArchives} onClick={() => setShowArchives(!showArchives)} className={`${box} ${showArchives ? "!border-[#D4F55A] !text-[#D4F55A]" : ""}`}>
+            {showArchives ? "Hide archived tools" : "Show archived tools (2)"}
+          </button>
+          <p className="text-[14px] leading-6 text-[#6B7064]">Discontinued or legacy operational tools kept for historical reference.</p>
+        </>
+      }
+    />
   );
 }
 
@@ -748,7 +504,7 @@ function DownloadContent() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [res, setRes] = useState<DownloadResult | null>(null);
-  const field = "rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-2.5 py-2 text-[14px]";
+  const field = "border border-[#1F2A1B] bg-[#0E110D] px-4 py-3 text-[16px] text-[#EDF2E6] placeholder:text-[#B7BCAF] outline-none";
 
   async function go(e: React.FormEvent) {
     e.preventDefault();
@@ -758,11 +514,7 @@ function DownloadContent() {
   }
 
   return (
-    <div className={`${card} p-6 space-y-4`}>
-      <div>
-        <h1 className={`text-xl font-bold ${ink}`}>Download Content</h1>
-        <p className={`mt-1 text-[13px] ${muted}`}>Only download content you own or have permission to use.</p>
-      </div>
+    <div className="space-y-4">
       <form onSubmit={go} className="space-y-3">
         <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="Paste a link" aria-label="Link" className={`${field} w-full`} />
         <div className="flex flex-wrap gap-3">
@@ -772,11 +524,11 @@ function DownloadContent() {
           <select value={quality} onChange={(e) => setQuality(e.target.value)} aria-label="Quality" className={field}>
             {["max", "2160", "1440", "1080", "720", "480", "360"].map((q) => <option key={q} value={q}>{q === "max" ? "Best quality" : `${q}p`}</option>)}
           </select>
-          <button type="submit" disabled={busy || !url.trim()} className={btnPrimary}>{busy ? "Fetching…" : "Get file"}</button>
+          <button type="submit" disabled={busy || !url.trim()} className={limeBtn} style={limeStyle}>{busy ? "Fetching…" : "Get file"}</button>
         </div>
       </form>
       {err && <p role="alert" className="text-[13px] text-[#B42318] dark:text-[#FF7D86]">{err}</p>}
-      {res && res.status !== "picker" && <a href={res.file} download={res.filename} className={btnPrimary}>Save {res.filename}</a>}
+      {res && res.status !== "picker" && <a href={res.file} download={res.filename} className={limeBtn} style={limeStyle}>Save {res.filename}</a>}
       {res && res.status === "picker" && (
         <ul className="space-y-1.5 text-[13px]">{res.items.map((i, n) => <li key={n}><a className={teal} href={i.url} target="_blank" rel="noreferrer">{i.type} {n + 1}</a></li>)}</ul>
       )}

@@ -8,7 +8,8 @@ import NewContactForm from "@/components/crm/NewContactForm";
 import NewOpportunityForm from "@/components/crm/NewOpportunityForm";
 import { useCanWrite } from "@/components/crm/useCanWrite";
 import CrmTabBar from "@/components/crm/CrmTabBar";
-import { resolveTab } from "@/components/crm/tabs";
+import { CRM_TABS, resolveTab, tabHref } from "@/components/crm/tabs";
+import PerspectiveHome, { ResearchFrame } from "@/components/backoffice/PerspectiveHome";
 
 function TabLoading() {
   return (
@@ -141,13 +142,32 @@ function OpportunitiesTab() {
   );
 }
 
+const TAB_TEXT: Record<string, [string, string]> = {
+  households: ["Families and accounts", "Every household with members, holdings and relationship tier."],
+  contacts: ["People · Add new", "Clients and prospects with their details and history."],
+  chats: ["Conversations · Inbox", "Client chats in one place."],
+  leads: ["Pipeline · Intake", "New enquiries to qualify, as a table or board."],
+  opportunities: ["Pipeline · Deals", "Open opportunities by stage, as a table or board."],
+  activities: ["Work · Agenda", "Tasks and follow-ups due for you and the team."],
+  deadlines: ["Renewals · Maturities", "Upcoming renewals and maturities to act on."],
+};
+
 function CrmTabs() {
   const tab = resolveTab(useSearchParams().get("tab")); // the tab lives in the URL: back, forward and refresh work
+  if (tab === "home")
+    return (
+      <PerspectiveHome
+        badge="CRM" kicker="Backoffice / CRM" title="Client relationship manager" subtitle={`One book. ${CRM_TABS.length - 1} ways to work your clients.`}
+        views={CRM_TABS.filter(([id]) => id !== "home").map(([id, name]) => ({ key: id, title: name, tag: TAB_TEXT[id][0], text: TAB_TEXT[id][1], href: tabHref(id) }))}
+      >
+        <TabErrorBoundary key={tab} tabName={tab}><CrmHome /></TabErrorBoundary>
+      </PerspectiveHome>
+    );
   return (
-    <div className="space-y-4">
-      <CrmTabBar tab={tab} />
-      <TabErrorBoundary key={tab} tabName={tab}>
-        {tab === "home" && <CrmHome />}
+    <ResearchFrame badge="CRM" title={CRM_TABS.find(([id]) => id === tab)?.[1] ?? "CRM"} back={{ label: "CRM home", href: tabHref("home") }}>
+      <div className="space-y-4">
+        <CrmTabBar tab={tab} />
+        <TabErrorBoundary key={tab} tabName={tab}>
         {tab === "households" && <HouseholdsTab />}
         {tab === "contacts" && <ContactsTab />}
         {tab === "chats" && <ChatsTab />}
@@ -155,8 +175,9 @@ function CrmTabs() {
         {tab === "opportunities" && <OpportunitiesTab />}
         {tab === "activities" && <TableOrBoard defaultView="table" boardLabel="Agenda & new task" newLabel="New task" table={<TasksList />} board={<ActivitiesTab />} />}
         {tab === "deadlines" && <DeadlinesTab />}
-      </TabErrorBoundary>
-    </div>
+        </TabErrorBoundary>
+      </div>
+    </ResearchFrame>
   );
 }
 

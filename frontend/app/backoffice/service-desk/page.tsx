@@ -23,13 +23,14 @@ import {
   type ServiceQuery,
   type Status,
 } from "@/lib/serviceDesk";
+import { ResearchFrame } from "@/components/backoffice/PerspectiveHome";
 
-const card = "rounded-[10px] border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A]";
-const muted = "text-[#667085] dark:text-[#9AA6B8]";
-const ink = "text-[#172033] dark:text-[#EDF1F6]";
-const input = "w-full rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#0F1621] px-3 py-2 text-[13.5px] text-[#172033] dark:text-[#EDF1F6] focus:outline-none focus:ring-1 focus:ring-[#006F64]";
-const btn = "inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-3 py-1.5 text-[12.5px] font-semibold text-[#172033] dark:text-[#EDF1F6] hover:border-[#006F64] hover:text-[#006F64] transition-colors disabled:opacity-50";
-const btnPrimary = "inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg bg-[#006F64] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#00554D] transition-colors disabled:opacity-50";
+const card = "border border-[#D9DDD3] bg-white";
+const muted = "text-[#6B7064]";
+const ink = "text-[#0E110D]";
+const input = "w-full border border-[#1F2A1B] bg-[#0E110D] px-3 py-2.5 text-[14px] text-[#EDF2E6] placeholder:text-[#B7BCAF] focus:outline-none focus:ring-1 focus:ring-[#D4F55A]";
+const btn = "inline-flex min-h-[38px] items-center justify-center gap-1.5 bg-[#0E110D] px-4 py-2 text-[14px] text-white hover:text-[#D4F55A] transition-colors disabled:opacity-50";
+const btnPrimary = "inline-flex min-h-[38px] items-center justify-center gap-1.5 bg-[#D4F55A] px-4 py-2 text-[14px] text-[#0E110D] hover:brightness-95 transition disabled:opacity-50";
 
 const QUICK_LINKS = [
   ["PMS tracker", "/backoffice/pms"],
@@ -282,20 +283,8 @@ export default function ServiceDeskPage() {
   const totalCount = useMemo(() => Object.values(counts).reduce((a, b) => a + b, 0), [counts]);
 
   return (
-    <div className="space-y-4 pb-14">
-      {/* Toast Notification */}
-      {toast && (
-        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-lg bg-[#172033] px-4 py-2.5 text-[13px] font-medium text-white shadow-lg animate-in fade-in duration-200">
-          <span>{toast}</span>
-        </div>
-      )}
-
-      {/* Header & Controls */}
-      <div className={`${card} px-5 py-4 sm:flex sm:items-center sm:justify-between gap-4`}>
-        <div>
-          <h1 className={`text-2xl font-bold tracking-tight ${ink}`}>Service desk</h1>
-        </div>
-        <div className="mt-3 sm:mt-0 flex flex-wrap gap-2">
+    <ResearchFrame badge="Service desk" title="Service desk" subtitle="Log, track and close client queries."
+      actions={<>
           <button type="button" onClick={exportCsv} className={btn} title="Export daily query log to CSV">
             <svg className="w-4 h-4 text-[#667085]" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -308,30 +297,36 @@ export default function ServiceDeskPage() {
             </svg>
             {formOpen ? "Close Form" : "New Service Query"}
           </button>
+      </>}>
+    <div className="space-y-4 pb-14">
+      {/* Toast Notification */}
+      {toast && (
+        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-lg bg-[#172033] px-4 py-2.5 text-[13px] font-medium text-white shadow-lg animate-in fade-in duration-200">
+          <span>{toast}</span>
         </div>
-      </div>
+      )}
 
       {/* Metrics Strip */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-        <div className={`${card} p-3.5`}>
-          <span className={`block text-[11.5px] font-bold uppercase tracking-wider ${muted}`}>Active Tickets</span>
+        <div className="border border-[#1F2A1B] bg-[#0E110D] p-4 text-[#EDF2E6]">
+          <span className="block font-mono text-[11px] uppercase tracking-[0.08em] text-[#9AA093]">Active Tickets</span>
           <span className={`text-2xl font-bold ${ink}`}>{data?.active_count ?? 0}</span>
         </div>
-        <div className={`${card} p-3.5`}>
-          <span className="block text-[11.5px] font-bold uppercase tracking-wider text-[#1D5BD8] dark:text-[#60A5FA]">Incoming (New)</span>
-          <span className="text-2xl font-bold text-[#1D5BD8] dark:text-[#60A5FA]">{counts.incoming ?? 0}</span>
+        <div className="border border-[#1F2A1B] bg-[#0E110D] p-4 text-[#EDF2E6]">
+          <span className="block text-[11.5px] font-bold uppercase tracking-wider text-[#9CC4FF]">Incoming (New)</span>
+          <span className="text-2xl font-bold text-[#9CC4FF]">{counts.incoming ?? 0}</span>
         </div>
-        <div className={`${card} p-3.5`}>
-          <span className="block text-[11.5px] font-bold uppercase tracking-wider text-[#B54708] dark:text-[#FDB022]">In Progress</span>
-          <span className="text-2xl font-bold text-[#B54708] dark:text-[#FDB022]">{(counts.in_progress ?? 0) + (counts.waiting_client ?? 0)}</span>
+        <div className="border border-[#1F2A1B] bg-[#0E110D] p-4 text-[#EDF2E6]">
+          <span className="block text-[11.5px] font-bold uppercase tracking-wider text-[#FDB022]">In Progress</span>
+          <span className="text-2xl font-bold text-[#FDB022]">{(counts.in_progress ?? 0) + (counts.waiting_client ?? 0)}</span>
         </div>
-        <div className={`${card} p-3.5`}>
-          <span className="block text-[11.5px] font-bold uppercase tracking-wider text-[#027A48] dark:text-[#6CE9A6]">Completed</span>
-          <span className="text-2xl font-bold text-[#027A48] dark:text-[#6CE9A6]">{counts.completed ?? 0}</span>
+        <div className="border border-[#1F2A1B] bg-[#0E110D] p-4 text-[#EDF2E6]">
+          <span className="block text-[11.5px] font-bold uppercase tracking-wider text-[#D4F55A]">Completed</span>
+          <span className="text-2xl font-bold text-[#D4F55A]">{counts.completed ?? 0}</span>
         </div>
-        <div className={`${card} p-3.5 ${(data?.urgent_count ?? 0) > 0 ? "border-[#FDA29B] bg-[#FEF3F2] dark:bg-[#3D1412]" : ""}`}>
-          <span className="block text-[11.5px] font-bold uppercase tracking-wider text-[#B42318] dark:text-[#FDA29B]">Urgent Tickets</span>
-          <span className="text-2xl font-bold text-[#B42318] dark:text-[#FDA29B]">{data?.urgent_count ?? 0}</span>
+        <div className={`border bg-[#0E110D] p-4 text-[#EDF2E6] ${(data?.urgent_count ?? 0) > 0 ? "border-[#FDA29B]" : "border-[#1F2A1B]"}`}>
+          <span className="block text-[11.5px] font-bold uppercase tracking-wider text-[#FDA29B]">Urgent Tickets</span>
+          <span className="text-2xl font-bold text-[#FDA29B]">{data?.urgent_count ?? 0}</span>
         </div>
       </div>
 
@@ -868,5 +863,6 @@ export default function ServiceDeskPage() {
         </div>
       </div>
     </div>
+    </ResearchFrame>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { ResearchFrame } from "@/components/backoffice/PerspectiveHome";
 import EquityDetailView from "@/components/backoffice/EquityDetailView";
 import EquitySearch from "@/components/backoffice/EquitySearch";
 import EquityTree from "@/components/backoffice/EquityTree";
@@ -292,18 +293,18 @@ export default function EquitiesPage() {
   const primaryBtn = "w-full rounded bg-[#17408B] px-4 py-3 text-base font-semibold text-white hover:bg-[#12336f]";
 
   return (
-    <div className="eq-shell w-full rounded-2xl p-4 text-[#2F363F] dark:text-[#EDF2FC] sm:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-[28px] font-medium leading-tight">
-          {selectedStock ? `Research: ${selectedStock}` : inResearch ? "Equity Research" : basket ? basket.name : "Smallcase Portfolios"}
-        </h1>
-        <div role="tablist" aria-label="Equities workspace" className="inline-flex rounded-full border border-[#C9D3E6] dark:border-[#2B3644] p-1 text-[13.5px] font-semibold">
+    <ResearchFrame badge="Equities" title={selectedStock ? `Research: ${selectedStock}` : inResearch ? "Equity Research" : basket ? basket.name : "Smallcase Portfolios"}
+      subtitle={!inResearch && isHome && !selectedStock ? "One watchlist. Every basket, index and stock in one place." : undefined}
+      back={!inResearch && !isHome && !selectedStock ? { label: "Portfolios home", href: "/backoffice/equities", onClick: () => { setActiveId(HOME); } } : undefined}
+      actions={
+        <div role="tablist" aria-label="Equities workspace" className="inline-flex bg-[#0E110D] p-1 text-[14px]">
           {([["portfolios", "Smallcase Portfolios"], ["research", "Equity Research"]] as const).map(([id, label]) => (
-            <button key={id} role="tab" aria-selected={ws === id} className={`rounded-full px-4 py-1.5 ${ws === id ? "bg-[#0B57D0] text-white" : ""}`}
+            <button key={id} role="tab" aria-selected={ws === id} className={`px-4 py-2 ${ws === id ? "bg-[#D4F55A] text-[#0E110D]" : "text-[#EDF2E6]"}`}
               onClick={() => { if (id === ws || !guardDiscard()) return; setDraft(null); setSelectedStock(null); setWs(id); }}>{label}</button>
           ))}
         </div>
-      </div>
+      }>
+    <div className="w-full text-[#2F363F]">
 
       {err && <p className="mt-3 text-sm text-[#E5484D]">{err}</p>}
 
@@ -370,7 +371,7 @@ export default function EquitiesPage() {
           <div className="mt-6 space-y-8">
             <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               {(indices.length ? indices : [{ symbol: "NIFTY 50" }, { symbol: "BANK NIFTY" }, { symbol: "SENSEX" }] as EquityQuote[]).map((i) => (
-                <div key={i.symbol} className="rounded border border-[#E8EBED] bg-white p-4">
+                <div key={i.symbol} className="border border-[#1F2A1B] bg-[#0E110D] p-5 text-[#EDF2E6]">
                   <div className="text-sm text-[#81878C]">{i.name ?? i.symbol}</div>
                   <div className="mt-1 text-xl font-medium">{i.price != null ? formatNumber(i.price, 2) : "—"}</div>
                   <div className={`text-sm ${tone(i.change ?? undefined)}`}>{i.change != null ? `${sgn(i.change)} (${sgn(i.change_pct ?? 0)}%)` : ""}</div>
@@ -411,8 +412,8 @@ export default function EquitiesPage() {
               <div className="mb-2 text-sm text-[#81878C]">Your baskets</div>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {all.map(({ b, st }) => (
-                  <button key={b.id} onClick={() => selectBasket(b.id)} className="rounded border border-[#E8EBED] bg-white p-4 text-left hover:border-[#1F7AE0]">
-                    <div className="text-[15px] font-medium text-[#1F7AE0]">{b.name}</div>
+                  <button key={b.id} onClick={() => selectBasket(b.id)} className="border border-[#1F2A1B] bg-[#0E110D] p-5 text-left text-[#EDF2E6] hover:border-[#D4F55A]">
+                    <div className="text-[15px] font-medium text-[#D4F55A]">{b.name}</div>
                     <div className="text-xs text-[#81878C]">{b.symbols.length} stocks</div>
                     <div className="mt-3 flex justify-between text-sm"><span className="text-[#81878C]">Invested</span><span>{inr(st.invested)}</span></div>
                     <div className="flex justify-between text-sm"><span className="text-[#81878C]">Value</span><span>{st.priced ? inr(st.value) : "—"}</span></div>
@@ -603,5 +604,6 @@ export default function EquitiesPage() {
       </div>
       )}
     </div>
+    </ResearchFrame>
   );
 }

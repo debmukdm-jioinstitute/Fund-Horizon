@@ -328,8 +328,8 @@ export default function ListView<T extends { id: string }>({
     );
 
   return (
-    <section className={` border ${surface} p-4 space-y-3`} aria-label={`${entity} list`}>
-      <div className="flex flex-wrap items-center gap-2">
+    <section className={` border ${surface} p-4 space-y-4`} aria-label={`${entity} list`}>
+      <div className="flex flex-wrap items-center gap-3">
         <label className="sr-only" htmlFor={`${entity}-view`}>List view</label>
         <select
           id={`${entity}-view`}
@@ -375,7 +375,7 @@ export default function ListView<T extends { id: string }>({
             <button type="button" onClick={() => setSavingName(null)} className={ctl}>Cancel</button>
           </span>
         )}
-        <span className="ml-auto flex items-center gap-2">
+        <span className="ml-auto flex flex-wrap items-center gap-3">
           <div className="relative">
             <button type="button" onClick={() => setColMenu((o) => !o)} aria-expanded={colMenu} className={ctl}>Columns</button>
             {colMenu && (
@@ -399,14 +399,14 @@ export default function ListView<T extends { id: string }>({
         </span>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-3">
         <input
           type="search"
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder={searchPlaceholder}
           aria-label="Search this list"
-          className={`${ctl} w-56`}
+          className={`${ctl} min-w-[14rem] max-w-xl flex-1`}
         />
         {filters.map((f) => {
           const value = filterValues[f.key] ?? "";

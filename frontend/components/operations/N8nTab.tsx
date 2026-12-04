@@ -25,6 +25,9 @@ export default function N8nTab() {
   const [lastSent, setLastSent] = useState<Run | null>(null);
   const [loading, setLoading] = useState(true);
   const [running, setRunning] = useState(false);
+  const [uploadFiles, setUploadFiles] = useState<File[]>([]);
+  const [uploadPassword, setUploadPassword] = useState("");
+  const [uploading, setUploading] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   const load = useCallback(async () => {
@@ -45,6 +48,32 @@ export default function N8nTab() {
     }
   }, []);
   useEffect(() => { load(); }, [load]);
+
+  const upload = async () => {
+    if (!uploadFiles.length || uploading) return;
+    if (uploadFiles.length > 20) {
+      setMsg({ ok: false, text: "Upload up to 20 files at a time." });
+      return;
+    }
+    setUploading(true); setMsg(null);
+    try {
+      const fd = new FormData();
+      uploadFiles.forEach((f) => fd.append("files", f));
+      if (uploadPassword.trim()) fd.append("password", uploadPassword.trim());
+      const d = await call<{ uploaded: number; started: boolean; error?: string }>("/n8n-upload", { method: "POST", body: fd });
+      if (d.started) {
+        setMsg({ ok: true, text: `${d.uploaded} file(s) uploaded. n8n started the run. It will read the files, build each report and email it.` });
+      } else {
+        setMsg({ ok: false, text: d.error || "Upload saved but n8n did not start." });
+      }
+      setUploadFiles([]);
+      await load();
+    } catch (e) {
+      setMsg({ ok: false, text: e instanceof Error ? e.message : "Upload failed." });
+    } finally {
+      setUploading(false);
+    }
+  };
 
   const runNow = async () => {
     setRunning(true); setMsg(null);
@@ -70,9 +99,26 @@ export default function N8nTab() {
           <button type="button" className={btn} onClick={load} disabled={loading}>Refresh</button>
         </div>
         <p className="mt-1 text-[13px] text-[#667085] dark:text-[#9AA3B2]">
-          n8n runs the monthly report automatically. Upload statements on the Client report 2.0 tab and they wait here for the next run.
+          Upload statements here and n8n does the rest: it reads the files, builds each report and emails it to the client.
         </p>
         {msg && <p role="status" className={`mt-3 text-[13px] ${msg.ok ? "text-[#147A3D] dark:text-[#6EE7A0]" : "text-[#B42318] dark:text-[#FF7D86]"}`}>{msg.text}</p>}
+      </div>
+
+      <div className={`${card} p-5`}>
+        <H>Upload statements for n8n</H>
+        <div className="flex flex-wrap items-center gap-3">
+          <label className={btn}>
+            Choose files
+            <input type="file" multiple className="hidden" onChange={(e) => { setUploadFiles(Array.from(e.target.files ?? [])); e.target.value = ""; }} />
+          </label>
+          <input type="password" value={uploadPassword} onChange={(e) => setUploadPassword(e.target.value)} placeholder="PDF password (if any)" aria-label="PDF password" className="w-44 rounded-lg border border-[#E4E9EF] bg-white px-2.5 py-1.5 text-[12.5px] dark:border-[#2B3644] dark:bg-[#171E2A]" />
+          <button type="button" className={btnPrimary} onClick={upload} disabled={!uploadFiles.length || uploading || running}>
+            {uploading ? "Uploading…" : "Upload and start n8n"}
+          </button>
+        </div>
+        <p className="mt-2 text-[12.5px] text-[#667085] dark:text-[#9AA3B2]">
+          {uploadFiles.length ? `${uploadFiles.length} file(s) ready: ${uploadFiles.map((f) => f.name).join(", ")}` : "Up to 20 files, 15 MB each. Statements, CAS, valuation or PMS files."}
+        </p>
       </div>
 
       <div className={`${card} p-5`}>
@@ -100,7 +146,7 @@ export default function N8nTab() {
         {loading ? (
           <p className="text-[13px] text-[#667085] dark:text-[#9AA3B2]">Loading…</p>
         ) : pending.length === 0 ? (
-          <p className="text-[13px] text-[#667085] dark:text-[#9AA3B2]">Nothing pending. Upload statements on the Client report 2.0 tab and they will wait here.</p>
+          <p className="text-[13px] text-[#667085] dark:text-[#9AA3B2]">Nothing pending. Upload statements above and they will wait here.</p>
         ) : (
           <ul className="space-y-1.5 text-[13px]">
             {pending.map((f) => (

@@ -349,6 +349,33 @@ async def run_monthly_now(me: Me):
     return {"started": False, "error": "n8n did not answer" if status == 0 else f"n8n returned {status}"}
 
 
+@router.post("/n8n-upload")
+async def n8n_upload(me: Me, request: Request, files: Annotated[list[UploadFile], File()], password: Annotated[str, Form()] = ""):
+    """Upload statements for n8n to process. The website only stores them and starts the workflow:
+    n8n parses the files, resolves the client, runs the gates, renders the PDF and emails the report."""
+    if not files or len(files) > MAX_FILES:
+        raise HTTPException(422, f"Upload 1 to {MAX_FILES} files.")
+    blobs = []
+    for f in files:
+        b = await f.read()
+        if len(b) > MAX_BYTES:
+            raise HTTPException(422, f"{f.filename}: larger than 15 MB.")
+        blobs.append((f.filename or "file", b))
+    device = audit.describe_device(request.headers.get("user-agent", ""), (request.headers.get("x-forwarded-for") or (request.client.host if request.client else "")).split(",")[0].strip())
+    for n, b in blobs:
+        store_statement_blob(n, b, password)
+    data = {"rows": [], "file_results": [{"name": n} for n, _ in blobs]}
+    audit_id = await run_in_threadpool(audit.record_run, me, blobs, data, password, None, device)
+    if not audit_id:
+        return {"uploaded": 0, "started": False, "error": "Could not store the files. Please try again."}
+    status, _body = await run_in_threadpool(_n8n_request, "/webhook/monthly-client-report", "POST", 10.0)
+    if status == 200:
+        return {"uploaded": len(blobs), "started": True}
+    if status == 404:
+        return {"uploaded": len(blobs), "started": False, "error": "Files saved, but n8n did not accept the run. The workflow may not be active yet."}
+    return {"uploaded": len(blobs), "started": False, "error": "Files saved, but n8n did not answer" if status == 0 else f"Files saved, but n8n returned {status}"}
+
+
 @router.get("/audit")
 def audit_list(me: Me, q: str = "", limit: int = 100):
     return audit.list_runs(limit, q)

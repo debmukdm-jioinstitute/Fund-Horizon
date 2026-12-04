@@ -20,6 +20,7 @@ export default function Logo({
   variant = "light",
   layout = "horizontal",
   showBadge = false,
+  showSubtitle = false,
   href = "/",
   className = "",
 }: LogoProps) {
@@ -41,7 +42,29 @@ export default function Logo({
     src = "/images/logo-horizontal-dark.png";
   }
 
-  const content = (
+  // Horizontal lockup: transparent emblem + live wordmark, so there is no white box on tinted headers.
+  const lockup = layout === "horizontal" && variant === "light";
+  const emblemH = { sm: "h-7", md: "h-9", lg: "h-12", xl: "h-14" }[size];
+  const wordSize = { sm: "text-[15px]", md: "text-[19px]", lg: "text-[26px]", xl: "text-[32px]" }[size];
+
+  const content = lockup ? (
+    <div className={`inline-flex items-center gap-2.5 ${className}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/images/logo-emblem-clean.png" alt="" aria-hidden className={`${emblemH} w-auto object-contain`} loading="eager" />
+      <span className="flex flex-col leading-none" aria-label="Fund Horizon">
+        <span className={`${wordSize} font-bold uppercase tracking-[0.04em]`}>
+          <span style={{ color: "#1E3A8A" }} className="dark:!text-[#9DB7FF]">Fund</span>{" "}
+          <span style={{ color: "#4C9F38" }}>Horizon</span>
+        </span>
+        {showSubtitle && <span className="mt-1 text-[10px] tracking-[0.14em] text-terminal-secondary uppercase">Your Future Our Focus</span>}
+      </span>
+      {showBadge && (
+        <span className="rounded-full bg-teal-50 border border-teal-200/70 px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-teal-800">
+          ARN 345439
+        </span>
+      )}
+    </div>
+  ) : (
     <div className={`inline-flex items-center gap-3 ${variant === "dark" ? "rounded-md bg-white px-2 py-1" : ""} ${className}`}>
       {/* Official Brand Logo */}
       {/* eslint-disable-next-line @next/next/no-img-element */}

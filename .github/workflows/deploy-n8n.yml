@@ -73,7 +73,7 @@ jobs:
         run: |
           set -euo pipefail
           id=$(aws ec2 describe-instances --filters "Name=tag:Name,Values=fund-horizon-api" "Name=instance-state-name,Values=running" --query 'Reservations[0].Instances[0].InstanceId' --output text)
-          params=$(python3 -c 'import json; print(json.dumps({"commands":["curl -sf http://127.0.0.1:5678/healthz && sudo docker ps --filter name=^n8n$ --format '{{.Names}} {{.Status}'}"]}))')
+          params=$(python3 -c 'import json; print(json.dumps({"commands":["curl -sf http://127.0.0.1:5678/healthz && sudo docker ps --filter name=^n8n$ --format {{.Names}}"]}))')
           cmd=$(aws ssm send-command --instance-ids "$id" --document-name AWS-RunShellScript --timeout-seconds 120 \
             --parameters "$params" --query Command.CommandId --output text)
           sleep 15

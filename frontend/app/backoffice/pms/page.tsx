@@ -1,9 +1,10 @@
 "use client";
 
 import React, { Suspense, useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useUrlFlag, useUrlId, useUrlPage, useUrlState } from "@/lib/useUrlState";
-import SectionLauncher, { useFullScreen } from "@/components/backoffice/SectionLauncher";
+import { useFullScreen } from "@/components/backoffice/SectionLauncher";
+import PmsHome from "@/components/backoffice/PmsHome";
 import { PmsLogo } from "@/components/BrandLogo";
 import Link from "next/link";
 import { useRecommended } from "@/lib/recommended";
@@ -134,6 +135,7 @@ export default function PmsTrackerPage() {
 
 function PmsTracker() {
   const params = useSearchParams();
+  const router = useRouter();
   const urlQuery = params.get("q") ?? "";
   // No section in the URL = PMS home: filters plus one card per view; each card opens its view in a new tab, full screen.
   const section = params.get("section");
@@ -298,13 +300,26 @@ function PmsTracker() {
     return `/backoffice/pms?${p.toString()}`;
   };
   const LAUNCH = [
-    { key: "all", icon: "📊", title: "All strategies", text: "Every PMS strategy with returns, AUM, FH rating and signal, sortable and searchable." },
-    { key: "fh-returns", icon: "⭐", title: "FH Recommended: returns", text: "Our recommended strategies against the chosen benchmark, period by period." },
-    { key: "fh-details", icon: "🧾", title: "FH Recommended: details", text: "Structure, fees, manager and inception for each recommended strategy." },
+    { key: "all", title: "All strategies", tag: "Returns · AUM · FH signal", text: "Every PMS strategy with returns, AUM, FH rating and signal, sortable and searchable." },
+    { key: "fh-returns", title: "FH Recommended: returns", tag: "Recommended · Performance", text: "Our recommended strategies against the chosen benchmark, period by period." },
+    { key: "fh-details", title: "FH Recommended: details", tag: "Recommended · Structure and fees", text: "Structure, fees, manager and inception for each recommended strategy." },
   ].map((i) => ({ ...i, href: sectionHref(i.key) }));
 
   const colSpan = 12;
   const trayVisible = compare.selectedIds.length > 0;
+
+  if (home)
+    return (
+      <PmsHome
+        views={LAUNCH} total={filteredStrategies.length} loading={strategiesLoading} asOf={asOf}
+        approaches={approachOptions} approach={categoryFilter} setApproach={setCategoryFilter}
+        benchmarks={Object.keys(PMS_BENCHMARKS)} benchmark={selectedBenchmark} setBenchmark={setSelectedBenchmark}
+        recCount={fhRecCount} recommended={isRecommended}
+        toggleRec={() => setCategoryFilter(isRecommended ? "all" : "fh-recommended")}
+        query={search} setQuery={setSearch} onSearch={() => search.trim() && router.push(`?q=${encodeURIComponent(search.trim())}`)}
+        onReset={clearFilters}
+      />
+    );
 
   return (
     <div className={`space-y-4 ${trayVisible ? "pb-[88px]" : ""}`}>
@@ -561,7 +576,6 @@ function PmsTracker() {
           </div>
         </div>
 
-        {home && <SectionLauncher title="Choose a view" items={LAUNCH} />}
 
         {!home && isRecommended && (
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">

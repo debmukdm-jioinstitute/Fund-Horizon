@@ -686,13 +686,67 @@ def public_lead_capture(body: PublicLeadCapture):
     return {"success": True, "lead_id": lead["id"], "sr_no": lead["sr_no"], "lead": lead}
 
 
+RISK_LINK_DAYS = 14
+
+
+def _risk_link_sig(lead_id: str, exp: int) -> str:
+    key = os.environ.get("EMAIL_UNSUB_SECRET") or os.environ.get("RESEND_API_KEY")
+    if not key:
+        raise HTTPException(503, "Client links are not configured on this server.")  # never sign with a guessable key
+    return hmac.new(key.encode(), f"risk:{lead_id}.{exp}".encode(), hashlib.sha256).hexdigest()[:32]
+
+
+def _risk_link_lead(token: str) -> dict:
+    """The lead a risk-profiling link was made for. 410 when the link is forged, expired or already used."""
+    gone = HTTPException(410, "This link is invalid, expired or already used. Please ask your advisor for a new one.")
+    try:
+        lead_id, exp, sig = token.rsplit(".", 2)
+        ok = int(exp) > datetime.now(UTC).timestamp() and hmac.compare_digest(sig, _risk_link_sig(lead_id, int(exp)))
+    except ValueError:
+        ok = False
+    lead = get_crm_repository().get_lead(lead_id) if ok else None
+    if not lead or lead["status"] == "converted":
+        raise gone
+    return lead
+
+
+class RiskLinkIn(BaseModel):
+    name: str = Field(min_length=2, max_length=200)
+    email: str | None = Field(None, max_length=255)
+    mobile: str | None = Field(None, max_length=20)
+
+
+@router.post("/risk-links", status_code=201)
+def create_risk_link(body: RiskLinkIn, me: Me):
+    """Staff: make a one-off risk-profiling link for a client. The client's CRM lead is created now (owned by the
+    sender) so follow-up starts at once; the link only ever opens that client's questionnaire."""
+    repo = get_crm_repository()
+    lead = repo.create_lead(
+        name=body.name.strip(), email=_check_email(body.email), mobile=_check_mobile(body.mobile), source="plan_link",
+        status="new", assigned_rm_id=me["id"], notes="Risk profiling link sent; awaiting client.", actor_id=me["id"],
+    )
+    repo.create_activity(
+        kind="followup", subject=f"Risk profiling link sent: {lead['name']}", body="Awaiting the client's questionnaire.",
+        lead_id=lead["id"], assigned_rm_id=me["id"], actor_id=me["id"],
+    )
+    exp = int((datetime.now(UTC) + timedelta(days=RISK_LINK_DAYS)).timestamp())
+    return {"lead_id": lead["id"], "path": f"/risk-profile?t={lead['id']}.{exp}.{_risk_link_sig(lead['id'], exp)}", "days": RISK_LINK_DAYS}
+
+
+@router.get("/public/risk-link/{token}")
+def public_risk_link(token: str, request: Request):
+    """The client page calls this first: proves the link is live and prefills what the advisor already knows."""
+    _check_auth_rate_limit(request)
+    lead = _risk_link_lead(token)
+    return {"name": lead["name"], "email": lead.get("email") or "", "mobile": lead.get("mobile") or ""}
+
+
 class PublicRiskProfile(BaseModel):
+    token: str = Field(max_length=200)
     name: str = Field(min_length=2, max_length=200)
     email: str = Field(min_length=3, max_length=255)
     phone: str = Field(min_length=8, max_length=20)
-    password: str = Field(min_length=8, max_length=128)
     consent: bool
-    ref: str | None = Field(None, max_length=64, description="RM/admin id that shared the link")
     age: int = Field(ge=18, le=80)
     employment_type: str
     dependents: int = Field(0, ge=0, le=15)
@@ -710,45 +764,47 @@ class PublicRiskProfile(BaseModel):
 
 @router.post("/public/risk-profile")
 def public_risk_profile(body: PublicRiskProfile, request: Request):
-    """Client-facing risk profiling: scores the client, creates their lead + portal account + suitability record,
-    and returns the PDF report. No staff session required (rate limited like signup)."""
+    """Client-facing risk profiling, only through an advisor's one-off link: scores the client, fills in their CRM lead,
+    records the suitability result and returns the PDF. Single use; no portal login is created for the client."""
     from app.api.backoffice import BackofficeRiskProfileRequest, risk_profile_report
     from app.api.crm_products import _ensure_schema, _store
 
     _check_auth_rate_limit(request)
+    lead = _risk_link_lead(body.token)
     if not body.consent:
         raise HTTPException(422, "Consent is required.")
     if len(body.answers) != 10 or any(not 0 <= v <= 4 for v in body.answers.values()):
         raise HTTPException(422, "Answer all 10 questions.")
-    name, email = body.name.strip(), body.email.strip().lower()
+    name, email = body.name.strip(), _check_email(body.email)
     mobile = _check_mobile(re.sub(r"[^\d+]", "", body.phone.strip()))
-    email = _check_email(email)
     if sqlite.get_customer_by_email(email) or sqlite.get_customer_by_mobile(mobile):
-        raise HTTPException(409, "An account with these details already exists. Please sign in or contact your advisor.")
-    rm_id = body.ref if body.ref and (sqlite.get_customer_by_id(body.ref) or {}).get("role") in ("rm", "admin") else None
+        raise HTTPException(409, "These details are already registered with us. Please contact your advisor.")
+    rm_id = lead["assigned_rm_id"]
 
     profile, pdf = risk_profile_report(BackofficeRiskProfileRequest(
-        **body.model_dump(exclude={"name", "email", "phone", "password", "consent", "ref"}), first_name=name,
+        **body.model_dump(exclude={"name", "email", "phone", "consent", "token"}), first_name=name,
     ))
     repo = get_crm_repository()
-    lead = repo.create_lead(
-        name=name, email=email, mobile=mobile, source="website", status="new", assigned_rm_id=rm_id,
-        notes="Completed client risk profiling via shared link.", actor_id="risk_profile_link",
-    )
+    repo.update_lead(lead["id"], {"name": name, "email": email, "mobile": mobile}, actor_id="risk_profile_link")
     try:
         res = repo.convert_lead(
-            lead["id"], actor_id="risk_profile_link", owner_rm_id=rm_id, password_hash=_hash_password(body.password),
+            lead["id"], actor_id="risk_profile_link", owner_rm_id=rm_id, password_hash=_hash_password(secrets.token_urlsafe(32)),
         )
     except CrmCoreError as e:
         raise HTTPException(409, str(e)) from e
     _ensure_schema()
     band = profile["band"]
     _store().create_suitability({
-        "customer_id": res["customer_id"], "risk_band": band, "recorded_by_rm_id": rm_id, "objectives": "Client risk profiling via shared link",
+        "customer_id": res["customer_id"], "risk_band": band, "recorded_by_rm_id": rm_id, "objectives": "Client risk profiling via advisor link",
         "financial_status": f"Monthly income Rs {body.monthly_income:,}; capacity {profile['capacity']['score']}/100",
         "investment_experience": None, "score": profile["tolerance"], "answers": json.dumps(body.answers),
         "review_due": (datetime.now(IST).date() + timedelta(days=365)).isoformat(), "max_riskometer": p3.BAND_MAX_RISKOMETER[band],
     })
+    repo.create_activity(
+        kind="review", subject=f"Risk profile completed: {name} ({band})",
+        body=f"Tolerance {profile['tolerance']}, capacity {profile['capacity']['score']}/100. Follow up with suitable products.",
+        lead_id=lead["id"], assigned_rm_id=rm_id, actor_id="risk_profile_link",
+    )
     return Response(
         content=pdf, media_type="application/pdf",
         headers={"Content-Disposition": 'attachment; filename="risk-profile.pdf"'},

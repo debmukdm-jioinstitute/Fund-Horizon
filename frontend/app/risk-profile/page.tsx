@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Logo from "@/components/Logo";
 import { API_URL, resolveApiUrl } from "@/lib/api";
@@ -34,7 +34,8 @@ export default function ClientRiskProfilePage() {
 }
 
 function Form() {
-  const ref = useSearchParams().get("ref") ?? undefined;
+  const token = useSearchParams().get("t") ?? "";
+  const [state, setState] = useState<"checking" | "ok" | "gone">(token ? "checking" : "gone");
   const [f, setF] = useState<Record<string, string>>({ retirement_age: "60", dependents: "0" });
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [consent, setConsent] = useState(false);
@@ -42,6 +43,19 @@ function Form() {
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const set = (k: string, v: string) => setF((p) => ({ ...p, [k]: v }));
+
+  // The advisor's link is checked first and prefills what they already know; a used, expired or missing link shows a notice instead.
+  useEffect(() => {
+    if (!token) return;
+    fetch(resolveApiUrl(`${API_URL}/api/crm/public/risk-link/${encodeURIComponent(token)}`))
+      .then(async (r) => {
+        if (!r.ok) return setState("gone");
+        const j = await r.json();
+        setF((p) => ({ ...p, name: j.name || "", email: j.email || "", phone: j.mobile || "" }));
+        setState("ok");
+      })
+      .catch(() => setState("gone"));
+  }, [token]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -55,7 +69,7 @@ function Form() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: f.name?.trim(), email: f.email?.trim(), phone: f.phone?.trim(), password: f.password, consent, ref,
+          token, name: f.name?.trim(), email: f.email?.trim(), phone: f.phone?.trim(), consent,
           age: n("age"), employment_type: f.employment_type, dependents: n("dependents"), retirement_age: n("retirement_age"),
           ...Object.fromEntries(MONEY.map(([k]) => [k, n(k)])), answers,
         }),
@@ -93,13 +107,16 @@ function Form() {
           <Logo size="lg" showSubtitle href="/" />
           <h1 className="text-2xl font-semibold">Your Risk Profile</h1>
         </div>
-        {done ? (
+        {state !== "ok" ? (
+          <div className="bg-white dark:bg-[#171E27] border border-[#E4E9EF] dark:border-[#2B3644] rounded-2xl p-8 text-center text-sm text-[#536176] dark:text-[#A8B4C4]">
+            {state === "checking" ? "Checking your link…" : "This link is invalid, expired or already used. Please ask your advisor for a new one."}
+          </div>
+        ) : done ? (
           <div className="bg-white dark:bg-[#171E27] border border-[#E4E9EF] dark:border-[#2B3644] rounded-2xl p-8 text-center space-y-3">
             <h2 className="text-xl font-semibold">Thank you, {f.name}!</h2>
             <p className="text-sm text-[#536176] dark:text-[#A8B4C4]">
-              Your report has been downloaded. Your account is ready, and you can sign in with {f.email}. Your advisor will be in touch.
+              Your report has been downloaded. Your advisor will be in touch.
             </p>
-            <a href="/login" className="inline-block rounded-lg bg-[#0176D3] px-4 py-2 text-sm font-semibold text-white">Sign in</a>
           </div>
         ) : (
           <form onSubmit={submit} className="bg-white dark:bg-[#171E27] border border-[#E4E9EF] dark:border-[#2B3644] rounded-2xl p-6 space-y-6">
@@ -108,7 +125,6 @@ function Form() {
               {field("name", "Full name", "text", { minLength: 2 })}
               {field("email", "Email", "email")}
               {field("phone", "Mobile number", "tel", { minLength: 10 })}
-              {field("password", "Create a password (min 8 characters)", "password", { minLength: 8 })}
               {field("age", "Age", "number", { min: 18, max: 80 })}
               <label className="block text-xs font-medium">
                 Employment
@@ -140,7 +156,7 @@ function Form() {
             </section>
             <label className="flex items-start gap-2 text-xs">
               <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5" />
-              I agree that Fund Horizon may store my details to assess my risk profile, create my account and contact me about suitable investments.
+              I agree that Fund Horizon may store my details to assess my risk profile and contact me about suitable investments.
             </label>
             {error && <div className="rounded-lg border border-[#B42332]/30 bg-[#B42332]/5 p-3 text-xs text-[#B42332]">{error}</div>}
             <button disabled={busy} className="w-full rounded-lg bg-[#0176D3] py-2.5 text-sm font-semibold text-white disabled:opacity-50">

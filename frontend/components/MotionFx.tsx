@@ -2,6 +2,16 @@
 
 import { useEffect } from "react";
 
+/** Small bordered cards (stat tiles, info boxes) tilt too; big panels, tables, forms, charts and pop-up hosts never do. */
+function autoTilt(n: Element | null): HTMLElement | null {
+  const c = n?.closest<HTMLElement>('main [class~="border"][class*="rounded"]');
+  if (!c || c.classList.contains("fixed")) return null;
+  const r = c.getBoundingClientRect();
+  if (r.width > 700 || r.height > 220 || c.querySelector("table,input,select,textarea,svg.recharts-surface,[role=listbox],[role=menu]")) return null;
+  c.setAttribute("data-tilt", "");
+  return c;
+}
+
 /** Pointer tilt + glare for any element with data-tilt (Apple-style depth in the browser). Mouse/pen only, never touch. */
 export default function MotionFx() {
   useEffect(() => {
@@ -10,7 +20,7 @@ export default function MotionFx() {
     const reset = () => { if (el) { el.style.setProperty("--rx", "0deg"); el.style.setProperty("--ry", "0deg"); el.removeAttribute("data-tilting"); } el = null; };
     const move = (e: PointerEvent) => {
       if (e.pointerType === "touch") return;
-      const t = (e.target as Element | null)?.closest<HTMLElement>("[data-tilt]") ?? null;
+      const t = (e.target as Element | null)?.closest<HTMLElement>("[data-tilt]") ?? autoTilt(e.target as Element | null);
       if (t !== el) { reset(); el = t; }
       if (!t) return;
       const r = t.getBoundingClientRect();

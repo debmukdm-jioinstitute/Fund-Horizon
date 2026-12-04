@@ -589,3 +589,8 @@ button:not(:disabled):hover, a[class*="border"]:hover, [role="tab"]:hover, selec
 /* One box shape site-wide: any full-border box inside the app that has no radius of its own gets the 12px terminal radius. */
 main :is(div, section, form, aside, article, label, fieldset)[class~="border"]:not([class*="rounded"]):not(.fixed) { border-radius: 12px; }
 main :is(button, a, input, select, textarea, kbd)[class~="border"]:not([class*="rounded"]) { border-radius: 10px; }
+
+/* Search strips: the strip is the box; the input inside it is bare (no nested second box). */
+[role="search"] { border: 1px solid var(--box-border); border-radius: 12px; }
+[role="search"] input { border: 0 !important; box-shadow: none !important; background: transparent !important; outline: none; }
+[role="search"]:focus-within { border-color: var(--terminal-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--terminal-accent) 22%, transparent); }

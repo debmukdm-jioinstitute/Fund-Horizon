@@ -161,7 +161,7 @@ export default function ImportTab() {
           <button
             type="button"
             onClick={() => fileRef.current?.click()}
-            className="px-4 py-2 text-xs font-semibold bg-terminal-surface hover:bg-[#ECEBEA] text-[#444444]  transition"
+            className="px-4 py-2 text-xs font-semibold border border-terminal-border bg-terminal-surface hover:bg-terminal-accentBg text-terminal-primary  transition"
           >
             Pick a CSV file
           </button>
@@ -200,7 +200,7 @@ export default function ImportTab() {
 
           <div className="overflow-x-auto max-h-72 overflow-y-auto  border border-[#ECEBEA]">
             <table className="w-full text-left text-xs">
-              <thead className="bg-terminal-surface/80 text-[#444444] uppercase tracking-wider font-semibold border-b border-[#ECEBEA] text-xs sticky top-0">
+              <thead className="bg-terminal-surface/80 text-terminal-primary uppercase tracking-wider font-semibold border-b border-[#ECEBEA] text-xs sticky top-0">
                 <tr>
                   {EXPECTED_COLUMNS.map((c) => (
                     <th key={c} className="px-4 py-2.5 font-mono">
@@ -210,7 +210,7 @@ export default function ImportTab() {
                   <th className="px-4 py-2.5">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#ECEBEA] text-[#444444]">
+              <tbody className="divide-y divide-[#ECEBEA] text-terminal-primary">
                 {preview.slice(0, 100).map((r, i) => {
                   const bad = !r.name || !r.email;
                   return (
@@ -269,13 +269,13 @@ export default function ImportTab() {
           {result.skipped.length > 0 && (
             <div className=" border border-[#ECEBEA] overflow-hidden">
               <table className="w-full text-left text-xs">
-                <thead className="bg-terminal-surface/80 text-[#444444] uppercase tracking-wider font-semibold border-b border-[#ECEBEA] text-xs">
+                <thead className="bg-terminal-surface/80 text-terminal-primary uppercase tracking-wider font-semibold border-b border-[#ECEBEA] text-xs">
                   <tr>
                     <th className="px-4 py-2.5">Email</th>
                     <th className="px-4 py-2.5">Reason</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#ECEBEA] text-[#444444]">
+                <tbody className="divide-y divide-[#ECEBEA] text-terminal-primary">
                   {result.skipped.map((s, i) => (
                     <tr key={i}>
                       <td className="px-4 py-2 font-mono text-xs">{s.email || "–"}</td>

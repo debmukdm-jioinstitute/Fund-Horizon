@@ -45,7 +45,7 @@ export default function DuplicateDialog({
           ))}
         </ul>
         <div className="flex gap-2">
-          <button type="button" onClick={onCancel} className="flex-1 px-3 py-2 text-xs font-semibold bg-terminal-surface  hover:bg-[#ECEBEA]  transition">Cancel</button>
+          <button type="button" onClick={onCancel} className="flex-1 px-3 py-2 text-xs font-semibold border border-terminal-border bg-terminal-surface  hover:bg-terminal-accentBg  transition">Cancel</button>
           <button type="button" onClick={onContinue} className="flex-1 px-3 py-2 text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white  transition">Continue anyway</button>
         </div>
       </div>

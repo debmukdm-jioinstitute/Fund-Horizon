@@ -68,7 +68,7 @@ function OppCard({
           <button
             type="button"
             aria-label={`Drag ${o.title}`}
-            className="mt-0.5 cursor-grab touch-none select-none text-[#939393] hover:text-[#444444] "
+            className="mt-0.5 cursor-grab touch-none select-none text-[#939393] hover:text-terminal-primary "
             {...listeners}
             {...attributes}
           >
@@ -104,7 +104,7 @@ function OppCard({
                 disabled={busy || !prev}
                 onClick={() => prev && onMove(o, prev)}
                 title={prev ? `Move back to ${stageLabel(prev)}` : "First stage"}
-                className="flex-1 text-xs font-semibold px-2 py-1  bg-terminal-surface  text-[#444444]  hover:bg-[#ECEBEA] disabled:opacity-40"
+                className="flex-1 text-xs font-semibold px-2 py-1  border border-terminal-border bg-terminal-surface  text-terminal-primary  hover:bg-terminal-accentBg disabled:opacity-40"
               >
                 ← Back
               </button>
@@ -275,7 +275,7 @@ export default function PipelinesTab() {
             className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
               line === p.value
                 ? "bg-[#181818] text-white border-[#181818] dark:bg-[#0176D3] dark:border-[#0176D3]"
-                : "bg-terminal-surface  text-[#444444]  border-terminal-border  hover:border-[#939393]"
+                : "bg-terminal-surface  text-terminal-primary  border-terminal-border  hover:border-[#939393]"
             }`}
           >
             {p.label}
@@ -322,7 +322,7 @@ export default function PipelinesTab() {
         <div className="fixed inset-0 z-50 bg-[#181818]/40 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Mark opportunity lost">
           <div className="bg-terminal-surface   border border-[#ECEBEA]  shadow-xl w-full max-w-md p-6 space-y-3">
             <h3 className="text-base font-bold text-terminal-primary ">Mark “{losing.title}” as lost</h3>
-            <label className="block text-xs font-semibold text-[#444444] " htmlFor="lost-reason">
+            <label className="block text-xs font-semibold text-terminal-primary " htmlFor="lost-reason">
               Reason (required)
             </label>
             <textarea
@@ -335,7 +335,7 @@ export default function PipelinesTab() {
             />
             {lostError && <p className="text-xs font-medium text-rose-700 dark:text-rose-300">{lostError}</p>}
             <div className="flex gap-2">
-              <button type="button" onClick={() => setLosing(null)} className="flex-1 px-3 py-2 text-xs font-semibold bg-terminal-surface  hover:bg-[#ECEBEA] text-[#444444]   transition">
+              <button type="button" onClick={() => setLosing(null)} className="flex-1 px-3 py-2 text-xs font-semibold border border-terminal-border bg-terminal-surface  hover:bg-terminal-accentBg text-terminal-primary   transition">
                 Cancel
               </button>
               <button type="button" onClick={confirmLost} disabled={movingId === losing.id} className="flex-1 px-3 py-2 text-xs font-bold bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white  transition">

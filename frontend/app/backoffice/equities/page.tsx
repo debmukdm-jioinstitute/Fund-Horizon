@@ -318,7 +318,7 @@ export default function EquitiesPage() {
         }
       >
         {err && <p className="text-sm text-[#E5484D]">{err}</p>}
-        <section className="bg-terminal-surface p-5">
+        <section className="border border-terminal-border bg-terminal-surface p-5">
           <label htmlFor="home-stock-search" className="mb-2 block font-mono text-[11px] uppercase tracking-[0.08em] text-terminal-secondary">Research any stock (NSE)</label>
           <EquitySearch id="home-stock-search" pickLabel="Research ↗" onPick={(x) => { names.current[x.symbol] = x.name; setSelectedStock(x.symbol); }} />
         </section>
@@ -350,7 +350,7 @@ export default function EquitiesPage() {
       subtitle={!inResearch && isHome && !selectedStock ? "One watchlist. Every basket, index and stock in one place." : undefined}
       back={!inResearch && !isHome && !selectedStock ? { label: "Portfolios home", href: "/backoffice/equities", onClick: () => { setActiveId(HOME); } } : undefined}
       actions={
-        <div role="tablist" aria-label="Equities workspace" className="inline-flex bg-terminal-surface p-1 text-[14px]">
+        <div role="tablist" aria-label="Equities workspace" className="inline-flex border border-terminal-border bg-terminal-surface p-1 text-[14px]">
           {([["portfolios", "Smallcase Portfolios"], ["research", "Equity Research"]] as const).map(([id, label]) => (
             <button key={id} role="tab" aria-selected={ws === id} className={`px-4 py-2 ${ws === id ? "bg-terminal-accent text-terminal-bg" : "text-terminal-primary hover:bg-terminal-accentBg"}`}
               onClick={() => { if (id === ws || !guardDiscard()) return; setDraft(null); setSelectedStock(null); setWs(id); }}>{label}</button>

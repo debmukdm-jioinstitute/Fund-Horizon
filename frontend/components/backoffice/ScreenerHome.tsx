@@ -79,7 +79,7 @@ export default function ScreenerHome(p: Props) {
           ))}
           <button type="button" aria-expanded={edit} onClick={() => setEdit((v) => !v)} className="text-[16px] text-terminal-accent">Edit categories {edit ? "↑" : "↓"}</button>
           {edit && (
-            <div className="space-y-2 bg-terminal-surface p-3 text-[14px] text-terminal-primary">
+            <div className="space-y-2 border border-terminal-border bg-terminal-surface p-3 text-[14px] text-terminal-primary">
               <div role="tablist" className="flex flex-wrap gap-1">
                 {p.groups.map((g) => (
                   <button key={g.group} role="tab" aria-selected={group === g.group} onClick={() => setGroup(g.group)}

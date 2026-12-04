@@ -38,7 +38,7 @@ export default function SentEmailsPage() {
       actions={<button type="button" onClick={() => setComposing(true)} className={limeBtn} style={limeStyle}>Compose email</button>}>
       {composing && <EmailDialog onClose={() => setComposing(false)} onSent={() => load(0)} />}
       {error && <p role="alert" className="text-[13px] text-[#B42318] dark:text-[#FF7D86]">{error}</p>}
-      <div className="overflow-x-auto bg-terminal-surface text-terminal-primary">
+      <div className="overflow-x-auto border border-terminal-border bg-terminal-surface text-terminal-primary">
         <table className="w-full min-w-[560px] text-left text-[13.5px]" aria-label="Sent emails">
           <thead><tr>{["Sent", "Client", "Subject", "Details"].map((h) => <th key={h} className={`px-4 py-3 ${monoLabel}`}>{h}</th>)}</tr></thead>
           <tbody>

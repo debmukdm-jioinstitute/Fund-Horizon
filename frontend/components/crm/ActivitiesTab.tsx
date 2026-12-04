@@ -33,10 +33,10 @@ function endOfDay(d: Date): Date {
 function kindChip(kind: ActivityKind) {
   const tones: Record<ActivityKind, string> = {
     call: "bg-[#D8E6FE] text-terminal-accent",
-    meeting: "bg-[#ECEBEA] text-[#444444]",
+    meeting: "bg-[#ECEBEA] text-terminal-primary",
     note: "bg-gray-100 text-gray-700",
     followup: "bg-amber-100 text-amber-600",
-    email: "bg-terminal-surface text-[#444444]",
+    email: "bg-terminal-surface text-terminal-primary",
     review: "bg-rose-100 text-rose-700",
     whatsapp: "bg-terminal-accentBg text-[#014486]",
   };
@@ -71,7 +71,7 @@ function ActivityCard({ a, busy, onDone, onReopen, onDelete }: {
           <button
             disabled={busy}
             onClick={() => onReopen(a)}
-            className="text-xs font-semibold px-2 py-1  bg-terminal-surface text-[#444444] hover:bg-[#ECEBEA] disabled:opacity-50"
+            className="text-xs font-semibold px-2 py-1  border border-terminal-border bg-terminal-surface text-terminal-primary hover:bg-terminal-accentBg disabled:opacity-50"
           >
             Reopen
           </button>
@@ -229,8 +229,8 @@ export default function ActivitiesTab() {
   const sections: { title: string; items: Activity[]; empty: string; tone: string }[] = [
     { title: "Overdue", items: groups.overdue, empty: "Nothing overdue. Nice work.", tone: "text-rose-700" },
     { title: "Due today", items: groups.today, empty: "Nothing due today.", tone: "text-amber-600" },
-    { title: "Upcoming", items: groups.upcoming, empty: "Nothing scheduled ahead.", tone: "text-[#444444]" },
-    { title: "No due date", items: groups.undated, empty: "No undated tasks.", tone: "text-[#444444]" },
+    { title: "Upcoming", items: groups.upcoming, empty: "Nothing scheduled ahead.", tone: "text-terminal-primary" },
+    { title: "No due date", items: groups.undated, empty: "No undated tasks.", tone: "text-terminal-primary" },
     { title: "Completed", items: groups.done, empty: "No completed tasks yet.", tone: "text-terminal-accent" },
   ];
 
@@ -253,7 +253,7 @@ export default function ActivitiesTab() {
       {showForm && (
         <form onSubmit={create} className="bg-terminal-surface border border-terminal-border  p-4 space-y-3 shadow-sm">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <label className="text-xs font-semibold text-[#444444] space-y-1">
+            <label className="text-xs font-semibold text-terminal-primary space-y-1">
               <span>Type</span>
               <select
                 value={kind}
@@ -265,7 +265,7 @@ export default function ActivitiesTab() {
                 ))}
               </select>
             </label>
-            <label className="text-xs font-semibold text-[#444444] space-y-1">
+            <label className="text-xs font-semibold text-terminal-primary space-y-1">
               <span>Due on</span>
               <input
                 type="datetime-local"
@@ -278,7 +278,7 @@ export default function ActivitiesTab() {
               )}
             </label>
           </div>
-          <label className="text-xs font-semibold text-[#444444] space-y-1 block">
+          <label className="text-xs font-semibold text-terminal-primary space-y-1 block">
             <span>Subject</span>
             <input
               value={subject}
@@ -289,7 +289,7 @@ export default function ActivitiesTab() {
             />
             {subjectError && <span className="block text-xs font-medium text-rose-700">{subjectError}</span>}
           </label>
-          <label className="text-xs font-semibold text-[#444444] space-y-1 block">
+          <label className="text-xs font-semibold text-terminal-primary space-y-1 block">
             <span>Notes</span>
             <textarea
               value={body}
@@ -299,22 +299,22 @@ export default function ActivitiesTab() {
             />
           </label>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-            <label className="text-xs font-semibold text-[#444444] space-y-1">
+            <label className="text-xs font-semibold text-terminal-primary space-y-1">
               <span>Household ID</span>
               <input value={householdId} onChange={(e) => setHouseholdId(e.target.value)} placeholder="optional"
                 className="w-full border border-terminal-border  px-2 py-1.5 text-xs font-normal" />
             </label>
-            <label className="text-xs font-semibold text-[#444444] space-y-1">
+            <label className="text-xs font-semibold text-terminal-primary space-y-1">
               <span>Customer ID</span>
               <input value={customerId} onChange={(e) => setCustomerId(e.target.value)} placeholder="optional"
                 className="w-full border border-terminal-border  px-2 py-1.5 text-xs font-normal" />
             </label>
-            <label className="text-xs font-semibold text-[#444444] space-y-1">
+            <label className="text-xs font-semibold text-terminal-primary space-y-1">
               <span>Opportunity ID</span>
               <input value={opportunityId} onChange={(e) => setOpportunityId(e.target.value)} placeholder="optional"
                 className="w-full border border-terminal-border  px-2 py-1.5 text-xs font-normal" />
             </label>
-            <label className="text-xs font-semibold text-[#444444] space-y-1">
+            <label className="text-xs font-semibold text-terminal-primary space-y-1">
               <span>Assign to</span>
               <select value={assignee} onChange={(e) => setAssignee(e.target.value)}
                 className="w-full border border-terminal-border  px-2 py-1.5 text-xs font-normal">

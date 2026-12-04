@@ -21,7 +21,7 @@ export default function PathBar({
         const state = s === current ? "current" : idx >= 0 && i < idx ? "done" : "todo";
         const tone =
           state === "current"
-            ? current === "lost" ? "bg-rose-600 text-white" : "bg-terminal-accent text-white"
+            ? current === "lost" ? "bg-rose-600 text-white" : "bg-terminal-accent text-terminal-bg"
             : state === "done"
               ? "bg-[#D8E6FE] dark:bg-[#12385C] text-[#014486] dark:text-[#CFE6FC]"
               : "bg-[#ECEBEA]  text-terminal-secondary ";

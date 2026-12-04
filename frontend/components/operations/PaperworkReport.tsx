@@ -443,7 +443,7 @@ export default function PaperworkReport() {
         )}
         {msg && <p role="status" className={`mt-2 text-[13px] ${msg.ok ? "text-[#147A3D] dark:text-[#6EE7A0]" : "text-[#B42318] dark:text-[#FF7D86]"}`}>{msg.text}</p>}
         {statements.map((st) => (
-          <div key={st.file} className="mt-3  bg-terminal-surface  px-3.5 py-2.5 text-[13px]">
+          <div key={st.file} className="mt-3 border border-terminal-border bg-terminal-surface px-3.5 py-2.5 text-[13px]">
             <b>{st.provider} statement</b> <span className={muted}>({st.file}{st.as_on ? `, as on ${st.as_on}` : ""})</span>
             <div className="mt-1">
               {st.client.name || "Name not found"} · {st.client.email || "no email found"} · {st.client.mobile || "no mobile found"}{st.client.pan ? ` · PAN ${st.client.pan}` : ""}
@@ -499,7 +499,7 @@ export default function PaperworkReport() {
           </div>
         ))}
         {valuation && (
-          <div className="mt-3  bg-terminal-surface  px-3.5 py-2.5 text-[13px]">
+          <div className="mt-3 border border-terminal-border bg-terminal-surface px-3.5 py-2.5 text-[13px]">
             <b>Valuation cross-check</b> ({valuation.date}, {valuation.rows} funds): invested ₹{inr(valuation.invested, 2)} ·
             current ₹{inr(valuation.value, 2)} · XIRR {valuation.xirr ?? "—"}%. This total is not the report —
             it is shown so the difference against the buckets can be checked.

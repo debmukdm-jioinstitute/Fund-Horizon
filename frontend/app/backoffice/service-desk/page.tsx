@@ -422,10 +422,10 @@ export default function ServiceDeskPage() {
         </form>
       )}
 
-      <div role="search" className="flex items-center gap-4 bg-terminal-surface px-5 py-4">
-        <span aria-hidden className="text-terminal-accent">⌕</span>
+      <div role="search" className={`${card} flex items-center gap-3 px-4 py-2.5 focus-within:!border-terminal-accent`}>
+        <svg aria-hidden className="h-5 w-5 shrink-0 text-terminal-accent" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
         <input type="text" value={searchQ} onChange={(e) => setSearchQ(e.target.value)} aria-label="Search service queries" placeholder="Search by ticket ID (e.g. SR-XXXXXX), client name, or keywords…"
-          className="min-w-0 flex-1 bg-transparent text-[18px] text-terminal-primary outline-none placeholder:text-terminal-secondary" />
+          className="min-w-0 flex-1 !border-0 !bg-transparent !px-0 text-[16px] text-terminal-primary !shadow-none outline-none placeholder:text-terminal-secondary" />
       </div>
 
       {/* Ticket List & Process Workflow */}

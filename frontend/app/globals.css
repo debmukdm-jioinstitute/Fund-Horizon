@@ -585,3 +585,7 @@ button:not(:disabled):hover, a[class*="border"]:hover, [role="tab"]:hover, selec
 .fh-grid tbody tr:nth-child(even) { background-color: color-mix(in srgb, var(--terminal-accent) 5%, transparent); }
 .fh-grid tfoot td { background: var(--terminal-accent-bg); border-top: 2px solid var(--box-border); }
 .fh-grid td, .fh-grid th { color: var(--terminal-text-primary); }
+
+/* One box shape site-wide: any full-border box inside the app that has no radius of its own gets the 12px terminal radius. */
+main :is(div, section, form, aside, article, label, fieldset)[class~="border"]:not([class*="rounded"]):not(.fixed) { border-radius: 12px; }
+main :is(button, a, input, select, textarea, kbd)[class~="border"]:not([class*="rounded"]) { border-radius: 10px; }

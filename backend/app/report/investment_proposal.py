@@ -4,13 +4,14 @@ historical returns, month-by-month cash flow, SIP top-up comparison, charts and 
 
 import io
 
-from reportlab.graphics.shapes import Drawing, Polygon, Rect, String
+from reportlab.graphics.shapes import Drawing, Polygon, Rect, String, Wedge
 from reportlab.lib.colors import HexColor, white
 from reportlab.lib.enums import TA_JUSTIFY
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
-from reportlab.platypus import CondPageBreak, Image, KeepTogether, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from reportlab.platypus import CondPageBreak, Image, KeepTogether, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
+from app.backoffice.fh_history import today_ist
 from app.backoffice.investment_proposal import RISKS
 from app.report import charts
 from app.report.fmt import inr, xml_escape
@@ -90,6 +91,104 @@ def _gauge(risk: str, width: float) -> Drawing | str:
     return d
 
 
+INK, MUTED, LINE, DEEP = "#0F172A", "#64748B", "#CBDCF7", "#1E40AF"
+SHADES = ["#1E40AF", "#38BDF8", "#0D9488", "#93C5FD", "#172554", "#0284C7", "#5EEAD4", "#64748B", "#7DD3FC"]
+SMALL = ParagraphStyle("s", parent=CELL, fontSize=7, leading=9, textColor=HexColor(INK))
+HALF = (WIDTH - 8) / 2
+
+
+def _card(title: str, body, width: float, aside: str = "") -> Table:
+    head = Table([[Paragraph(title, ParagraphStyle("ct", parent=SMALL, fontName=B, fontSize=8.5, leading=11)),
+                   Paragraph(aside, ParagraphStyle("ca", parent=SMALL, alignment=2, textColor=HexColor(MUTED)))]],
+                 colWidths=[(width - 16) * 0.7, (width - 16) * 0.3], style=[("TOPPADDING", (0, 0), (-1, -1), 0), ("BOTTOMPADDING", (0, 0), (-1, -1), 0), ("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 0)])
+    return Table([[head], [body]], colWidths=[width], style=[
+        ("BOX", (0, 0), (-1, -1), 0.6, HexColor(LINE)), ("LINEBELOW", (0, -1), (-1, -1), 1.6, HexColor("#93C5FD")), ("LINEBELOW", (0, 0), (-1, 0), 0.5, HexColor("#DBEAFE")),
+        ("LEFTPADDING", (0, 0), (-1, -1), 8), ("RIGHTPADDING", (0, 0), (-1, -1), 8), ("TOPPADDING", (0, 0), (-1, -1), 2), ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
+        ("VALIGN", (0, 0), (-1, -1), "TOP")])
+
+
+def _two(a, b, wa: float = HALF) -> Table:
+    return Table([[a, "", b]], colWidths=[wa, 8, WIDTH - 8 - wa], style=[("VALIGN", (0, 0), (-1, -1), "TOP"), ("LEFTPADDING", (0, 0), (-1, -1), 0),
+                 ("RIGHTPADDING", (0, 0), (-1, -1), 0), ("TOPPADDING", (0, 0), (-1, -1), 0), ("BOTTOMPADDING", (0, 0), (-1, -1), 0)])
+
+
+def _alloc(rows: list[tuple[str, float]], width: float, centre: str) -> Drawing:
+    """Donut beside a legend with a thin share bar under each name."""
+    height = max(70, 15 * len(rows))
+    d = Drawing(width, height)
+    cx, cy, start = 44, height / 2, 90.0
+    for i, (_, share) in enumerate(rows):
+        sweep = 360 * share / 100
+        if sweep > 0.2:
+            d.add(Wedge(cx, cy, 33, start - sweep, start, radius1=22, fillColor=HexColor(SHADES[i % len(SHADES)]), strokeColor=white, strokeWidth=0.5))
+        start -= sweep
+    d.add(String(cx, cy - 3, centre, fontName=B, fontSize=8.5, textAnchor="middle", fillColor=HexColor(INK)))
+    left, y = 100, cy + 15 * len(rows) / 2
+    for i, (name, share) in enumerate(rows):
+        shade = HexColor(SHADES[i % len(SHADES)])
+        y -= 15
+        d.add(Rect(left, y + 7, 6, 6, fillColor=shade, strokeColor=None))
+        d.add(String(left + 10, y + 7, name if len(name) <= 52 else name[:51] + "…", fontName=R, fontSize=7, fillColor=HexColor(INK)))
+        d.add(String(width, y + 7, f"{share:.1f}%", fontName=B, fontSize=7, textAnchor="end", fillColor=HexColor(INK)))
+        d.add(Rect(left, y + 2, width - left, 2, fillColor=HexColor("#E2E8F0"), strokeColor=None))
+        d.add(Rect(left, y + 2, (width - left) * share / 100, 2, fillColor=shade, strokeColor=None))
+    return d
+
+
+def _data_table(head: list[str], rows: list[list], widths: list[float], left: int = 1) -> Table:
+    h = ParagraphStyle("th", parent=SMALL, fontName=B, textColor=HexColor(MUTED))
+    num = ParagraphStyle("thn", parent=h, alignment=2)
+    data = [[Paragraph(x, h if i < left else num) for i, x in enumerate(head)]] + [[_p(x, SMALL) if i < left else x for i, x in enumerate(r)] for r in rows]
+    return Table(data, colWidths=widths, repeatRows=1, style=[
+        ("FONT", (left, 1), (-1, -1), R, 7), ("ALIGN", (left, 0), (-1, -1), "RIGHT"), ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("BACKGROUND", (0, 0), (-1, 0), HexColor("#EFF6FF")), ("LINEBELOW", (0, 0), (-1, -2), 0.4, HexColor("#DBEAFE")),
+        ("LEFTPADDING", (0, 0), (-1, -1), 4), ("RIGHTPADDING", (0, 0), (-1, -1), 4), ("TOPPADDING", (0, 0), (-1, -1), 2.5), ("BOTTOMPADDING", (0, 0), (-1, -1), 2.5)])
+
+
+def _glance(r: dict, client: str) -> list:
+    """The dashboard page: headline figures, two charts, two allocations, schedule, risk figures and scheme analytics."""
+    rep, g = r["report"], r["report"]["glance"]
+    title = Paragraph(f'<font color="#2563EB" size="7">INVESTMENT REPORT · {r["years"]:g} YEARS</font><br/>Your Plan at a Glance',
+                      ParagraphStyle("gt", fontName=B, fontSize=14, leading=16, textColor=HexColor(INK)))
+    cells = [Paragraph(f'<font color="{MUTED}" size="6.5">{xml_escape(k["label"].upper())}</font><br/>'
+                       f'<font color="{DEEP if k["main"] else INK}">{k["value"]}</font>' + (f' <font color="#1D4ED8" size="7">{k["badge"]}</font>' if k["badge"] else ""),
+                       ParagraphStyle("k", fontName=B, fontSize=11, leading=13)) for k in g["kpis"]]
+    style = [("VALIGN", (0, 0), (-1, -1), "MIDDLE"), ("LINEBELOW", (0, 0), (-1, -1), 0, white)]
+    for i, k in enumerate(g["kpis"]):
+        style += [("BOX", (1 + i * 2, 0), (1 + i * 2, 0), 0.6, HexColor("#BFDBFE")), ("LINEBELOW", (1 + i * 2, 0), (1 + i * 2, 0), 1.6, HexColor("#2563EB" if k["main"] else "#93C5FD")),
+                  ("BACKGROUND", (1 + i * 2, 0), (1 + i * 2, 0), HexColor("#E0EEFF" if k["main"] else "#F6F9FF"))]
+    spaced = [c for cell in cells for c in (cell, "")][:-1]
+    widths = [w for _ in cells for w in (132, 6)][:-1]
+    header = Table([[title] + spaced], colWidths=[WIDTH - sum(widths)] + widths, style=style)
+
+    value_label, invested_label = rep["curve_labels"]
+    img_w = (HALF - 18) / mm
+    charts_row = _two(_card("Projected Growth", _img(charts.growth_chart(r["curve"], value_label, invested_label), img_w), HALF),
+                      _card(g["bars"]["title"], _img(charts.depth_bars(g["bars"]), img_w), HALF))
+    by_scheme = sorted(((x["name"].split(" - ")[0], x["alloc_pct"]) for x in r["schemes"]), key=lambda t: -t[1])
+    by_cat = sorted(((c["name"], c["pct"]) for c in r["category"]), key=lambda t: -t[1])
+    alloc_row = _two(_card("Fund Allocation", _alloc(by_scheme, HALF - 16, "100%"), HALF, f"{len(by_scheme)} schemes"),
+                     _card("Category Split", _alloc(by_cat, HALF - 16, str(len(by_cat))), HALF, f"{len(by_cat)} categories"))
+
+    wide = WIDTH * 0.52
+    cols = g["schedule"]["head"]
+    schedule = _card("Year-by-Year Projection (Rs.)", _data_table(cols, g["schedule"]["rows"], [(wide - 16) / len(cols)] * len(cols)), wide)
+    side = WIDTH - 8 - wide
+    boxes = [Paragraph(f'<font color="{MUTED}" size="6.5">{xml_escape(k.upper())}</font><br/>{xml_escape(v)}', ParagraphStyle("rv", fontName=B, fontSize=10, leading=12, textColor=HexColor(INK))) for k, v in g["risk"]]
+    grid = Table([boxes[i:i + 3] for i in range(0, len(boxes), 3)], colWidths=[(side - 16) / 3] * 3, style=[
+        ("INNERGRID", (0, 0), (-1, -1), 3, white), ("BACKGROUND", (0, 0), (-1, -1), HexColor("#F1F6FF")), ("TOPPADDING", (0, 0), (-1, -1), 4), ("BOTTOMPADDING", (0, 0), (-1, -1), 5)])
+    risk = _card("Portfolio Risk and Return", grid, side, "3 Years")
+
+    head = g["table"]["head"]
+    rest = len(head) - 2
+    scheme_table = _card("Scheme-Level Analytics", _data_table(head, g["table"]["rows"], [(WIDTH - 16) * 0.28, (WIDTH - 16) * 0.16] + [(WIDTH - 16) * 0.56 / rest] * rest, left=2), WIDTH)
+
+    foot = Paragraph(xml_escape(f"Prepared for {client or '-'} · {today_ist():%d-%m-%Y} · Projections are illustrative and subject to market risks. {g['risk_note']}"),
+                     ParagraphStyle("gf", parent=SMALL, fontSize=6.5, textColor=HexColor(MUTED)))
+    gap = Spacer(1, 5)
+    return [header, gap, charts_row, gap, alloc_row, gap, _two(schedule, risk, wide), gap, KeepTogether([scheme_table, Spacer(1, 4), foot])]
+
+
 def build_pdf(r: dict, client: str, risk: str, purpose: str) -> bytes:
     rep = r["report"]
     name = r["title"].replace(" Custom", "")
@@ -151,12 +250,7 @@ def build_pdf(r: dict, client: str, risk: str, purpose: str) -> bytes:
         s += [gap, KeepTogether(_box(f"{top['title']}<br/>{top['subtitle']}", rows, [WIDTH - 590, 90, 105, 90, 95, 120, 90],
                                      extra=(("ALIGN", (1, 1), (-1, -1), "RIGHT"), ("FONT", (5, 3), (-1, -1), B, 8.5))))]
 
-    pair = lambda a, b: Table([[_img(a, 128), _img(b, 128) if b else ""]], colWidths=[WIDTH / 2] * 2, style=[("VALIGN", (0, 0), (-1, -1), "TOP")])  # noqa: E731
-    title = ParagraphStyle("v", parent=HEAD, fontSize=11, leading=15, spaceAfter=6)
-    donuts = [charts.donut({x["name"][:40]: x["alloc_pct"] for x in r["schemes"]}, BRAND), charts.donut({c["name"]: c["pct"] for c in r["category"]}, BRAND)]
-    s += [CondPageBreak(250), KeepTogether([Spacer(1, 10), Paragraph("Your Plan at a Glance", title),
-                                            pair(charts.growth_chart(r["curve"], *rep["curve_labels"]), charts.topup_bar(top["chart"]) if top else None)]),
-          KeepTogether([Spacer(1, 8), pair(*donuts)])]
+    s += [PageBreak(), *_glance(r, client)]
     s += [KeepTogether([Spacer(1, 8), _img(charts.returns_history(h["series"], h["chart_title"]), 138)]) for h in rep["history"]]
 
     st = ParagraphStyle("d", fontName=R, fontSize=9, leading=12.5, textColor=HexColor(GREY), alignment=TA_JUSTIFY, spaceAfter=4)

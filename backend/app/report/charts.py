@@ -86,15 +86,51 @@ def growth_chart(curve: list[dict], value_label: str = "Projected value", invest
     """Money put in vs projected value, point by point (curve = [{year, invested, value}])."""
     xs = [p["year"] for p in curve]
     vals = [p["value"] for p in curve]
-    fig, ax = plt.subplots(figsize=(5.2, 2.6))
-    ax.fill_between(xs, vals, [p["invested"] for p in curve], color="#5BB031", alpha=0.25)
-    ax.plot(xs, vals, color="#183883", lw=1.8, label=value_label)
-    ax.plot(xs, [p["invested"] for p in curve], color=GREY, lw=1, ls="--", label=invested_label)
-    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: short_inr(v)))
-    ax.tick_params(labelsize=7)
-    ax.set_xlabel("Years", fontsize=7)
-    ax.spines[["top", "right"]].set_visible(False)
+    fig, ax = plt.subplots(figsize=(5.3, 1.48))
+    ax.fill_between(xs, vals, [p["invested"] for p in curve], color="#38BDF8", alpha=0.25, lw=0)
+    ax.plot(xs, vals, color="#1D4ED8", lw=1.8, marker="s", ms=2.6, label=value_label)
+    ax.plot(xs, [p["invested"] for p in curve], color="#64748B", lw=1.1, ls="--", label=invested_label)
+    ax.annotate(short_inr(vals[-1]), (xs[-1], vals[-1]), xytext=(0, 6), textcoords="offset points", ha="right", fontsize=7, color="white",
+                bbox=dict(boxstyle="square,pad=0.3", fc="#1E40AF", ec="none"))
+    ax.set_ylim(0, max(max(vals), max(p["invested"] for p in curve)) * 1.18)
+    ax.set_xlabel("Years", fontsize=6.5, color="#64748B")
+    _soft_axes(ax)
     ax.legend(fontsize=6.5, frameon=False, loc="upper left")
+    return _png(fig)
+
+
+def _soft_axes(ax) -> None:
+    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: short_inr(v)))
+    ax.tick_params(labelsize=6.5, colors="#64748B", length=0)
+    ax.grid(axis="y", color="#94A3B8", alpha=0.25, ls="--", lw=0.7)
+    ax.set_axisbelow(True)
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.spines[["left", "bottom"]].set_color("#94A3B8")
+
+
+def depth_bars(bars: dict) -> bytes:
+    """Stacked two-part bars drawn with a side and top face (bars = the glance's {labels, rows:[{name, a, b, total, label}]})."""
+    from matplotlib.patches import Polygon
+    rows = bars["rows"]
+    top = max(max(r["total"], r["a"]) for r in rows) or 1
+    fig, ax = plt.subplots(figsize=(5.3, 1.48))
+    w, dx, dy = 0.5, 0.09, top * 0.035
+    for x, r in enumerate(rows):
+        left, right, base = x - w / 2, x + w / 2, 0.0
+        for value, front, side in ((r["a"], "#1E40AF", "#172554"), (max(r["b"], 0), "#38BDF8", "#0284C7")):
+            if value <= 0:
+                continue
+            ax.bar(x, value, bottom=base, width=w, color=front, lw=0)
+            ax.add_patch(Polygon([(right, base), (right + dx, base + dy), (right + dx, base + value + dy), (right, base + value)], fc=side, lw=0))
+            base += value
+        ax.add_patch(Polygon([(left, base), (left + dx, base + dy), (right + dx, base + dy), (right, base)], fc="#7DD3FC", lw=0))
+        ax.annotate(r["label"], (x, base + dy), xytext=(0, 2), textcoords="offset points", ha="center", va="bottom", fontsize=6.5, color="#0F172A")
+    ax.set_xlim(-0.6, len(rows) - 0.4)
+    ax.set_ylim(0, top * 1.3)
+    ax.set_xticks(range(len(rows)), [r["name"] for r in rows])
+    _soft_axes(ax)
+    ax.legend(handles=[plt.Rectangle((0, 0), 1, 1, color=c) for c in ("#1E40AF", "#38BDF8")], labels=bars["labels"],
+              fontsize=6.5, frameon=False, loc="upper left", ncol=2)
     return _png(fig)
 
 
@@ -114,20 +150,4 @@ def returns_history(series: list[dict], title: str) -> bytes:
     ax.spines[["top", "right"]].set_visible(False)
     ax.legend(fontsize=6, frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=2)
     ax.set_title(title, fontsize=8, color=NAVY)
-    return _png(fig)
-
-
-def topup_bar(topup: list[dict]) -> bytes:
-    fig, ax = plt.subplots(figsize=(5.2, 3.0))
-    xs = range(len(topup))
-    ax.bar(xs, [t["invested"] for t in topup], color="#183883", label="Total amount invested")
-    ax.bar(xs, [t["growth"] for t in topup], bottom=[t["invested"] for t in topup], color="#5BB031", label="Total growth")
-    for x, t in zip(xs, topup):
-        ax.annotate(short_inr(t["fv"]), (x, t["fv"]), ha="center", va="bottom", fontsize=7)
-    ax.set_xticks(list(xs), [t["name"] for t in topup], fontsize=7)
-    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: short_inr(v)))
-    ax.tick_params(axis="y", labelsize=7)
-    ax.spines[["top", "right"]].set_visible(False)
-    ax.legend(fontsize=6.5, frameon=False, loc="upper left")
-    ax.set_title("Future value with annual top-up", fontsize=8, color=NAVY)
     return _png(fig)

@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, LabelList, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 const RISKS = ["Conservative", "Moderately Conservative", "Moderate", "Moderately Aggressive", "Aggressive"];
 const COLOURS = ["#183883", "#5BB031", "#13A89E", "#F2A541", "#8E5572", "#6C8EAD", "#C0657A", "#3D5A80", "#98C1D9"];
@@ -14,6 +14,14 @@ export interface Report {
   cashflow: { title: string; head: string[]; rows: string[][] };
   topup: { title: string; subtitle: string; head: string[]; rows: string[][]; chart: { name: string; invested: number; growth: number }[] } | null;
   curve_labels: string[];
+  glance: {
+    kpis: { label: string; value: string; badge: string; main: boolean }[];
+    bars: { title: string; labels: string[]; rows: { name: string; a: number; b: number; total: number; label: string }[] };
+    schedule: { head: string[]; rows: string[][] };
+    risk: [string, string][];
+    risk_note: string;
+    table: { head: string[]; rows: string[][] };
+  };
 }
 interface Props {
   title: string; report: Report; kpis: Kpi[]; client: string; risk: string; purpose: string;
@@ -34,12 +42,12 @@ function Box({ title, children }: { title: string; children: React.ReactNode }) 
 
 const kpiText = (k: Kpi) => (k.fmt === "inr" ? rs(k.value as number) : k.fmt === "pct" ? `${k.value}%` : k.fmt === "yrs" ? `${k.value} Years` : String(k.value));
 
-function Grid({ head, rows, left = 1, tall }: { head: string[]; rows: React.ReactNode[][]; left?: number; tall?: boolean }) {
+function Grid({ head, rows, left = 1, tall, compact }: { head: string[]; rows: React.ReactNode[][]; left?: number; tall?: boolean; compact?: boolean }) {
   return (
     <div className={`overflow-auto ${tall ? "max-h-[420px]" : ""}`}>
       <table className="w-full border-collapse text-[12.5px] tabular-nums">
         <thead className="sticky top-0 bg-white dark:bg-[#171E2A]"><tr className="border-b border-black text-[#415D8D] dark:border-[#9AA3B2] dark:text-[#9DB4E0]">{head.map((h, i) => <th key={i} className={`whitespace-nowrap px-2 py-1.5 ${i < left ? "text-left" : "text-right"}`}>{h}</th>)}</tr></thead>
-        <tbody>{rows.map((r, i) => <tr key={i} className="border-b border-dotted border-[#999]">{r.map((c, j) => <td key={j} className={`px-2 py-1.5 ${j < left ? `text-left ${tall ? "" : "min-w-[170px]"}` : "whitespace-nowrap text-right"}`}>{c}</td>)}</tr>)}</tbody>
+        <tbody>{rows.map((r, i) => <tr key={i} className="border-b border-dotted border-[#999]">{r.map((c, j) => <td key={j} className={`px-2 py-1.5 ${j < left ? `text-left ${tall || compact ? "" : "min-w-[170px]"}` : "whitespace-nowrap text-right"}`}>{c}</td>)}</tr>)}</tbody>
       </table>
     </div>
   );
@@ -49,19 +57,135 @@ const Chart = ({ title, children }: { title: string; children: React.ReactElemen
   <Box title={title}><div className="h-72 p-2"><ResponsiveContainer width="100%" height="100%">{children}</ResponsiveContainer></div></Box>
 );
 
-const Donut = ({ title, rows }: { title: string; rows: { name: string; pct: number }[] }) => (
-  <Chart title={title}>
-    <PieChart>
-      <Pie data={rows} dataKey="pct" nameKey="name" innerRadius="50%" outerRadius="75%">{rows.map((r, i) => <Cell key={r.name} fill={COLOURS[i % COLOURS.length]} />)}</Pie>
-      <Tooltip formatter={(v) => `${Number(v).toFixed(1)}%`} />
-      <Legend wrapperStyle={{ fontSize: 11 }} />
-    </PieChart>
-  </Chart>
-);
+const SHADES = ["#1E40AF", "#38BDF8", "#0D9488", "#93C5FD", "#172554", "#0284C7", "#5EEAD4", "#64748B", "#7DD3FC"];
+
+function Card({ title, aside, children }: { title: string; aside?: string; children: React.ReactNode }) {
+  return (
+    <article className="min-w-0 border border-b-2 border-[#CBDCF7] border-b-[#93C5FD] bg-white p-3 shadow-[0_8px_18px_-8px_rgba(30,64,175,0.25)] dark:border-[#2C3A55] dark:border-b-[#3B5B99] dark:bg-[#171E2A]">
+      <div className="mb-2 flex items-baseline justify-between gap-2 border-b border-[#DBEAFE] pb-1.5 dark:border-[#2C3A55]">
+        <h4 className="text-[13px] font-semibold">{title}</h4>
+        {aside && <span className="shrink-0 text-[11px] text-[#64748B] dark:text-[#9AA3B2]">{aside}</span>}
+      </div>
+      {children}
+    </article>
+  );
+}
+
+// A bar with a side and a top face, as in the printed report.
+function DepthBar({ x = 0, y = 0, width = 0, height = 0, fill, side, cap }: { x?: number; y?: number; width?: number; height?: number; fill?: string; side: string; cap?: boolean }) {
+  if (height <= 0) return <g />;
+  const r = x + width;
+  return (
+    <g>
+      <rect x={x} y={y} width={width} height={height} fill={fill} />
+      <polygon points={`${r},${y} ${r + 6},${y - 4} ${r + 6},${y + height - 4} ${r},${y + height}`} fill={side} />
+      {cap && <polygon points={`${x},${y} ${x + 6},${y - 4} ${r + 6},${y - 4} ${r},${y}`} fill="#7DD3FC" />}
+    </g>
+  );
+}
+
+function Allocation({ title, aside, rows }: { title: string; aside: string; rows: { name: string; pct: number }[] }) {
+  const sorted = [...rows].sort((a, b) => b.pct - a.pct);
+  return (
+    <Card title={title} aside={aside}>
+      <div className="flex flex-col items-center gap-3 sm:flex-row">
+        <div className="h-32 w-32 shrink-0">
+          <ResponsiveContainer width="100%" height="100%">
+            <PieChart>
+              <Pie data={sorted} dataKey="pct" nameKey="name" innerRadius="62%" outerRadius="96%" startAngle={90} endAngle={-270}>{sorted.map((r, i) => <Cell key={r.name} fill={SHADES[i % SHADES.length]} />)}</Pie>
+              <Tooltip formatter={(v) => `${Number(v).toFixed(1)}%`} />
+            </PieChart>
+          </ResponsiveContainer>
+        </div>
+        <ul className="w-full min-w-0 flex-1 space-y-1.5">
+          {sorted.map((r, i) => (
+            <li key={r.name}>
+              <div className="flex items-center gap-2 text-[12px]">
+                <span className="h-2 w-2 shrink-0" style={{ background: SHADES[i % SHADES.length] }} />
+                <span className="min-w-0 flex-1 truncate" title={r.name}>{r.name}</span>
+                <b className="tabular-nums">{r.pct.toFixed(1)}%</b>
+              </div>
+              <div className="mt-0.5 h-[3px] bg-[#E2E8F0] dark:bg-[#2C3A55]"><div className="h-full" style={{ width: `${r.pct}%`, background: SHADES[i % SHADES.length] }} /></div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </Card>
+  );
+}
+
+function Glance({ report, curve, schemes, category }: Pick<Props, "report" | "curve" | "schemes" | "category">) {
+  const g = report.glance;
+  const [valueLabel, investedLabel] = report.curve_labels;
+  return (
+    <section aria-label="Your plan at a glance" className="space-y-3 border border-t-[3px] border-[#BFDBFE] border-t-[#1E40AF] bg-gradient-to-br from-white to-[#F3F8FF] p-3 dark:border-[#2C3A55] dark:border-t-[#3B5B99] dark:from-[#171E2A] dark:to-[#141B27]">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <h3 className="text-lg font-bold">Your Plan at a Glance</h3>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+          {g.kpis.map((k) => (
+            <div key={k.label} className={`border border-b-2 px-3 py-1.5 ${k.main ? "border-[#93C5FD] border-b-[#2563EB] bg-[#E0EEFF] dark:bg-[#1D2C4A]" : "border-[#BFDBFE] border-b-[#93C5FD] bg-white dark:border-[#2C3A55] dark:bg-[#171E2A]"}`}>
+              <div className="text-[10.5px] font-semibold uppercase text-[#64748B] dark:text-[#9AA3B2]">{k.label}</div>
+              <div className={`text-[17px] font-bold tabular-nums ${k.main ? "text-[#1E40AF] dark:text-[#93C5FD]" : ""}`}>{k.value} {k.badge && <span className="text-[11px] font-semibold text-[#1D4ED8] dark:text-[#7DD3FC]">{k.badge}</span>}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="grid gap-3 lg:grid-cols-2">
+        <Card title="Projected Growth">
+          <div className="h-56">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={curve} margin={{ top: 8, right: 8 }}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                <XAxis dataKey="year" fontSize={11} unit=" yr" />
+                <YAxis tickFormatter={short} fontSize={11} width={62} />
+                <Tooltip formatter={(v) => rs(Number(v))} labelFormatter={(l) => `Year ${l}`} />
+                <Legend wrapperStyle={{ fontSize: 11 }} />
+                <Area dataKey="value" name={valueLabel} stroke="#1D4ED8" strokeWidth={2} fill="#38BDF8" fillOpacity={0.25} dot={{ r: 2.5 }} />
+                <Area dataKey="invested" name={investedLabel} stroke="#64748B" strokeDasharray="4 3" fill="none" />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </Card>
+        <Card title={g.bars.title}>
+          <div className="h-56">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={g.bars.rows} margin={{ top: 16, right: 8 }}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                <XAxis dataKey="name" fontSize={11} />
+                <YAxis tickFormatter={short} fontSize={11} width={62} />
+                <Tooltip formatter={(v) => rs(Number(v))} />
+                <Legend wrapperStyle={{ fontSize: 11 }} />
+                <Bar dataKey="a" name={g.bars.labels[0]} stackId="s" fill="#1E40AF" maxBarSize={44} shape={<DepthBar side="#172554" />} />
+                <Bar dataKey="b" name={g.bars.labels[1]} stackId="s" fill="#38BDF8" maxBarSize={44} shape={<DepthBar side="#0284C7" cap />}>
+                  <LabelList dataKey="label" position="top" offset={8} fontSize={11} />
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </Card>
+        <Allocation title="Fund Allocation" aside={`${schemes.length} schemes`} rows={schemes.map((s) => ({ name: s.name, pct: s.alloc_pct }))} />
+        <Allocation title="Category Split" aside={`${category.length} categories`} rows={category} />
+        <Card title="Year-by-Year Projection (₹)"><Grid head={g.schedule.head} rows={g.schedule.rows} left={1} compact /></Card>
+        <Card title="Portfolio Risk and Return" aside="3 Years">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {g.risk.map(([k, v]) => (
+              <div key={k} className="border border-b-2 border-[#DBEAFE] border-b-[#BFDBFE] bg-[#F8FBFF] px-2 py-1.5 dark:border-[#2C3A55] dark:bg-[#1B2433]">
+                <div className="text-[10.5px] font-medium uppercase text-[#64748B] dark:text-[#9AA3B2]">{k}</div>
+                <div className="text-[14px] font-bold tabular-nums">{v}</div>
+              </div>
+            ))}
+          </div>
+        </Card>
+      </div>
+      <Card title="Scheme-Level Analytics"><Grid head={g.table.head} rows={g.table.rows} left={2} /></Card>
+      <p className="text-[11px] text-[#64748B] dark:text-[#9AA3B2]">Projections are illustrative and subject to market risks. {g.risk_note}</p>
+    </section>
+  );
+}
 
 export default function ProposalReport({ title, report, kpis, client, risk, purpose, curve, schemes, category }: Props) {
   const level = RISKS.indexOf(risk);
-  const [valueLabel, investedLabel] = report.curve_labels;
   const stats = [{ label: "Investor Name", text: client, main: false }, ...kpis.map((k) => ({ label: k.label, text: kpiText(k), main: !!k.main }))];
   const { head, rows, total } = report.schemes;
 
@@ -100,34 +224,7 @@ export default function ProposalReport({ title, report, kpis, client, risk, purp
         <Box title={`${report.topup.title} ${report.topup.subtitle}`}><Grid head={report.topup.head} rows={report.topup.rows} /></Box>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Chart title={`${investedLabel} and ${valueLabel.toLowerCase()}`}>
-          <AreaChart data={curve}>
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey="year" fontSize={11} unit=" yr" />
-            <YAxis tickFormatter={short} fontSize={11} width={70} />
-            <Tooltip formatter={(v) => rs(Number(v))} labelFormatter={(l) => `Year ${l}`} />
-            <Legend wrapperStyle={{ fontSize: 11 }} />
-            <Area dataKey="value" name={valueLabel} stroke="#183883" fill="#5BB031" fillOpacity={0.3} />
-            <Area dataKey="invested" name={investedLabel} stroke="#8D99AE" fill="#8D99AE" fillOpacity={0.35} />
-          </AreaChart>
-        </Chart>
-        {report.topup && (
-          <Chart title="Future value with annual top-up">
-            <BarChart data={report.topup.chart}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="name" fontSize={11} />
-              <YAxis tickFormatter={short} fontSize={11} width={70} />
-              <Tooltip formatter={(v) => rs(Number(v))} />
-              <Legend wrapperStyle={{ fontSize: 11 }} />
-              <Bar dataKey="invested" name="Invested" stackId="a" fill="#183883" />
-              <Bar dataKey="growth" name="Growth" stackId="a" fill="#5BB031" />
-            </BarChart>
-          </Chart>
-        )}
-        <Donut title="Scheme allocation" rows={schemes.map((s) => ({ name: s.name, pct: s.alloc_pct }))} />
-        <Donut title="Category allocation" rows={category} />
-      </div>
+      <Glance report={report} curve={curve} schemes={schemes} category={category} />
       {report.history.map((h) => (
         <Chart key={h.chart_title} title={h.chart_title}>
           <BarChart data={PERIODS.map((period, p) => ({ period, ...Object.fromEntries(h.series.map((s) => [s.name, s.values[p]])) }))}>

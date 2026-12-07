@@ -24,7 +24,7 @@ from typing import Any
 import pandas as pd
 
 from app.backoffice.category_returns import nav_as_of
-from app.report.fmt import inr
+from app.report.fmt import inr, short_inr
 
 RISKS = ["Conservative", "Moderately Conservative", "Moderate", "Moderately Aggressive", "Aggressive"]
 MIN_AMOUNT = 5000  # the original's message says Rs.5000 although its check is 1000; the stated rule is the sensible one
@@ -360,6 +360,78 @@ def _kpis(mode: str, lump: float, sip: float, years: float, ret: float, x: dict[
     return head + [k("SIP Period" if mode in ("sip", "sip_custom") else "Period", years, "yrs"), rt, k("Total Invested", x["invested"]), growth, end]
 
 
+def _glance(mode: str, clean: list[dict[str, Any]], years: float, ret: float, x: dict[str, Any], path: list[dict[str, Any]],
+            topup: dict[str, Any] | None, by_code: pd.DataFrame, inv_total: float) -> dict[str, Any]:
+    """The one-page dashboard: headline figures, bar chart, year-by-year schedule, risk figures and scheme analytics."""
+    last = path[-1]
+    gain = lambda q: q["value"] + q["withdrawn"] - q["invested"]  # noqa: E731
+    k = lambda label, value, badge="", main=False: {"label": label, "value": short_inr(value), "badge": badge, "main": main}  # noqa: E731
+    sip_mode = mode in _HAS_SIP
+    if mode == "swp":
+        kpis = [k("Corpus", last["invested"]), k("Corpus left", last["value"], main=True), k("Total withdrawn", last["withdrawn"])]
+    else:
+        up = (last["value"] / last["invested"] - 1) * 100 if last["invested"] else 0
+        kpis = [k("STP amount" if mode == "stp" else "Invested", last["invested"]), k(f"Projected ({years:g} Years)", last["value"], f"{up:+.1f}%", not sip_mode)]
+        if topup:
+            best = topup["chart"][-1]
+            kpis.append(k("15% Top-up", best["fv"], f"+{short_inr(best['fv'] - topup['chart'][0]['fv'])}", True))
+        else:
+            kpis.append(k("Total growth", gain(last)))
+
+    # at most about seven years, always ending on the last one
+    later = path[1:]
+    step = max(1, math.ceil(len(later) / 7))
+    picked = later[::-1][::step][::-1]
+    flow = {"swp": "Withdrawn so far", "sip": "Added since", "sip_custom": "Added since", "lumpsum_sip": "Added since"}.get(mode)
+    rows, prev = [], path[0]
+    for q in picked:
+        row = [f"Year {q['year']:g}"]
+        if mode == "swp":
+            row.append(_n(q["withdrawn"]))
+        elif flow:
+            row.append(_n(q["invested"] - prev["invested"]))
+        rows.append(row + [_n(q["invested"]), _n(q["value"]), _n(gain(q))])
+        prev = q
+    if flow == "Added since":
+        flow = "Added in year" if step == 1 else "Added in period"
+    schedule = {"head": ["Year"] + ([flow] if flow else []) + ["Invested", "Corpus left" if mode == "swp" else "Projected value", "Wealth gain"], "rows": rows}
+
+    if topup:
+        bars = {"title": "Future value with annual top-up", "labels": ["Invested", "Growth"],
+                "rows": [{"name": c["name"], "a": c["invested"], "b": c["growth"]} for c in topup["chart"]]}
+    elif mode == "swp":
+        bars = {"title": "Money withdrawn and corpus left", "labels": ["Withdrawn", "Corpus left"],
+                "rows": [{"name": f"Year {q['year']:g}", "a": q["withdrawn"], "b": q["value"]} for q in picked]}
+    else:
+        bars = {"title": "Value year by year", "labels": ["Invested", "Growth"],
+                "rows": [{"name": f"Year {q['year']:g}", "a": q["invested"], "b": q["value"] - q["invested"]} for q in picked]}
+    for b in bars["rows"]:
+        b.update(total=b["a"] + b["b"], label=short_inr(b["a"] + b["b"]))
+
+    def metric(c: dict[str, Any], col: str) -> float | None:
+        v = by_code.at[c["code"], col] if col in by_code.columns else None
+        return None if v is None or pd.isna(v) else float(v)
+
+    def weighted(col: str, fmt: str) -> str:
+        have = [(metric(c, col), c["inv"]) for c in clean]
+        have = [(v, w) for v, w in have if v is not None]
+        return fmt.format(sum(v * w for v, w in have) / sum(w for _, w in have)) if have else "-"
+
+    risk = [["Expected return", f"{ret:g}% a year"], ["Sharpe ratio", weighted("sharpe_3y", "{:.2f}")],
+            ["Beta against category", weighted("beta_3y", "{:.2f}")], ["Standard deviation", weighted("vol_3y", "{:.1f}%")],
+            ["Expense ratio", weighted("ter", "{:.2f}%")], ["Maximum fall", weighted("max_dd_3y", "{:.1f}%")]]
+
+    money = ([("Corpus" if mode == "swp" else "STP amount" if mode == "stp" else "Lumpsum", "amount")] if mode in _HAS_LUMP else []) + ([("Monthly SIP", "sip")] if sip_mode else [])
+    fv = [] if mode == "swp" else ["Projected value"]
+    table = {"head": ["Scheme Name", "Category", "Weight"] + [h for h, _ in money] + ["3 Years CAGR", "Expense ratio"] + fv, "rows": []}
+    for i, c in enumerate(clean):
+        cagr, ter = metric(c, "cagr_3y"), metric(c, "ter")
+        table["rows"].append([c["name"], c["category"], f"{c['inv'] / inv_total * 100:.1f}%"] + [_n(c[key]) for _, key in money]
+                             + ["-" if cagr is None else f"{cagr:.2f}%", "-" if ter is None else f"{ter:.2f}%"] + ([_n(x["rows"][i])] if fv else []))
+    return {"kpis": kpis, "bars": bars, "schedule": schedule, "risk": risk, "table": table,
+            "risk_note": "Sharpe, beta, standard deviation and maximum fall are over 3 Years. Risk figures are averages of the schemes, weighted by the money in each; schemes without data are left out. Past data, not a forecast."}
+
+
 def build(frame: pd.DataFrame, years: float, rows: list[dict[str, Any]], amount: float | None = None,
           mode: str = "lumpsum", sip: float | None = None, withdraw: float = 0.0, source: str | None = None) -> dict[str, Any]:
     """Everything the proposal shows, for the scheme rows the adviser settled on (amounts, expected return editable)."""
@@ -408,18 +480,20 @@ def build(frame: pd.DataFrame, years: float, rows: list[dict[str, Any]], amount:
         src_rate = src["exp_ret"]
     x = _project(mode, clean, years, ret, withdraw, src_rate)
     pts = sorted({*range(int(years) + 1), years})  # year-by-year path for the growth chart
-    curve = []
+    curve, path = [], []
     for y in pts:
         q = _project(mode, clean, years, ret, withdraw, src_rate, y)
         curve.append({"year": y, "invested": q["invested"] if mode in _HAS_SIP else int(total), "value": q["fv"]})
+        path.append({**curve[-1], "withdrawn": q.get("withdrawn", 0)})
     latest = pd.to_datetime(frame["nav_date"], format="%d-%b-%Y", errors="coerce").max()
     report = {
         "schemes": _scheme_table(mode, clean, years, x, src),
         "history": _history_tables(mode, clean, latest),
         "cashflow": _cashflow(mode, clean, years, ret, withdraw, src_rate),
         "topup": _topup(clean, years, x["fv"]) if mode in _HAS_SIP else None,
-        "curve_labels": {"stp": ["Value of STP portfolio", "Amount in source fund"], "swp": ["Corpus remaining", "Starting corpus"]}.get(mode, ["Projected value", "Amount invested"]),
+        "curve_labels": {"stp": ["Value of STP portfolio", "Amount invested"], "swp": ["Corpus remaining", "Starting corpus"]}.get(mode, ["Projected value", "Amount invested"]),
     }
+    report["glance"] = _glance(mode, clean, years, ret, x, path, report["topup"], by_code, inv_total)
     return {
         "mode": mode, "title": MODES[mode], "amount": int(total), "sip": int(sip_total), "invested": x["invested"], "years": years, "expected_return": ret,
         "future_value": x["fv"], "curve": curve, "kpis": _kpis(mode, total, sip_total, years, ret, x, withdraw, src_rate), "source": src, "report": report,

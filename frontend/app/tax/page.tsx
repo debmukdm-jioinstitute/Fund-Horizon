@@ -5,6 +5,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import Breadcrumb from "@/components/Breadcrumb";
 import { NumberField, SelectField } from "@/components/Field";
 import { RegimeColumn } from "@/components/TaxSection";
 import { ApiError, calcTax } from "@/lib/api";
@@ -57,6 +58,7 @@ export default function TaxCalculator() {
 
   return (
     <div className="w-full space-y-6">
+      <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Tax calculator" }]} />
       <header>
         <h1 className="text-3xl font-extrabold tracking-tight text-navy-950">Tax calculator</h1>
       </header>

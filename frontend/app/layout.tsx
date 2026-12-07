@@ -3,7 +3,6 @@ import "@fontsource-variable/google-sans";
 import "./globals.css";
 import { AuthProvider } from "@/components/AuthContext";
 import { ThemeProvider } from "@/components/terminal/ThemeContext";
-import GlobalHeader from "@/components/terminal/GlobalHeader";
 import GlobalFooter from "@/components/terminal/GlobalFooter";
 import TableResizer from "@/components/TableResizer";
 import SelectMenu from "@/components/SelectMenu";
@@ -48,7 +47,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-screen flex flex-col font-sans selection:bg-[#006F64] selection:text-white antialiased">
         <ThemeProvider>
           <AuthProvider>
-            <GlobalHeader />
             <main id="main" className="flex-1 w-full">
               {children}
             </main>

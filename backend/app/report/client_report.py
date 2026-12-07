@@ -859,6 +859,31 @@ def _real_date(d: str) -> bool:
         return False
 
 
+def _fy_gross_new_investments(data: dict[str, Any]) -> None:
+    """FY "new investments" means gross purchases (methodology step 10), not
+    net flows. Relabel each covered year's "new" to its "bought" figure and
+    keep the net figure apart as "new_net"; "cum_new" becomes cumulative
+    gross. The table's "net_new" total stays net investment: it is left as
+    fy_matrix computed it, and only filled from the kept net figures when
+    it was missing."""
+    fy = (data.get("matrices") or {}).get("fy") or {}
+    years = fy.get("years") or []
+    cum: float | None = 0.0
+    for y in years:
+        if y.get("bought") is None:
+            cum = None
+            y["cum_new"] = None
+            continue
+        y["new_net"] = y.get("new")
+        y["new"] = y["bought"]
+        cum = None if cum is None else round(cum + float(y["bought"]), 2)
+        y["cum_new"] = cum
+    if fy.get("net_new") is None:
+        nets = [y.get("new_net") for y in years if y.get("new_net") is not None]
+        if nets and len(nets) == len(years):
+            fy["net_new"] = round(sum(nets), 2)
+
+
 def enrich_and_compute_matrices(data: dict[str, Any]) -> dict[str, Any]:
     """Match rows against AMFI/FH universe, calculate exact XIRR from dated cash flows (or implied dates),
     and compute all investment matrices (4-index Nifty matrix, SEBI benchmark matrix, capture/drawdown, asset/category allocation, stress tests)."""
@@ -950,14 +975,9 @@ def enrich_and_compute_matrices(data: dict[str, Any]) -> dict[str, Any]:
         val = float(r.get("value") or 0.0)
         r["abs_ret"] = round(((val + float(r.get("div_payout") or 0)) / inv - 1) * 100, 2) if inv > 0 else 0.0  # withdrawals are money returned
 
-        # A PMS line that only states a start date and a contribution (no withdrawals) is one dated contribution: that makes its
-        # XIRR and year-by-year cells computable. The assumption is stated in the report warnings.
-        f0 = _iso_date(r.get("from_date"))
-        if r["asset_class"] == "PMS" and not r.get("flows") and f0 and inv > 0 and not float(r.get("div_payout") or 0) and f0 < val_iso:
-            r["flows"] = [[f0, inv]]
-            msg = f"{r['name']}: the statement gives one start date and no withdrawals, so its XIRR assumes a single contribution on {f0}."
-            if msg not in data.setdefault("warnings", []):
-                data["warnings"].append(msg)
+        # Bug 4 fix: a PMS line that only states a start date and a contribution
+        # is NOT one dated contribution. No flow is invented; the row keeps the
+        # provider's own figure (see the PMS branch below).
 
         # Resolve per-row cash flows and XIRR / implied timeframe
         raw_fl = [( _iso_date(str(d)) or str(d), float(a) ) for d, a in (r.get("flows") or []) if d and a]
@@ -1011,42 +1031,23 @@ def enrich_and_compute_matrices(data: dict[str, Any]) -> dict[str, Any]:
             if not f_iso and r.get("days") and int(r["days"]) > 0:
                 f_iso = (val_d - timedelta(days=int(r["days"]))).isoformat()
                 r["from_date"] = f_iso
-            dated_start = bool(f_iso)  # a date the statement gave (or days it gave) is real; one solved from a return is a guess
-            ann = float(r.get("ann_ret") or 0.0)
-            abs_r = float(r.get("abs_ret") or 0.0)
-            if not f_iso and inv > 0 and val > 0:
-                if abs(ann - abs_r) <= 0.06 and abs(abs_r) > 0.1 and r.get("code"):
-                    imp_d = pr_api._solve_implied_date(str(r["code"]), val_d, inv, val)
-                    if imp_d:
-                        f_iso = imp_d.isoformat()
-                        r["from_date"] = f_iso
-                        r["days"] = (val_d - imp_d).days
-                        r["flag"] = "†"
-                elif ann and 1 + ann / 100 > 0.1 and val / inv > 0 and abs(ann) > 0.05:
-                    try:
-                        yrs = math.log(val / inv) / math.log(1 + ann / 100)
-                    except (ValueError, ZeroDivisionError):
-                        yrs = 0.0
-                    if 0.1 <= yrs <= 35:
-                        span_days = max(30, round(yrs * DAY_COUNT))
-                        imp_d = val_d - timedelta(days=span_days)
-                        f_iso = imp_d.isoformat()
-                        r["from_date"] = f_iso
-                        r["days"] = span_days
-                        r["flag"] = r.get("flag") or ("†" if yrs < 1.0 else "*")
-                elif r.get("code"):
-                    imp_d = pr_api._solve_implied_date(str(r["code"]), val_d, inv, val)
-                    if imp_d:
-                        f_iso = imp_d.isoformat()
-                        r["from_date"] = f_iso
-                        r["days"] = (val_d - imp_d).days
-                        r["flag"] = r.get("flag") or ("†" if r["days"] < 365 else "*")
+            dated_start = bool(f_iso)  # a date the statement gave (or days it gave) is real; a solved date was a guess and is no longer made (bug 3)
+            if not f_iso and r.get("asset_class") != "PMS":
+                # Bug 3 fix: no dated transactions and no statement-given start
+                # means the return is N/A, not a solved purchase date. The
+                # holding is left out of the portfolio XIRR below.
+                r["ann_ret"] = None
+                r["needs"] = "transaction dates"
+                msg = (f"{r.get('name')} ({r.get('folio')}): no transaction dates, so its return is N/A; "
+                       "upload its transaction-wise statement to include it.")
+                if msg not in data.setdefault("warnings", []):
+                    data["warnings"].append(msg)
             if f_iso:
                 try:
                     fd_obj = date.fromisoformat(f_iso[:10])
                     span_d = max((val_d - fd_obj).days, 1)
                     r["days"] = r.get("days") or span_d
-                    if not r.get("ann_ret") and inv > 0 and val > 0:
+                    if not r.get("ann_ret") and inv > 0 and val > 0 and r.get("asset_class") != "PMS":
                         if span_d >= 365:
                             cagr_v = (math.pow(val / inv, DAY_COUNT / span_d) - 1.0) * 100
                             r["ann_ret"] = round(cagr_v, 2)
@@ -1054,7 +1055,7 @@ def enrich_and_compute_matrices(data: dict[str, Any]) -> dict[str, Any]:
                             r["ann_ret"] = r["abs_ret"]
                             r["flag"] = r.get("flag") or "†"
                     if inv > 0 and val > 0 and fd_obj < val_d:
-                        # an implied (solved) purchase date keeps its flagged display period but never enters the portfolio XIRR
+                        # only a statement-given start date enters the portfolio XIRR, as one purchase of the amount invested
                         if dated_start and r.get("asset_class") != "PMS":
                             all_dated_flows.append((fd_obj.isoformat(), -inv))
                             all_dated_flows.append((val_iso, val))
@@ -1063,7 +1064,7 @@ def enrich_and_compute_matrices(data: dict[str, Any]) -> dict[str, Any]:
                 except ValueError:
                     pass
 
-        r["ann_ret"] = max(-100.0, min(1e5, float(r.get("ann_ret") or 0.0)))  # the API rejects anything outside this range
+        r["ann_ret"] = None if r.get("ann_ret") is None else max(-100.0, min(1e5, float(r["ann_ret"])))  # the API rejects anything outside this range; None stays N/A
         r["period"] = _period_label(r.get("from_date") or "", r.get("to_date") or "", r.get("days"), str(r.get("inst") or ""))
 
         if is_mf and (inv > 0 or val > 0):
@@ -1399,6 +1400,7 @@ def enrich_and_compute_matrices(data: dict[str, Any]) -> dict[str, Any]:
         from app.report.fy_matrix import fy_matrix
 
         data["matrices"]["fy"] = fy_matrix(data, pr_api._nav)
+        _fy_gross_new_investments(data)  # FY "new investments" means gross purchases (step 10), not net flows
     except Exception as e:
         data["matrices"]["fy"] = None
         w = f"Financial-year summary not computed ({type(e).__name__}: {e}); the FY section is omitted."

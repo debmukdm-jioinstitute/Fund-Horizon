@@ -35,3 +35,6 @@ backend/src/app/
 
 # historical-mf-data fallback archive: ~380 MB download, unpacked to ~GBs; installed on demand, never committed
 data/fundhorizon_mf_rag_dataset/historical-mf-data/
+
+# XIRR real samples: local only, never committed (folder given by env var XIRR_SAMPLES)
+XIRR_SAMPLES

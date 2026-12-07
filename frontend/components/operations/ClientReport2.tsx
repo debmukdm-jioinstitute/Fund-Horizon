@@ -2,6 +2,8 @@
 
 import React, { useState } from "react";
 import { Ex, PREVIEW_KEY, call } from "./ClientReport";
+import ClassificationConfirm, { type ConfirmedRule, type UnmatchedScheme } from "./ClassificationConfirm";
+import XirrReview from "./XirrReview";
 
 interface Glance { portfolio: string; net: number | null; value: number | null; gain: number | null; xirr: number | null }
 interface FyRow { fy: string; value: number | null; new: number | null; out: number | null; xirr: number | null; abs?: boolean }
@@ -18,6 +20,10 @@ interface Report {
   rows: { name: string; value: number; invested: number; div_payout: number; asset_class?: string }[];
   source_files?: { id: string; name: string; size: number }[]; wb: Wb | null; xirr?: number | null; client?: { name: string; date: string };
   warnings?: string[];
+  // Schemes the classifier could not place. When present the run is stopped
+  // and the confirm screen is shown instead of the report summary. The parse
+  // endpoint fills this; entries may be bare names or { name, suggestion }.
+  unmatched?: (UnmatchedScheme | string)[] | null;
   belonging?: { ok: boolean; investors: { investor: string; files: string[] }[]; duplicates: { folio: string; scheme: string; files: string[]; blocking: boolean }[]; unknown_investor_files: string[] };
 }
 
@@ -35,10 +41,11 @@ const SLOTS: SlotDef[] = [
 const MAX_FILES = 20;
 const MAX_BYTES = 15 * 1024 * 1024;
 
-// XIRR wiring points for later commits. Commit 4 (classification confirm) calls
-// onUnknownSchemes with scheme names the classifier could not match; commit 7
-// (review screen) calls onReviewReady with the parsed report. Neither is wired
-// yet: see the marked lines in build() below.
+// XIRR screens (commits 4 and 7), wired into this component. An unmatched scheme
+// stops the run: the parse response carries `unmatched` and the confirm screen
+// is shown instead of the report summary, with Preview / Save out of reach
+// until the names are confirmed and the run is rebuilt. The review screen
+// renders below the summary whenever the run has an audit_id.
 export interface XirrScreenHooks {
   onUnknownSchemes?: (names: string[]) => void;
   onReviewReady?: (report: Report) => void;
@@ -106,6 +113,7 @@ export default function ClientReport2({ customerId, xirrHooks }: { customerId?: 
     "fundsindia-ledger": [], "proaffluence-ledger": [], "prudent-valuation": [], "fundsindia-valuation": [], "pms-factsheet": [],
   });
   const [password, setPassword] = useState("");
+  const [confirmBusy, setConfirmBusy] = useState(false);
 
   const allFiles = SLOTS.flatMap((s) => slotFiles[s.id].map((f) => ({ slot: s.id, file: f })));
   const setSlot = (id: XirrUploadSlot, incoming: File[]) => {
@@ -126,17 +134,41 @@ export default function ClientReport2({ customerId, xirrHooks }: { customerId?: 
       allFiles.forEach(({ slot, file }) => { fd.append("files", file); fd.append("slot", slot); });
       if (password.trim()) fd.append("password", password.trim());
       const d = await call<Report>("/v2/parse", { method: "POST", body: fd });
-      setReport(d);
-      // XIRR wiring point, commit 4 (classification confirm): when the parse
-      // response carries unknown scheme names, call xirrHooks?.onUnknownSchemes(names) here.
-      // XIRR wiring point, commit 7 (review screen): call xirrHooks?.onReviewReady?.(d) here.
-      xirrHooks?.onReviewReady?.(d);
+      // Normalise `unmatched` to the confirm screen's shape: the endpoint may
+      // send bare names or { name, suggestion } objects.
+      const unmatched = (d.unmatched ?? []).map((u) => (typeof u === "string" ? { name: u } : u));
+      const parsed = { ...d, unmatched };
+      setReport(parsed);
+      // Commit 4: an unmatched scheme stops the run. The confirm screen below
+      // is shown and the summary stays hidden until the names are confirmed.
+      if (unmatched.length) xirrHooks?.onUnknownSchemes?.(unmatched.map((u) => u.name));
+      // Commit 7: the review screen renders from this report's audit_id.
+      xirrHooks?.onReviewReady?.(parsed);
       setMsg({ ok: true, text: `${d.rows.length} holdings read${d.wb ? " from the workbook." : "."}` });
     } catch (e) { setMsg({ ok: false, text: e instanceof Error ? e.message : "Something went wrong." }); } finally { setBusy(false); }
   };
 
+  // Commit 4: save the staff-confirmed classifications as exact-name rules,
+  // then resume the run from the same uploaded files.
+  const confirmSchemes = async (rules: ConfirmedRule[]) => {
+    setConfirmBusy(true);
+    try {
+      await call("/v2/classify/confirm", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ rules }),
+      });
+      await build();
+    } catch (e) {
+      setMsg({ ok: false, text: e instanceof Error ? e.message : "Could not save the classifications." });
+    } finally {
+      setConfirmBusy(false);
+    }
+  };
+
   // The 1.0 payload without the workbook view; the preview tab has the section ticks, hover details and the PDF download.
-  const payload = () => { const { wb, ...r } = report!; void wb; return r; };
+  // `unmatched` is run state, not report data, so it is left out as well.
+  const payload = () => { const { wb, unmatched: _unmatched, ...r } = report!; void wb; void _unmatched; return r; };
 
   const preview = () => {
     try { localStorage.setItem(PREVIEW_KEY, JSON.stringify(payload())); } catch { setMsg({ ok: false, text: "Browser storage full or blocked." }); return; }
@@ -153,6 +185,10 @@ export default function ClientReport2({ customerId, xirrHooks }: { customerId?: 
   };
 
   const wb = report?.wb;
+  // Normalised here as well as in build(): the parse response may send bare
+  // names, and the confirm screen takes { name, suggestion } objects.
+  const unmatched: UnmatchedScheme[] = (report?.unmatched ?? []).map((u) => (typeof u === "string" ? { name: u } : u));
+  const stopped = unmatched.length > 0;
   const rows = report?.rows ?? [];
   const exGlance = (g: Glance, k: "net" | "value" | "gain"): string[] => {
     const src = rows.filter((r) => g.portfolio === "Total" || (g.portfolio === "PMS") === (r.asset_class === "PMS"));
@@ -202,7 +238,16 @@ export default function ClientReport2({ customerId, xirrHooks }: { customerId?: 
         </div>
       </section>
 
-      {report && !wb && (
+      {stopped && (
+        <ClassificationConfirm
+          key={unmatched.map((u) => u.name).join("|")}
+          unmatched={unmatched}
+          onConfirm={confirmSchemes}
+          busy={confirmBusy || busy}
+        />
+      )}
+
+      {report && !wb && !stopped && (
         <div className={`${card} p-5`}>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
@@ -219,7 +264,7 @@ export default function ClientReport2({ customerId, xirrHooks }: { customerId?: 
         </div>
       )}
 
-      {wb && report && (
+      {wb && report && !stopped && (
         <div className={`${card} p-5`}>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
@@ -313,6 +358,18 @@ export default function ClientReport2({ customerId, xirrHooks }: { customerId?: 
           )}
           <div className="mt-4 space-y-0.5 text-[11.5px] italic text-terminal-secondary ">{wb.notes.map((n) => <p key={n}>{n}</p>)}</div>
         </div>
+      )}
+
+      {report?.audit_id && !stopped && (
+        <section className={`${card} p-5`}>
+          <h2 className="text-lg font-bold">Review before issue</h2>
+          <p className="mt-1 text-[13px] text-terminal-secondary">
+            Checks, independent recomputation, every PDF page, as-on dates and open items for this run. A manual override is recorded with who changed what and why.
+          </p>
+          <div className="mt-4">
+            <XirrReview runId={report.audit_id} />
+          </div>
+        </section>
       )}
     </div>
   );

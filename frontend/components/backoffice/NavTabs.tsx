@@ -89,7 +89,8 @@ function DropdownTab({ tab, on, isActive, pathname }: { tab: NavTab; on: boolean
         <div ref={menu} role="menu" style={{ position: "fixed", left: pos.left, top: pos.top, width: pos.width, zIndex: 100 }}
           className="rounded-none border border-terminal-border bg-terminal-bg p-1 shadow-xl">
           {(tab.children ?? []).map((c) => {
-            const active = isActive(c.href);
+            // Fund Screener's href is a prefix of every sibling: only the most specific match is current.
+            const active = isActive(c.href) && !tab.children!.some((o) => o.href.length > c.href.length && isActive(o.href));
             return (
               <Link
                 key={c.href} href={c.href} data-child role="menuitem" aria-current={active ? "page" : undefined}

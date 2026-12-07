@@ -1,0 +1,11 @@
+WealthSpectrum PMS
+Portfolio Summary
+Test Investor
+Contribution Withdrawal Profit/Loss Portfolio Value (01/12/2026)
+5,000,000.00 500,000.00 750,000.00 5,250,000.00
+Performance (IRR)
+1 Year IRR: 14.20%
+3 Years IRR: 11.05%
+Since Inception IRR: 12.34%
+As of 01/12/2026
+Strategy: WealthSpectrum Growth

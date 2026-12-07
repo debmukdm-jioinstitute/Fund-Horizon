@@ -19,6 +19,7 @@ const SECTIONS: [string, string][] = [
   ["benchmark", "3. Nifty index benchmark comparison"],
   ["risk", "4. Quality, risk, capture & drawdown matrix"],
   ["stress", "5. Stress test & portfolio observations"],
+  ["exited", "Schemes fully redeemed or switched out"],
   ["transactions", "Transaction report (dated transactions per folio)"],
   ["factsheets", "Factsheet & strategy highlights"],
   ["notes", "Notes & regulatory disclosures"],

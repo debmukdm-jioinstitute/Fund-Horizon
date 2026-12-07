@@ -272,6 +272,7 @@ def create_app() -> FastAPI:
     from app.api.auth import auth_router
     from app.api.backoffice import router as backoffice_router
     from app.api.client_report import router as client_report_router
+    from app.api.xirr_review import router as xirr_review_router
     from app.api.monthly_report import router as monthly_report_router
     from app.api.service_desk import router as service_desk_router
     from app.api.portfolio_review import router as portfolio_review_router
@@ -314,6 +315,7 @@ def create_app() -> FastAPI:
     app.include_router(crm_products_router)
     app.include_router(backoffice_router)
     app.include_router(client_report_router)
+    app.include_router(xirr_review_router)
     app.include_router(monthly_report_router)
     app.include_router(service_desk_router)
     app.include_router(portfolio_review_router)

@@ -37,6 +37,15 @@ from app.report.xirr.belonging import (
     check_belonging,
     summaries_from_parse_result,
 )
+from app.report.xirr.rules import (
+    ASSET_CLASSES,
+    ClassificationRule,
+    as_dicts,
+    default_rules_path,
+    load_rules,
+    match_rule,
+    save_rules,
+)
 
 router = APIRouter(prefix="/api/backoffice/client-report", tags=["client-report"])
 MAX_FILES, MAX_BYTES = 20, 15 * 1024 * 1024
@@ -168,6 +177,25 @@ class PushIn(BaseModel):
     send_email: bool = True
 
 
+class ClassifyRuleIn(BaseModel):
+    """One staff-confirmed scheme classification from the ClassificationConfirm screen.
+
+    The component sends exactly this shape: POST /v2/classify/confirm with
+    {"rules": [{"schemeName", "pattern", "subcategory", "assetClass"}]}.
+    The pattern is an exact-name regex built by the component; it must match
+    the scheme name it was confirmed for, so a rule can never leak onto
+    another scheme.
+    """
+    schemeName: str = Field(max_length=240)
+    pattern: str = Field(max_length=500)
+    subcategory: str = Field(max_length=80)
+    assetClass: str = Field(max_length=40)
+
+
+class ClassifyConfirmIn(BaseModel):
+    rules: list[ClassifyRuleIn] = Field(min_length=1, max_length=200)
+
+
 def _filename(r: Report) -> str:
     return re.sub(r"[^\w.\- ]", "_", f"Portfolio Valuation Report - {r.client.name or 'Client'} - {r.client.date or 'Report'}")[:100] + ".pdf"
 
@@ -216,6 +244,36 @@ async def parse(me: Me, request: Request, files: Annotated[list[UploadFile], Fil
     return {**data, "summary": summarize(data), "audit_id": audit_id}
 
 
+def _attached_belonging_warnings(client_name: str, member_names: list[str],
+                                 attached: list[tuple[str, bytes]], password: str = "") -> list[str]:
+    """Workbook path (v2/parse): attached statements are stored, never parsed, so the belonging
+    check in parse_files never sees their investors. Parse them here and run the same check
+    over their investors: attached files that disagree with each other, and any attached
+    investor who is not in the workbook family. Never blocks the report: when the attached
+    files cannot be parsed, the warning says the check did not run instead of guessing.
+    """
+    try:
+        parsed = parse_files(attached, password=password)
+    except Exception as e:  # noqa: BLE001 - the report must still build; say the check did not run
+        return [f"Attached statements could not be checked for belonging: {e}"]
+    warnings = [w for w in (parsed.get("warnings") or [])
+                if w.startswith("Statements belong to different investors")]
+    allowed = {str(n).strip().lower() for n in [client_name, *member_names] if n and str(n).strip()}
+    investors = {(r.get("investor") or "").strip() for r in (parsed.get("rows") or [])}
+    investors = {n for n in investors if n}
+    if not allowed:
+        if investors:
+            warnings.append("Workbook client name is not stated (N/A); the belonging of the attached statements could not be checked.")
+        return warnings
+    outsiders = sorted(n for n in investors if n.lower() not in allowed)
+    if outsiders:
+        who = (client_name or "").strip() or "N/A"
+        warnings.append(
+            f"Statements belong to different investors (workbook: {who}; attached: {', '.join(outsiders)}); "
+            "the attached statements are not part of this workbook family. Split them per investor before sending.")
+    return warnings
+
+
 @router.post("/v2/parse")
 async def parse_v2(me: Me, request: Request, files: Annotated[list[UploadFile], File()], password: Annotated[str, Form()] = "",
                    slots: Annotated[list[str] | None, Form()] = None):
@@ -256,8 +314,49 @@ async def parse_v2(me: Me, request: Request, files: Annotated[list[UploadFile], 
     for r in report["rows"]:  # the workbook's NAV date is the truth: the live NAV can be newer than the valuation date, which gate G5 blocks
         r["nav_date"] = r["to_date"]
     report["warnings"] = []  # the engine's plan-guess notes do not apply: the workbook already fixed every holding
+    attached = [(n, b) for i, (n, b) in enumerate(blobs) if i != wb_i]
+    if attached:
+        member_names = [str(m.get("member") or "") for m in (parsed["wb"].get("members") or [])]
+        report["warnings"].extend(await run_in_threadpool(
+            _attached_belonging_warnings, str(report["client"].get("name") or ""), member_names, attached, password))
     report["audit_id"] = await run_in_threadpool(audit.record_run, me, blobs, report, password, None, device)
     return {**report, "wb": parsed["wb"], "summary": summarize(report)}
+
+
+@router.post("/v2/classify/confirm")
+def classify_confirm(body: ClassifyConfirmIn, me: Me):
+    """Confirm scheme classifications against AMFI (methodology step 5) and store them as rules.
+
+    A scheme name the ordered table cannot classify stops the run; staff confirm it on the
+    ClassificationConfirm screen and the confirmed classification is saved in
+    backend/app/report/xirr/rules.json, not a one-off, so the next parse classifies it.
+    A rule whose pattern does not match its own scheme name is rejected (422): a confirmed
+    rule must never apply to a name it was not confirmed for. Re-confirming a pattern
+    replaces the stored rule for it.
+    """
+    confirmed_by = me.get("id", "") if isinstance(me, dict) else ""
+    confirmed_at = datetime.now(UTC).isoformat()
+    saved = load_rules()
+    for incoming in body.rules:
+        name = (incoming.schemeName or "").strip()
+        pattern = (incoming.pattern or "").strip()
+        subcategory = (incoming.subcategory or "").strip()
+        asset_class = (incoming.assetClass or "").strip()
+        if not name or not pattern or not subcategory:
+            raise HTTPException(422, "Each rule needs a scheme name, a pattern and a sub-category.")
+        if asset_class not in ASSET_CLASSES:
+            raise HTTPException(422, f"Unknown asset class: {asset_class!r} (expected one of {', '.join(ASSET_CLASSES)}).")
+        try:
+            rule = ClassificationRule(pattern=pattern, subcategory=subcategory, asset_class=asset_class,
+                                      confirmed_by=confirmed_by, confirmed_at=confirmed_at)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        if match_rule(name, [rule]) is None:
+            raise HTTPException(422, f"Pattern {pattern!r} does not match the scheme name it was confirmed for: {name!r}.")
+        saved = [r for r in saved if r.pattern != pattern]
+        saved.append(rule)
+    save_rules(default_rules_path(), saved)
+    return {"ok": True, "saved": len(saved), "rules": as_dicts(saved)}
 
 
 @router.post("/analyze")

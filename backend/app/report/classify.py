@@ -116,7 +116,14 @@ _SUBCATEGORY_RX = tuple((re.compile(p, re.I), sub, asset) for p, sub, asset in S
 
 
 class UnmatchedSchemeError(ValueError):
-    """A scheme name no rule and no table entry covers. Confirm against AMFI and add a rule."""
+    """A scheme name no rule and no table entry covers. Confirm against AMFI and add a rule.
+
+    Carries the unmatched names so the API can return them for the confirm screen
+    instead of parsing them back out of the message."""
+
+    def __init__(self, message: str, unmatched: list[str] | None = None):
+        super().__init__(message)
+        self.unmatched = list(unmatched or [])
 
 
 def classify_scheme_name(name: str, rules: Any = None) -> tuple[str, str]:
@@ -166,6 +173,7 @@ def classify_xirr_rows(rows: list[dict[str, Any]], rules: Any = None,
         out.append({"name": name, "subcategory": sub, "asset_class": asset})
     if unmatched:
         raise UnmatchedSchemeError(
-            "No category for scheme(s): " + "; ".join(unmatched) + ". Confirm against AMFI before reporting.")
+            "No category for scheme(s): " + "; ".join(unmatched) + ". Confirm against AMFI before reporting.",
+            unmatched=unmatched)
     return out
 

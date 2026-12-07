@@ -1393,6 +1393,42 @@ def enrich_and_compute_matrices(data: dict[str, Any]) -> dict[str, Any]:
     return data
 
 
+# ProAffluence MF Transaction Report: a dated transaction line, counted loosely
+# (serial, type words, DD-MM-YYYY date, rupee amount) so a line the strict
+# parser regex drops still counts. Same pattern as the FundsIndia ledger check
+# in app.report.fi_ledger (loose dated-line count vs parsed rows).
+_PA_TXN_LINE = re.compile(r"^\s*\d+\s+[A-Za-z][A-Za-z ./-]*?\d{1,2}-\d{1,2}-\d{4}\s+₹")
+
+
+# Engine kinds that are a valuation or summary only (no dated flows by
+# construction): a row from one of these only cross-checks a holding another
+# file reports in full, so merging it into the transaction row is enrichment,
+# not a duplicate. Every other kind is a transaction source (or unknown, which
+# fails closed as one): the same folio+scheme on two of those is the same
+# money twice and must survive to the belonging check.
+_CROSSCHECK_KINDS = ("folio_wise", "mf_summary")
+
+
+def _proaffluence_parsed_rows(holdings: list[dict[str, Any]]) -> int:
+    """Dated transaction lines the ProAffluence parse can account for.
+
+    Each dated line yields at most one cash flow and at most one unit lot on
+    its own date, so per holding and date the number of lines accounted for is
+    the larger of the two counts. A line that yields neither (no cash and no
+    unit change, e.g. a pledge row) is not accounted for and is reported by the
+    caller as unparsed rather than silently dropped.
+    """
+    total = 0
+    for h in holdings:
+        per_date: dict[str, list[int]] = {}
+        for d, _a in h.get("flows") or []:
+            per_date.setdefault(d, [0, 0])[0] += 1
+        for d, _u in h.get("lots") or []:
+            per_date.setdefault(d, [0, 0])[1] += 1
+        total += sum(max(flows_n, lots_n) for flows_n, lots_n in per_date.values())
+    return total
+
+
 def _extract_universal_file(name: str, data: bytes, password: str = "", from_bundle: bool = False) -> dict[str, Any]:
     """One unified scraping pipeline for ANY statement file:
     1) Valuation / Folio-wise / Transaction-wise / ProAffluence MF Summary
@@ -1605,7 +1641,12 @@ def _extract_universal_file(name: str, data: bytes, password: str = "", from_bun
         return res
 
     # 2. ProAffluence MF Transaction Report
-    txn = pr_api._parse_mf_txn_report(pages_layout or [text]) or (pr_api._parse_mf_txn_report(pages_pdfium) if pages_pdfium else None)
+    txn_pages = pages_layout or [text]
+    txn = pr_api._parse_mf_txn_report(txn_pages)
+    if txn is None and pages_pdfium:
+        txn = pr_api._parse_mf_txn_report(pages_pdfium)
+        if txn is not None:
+            txn_pages = pages_pdfium
     if txn and txn.get("holdings"):
         res["client"]["name"] = txn.get("client_name") or ""
         res["client"]["date"] = _fmt_date(txn.get("val_date"))
@@ -1624,9 +1665,16 @@ def _extract_universal_file(name: str, data: bytes, password: str = "", from_bun
                 flows=fls, lots=h.get("lots"), nav_date=h.get("nav_date") or "",
             ))
         res["kind"] = "mf_txn"
-        blocks = len(re.findall(r"Avg NAV:", "\n".join(pages_layout or [text])))
+        blocks = len(re.findall(r"Avg NAV:", "\n".join(txn_pages)))
         if blocks > len(txn["holdings"]):  # a scheme block the reader could not parse must never vanish silently
             res["warnings"].append(f"{name}: {blocks} scheme blocks found but {len(txn['holdings'])} read; check the statement before sending the report.")
+        # Methodology step 4 check 1: dated lines equal parsed rows. The count
+        # is independent of the parser (loose line pattern vs its strict row
+        # regex), so a dated line in an unexpected shape is reported, not lost.
+        res["dated_lines"] = sum(1 for ln in "\n".join(txn_pages).splitlines() if _PA_TXN_LINE.match(ln))
+        res["parsed_txn_rows"] = _proaffluence_parsed_rows(txn["holdings"])
+        if res["dated_lines"] != res["parsed_txn_rows"]:
+            res["warnings"].append(f"{name}: {res['dated_lines']} dated transaction lines found but {res['parsed_txn_rows']} parsed; check the statement before sending the report.")
         return res
 
     # 3. CAMS / KFintech / NSDL / CDSL Consolidated Account Statement (CAS)
@@ -1863,11 +1911,18 @@ def parse_files(files: list[tuple[str, bytes]], password: str = "") -> dict[str,
         "warnings": [],
         "file_results": [],
         "source_files": [],
+        "duplicate_holdings": [],  # same folio+scheme on two files, kept as two rows for the belonging check (never merged)
         "attach_statements": True,
         "dashboard": None,
     }
     names_by_file: dict[str, str] = {}
     dates_by_file: dict[str, str] = {}
+    # Where each kept row came from: id(row) -> (SHA-256 of its file bytes,
+    # engine kind of its file). The row dicts themselves carry no origin, so
+    # the merge below can tell a true re-upload (same bytes) from two files
+    # reporting the same holding. Rows stay in out["rows"] for the whole run,
+    # so id() stays valid here.
+    row_origin: dict[int, tuple[str, str]] = {}
     expanded: list[tuple[str, bytes, bool, str]] = []
     for name, data in files:
         orig_fid = store_statement_blob(name, data, password)
@@ -1912,6 +1967,8 @@ def parse_files(files: list[tuple[str, bytes]], password: str = "") -> dict[str,
             continue
 
         out["warnings"].extend(r.get("warnings") or [])
+        cur_sha = hashlib.sha256(data).hexdigest()  # same bytes = the same file, however it is named
+        cur_kind = r.get("kind") or ""
         names_by_file[name] = (r.get("client") or {}).get("name") or ""
         dates_by_file[name] = (r.get("client") or {}).get("date") or ""
         for k, v in (r.get("client") or {}).items():
@@ -1929,7 +1986,13 @@ def parse_files(files: list[tuple[str, bytes]], password: str = "") -> dict[str,
             if r["dashboard"].get("since", {}).get("portfolio") is not None and out["xirr"] is None:
                 out["xirr"] = float(r["dashboard"]["since"]["portfolio"])
         if r.get("rows"):
-            # Deduplicate / enrich when both a summary report and a transaction report for the same folio+scheme are uploaded
+            # Deduplicate / enrich when both a summary report and a transaction report for the same folio+scheme are uploaded.
+            # Anything else with the same folio+scheme on two files is the same
+            # money twice: both rows are kept so the API-layer belonging check
+            # sees the duplicate (merging here used to drop the second file's
+            # flows and hide it). Only a true re-upload (same file bytes), a
+            # valuation/summary cross-check, or a PMS as-on-date resolution
+            # still merges into one row.
             for new_row in r["rows"]:
                 new_row["source_file"] = new_row.get("source_file") or name
                 new_row.setdefault("investor", names_by_file.get(name, ""))
@@ -1940,6 +2003,29 @@ def parse_files(files: list[tuple[str, bytes]], password: str = "") -> dict[str,
                     None,
                 )
                 if dup is not None:
+                    dup_sha, dup_kind = row_origin.get(id(dup), ("", ""))
+                    same_file = bool(cur_sha) and dup_sha == cur_sha
+                    crosscheck = dup_kind in _CROSSCHECK_KINDS or cur_kind in _CROSSCHECK_KINDS
+                    # G17, unchanged: the same scheme, folio and NAV date with
+                    # different values is a data conflict, and the merge path
+                    # below reports it as a G17 warning that blocks the PDF.
+                    # It still merges (the run stops), so it is not a silent
+                    # duplicate; every other cross-file duplicate keeps both
+                    # rows for the belonging check.
+                    nd_a, nd_b = _iso_date(dup.get("nav_date")), _iso_date(new_row.get("nav_date"))
+                    value_clash = (new_row.get("asset_class") != "PMS" and nd_a and nd_a == nd_b and dup.get("value") and new_row.get("value")
+                                   and abs(float(dup["value"]) - float(new_row["value"])) > 1)
+                    if not same_file and not crosscheck and not value_clash and new_row.get("asset_class") != "PMS" and dup.get("asset_class") != "PMS":
+                        out["duplicate_holdings"].append({
+                            "folio": new_row.get("folio"), "scheme": new_row.get("name"),
+                            "files": [dup.get("source_file") or "", name]})
+                        out["warnings"].append(
+                            f"{name}: {new_row.get('name')} (folio {new_row.get('folio')}) is also reported in "
+                            f"{dup.get('source_file') or 'an earlier file'}; the same holding appears in two files, "
+                            "so both rows are kept for the belonging check. Remove one file or correct the source.")
+                        out["rows"].append(new_row)
+                        row_origin[id(new_row)] = (cur_sha, cur_kind)
+                        continue
                     if new_row.get("asset_class") == "PMS" and dup.get("asset_class") == "PMS" and (
                             _iso_date(dup.get("to_date")) != _iso_date(new_row.get("to_date")) or abs(float(dup.get("value") or 0) - float(new_row.get("value") or 0)) > 0.5):
                         # two statements for one PMS account that disagree: the later as-on date wins (confirmed rule); equal or unknown dates keep the first, and the warning says so
@@ -1951,9 +2037,9 @@ def parse_files(files: list[tuple[str, bytes]], password: str = "") -> dict[str,
                             out["factsheets"] = [f for f in out["factsheets"] if f.get("source") != str(new_row.get("name", ""))[:120]]  # its performance table goes with it
                             dup.clear()
                             dup.update(new_row)
+                            row_origin[id(dup)] = (cur_sha, cur_kind)  # the row is now the later file's
                             continue
                         out["warnings"].append(msg + ("The earlier statement is kept because it is not older." if d_old and d_new else "The first file is kept because the as-on dates cannot be compared; remove one file or fix its date."))
-                    nd_a, nd_b = _iso_date(dup.get("nav_date")), _iso_date(new_row.get("nav_date"))
                     if (new_row.get("asset_class") != "PMS" and nd_a and nd_a == nd_b and dup.get("value") and new_row.get("value")
                             and abs(float(dup["value"]) - float(new_row["value"])) > 1):  # same scheme, folio and NAV date, different value: two sources disagree
                         out["warnings"].append(f"G17: {new_row.get('name')} ({new_row.get('folio')}) is in {dup.get('source_file') or 'an earlier file'} and {name} on {nd_a} with values "
@@ -1971,6 +2057,7 @@ def parse_files(files: list[tuple[str, bytes]], password: str = "") -> dict[str,
                         dup["ann_ret"] = new_row["ann_ret"]
                 else:
                     out["rows"].append(new_row)
+                    row_origin[id(new_row)] = (cur_sha, cur_kind)
             if not (out["client"]["name"] and out["client"]["date"]) and not from_bundle:
                 out["warnings"].append(f"{name}: client name or date not detected; please verify them below.")
         if r.get("factsheets"):
@@ -1981,6 +2068,9 @@ def parse_files(files: list[tuple[str, bytes]], password: str = "") -> dict[str,
             "id": fid, "name": name, "kind": r.get("kind") or "statement", "method": r.get("method") or "text",
             "rows": len(r.get("rows") or []), "flows": flows_cnt, "size": len(data), "error": None,
         }
+        if r.get("dated_lines") is not None:  # ProAffluence: independent dated-line count vs parsed rows (step 4 check 1)
+            rec_meta["dated_lines"] = r["dated_lines"]
+            rec_meta["parsed_txn_rows"] = r.get("parsed_txn_rows")
         out["file_results"].append(rec_meta)
         if fid and not from_bundle and not any(sf.get("id") == fid for sf in out["source_files"]):
             out["source_files"].append({"id": fid, "name": name, "kind": rec_meta["kind"], "size": len(data), "holder": (r.get("client") or {}).get("name") or ""})

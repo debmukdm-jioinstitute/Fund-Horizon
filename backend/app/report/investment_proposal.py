@@ -189,6 +189,42 @@ def _glance(r: dict, client: str) -> list:
     return [header, gap, charts_row, gap, alloc_row, gap, _two(schedule, risk, wide), gap, KeepTogether([scheme_table, Spacer(1, 4), foot])]
 
 
+def _board(h: dict) -> list:
+    """Schemes ranked by yearly growth. Paper has no tabs, so it shows 5 Years (or the longest shorter period); the table above has every period."""
+    pick = next((b for k in (2, 1, 0, 3) if (b := h["board"][k])["rows"]), None)
+    if not pick:
+        return []
+    best = pick["rows"][0]
+    big = ParagraphStyle("bt", fontName=B, fontSize=14, leading=17, textColor=HexColor(INK))
+    sub = ParagraphStyle("bs", parent=SMALL, fontSize=8, leading=11, textColor=HexColor(MUTED))
+    name = ParagraphStyle("bn", parent=SMALL, fontName=B, fontSize=9, leading=11)
+    right = ParagraphStyle("br", parent=name, fontSize=11, leading=13, alignment=2)
+    head = [Paragraph(h["board_title"], big), Paragraph(f"{pick['note']} Period: {pick['period']}.", sub), Spacer(1, 6)]
+    top = Table([[[Paragraph(f"Best in {pick['period']}: {xml_escape(best['name'])}", name), Paragraph(f"{best['line']} about {best['rupees'].lstrip('+-')}", sub)],
+                  [Paragraph(best["rate"], ParagraphStyle("bv", parent=right, textColor=HexColor(DEEP))), Paragraph("Highest yearly growth", ParagraphStyle("bh", parent=sub, alignment=2))]]],
+                colWidths=[WIDTH - 180, 180], style=[("BACKGROUND", (0, 0), (-1, -1), HexColor("#E0EEFF")), ("BOX", (0, 0), (-1, -1), 0.6, HexColor("#93C5FD")),
+                ("LINEBEFORE", (0, 0), (0, 0), 3, HexColor(DEEP)), ("VALIGN", (0, 0), (-1, -1), "MIDDLE"), ("LEFTPADDING", (0, 0), (-1, -1), 12), ("RIGHTPADDING", (0, 0), (-1, -1), 12)])
+    rows = []
+    for x in pick["rows"]:
+        bar = Drawing(250, 10)
+        bar.add(Rect(0, 1, 250, 8, fillColor=HexColor("#E2ECFA"), strokeColor=HexColor("#BFDBFE"), strokeWidth=0.4))
+        fill = 2.5 * x["width"]
+        bar.add(Rect(0, 1, fill, 8, fillColor=HexColor("#2563EB" if x["rank"] > 1 else DEEP), strokeColor=None))
+        bar.add(Rect(max(fill - 1.2, 0), 1, 1.2, 8, fillColor=HexColor(INK), strokeColor=None))
+        first = x["rank"] == 1
+        badge = ParagraphStyle("bb", parent=sub, fontName=B, fontSize=7, leading=9, alignment=2, textColor=HexColor(DEEP))
+        rows.append([Paragraph(f"#{x['rank']}", ParagraphStyle("rk", parent=name, alignment=1, textColor=white if first else HexColor(DEEP))),
+                     [Paragraph(xml_escape(x["name"]), name), Paragraph(xml_escape(x["about"]), sub)],
+                     [bar, Paragraph(f'{x["line"]} <font color="#1D4ED8"><b>{x["rupees"]}</b></font>', sub)],
+                     [Paragraph(x["rate"], right), Paragraph(x["badge"], badge)]])
+    table = Table(rows, colWidths=[34, WIDTH - 34 - 266 - 130, 266, 130], style=[
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"), ("LINEBELOW", (0, 0), (-1, -1), 1.4, HexColor("#BFDBFE")), ("LINEABOVE", (0, 0), (-1, 0), 0.5, HexColor("#DBEAFE")),
+        ("BACKGROUND", (0, 0), (0, 0), HexColor(DEEP)), ("TOPPADDING", (0, 0), (-1, -1), 4), ("BOTTOMPADDING", (0, 0), (-1, -1), 5)])
+    young = f" Not old enough for {pick['period']}: {', '.join(pick['young'])}." if pick["young"] else ""
+    tip = Paragraph(xml_escape(f"Tip: Look at 5 Years or 10 Years to see steady long-term growth. Past growth does not guarantee future returns.{young}"), sub)
+    return [CondPageBreak(260), *head, top, Spacer(1, 6), table, Spacer(1, 5), tip]
+
+
 def build_pdf(r: dict, client: str, risk: str, purpose: str) -> bytes:
     rep = r["report"]
     name = r["title"].replace(" Custom", "")
@@ -251,7 +287,8 @@ def build_pdf(r: dict, client: str, risk: str, purpose: str) -> bytes:
                                      extra=(("ALIGN", (1, 1), (-1, -1), "RIGHT"), ("FONT", (5, 3), (-1, -1), B, 8.5))))]
 
     s += [PageBreak(), *_glance(r, client)]
-    s += [KeepTogether([Spacer(1, 8), _img(charts.returns_history(h["series"], h["chart_title"]), 138)]) for h in rep["history"]]
+    for h in rep["history"]:
+        s += [Spacer(1, 8), *_board(h)]
 
     st = ParagraphStyle("d", fontName=R, fontSize=9, leading=12.5, textColor=HexColor(GREY), alignment=TA_JUSTIFY, spaceAfter=4)
     s += [Spacer(1, 14), KeepTogether([Paragraph(x, st) for x in DISCLAIMER])]

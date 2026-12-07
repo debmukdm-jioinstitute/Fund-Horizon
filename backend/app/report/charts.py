@@ -5,7 +5,6 @@ from fastapi import HTTPException
 """matplotlib charts rendered offline to PNG bytes (Agg backend)."""
 
 import io
-import textwrap
 
 if not on_workers():
     import matplotlib
@@ -131,23 +130,4 @@ def depth_bars(bars: dict) -> bytes:
     _soft_axes(ax)
     ax.legend(handles=[plt.Rectangle((0, 0), 1, 1, color=c) for c in ("#1E40AF", "#38BDF8")], labels=bars["labels"],
               fontsize=6.5, frameon=False, loc="upper left", ncol=2)
-    return _png(fig)
-
-
-def returns_history(series: list[dict], title: str) -> bytes:
-    """Historical return of each scheme over 1 / 3 / 5 / 10 years; a missing bar means the fund is younger than that."""
-    fig, ax = plt.subplots(figsize=(5.2, 3.0))
-    colours = ["#5BB031", "#F2A541", "#183883", "#C0657A"]
-    width = 0.8 / len(series)
-    names = ["1 Year", "3 Years", "5 Years", "10 Years"]
-    for i, h in enumerate(series):
-        vals = h["values"]
-        ax.bar([x - 0.4 + width * (i + 0.5) for x in range(4)], [v or 0 for v in vals], width=width * 0.92,
-               color=(colours + PALETTE)[i % 13], label=textwrap.shorten(h["name"], 34, placeholder="…"))
-    ax.set_xticks(range(4), names, fontsize=7)
-    ax.axhline(0, color=GREY, lw=0.6)
-    ax.tick_params(axis="y", labelsize=7)
-    ax.spines[["top", "right"]].set_visible(False)
-    ax.legend(fontsize=6, frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=2)
-    ax.set_title(title, fontsize=8, color=NAVY)
     return _png(fig)

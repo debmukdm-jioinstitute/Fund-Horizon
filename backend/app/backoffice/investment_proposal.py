@@ -287,21 +287,51 @@ def _scheme_table(mode: str, clean: list[dict[str, Any]], years: float, x: dict[
     return {"head": ["Scheme", "Inception Date", "Category", "Risk-O-Meter", "Period", "Expected Return (%)"] + [h for h, _ in cols], "rows": rows, "total": total}
 
 
+# What each category invests in, in words a client reads easily.
+_ABOUT = {
+    "Small Cap": "Small companies (higher growth, more ups and downs)", "Mid Cap": "Medium-sized growing companies",
+    "Large & Mid Cap": "Big and medium companies (balanced mix)", "Large and Mid Cap": "Big and medium companies (balanced mix)",
+    "Large Cap": "Big, established companies (steadier)", "Flexi Cap": "All-size companies (flexible mix)",
+    "Liquid": "Very short-term lending (low risk)", "Short Duration": "Short-term lending (low risk)", "Long Duration": "Longer-term lending",
+    "Aggressive": "Mostly shares with some lending", "Conservative": "Mostly lending with some shares",
+}
+
+
+def _board(names: list[str], categories: list[str], hists: list[list[dict[str, Any] | None]], sip: bool) -> list[dict[str, Any]]:
+    """Per period, the schemes ranked by yearly growth; funds too young for the period are listed apart."""
+    out = []
+    for p, period in enumerate(("1 Year", "3 Years", "5 Years", "10 Years")):
+        have = sorted(((h[p]["rate"], n, c) for n, c, h in zip(names, categories, hists) if h[p] and h[p]["rate"] is not None), key=lambda t: -t[0])
+        scale = max(5, math.ceil(max([r for r, _, _ in have] + [0]) / 5) * 5)
+        rows = []
+        for i, (rate, name, cat) in enumerate(have):
+            rupees = math.floor(abs(rate) + 0.5)
+            badge = "Fell" if rate < 0 else "Best growth" if i == 0 else "Very strong" if rate >= 20 else "Good" if rate >= 12 else "Modest"
+            rows.append({"rank": i + 1, "name": name, "about": _ABOUT.get(cat.split(": ")[-1], cat), "rate": f"{rate:.1f}% a year",
+                         "line": f"Every ₹100 {'fell' if rate < 0 else 'grew'} by", "rupees": f"{'-' if rate < 0 else '+'}₹{rupees} a year",
+                         "badge": badge, "width": round(max(rate, 0) / scale * 100, 1)})
+        young = [n for n, h in zip(names, hists) if not h[p] or h[p]["rate"] is None]
+        out.append({"period": period, "rows": rows, "young": young,
+                    "note": f"Longer bar = more money earned each year when you {'save monthly' if sip else 'invest once'}."})
+    return out
+
+
 def _history_tables(mode: str, clean: list[dict[str, Any]], latest: pd.Timestamp) -> list[dict[str, Any]]:
     from app.backoffice.fund_performance import _short
     out = []
     as_on = "" if pd.isna(latest) else f" as on {(latest if latest.is_month_end else latest - pd.offsets.MonthEnd(1)):%d-%m-%Y}"
     for sip in [False] * (mode in _HAS_LUMP) + [True] * (mode in _HAS_SIP):
         rate = "XIRR" if sip else "CAGR"
-        rows, series = [], []
+        rows, hists = [], []
         for c in clean:
             hist = _history(c["code"], latest, sip)
+            hists.append(hist)
             name = _short(c["name"])
             rows.append([name] + [v for h in hist for v in (["-"] * 3 if h is None else [_n(h["invested"]), _n(h["value"]), "-" if h["rate"] is None else f"{h['rate']:.2f}"])])
-            series.append({"name": name, "values": [None if h is None else h["rate"] for h in hist]})
         out.append({"title": f"Growth of Rs. 10,000 {'Monthly SIP' if sip else 'Lumpsum'} - (Historical Return{as_on})",
                     "head": ["Tot SIP Inv" if sip else "Invested", "Curr Value", f"{rate} (%)"], "rows": rows,
-                    "chart_title": f"Historical {'SIP' if sip else 'lumpsum'} return, {rate} (%)", "series": series})
+                    "board_title": f"How Much Your Money Grew (Yearly{', saving monthly' if sip else ', invested once'})",
+                    "board": _board([c["name"].split(" - ")[0] for c in clean], [c["category"] for c in clean], hists, sip)})
     return out
 
 

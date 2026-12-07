@@ -1,16 +1,19 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, LabelList, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 const RISKS = ["Conservative", "Moderately Conservative", "Moderate", "Moderately Aggressive", "Aggressive"];
-const COLOURS = ["#183883", "#5BB031", "#13A89E", "#F2A541", "#8E5572", "#6C8EAD", "#C0657A", "#3D5A80", "#98C1D9"];
 const PERIODS = ["1 Year", "3 Years", "5 Years", "10 Years"];
 
 export interface Kpi { label: string; value: number | string; fmt: "inr" | "pct" | "yrs" | "text"; main?: boolean }
+export interface Board {
+  period: string; note: string; young: string[];
+  rows: { rank: number; name: string; about: string; rate: string; line: string; rupees: string; badge: string; width: number }[];
+}
 export interface Report {
   schemes: { head: string[]; rows: string[][]; total: string[] };
-  history: { title: string; head: string[]; rows: string[][]; chart_title: string; series: { name: string; values: (number | null)[] }[] }[];
+  history: { title: string; head: string[]; rows: string[][]; board_title: string; board: Board[] }[];
   cashflow: { title: string; head: string[]; rows: string[][] };
   topup: { title: string; subtitle: string; head: string[]; rows: string[][]; chart: { name: string; invested: number; growth: number }[] } | null;
   curve_labels: string[];
@@ -52,10 +55,6 @@ function Grid({ head, rows, left = 1, tall, compact }: { head: string[]; rows: R
     </div>
   );
 }
-
-const Chart = ({ title, children }: { title: string; children: React.ReactElement }) => (
-  <Box title={title}><div className="h-72 p-2"><ResponsiveContainer width="100%" height="100%">{children}</ResponsiveContainer></div></Box>
-);
 
 const SHADES = ["#1E40AF", "#38BDF8", "#0D9488", "#93C5FD", "#172554", "#0284C7", "#5EEAD4", "#64748B", "#7DD3FC"];
 
@@ -184,6 +183,52 @@ function Glance({ report, curve, schemes, category }: Pick<Props, "report" | "cu
   );
 }
 
+// Schemes ranked by yearly growth, one period at a time.
+function Growth({ title, board }: { title: string; board: Board[] }) {
+  const [period, setPeriod] = useState(() => ([2, 1, 0, 3].map((k) => board[k]).find((b) => b.rows.length) ?? board[2]).period);
+  const b = board.find((x) => x.period === period) ?? board[2];
+  const best = b.rows[0];
+  const muted = "text-[#64748B] dark:text-[#9AA3B2]";
+  return (
+    <section className="border border-t-[3px] border-[#BFDBFE] border-t-[#1E40AF] bg-gradient-to-br from-white to-[#F3F8FF] p-3 dark:border-[#2C3A55] dark:border-t-[#3B5B99] dark:from-[#171E2A] dark:to-[#141B27]">
+      <div className="flex flex-col gap-2 border-b border-[#DBEAFE] pb-3 lg:flex-row lg:items-center lg:justify-between dark:border-[#2C3A55]">
+        <div><h3 className="text-lg font-bold">{title}</h3><p className={`text-[12.5px] ${muted}`}>{b.note}</p></div>
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Period">
+          {board.map((x) => <button key={x.period} type="button" aria-pressed={x.period === period} onClick={() => setPeriod(x.period)} className={`border border-b-2 px-3 py-1.5 text-[13px] font-semibold ${x.period === period ? "border-[#172554] bg-[#1E40AF] text-white" : "border-[#BFDBFE] border-b-[#93C5FD] bg-white dark:border-[#2C3A55] dark:bg-[#171E2A]"}`}>{x.period}</button>)}
+        </div>
+      </div>
+      {!best ? <p className="py-4 text-[13px]">None of these schemes has {b.period.toLowerCase()} of history.</p> : (
+        <>
+          <div className="my-3 flex flex-col gap-2 border border-l-4 border-[#93C5FD] border-l-[#1E40AF] bg-[#E0EEFF] p-3 sm:flex-row sm:items-center sm:justify-between dark:bg-[#1D2C4A]">
+            <div className="flex items-center gap-3">
+              <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center bg-[#1E40AF] text-white">★</span>
+              <div><div className="text-[14px] font-bold">Best in {b.period}: {best.name}</div><div className={`text-[12.5px] ${muted}`}>{best.line} about <b>{best.rupees.slice(1)}</b></div></div>
+            </div>
+            <div className="sm:text-right"><div className="text-[19px] font-bold text-[#1E40AF] dark:text-[#93C5FD]">↗ {best.rate}</div><div className={`text-[12px] ${muted}`}>Highest yearly growth</div></div>
+          </div>
+          <ol className="space-y-2">
+            {b.rows.map((x) => (
+              <li key={x.name} className={`grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2 border border-b-2 bg-white p-3 md:grid-cols-[auto_1.2fr_1.3fr_150px] dark:bg-[#171E2A] ${x.rank === 1 ? "border-[#93C5FD] border-b-[#2563EB]" : "border-[#DBEAFE] border-b-[#BFDBFE] dark:border-[#2C3A55]"}`}>
+                <span className={`grid h-8 w-8 place-items-center border border-[#BFDBFE] text-[13px] font-bold ${x.rank === 1 ? "bg-[#1E40AF] text-white" : "text-[#1E40AF] dark:text-[#93C5FD]"}`}>#{x.rank}</span>
+                <div className="min-w-0"><div className="text-[13.5px] font-bold">{x.name}</div><div className={`text-[12px] ${muted}`}>{x.about}</div></div>
+                <div className="col-span-2 min-w-0 md:col-span-1">
+                  <div className="h-4 border border-[#BFDBFE] bg-[#E2ECFA] dark:border-[#2C3A55] dark:bg-[#1B2433]"><div className="h-full border-r-2 border-[#0F172A] bg-gradient-to-r from-[#3B82F6] to-[#1E40AF]" style={{ width: `${x.width}%` }} /></div>
+                  <div className={`mt-1 text-[12px] ${muted}`}>{x.line} <b className="text-[#1D4ED8] dark:text-[#7DD3FC]">{x.rupees}</b></div>
+                </div>
+                <div className="col-span-2 flex items-center justify-between gap-2 md:col-span-1 md:flex-col md:items-end md:gap-1">
+                  <span className="text-[15px] font-bold">{x.badge === "Fell" ? "↘" : "↗"} {x.rate}</span>
+                  <span className={`border border-[#BFDBFE] px-2 py-0.5 text-[11px] font-semibold ${x.rank === 1 && x.badge !== "Fell" ? "bg-[#1E40AF] text-white" : "text-[#1D4ED8] dark:text-[#7DD3FC]"}`}>{x.badge}</span>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </>
+      )}
+      <p className={`mt-3 text-[12px] ${muted}`}><b>Tip:</b> Look at 5 Years or 10 Years to see steady long-term growth. Past growth does not guarantee future returns.{b.young.length > 0 && ` Not old enough for ${b.period}: ${b.young.join(", ")}.`}</p>
+    </section>
+  );
+}
+
 export default function ProposalReport({ title, report, kpis, client, risk, purpose, curve, schemes, category }: Props) {
   const level = RISKS.indexOf(risk);
   const stats = [{ label: "Investor Name", text: client, main: false }, ...kpis.map((k) => ({ label: k.label, text: kpiText(k), main: !!k.main }))];
@@ -225,18 +270,7 @@ export default function ProposalReport({ title, report, kpis, client, risk, purp
       )}
 
       <Glance report={report} curve={curve} schemes={schemes} category={category} />
-      {report.history.map((h) => (
-        <Chart key={h.chart_title} title={h.chart_title}>
-          <BarChart data={PERIODS.map((period, p) => ({ period, ...Object.fromEntries(h.series.map((s) => [s.name, s.values[p]])) }))}>
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey="period" fontSize={11} />
-            <YAxis fontSize={11} width={40} />
-            <Tooltip />
-            <Legend wrapperStyle={{ fontSize: 11 }} />
-            {h.series.map((s, i) => <Bar key={s.name} dataKey={s.name} fill={COLOURS[i % COLOURS.length]} />)}
-          </BarChart>
-        </Chart>
-      ))}
+      {report.history.map((h) => <Growth key={h.board_title} title={h.board_title} board={h.board} />)}
       <p className="text-[11.5px] text-[#667085] dark:text-[#9AA3B2]">Mutual fund investments are subject to market risks, read all scheme related documents carefully. Past performance may or may not be sustained. Historical returns use month-end NAV.</p>
     </div>
   );

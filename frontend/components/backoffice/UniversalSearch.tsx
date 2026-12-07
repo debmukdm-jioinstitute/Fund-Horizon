@@ -75,7 +75,7 @@ export default function UniversalSearch({
   const scopeLabel = scopes.find((s) => s.key === scope)?.label ?? "All";
 
   return (
-    <div className="space-y-2.5">
+    <div>
       <div ref={box} className="relative">
         <Command shouldFilter={false} label="Universal search" loop>
           <div className="flex items-stretch overflow-hidden  border-2 border-terminal-accent bg-terminal-surface dark:bg-[#111722] shadow-[0_0_0_4px_rgba(1,118,211,0.12)]">
@@ -94,7 +94,6 @@ export default function UniversalSearch({
               placeholder={`Search ${scope === "all" ? "everything" : scopeLabel.toLowerCase()}…`}
               className="min-w-0 flex-1 bg-transparent px-3 py-3 text-[14px] text-terminal-primary  placeholder:text-terminal-secondary focus:outline-none"
             />
-            <kbd className="my-auto mr-2 hidden shrink-0 rounded border border-terminal-border  px-2 py-1 text-[11px] text-terminal-secondary lg:block">Ctrl / ⌘ K</kbd>
             <button type="button" onClick={() => { setOpen(true); input.current?.focus(); }} className="m-1.5 shrink-0  bg-terminal-accent px-4 text-[14px] font-semibold text-white hover:opacity-90 sm:px-6">Search</button>
           </div>
 
@@ -135,16 +134,6 @@ export default function UniversalSearch({
         </Command>
       </div>
 
-      <div className="flex flex-wrap gap-3">
-        {scopes.map((s) => (
-          <button
-            key={s.key} type="button" onClick={() => { setScope(s.key); input.current?.focus(); }} aria-pressed={scope === s.key}
-            className={` border px-3.5 py-1.5 text-[13px] ${scope === s.key ? "border-terminal-accent bg-terminal-accentBg font-semibold text-terminal-accent  " : "border-terminal-border  bg-terminal-surface  text-terminal-primary  hover:border-terminal-accent"}`}
-          >
-            {s.label}
-          </button>
-        ))}
-      </div>
     </div>
   );
 }

@@ -179,19 +179,6 @@ test("wizard warns on huge targets and does not persist money fields", async ({ 
   await expect(page.getByText(/over ₹100 Cr/)).toBeVisible();
 });
 
-test("home page offers plan retrieval and execution-only wording", async ({ page }) => {
-  await page.goto("/");
-  // Hero (WS4) and footer disclosure line (WS5) both include the phrase.
-  await expect(page.getByText(/execution-only/)).toHaveCount(2);
-  await expect(page.getByRole("heading", { name: "Already have a plan?" })).toBeVisible();
-  await page.getByLabel("Plan link or ID").fill("not-a-plan");
-  await page.getByRole("button", { name: "Open plan" }).click();
-  await expect(page.getByText(/did not look like a plan link/)).toBeVisible();
-  await page.getByLabel("Plan link or ID").fill("00000000-0000-0000-0000-000000000000");
-  await page.getByRole("button", { name: "Open plan" }).click();
-  await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
-});
-
 test("negative surplus hides the buy-list and leads with cashflow", async ({ page }) => {
   await page.goto("/plan/new");
   await fillAbout(page, "Meera", "32");
@@ -233,12 +220,15 @@ test("sitemap and robots use the public site URL", async ({ request }) => {
   expect(robotsTxt).not.toContain("web-production-a0cf3");
 });
 
-test("home page renders exactly one disclosure block in the footer", async ({ page }) => {
+test("landing page offers staff login, shows disclosures and loads every screenshot", async ({ page }) => {
   await page.goto("/");
-  const footerDisclosures = page.getByRole("list", { name: "Important disclosures" });
-  await expect(footerDisclosures).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Please note" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("The research desk wealth practices run on");
   await expect(page.getByText("ARN 345439")).toHaveCount(1);
+  const shots = await page.locator('img[src^="/landing/"]').evaluateAll((els) => Array.from(new Set(els.map((e) => e.getAttribute("src")!))));
+  expect(shots.length).toBeGreaterThan(8);
+  for (const src of shots) expect((await page.request.get(src)).ok(), src).toBeTruthy();
+  await page.getByRole("link", { name: "Staff log in" }).first().click();
+  await page.waitForURL(/\/login$/);
 });
 
 test("security headers are present on responses", async ({ page }) => {

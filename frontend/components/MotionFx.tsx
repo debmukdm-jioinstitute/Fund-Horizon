@@ -41,7 +41,7 @@ export default function MotionFx() {
     const seen = new WeakSet<Element>();
     const io = new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("fh-in"); io.unobserve(en.target); } }), { threshold: 0.08 });
     const scan = () => document.querySelectorAll('main section, main [class~="terminal-panel"], main [class~="border"][class*="rounded"]').forEach((n) => {
-      if (seen.has(n) || n.closest(".fixed") || n.hasAttribute("data-tilt")) return;
+      if (seen.has(n) || n.closest(".fixed, .fh-landing") || n.hasAttribute("data-tilt")) return;
       seen.add(n);
       if (n.getBoundingClientRect().top > window.innerHeight) { n.classList.add("fh-reveal"); io.observe(n); }
     });

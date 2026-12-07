@@ -1,5 +1,5 @@
-import AuthPortal from "@/components/auth/AuthPortal";
+import Landing from "@/components/landing/Landing";
 
 export default function HomePage() {
-  return <AuthPortal />;
+  return <Landing />;
 }

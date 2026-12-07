@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { API_URL, ApiError, resolveApiUrl } from "@/lib/api";
+import { useAnchor } from "@/lib/useAnchor";
 
 interface Row {
   code: string; name: string; typ?: string; invested: string; value: string;
@@ -105,6 +107,8 @@ export default function PortfolioReview({ customerId, customerName }: { customer
   const [q, setQ] = useState("");
   const [hits, setHits] = useState<Hit[]>([]);
   const [open, setOpen] = useState(false);
+  const showHits = open && q.trim().length >= 2;
+  const hitsAnchor = useAnchor<HTMLInputElement>(showHits);
   const [active, setActive] = useState(0);
   const [searching, setSearching] = useState(false);
   const seq = useRef(0);
@@ -470,8 +474,8 @@ export default function PortfolioReview({ customerId, customerName }: { customer
       </div>
 
       <div>
-        <div className="relative">
-          <input className={cell} role="combobox" aria-expanded={open} aria-controls="fund-hits" autoComplete="off" value={q}
+        <div>
+          <input ref={hitsAnchor.ref} className={cell} role="combobox" aria-expanded={open} aria-controls="fund-hits" autoComplete="off" value={q}
             placeholder="Start typing a fund name or scheme code, e.g. Parag Parikh Flexi Cap"
             onChange={(e) => { setQ(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)} onBlur={() => setOpen(false)}
             onKeyDown={(e) => {
@@ -480,8 +484,8 @@ export default function PortfolioReview({ customerId, customerName }: { customer
               else if (e.key === "Enter" && hits[active]) { e.preventDefault(); add(hits[active]); }
               else if (e.key === "Escape") setOpen(false);
             }} />
-          {open && q.trim().length >= 2 && (
-            <ul id="fund-hits" role="listbox" className="absolute z-20 mt-1 max-h-72 w-full overflow-auto  border border-terminal-border  bg-terminal-surface  shadow-lg">
+          {showHits && hitsAnchor.style && createPortal(
+            <ul id="fund-hits" role="listbox" style={hitsAnchor.style} className="z-[100] max-h-72 overflow-auto  border border-terminal-border  bg-terminal-surface  shadow-lg">
               {hits.map((h, i) => (
                 <li key={h.id} role="option" aria-selected={i === active}
                   className={`cursor-pointer px-3 py-1.5 text-[12.5px] ${i === active ? "bg-[#E8F3F1] dark:bg-[#1B2F2C]" : ""} ${rows.some((x) => x.code === h.id) ? "opacity-50" : ""}`}
@@ -491,8 +495,7 @@ export default function PortfolioReview({ customerId, customerName }: { customer
                 </li>
               ))}
               {!hits.length && <li className={`px-3 py-2 ${hint}`}>{searching ? "Searching…" : "No matching fund found. Check the spelling or try the scheme code."}</li>}
-            </ul>
-          )}
+            </ul>, document.body)}
         </div>
       </div>
 

@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { useAnchor } from "@/lib/useAnchor";
 import { EquitySuggestion, searchEquities } from "@/lib/backoffice";
 
 const RECENT_KEY = "fh.equities.recent.v1";
@@ -36,7 +38,8 @@ export default function EquitySearch({ onPick, onResearch, pickLabel = "Open", i
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const [hi, setHi] = useState(0);
-  const box = useRef<HTMLDivElement>(null);
+  const { ref: box, style: pos } = useAnchor<HTMLDivElement>(open);
+  const listRef = useRef<HTMLUListElement>(null);
   const term = q.trim();
 
   useEffect(() => setRecent(loadRecent()), []);
@@ -52,10 +55,10 @@ export default function EquitySearch({ onPick, onResearch, pickLabel = "Open", i
     return () => { clearTimeout(t); ac.abort(); };
   }, [term]);
   useEffect(() => {
-    const h = (e: MouseEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
+    const h = (e: MouseEvent) => { const t = e.target as Node; if (!box.current?.contains(t) && !listRef.current?.contains(t)) setOpen(false); };
     document.addEventListener("mousedown", h);
     return () => document.removeEventListener("mousedown", h);
-  }, []);
+  }, [box]);
 
   const list = term.length < MIN_CHARS ? recent : res;
   const pick = (x: EquitySuggestion) => {
@@ -83,8 +86,8 @@ export default function EquitySearch({ onPick, onResearch, pickLabel = "Open", i
         className="w-full  border border-terminal-border bg-terminal-surface/80 py-2.5 pl-9 pr-9 text-sm outline-none backdrop-blur focus:border-terminal-accent focus:ring-2 focus:ring-terminal-accent/15"
       />
       {busy && <span aria-label="Searching" className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin rounded-full border-2 border-terminal-border border-t-[#1A73E8]" />}
-      {open && (
-        <ul id={`${id ?? "eqs"}-list`} role="listbox" className="absolute z-30 mt-1.5 max-h-96 w-full overflow-auto  border border-terminal-border bg-terminal-surface/95 p-1 shadow-[0_18px_40px_-18px_rgba(26,115,232,0.45)] backdrop-blur">
+      {open && pos && createPortal(
+        <ul ref={listRef} id={`${id ?? "eqs"}-list`} role="listbox" style={pos} className="z-[100] max-h-96 overflow-auto  border border-terminal-border bg-terminal-surface/95 p-1 shadow-[0_18px_40px_-18px_rgba(26,115,232,0.45)] backdrop-blur">
           {term.length < MIN_CHARS && recent.length > 0 && <li className="px-3 pb-1 pt-2 text-[11px] font-medium uppercase tracking-wider text-terminal-secondary">Recent</li>}
           {term.length < MIN_CHARS && recent.length === 0 && <li className="px-3 py-3 text-xs text-terminal-secondary">Type {MIN_CHARS}+ letters of a company name or ticker.</li>}
           {term.length >= MIN_CHARS && !busy && failed && <li className="px-3 py-3 text-xs text-[#B42332]">Search is unavailable right now. Try again in a moment.</li>}
@@ -119,8 +122,7 @@ export default function EquitySearch({ onPick, onResearch, pickLabel = "Open", i
               </li>
             );
           })}
-        </ul>
-      )}
+        </ul>, document.body)}
     </div>
   );
 }

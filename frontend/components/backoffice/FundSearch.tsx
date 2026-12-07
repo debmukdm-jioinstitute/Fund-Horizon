@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { apiGet } from "@/lib/apiGet";
 import { AmcLogo } from "@/components/BrandLogo";
+import { useAnchor } from "@/lib/useAnchor";
 
 export interface FundHit { code: string; name: string; cat: string; amc: string; plan: string; aum: number | null; ter: number | null; r1: number | null; r3: number | null; score: number | null }
 interface Row { code: string; name: string; cat_label?: string; amc?: string; plan?: string; aum_cr?: number | null; ter?: number | null; ret_1y?: number | null; cagr_3y?: number | null; fh_score?: number | null }
@@ -54,6 +56,8 @@ export default function FundSearch({ onPick, onUnpick, onClear, selected = [], e
     return () => clearTimeout(t);
   }, [q, plan]);
 
+  const show = open && q.trim().length >= 2;
+  const { ref: box, style: pos } = useAnchor<HTMLDivElement>(show);
   const pick = (h: FundHit) => {
     if (!multi) { setQ(""); setHits([]); setOpen(false); onPick(h); return; }
     if (chosen.includes(h.code)) onUnpick!(h.code); else if (!full) onPick(h);
@@ -61,8 +65,8 @@ export default function FundSearch({ onPick, onUnpick, onClear, selected = [], e
   const reset = () => { setQ(""); setHits([]); setOpen(false); };
   const dash = (v: number | null, f: (n: number) => string) => (v == null ? "—" : f(v));
   return (
-    <div className="relative">
-      <div className="flex items-center gap-2 rounded-xl border border-[#D0D5DD] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-3 py-2 focus-within:border-[#006F64]">
+    <div>
+      <div ref={box} className="flex items-center gap-2 rounded-xl border border-[#D0D5DD] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] px-3 py-2 focus-within:border-[#006F64]">
         <svg aria-hidden width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="9" cy="9" r="6" /><path d="m14 14 4 4" /></svg>
         <input className="min-w-0 flex-1 bg-transparent text-[14px] outline-none" role="combobox" aria-expanded={open} aria-controls={id} autoComplete="off" value={q}
           placeholder={placeholder ?? "Type a fund name or scheme code"} onChange={(e) => { setQ(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)} onBlur={() => setOpen(false)}
@@ -75,14 +79,14 @@ export default function FundSearch({ onPick, onUnpick, onClear, selected = [], e
         {q && <kbd className="hidden rounded border border-[#D0D5DD] dark:border-[#2B3644] px-1.5 py-0.5 text-[10.5px] text-[#667085] sm:inline">esc</kbd>}
         {q && <button type="button" aria-label="Clear search" className="px-1 text-[16px] leading-none text-[#667085]" onMouseDown={(e) => { e.preventDefault(); reset(); }}>×</button>}
       </div>
-      {open && q.trim().length >= 2 && (
-        <div id={id} role="listbox" aria-multiselectable={multi} onMouseDown={(e) => e.preventDefault()}
-          className="absolute z-30 mt-2 w-full overflow-hidden rounded-xl border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] shadow-xl">
+      {show && pos && createPortal(
+        <div id={id} role="listbox" aria-multiselectable={multi} onMouseDown={(e) => e.preventDefault()} style={pos}
+          className="z-[100] overflow-hidden rounded-xl border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#171E2A] shadow-xl">
           <div className="flex items-center justify-between gap-2 px-4 pt-3 text-[13px]"><b>Matching funds</b><span className={hint}>{multi ? "Choose a fund to add to your selection" : "Choose a fund"}</span></div>
           <div className={`hidden gap-3 px-4 pb-1 pt-3 text-[10.5px] font-semibold uppercase tracking-wide text-[#667085] sm:grid ${cols}`}>
             <span>Fund</span><span className="text-right">AUM</span><span className="text-right">TER</span><span className="text-right">1Y return</span><span className="text-right">3Y return</span><span className="text-right">FH score</span>
           </div>
-          <ul className="max-h-[22rem] overflow-auto px-2 pb-2">
+          <ul className="max-h-[min(22rem,55vh)] overflow-auto px-2 pb-2">
             {hits.map((h, i) => {
               const on = chosen.includes(h.code);
               const blocked = multi && !on && full;
@@ -123,8 +127,7 @@ export default function FundSearch({ onPick, onUnpick, onClear, selected = [], e
               </div>
             </div>
           )}
-        </div>
-      )}
+        </div>, document.body)}
     </div>
   );
 }

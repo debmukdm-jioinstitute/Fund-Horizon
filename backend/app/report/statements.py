@@ -5,6 +5,8 @@ from __future__ import annotations
   (name, PAN, mobile, email) and the Grand total row are read.
 * FundsIndia partner portfolio (browser print, so the figures are pictures): read by
   OCR boxes. Each portfolio (category) becomes one section with its funds and Total.
+* Abakkus PMS factsheet (text PDF): an Abakkus account factsheet reports TWRR, so
+  parse_abakkus routes it to the PMS account path, never to the generic table path.
 
 OCR garbles digits and a page break can clip a row, so nothing is trusted blindly:
 current value is accepted only when invested + gain reconciles, else it is derived and
@@ -216,8 +218,60 @@ def _stacked_summary(t: str) -> str:
     return t[:m.start()] + pairs + t[m.end():]
 
 
+def parse_abakkus(text: str) -> dict[str, Any] | None:
+    """Abakkus PMS account factsheet: a PMS account reporting TWRR, never the generic table path.
+
+    Contribution / withdrawal / profit / portfolio value plus the TWRR rows (1 Year, 3 Years,
+    Since Inception). None when the text is not an Abakkus factsheet or the contribution /
+    portfolio value is not printed: a missing figure is never guessed. Unlike parse_pms the
+    labels carry a colon (``Contribution: 10,000,000.00``) and the value date sits before it
+    (``Portfolio Value (01/12/2026): 12,500,000.00``), which is why the generic PMS reader
+    returns None for this layout. The client name stays blank: the factsheet prints no
+    Account line, and a name is never guessed."""
+    if "abakkus" not in text.lower():
+        return None
+    t = re.sub(r"[ \t]+", " ", text)
+    inv = re.search(rf"(?im)^\s*(?:Total\s+)?(?:Contribution|Capital\s+Contributed|Amount\s+Invested|Total\s+Investment)\s*:?\s*{_NUMBER}", t)
+    val = re.search(rf"(?im)^\s*(?:Net\s+)?(?:Portfolio|Closing|Current|Market)\s+Value\s*(?:\(([\d/.-]+)\))?\s*:?\s*{_NUMBER}", t)
+    if not (inv and val):
+        return None
+    wd = re.search(rf"(?im)^\s*Withdrawals?\s*:?\s*{_NUMBER}", t)
+    pl = re.search(rf"(?im)^\s*Profit\s*/?\s*Loss\s*:?\s*{_NUMBER}", t)
+    contribution, value = _f(inv[1]), _f(val[2])
+    withdrawal = _f(wd[1]) if wd else 0.0
+    profit = _f(pl[1]) if pl else value + withdrawal - contribution
+    warnings = []
+    if pl and abs(value + withdrawal - contribution - profit) > 2:
+        warnings.append("Contribution, withdrawal, profit and portfolio value do not reconcile; check the figures.")
+    twrr = re.findall(r"(?im)^\s*(.+?)\s+TWRR\s*:?\s*(-?[\d,]+(?:\.\d+)?)\s*%", t)
+    returns = []
+    if twrr:
+        returns.append({"name": "Strategy Performance",
+                        "values": {n.strip(): float(v.replace(",", "")) for n, v in twrr}})
+    since = returns[0]["values"].get("Since Inception") if returns else None
+    strategy = re.search(r"(?m)^[ \t]*(.+?\s*-\s*PMS)\s*$", text)
+    if not strategy:
+        strategy = re.search(r"(?m)^[ \t]*Strategy:?[ \t]*(.+?)(?:[ \t]{2,}|$)", text)
+    on = re.search(r"As\s+of\s*(\d{1,2}/\d{1,2}/\d{2,4})", t)
+    first = next((ln.strip() for ln in text.splitlines() if ln.strip()), "PMS")
+    return {
+        "provider": first[:60], "kind": "pms",
+        "client": {"name": "", "pan": "", "mobile": "", "email": ""},
+        "as_on": _dmy(on[1]) if on else (_dmy(val[1]) if val[1] else ""),
+        "grand_total": _total(contribution, value, xirr=since) | {"gain": profit},
+        "categories": [], "warnings": warnings,
+        "pms": {"strategy": strategy[1].strip() if strategy else "", "account": "", "inception": "",
+                "contribution": contribution, "withdrawal": withdrawal, "profit": profit, "value": value,
+                "returns": returns, "return_basis": "TWRR", "twrr_since_inception": since},
+    }
+
+
 def parse_pms(text: str) -> dict[str, Any] | None:
     """Portfolio Summary (contribution, withdrawal, profit, value) + Performance(IRR) rows. None if not a PMS factsheet."""
+    if "abakkus" in text.lower():
+        # Abakkus reports TWRR, not IRR: its own parser, so the client-report flow (which calls
+        # parse_pms directly) routes it to the PMS account path instead of the generic table path.
+        return parse_abakkus(text)
     t = re.sub(r"[ \t]+", " ", text)
     t = _stacked_summary(t)
     inv = re.search(rf"(?im)^\s*{_PMS_IN}\s*{_NUMBER}", t)
@@ -259,7 +313,8 @@ def parse_pms(text: str) -> dict[str, Any] | None:
         "grand_total": _total(contribution, value, xirr=list(since.values())[-1] if since else None) | {"gain": profit},
         "categories": [], "warnings": warnings,
         "pms": {"strategy": strategy[1].strip() if strategy else "", "account": number, "inception": _dmy(inception[1]) if inception else "",
-                "contribution": contribution, "withdrawal": withdrawal, "profit": profit, "value": value, "returns": returns},
+                "contribution": contribution, "withdrawal": withdrawal, "profit": profit, "value": value, "returns": returns,
+                "return_basis": "IRR"},
     }
 
 
@@ -291,10 +346,11 @@ def parse_pms_strategy_factsheet(text: str) -> dict[str, Any] | None:
 def pms_factsheet(st: dict[str, Any]) -> dict[str, Any]:
     """Key PMS metrics as report 'Factsheet highlights' rows (label/value pairs)."""
     p = st["pms"]
+    basis = p.get("return_basis") or "IRR"  # Abakkus reports TWRR; every other PMS factsheet reports IRR
     items = [("Strategy", p["strategy"]), ("Inception Date", p["inception"]),
              ("Contribution", f"₹ {ind(p['contribution'], 0)}"), ("Withdrawal", f"₹ {ind(p['withdrawal'], 0)}"),
              ("Profit / Loss", f"₹ {ind(p['profit'], 0)}"), (f"Portfolio Value (as on {st['as_on']})", f"₹ {ind(p['value'], 0)}")]
-    items += [(f"{r['name']} returns (IRR)", " | ".join(f"{k} {v}%" for k, v in r["values"].items())) for r in p["returns"]]
+    items += [(f"{r['name']} returns ({basis})", " | ".join(f"{k} {v}%" for k, v in r["values"].items())) for r in p["returns"]]
     return {"source": f"{st['provider']} - {p['strategy'] or 'PMS'}"[:120], "items": [{"label": k[:80], "value": v[:120]} for k, v in items if v]}
 
 
@@ -316,4 +372,7 @@ def parse_provider_statement(name: str, data: bytes, text: str) -> dict[str, Any
         return parse_proaffluence(text)
     if re.search(r"funds[il1]ndia", low):
         return parse_fundsindia(fundsindia_pages(name, data))
+    if "abakkus" in low:
+        # Abakkus PMS factsheet: PMS account path with TWRR, never the generic table path.
+        return parse_abakkus(text)
     return parse_pms(text)

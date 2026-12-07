@@ -444,11 +444,23 @@ def fy_matrix(data: dict[str, Any], nav_loader, strict_nav: bool = False, daily_
         if cv is None and dv is None and len(own) == 1 and own[0]:
             dv = own[0]
         if g == "PMS" and cv is None and dv is None:
-            # several PMS accounts, no dated ledger: each contribution is placed on its inception date (stated in the report note)
+            # One PMS account, no dated ledger: its contribution sits on its inception date and its
+            # value (+ withdrawals) on its as-on date, so the XIRR is that account's own since-inception
+            # figure. Several PMS accounts are never pooled into one XIRR: the methodology reports PMS
+            # returns exactly as printed per account and never averages or recalculates them, and a
+            # pooled figure would misdate every interim contribution and withdrawal and mix accounts
+            # with different as-on dates. The cell stays missing instead, with a warning.
             pms = [r for r in data.get("rows") or [] if _cls(r) == "PMS" and _iso_date(r.get("from_date")) and float(r.get("invested") or 0) > 0 and _iso_date(r.get("to_date"))]
-            cf = [(_iso_date(r["from_date"]), -float(r["invested"])) for r in pms] + [(_iso_date(r["to_date"]), float(r["value"]) + float(r.get("div_payout") or 0)) for r in pms]
-            x = calculate_xirr(cf).get("xirr") if pms else None
-            dv = None if x is None else round(x * 100, 2)
+            if len(pms) == 1:
+                r = pms[0]
+                x = calculate_xirr([(_iso_date(r["from_date"]), -float(r["invested"])),
+                                    (_iso_date(r["to_date"]), float(r["value"]) + float(r.get("div_payout") or 0))]).get("xirr")
+                dv = None if x is None else round(x * 100, 2)
+            elif len(pms) > 1:
+                msg = ("PMS since-inception return is not shown: several PMS accounts cannot be combined into one "
+                       "XIRR (each account's return is reported exactly as printed by its provider).")
+                if msg not in data.setdefault("warnings", []):
+                    data["warnings"].append(msg)
         if (comp or {}).get("classes") == [g] and data.get("xirr") is not None:
             cv = data["xirr"]  # one asset class: its since-inception XIRR is the portfolio's, which the provider reports
         since[g] = cv if cv is not None else dv

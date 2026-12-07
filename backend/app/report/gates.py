@@ -5,6 +5,131 @@ import re
 from typing import Any
 
 MONEY_TOL = 0.01  # rupees
+PRUDENT_TOTAL_TOL = 1.0  # methodology step 4.7: Prudent lots add to scheme and grand totals within Rs 1
+PRUDENT_XIRR_TOL_PP = 0.02  # methodology step 4.7: our Prudent XIRR within 0.02 points of the printed figure
+UNIT_TOL = 0.002  # units
+
+
+def _cite(file: str | None, page: int | None = None, row: str = "") -> str:
+    """One citation for a failure: file, page and row, each when known."""
+    out = str(file or "")
+    if page:
+        out += f" p. {page}"
+    if row:
+        out += f": {row}"
+    return out or row
+
+
+def _fail(gate: str, msg: str, row: str = "", expected: Any = None, actual: Any = None) -> dict[str, Any]:
+    return {"gate": gate, "message": msg, "row": row, "expected": expected, "actual": actual}
+
+
+# ---------- methodology step 4: reconciliation gates ----------
+
+def gate_dated_lines(file: str, dated_lines: int, parsed_rows: int, page: int | None = None) -> list[dict[str, Any]]:
+    """G4a: the number of dated lines equals the number of parsed rows."""
+    if dated_lines == parsed_rows:
+        return []
+    return [_fail("G4a", f"{dated_lines} dated lines but {parsed_rows} parsed rows; a line was missed or misread",
+                  _cite(file, page), dated_lines, parsed_rows)]
+
+
+def gate_proaffluence_opening(file: str, scheme: str, opening_units: float, page: int | None = None) -> list[dict[str, Any]]:
+    """G4b: each ProAffluence scheme's opening balance is zero (otherwise the statement starts too late)."""
+    if abs(float(opening_units)) <= UNIT_TOL:
+        return []
+    return [_fail("G4b", "opening balance is not zero, so the statement starts too late",
+                  _cite(file, page, scheme), 0.0, float(opening_units))]
+
+
+def gate_prudent_totals(file: str, scheme: str, lots: dict[str, float], printed: dict[str, float | None],
+                        page: int | None = None, tol: float = PRUDENT_TOTAL_TOL) -> list[dict[str, Any]]:
+    """G4c: Prudent lots add up to the printed scheme (or grand) total for amount, units and value.
+
+    Only printed fields that are supplied (not None) are checked: a Total-line
+    column whose mapping is not proven is left out by the caller, never guessed.
+    """
+    out: list[dict[str, Any]] = []
+    for key in ("amount", "units", "value"):
+        want = printed.get(key)
+        if want is None:
+            continue
+        got = float(lots.get(key) or 0.0)
+        if abs(got - float(want)) > tol:
+            out.append(_fail("G4c", f"Prudent lots add to {key} {got:,.2f} but the printed total is {float(want):,.2f}",
+                             _cite(file, page, scheme), float(want), got))
+    return out
+
+
+def gate_prudent_xirr(file: str, printed_xirr: float | None, computed_xirr: float | None,
+                      page: int | None = None, tol_pp: float = PRUDENT_XIRR_TOL_PP) -> list[dict[str, Any]]:
+    """G4d: our XIRR on the Prudent lots is within tol_pp points of the printed
+    "XIRR-Since Beginning". The printed figure is a parameter, so this gate
+    never imports the xirr module; the caller supplies both figures (percent)."""
+    if printed_xirr is None:
+        return [_fail("G4d", "Prudent printed XIRR-Since Beginning is missing; it is needed to check our XIRR",
+                      _cite(file, page), None, None)]
+    if computed_xirr is None:
+        return [_fail("G4d", "our XIRR on the Prudent lots could not be recomputed; the printed figure cannot be checked",
+                      _cite(file, page), float(printed_xirr), None)]
+    if abs(float(computed_xirr) - float(printed_xirr)) <= tol_pp:
+        return []
+    return [_fail("G4d", f"our XIRR {float(computed_xirr):.2f}% differs from the printed XIRR-Since Beginning {float(printed_xirr):.2f}% "
+                         f"by more than {tol_pp} points", _cite(file, page), float(printed_xirr), float(computed_xirr))]
+
+
+def check_fundsindia_ledger(text: str, file: str) -> list[dict[str, Any]]:
+    """Run the existing fi_ledger.py checks (unit balances, closing units, FIFO
+    gain, switch totals, grand total, dated lines) and report any break as a
+    blocking G4 failure citing the file. The checks themselves live in
+    fi_ledger.py and are reused, not re-implemented."""
+    from app.report import fi_ledger
+
+    try:
+        fi_ledger.parse(text)
+    except ValueError as e:
+        return [_fail("G4", str(e), _cite(file), None, None)]
+    return []
+
+
+def check_reconciliation(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Run the step 4 gates over per-file reconciliation records built while
+    parsing (see parse_files): each record carries its file, kind, dated-line
+    and parsed-row counts, ProAffluence opening balances, and Prudent lot
+    totals plus printed and computed XIRR. Returns every failure."""
+    out: list[dict[str, Any]] = []
+    for rec in records or []:
+        file = rec.get("file") or ""
+        dated, parsed = rec.get("dated_lines"), rec.get("parsed_rows")
+        if dated is not None and parsed is not None:
+            out += gate_dated_lines(file, int(dated), int(parsed))
+        for ob in rec.get("opening_balances") or []:
+            out += gate_proaffluence_opening(file, str(ob.get("scheme") or ""), float(ob.get("units") or 0.0), ob.get("page"))
+        pr = rec.get("prudent") or {}
+        if pr:
+            for s in pr.get("schemes") or []:
+                out += gate_prudent_totals(file, str(s.get("scheme") or ""), s.get("lots") or {}, s.get("printed") or {}, s.get("page"))
+            if pr.get("grand_lots") is not None or pr.get("grand_printed") is not None:
+                out += gate_prudent_totals(file, "Grand total", pr.get("grand_lots") or {}, pr.get("grand_printed") or {})
+            out += gate_prudent_xirr(file, pr.get("printed_xirr"), pr.get("computed_xirr"))
+    return out
+
+
+def _prudent_computed_xirr(rows: list[dict[str, Any]], val_date: str, file: str | None = None) -> float | None:
+    """Our XIRR on the pooled Prudent lots (basis units_held): each lot's
+    purchase amount is a negative flow on its date, plus the pooled closing
+    value on the valuation date. Percent, or None when it cannot be solved."""
+    from app.backoffice.analytics.pms_math import calculate_xirr
+
+    held = [r for r in rows if r.get("basis") == "units_held" and (file is None or r.get("source_file") == file)]
+    if not held or not val_date:
+        return None
+    flows = [(str(d), -float(a)) for r in held for d, a in (r.get("flows") or []) if d and a]
+    closing = sum(float(r.get("value") or 0.0) for r in held)
+    if len(flows) < 1 or closing <= 0:
+        return None
+    res = calculate_xirr(flows, terminal_value=closing, terminal_date=val_date)
+    return None if res.get("xirr") is None else round(res["xirr"] * 100, 2)
 
 
 class GateFailure(Exception):
@@ -39,6 +164,13 @@ def check_gates(data: dict[str, Any]) -> list[dict[str, Any]]:
         if nd and val_d and _iso_date(nd) and _iso_date(nd) > val_d:
             fail("G5", "NAV is dated after the valuation date", ref, val_d, nd)
     out += _matrix_gates(data)
+    # Step 4 reconciliation gates, over the per-file records built while parsing.
+    for rec in data.get("reconciliation") or []:
+        if rec.get("kind") == "prudent":
+            pr = rec.get("prudent") or {}
+            if pr.get("printed_xirr") is not None and pr.get("computed_xirr") is None and val_d:
+                pr["computed_xirr"] = _prudent_computed_xirr(data.get("rows") or [], val_d, rec.get("file"))
+    out += check_reconciliation(data.get("reconciliation") or [])
     return out
 
 

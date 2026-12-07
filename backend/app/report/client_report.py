@@ -336,6 +336,18 @@ _CW_HDR = re.compile(r"^(?P<name>.+?) # ISIN: (?P<isin>\S*) # Folio: (?P<folio>.
 _CW_TOT = re.compile(r"^Total((?: -?[\d,]+\.?\d*){11})$")
 
 
+def _scheme_page_map(pages: list[str], pattern: re.Pattern) -> dict[str, int]:
+    """First page (1-based) on which each scheme header appears. ``pattern``
+    must carry the scheme name in its ``name`` group. Used so gates can cite
+    file, page and row; an empty page list means no page is known."""
+    out: dict[str, int] = {}
+    for i, pg in enumerate(pages or [], 1):
+        for ln in pg.splitlines():
+            if m := pattern.search(ln):
+                out.setdefault(m.group("name").strip(), i)
+    return out
+
+
 def parse_client_wise(text: str) -> dict[str, Any] | None:
     """Prudent CAS 'Client Wise Valuation Report': per-investor sections of '<scheme> # ISIN # Folio' headers, dated purchase
     rows (Tran Date, Type, Pur Amt, Div Rein, Pur NAV, Units, Curr NAV, Curr Amt, Div Amt, Days, GL ST, GL LT, Ret ABS, Ret CAGR)
@@ -347,19 +359,20 @@ def parse_client_wise(text: str) -> dict[str, Any] | None:
     flat = re.sub(r"\s+", " ", text)
     nm = re.search(r"Client Wise Valuation Report of (.+?) as on (\d{1,2} [A-Z][a-z]{2} \d{4})", flat)
     amt = lambda label: (m := re.search(rf"{label} (-?[\d,]+\.\d+)", flat)) and _num(m.group(1))  # noqa: E731
-    xr = re.search(r"XIRR-Since Beginning .*?(-?\d+\.\d+)%", flat)
+    xr = re.search(r"XIRR-Since Beginning\s*:?\s*(-?\d+\.\d+)\s*%", flat)  # colon form as printed ("XIRR-Since Beginning: 13.22%")
     rows: list[dict[str, Any]] = []
     cur: dict[str, Any] | None = None
     for ln in text.splitlines():
         ln = re.sub(r"\s+", " ", ln).strip()
         if m := _CW_HDR.match(ln):
-            cur = {"name": m.group("name").strip(), "isin": m.group("isin"), "folio": m.group("folio").strip(), "nav_date": ing.parse_date(re.sub(r" (\d{2})$", r" 20\1", m.group("nav"))) or "", "tx": [], "cagr": 0.0}
+            cur = {"name": m.group("name").strip(), "isin": m.group("isin"), "folio": m.group("folio").strip(), "nav_date": ing.parse_date(re.sub(r" (\d{2})$", r" 20\1", m.group("nav"))) or "", "tx": [], "cagr": 0.0, "total_amount": None}
             rows.append(cur)
         elif cur is not None and (m := _CW_ROW.match(ln)):
             v = [_num(x) for x in m.group(3).split()]
             cur["tx"].append({"date": ing.parse_date(m.group(1)), "pur": v[0], "div_reinv": v[1], "units": v[3], "cnav": v[4], "val": v[5], "div_pay": v[6], "days": int(v[7])})
         elif cur is not None and (m := _CW_TOT.match(ln)):
             cur["cagr"] = _num(m.group(1).split()[-1])
+            cur["total_amount"] = _num(m.group(1).split()[0])  # Total line, first figure: the scheme's purchase-amount total (gate G4c input)
     if any(t["div_reinv"] or t["div_pay"] for r in rows for t in r["tx"]):  # methodology step 1: no agreed treatment yet, so stop
         raise ValueError("A Prudent lot carries a dividend; the treatment of dividends on units-held lots has not been agreed, so the statement is not used.")
     out_rows = []
@@ -380,7 +393,8 @@ def parse_client_wise(text: str) -> dict[str, Any] | None:
     if not out_rows:
         return None
     return {"client": {"name": nm.group(1).strip() if nm else "", "date": nm.group(2) if nm else ""}, "rows": out_rows,
-            "xirr": float(xr.group(1)) if xr else None, "reported_invested": amt("Invested Amount"), "reported_value": amt("Current Amount")}
+            "xirr": float(xr.group(1)) if xr else None, "reported_invested": amt("Invested Amount"), "reported_value": amt("Current Amount"),
+            "scheme_totals": [{"name": r["name"], "folio": r["folio"], "total_amount": r.get("total_amount")} for r in rows if any(t["date"] for t in r["tx"])]}
 
 
 def parse_statement(text: str) -> dict[str, Any] | None:
@@ -1524,8 +1538,30 @@ def _extract_universal_file(name: str, data: bytes, password: str = "", from_bun
     if cw := parse_client_wise(full_plain):
         res["client"].update({k: (_fmt_date(v) if k == "date" else v) for k, v in cw["client"].items() if v})
         res["xirr"], res["rows"], res["kind"], res["method"] = cw["xirr"], cw["rows"], "client_wise", "text"
+        cw_pages = _scheme_page_map(pages_plain, _CW_HDR)
         for r_ in res["rows"]:
             r_["basis"] = "units_held"
+            r_["source_file"] = name
+            if cw_pages.get(r_["name"]):
+                r_["source_page"] = cw_pages[r_["name"]]
+        # Step 4 record for the gates: per-scheme lot totals vs the printed Total
+        # line (amount only: the other Total-line columns are not mapped), grand
+        # lots vs the family summary, and the printed XIRR (our XIRR is computed
+        # by the gate caller from these rows).
+        by_scheme = {(s["name"], s["folio"]): s for s in cw.get("scheme_totals") or []}
+        schemes_rec = []
+        for r_ in res["rows"]:
+            st = by_scheme.get((r_["name"], r_["folio"])) or {}
+            schemes_rec.append({"scheme": r_["name"], "folio": r_["folio"], "page": cw_pages.get(r_["name"]),
+                                "lots": {"amount": float(r_["invested"]), "units": float(r_["units"]), "value": float(r_["value"])},
+                                "printed": {"amount": st.get("total_amount"), "units": None, "value": None}})
+        res["reconciliation"] = {"file": name, "kind": "prudent", "prudent": {
+            "schemes": schemes_rec,
+            "grand_lots": {"amount": round(sum(r_["invested"] for r_ in res["rows"]), 2),
+                           "units": round(sum(r_["units"] for r_ in res["rows"]), 4),
+                           "value": round(sum(r_["value"] for r_ in res["rows"]), 2)},
+            "grand_printed": {"amount": cw.get("reported_invested"), "units": None, "value": cw.get("reported_value")},
+            "printed_xirr": cw.get("xirr"), "computed_xirr": None}}
         if (heads := full_plain.count(" # ISIN:")) > len(cw["rows"]):
             res["warnings"].append(f"{name}: {heads} scheme headers found but {len(cw['rows'])} read; check the statement before sending the report.")
         if cw["reported_invested"] is not None and cw["reported_value"] is not None:
@@ -1536,7 +1572,8 @@ def _extract_universal_file(name: str, data: bytes, password: str = "", from_bun
     from app.report import fi_ledger
 
     if fi_ledger.is_ledger(full_plain):
-        hs = fi_ledger.parse("\n".join(pages_layout) or full_plain)  # the column layout, not the plain text: plain splits each row's cells apart
+        layout_text = "\n".join(pages_layout) or full_plain
+        hs = fi_ledger.parse(layout_text)  # the column layout, not the plain text: plain splits each row's cells apart
         res["kind"] = "fundsindia_ledger"
         res["client"]["date"] = _fmt_date(max((h["nav_date"] for h in hs), default=""))
         members: dict[str, float] = {}
@@ -1550,18 +1587,27 @@ def _extract_universal_file(name: str, data: bytes, password: str = "", from_bun
                 "This statement covers more than one investor ("
                 + ", ".join(f"{m}: ₹{v:,.2f}" for m, v in sorted(members.items(), key=lambda kv: -kv[1]))
                 + f"); the report is titled with the largest investor ({largest}) and holds all of them. Split it per investor before sending.")
+        # Step 4 record for the gates (fi_ledger.parse already raises on a unit
+        # break, a FIFO-gain or switch mismatch, so a record here means it tied).
+        fi_pages = _scheme_page_map(pages_layout, re.compile(r"Scheme Name\s*:\s*(?P<name>.+?)\s{2,}NAV as on"))
+        res["reconciliation"] = {"file": name, "kind": "fundsindia_ledger",
+                                 "dated_lines": sum(1 for ln in layout_text.splitlines() if re.match(r"^\s*\d\d/\d\d/\d{4}\s", ln)),
+                                 "parsed_rows": sum(len(h["flows"]) for h in hs)}
         for h in hs:
             inv = round(sum(a for _d, a in h["flows"]), 2)  # net investment: money in less money out (methodology step 10)
             if any(a < 0 for _d, a in h["flows"]) and h.get("fifo_cost") is not None:
                 # money left this holding (redemption / switch out): invested is the cost of the units still held,
                 # not net cash. Net cash counts gains already switched out as if they were still in this fund.
                 inv = round(float(h["fifo_cost"]), 2)
-            res["rows"].append(_make_row(
+            row = _make_row(
                 name=h["scheme"], folio=h["folio"] or "-", invested=inv, units=h["units"], nav=h["nav"], value=h["value"],
                 flows=h["flows"], lots=h["lots"], nav_date=h["nav_date"], source_file=name,
                 from_date=min((d for d, a in h["flows"] if a > 0), default=""), to_date=max((d for d, a in h["flows"] if a > 0), default=""),
                 inst=str(sum(a > 0 for _d, a in h["flows"])),
-            ) | {"investor": h["member"]})
+            ) | {"investor": h["member"]}
+            if fi_pages.get(h["scheme"]):
+                row["source_page"] = fi_pages[h["scheme"]]
+            res["rows"].append(row)
         return res
 
     # 1. Folio-wise / Transaction-wise / ProAffluence MF Summary via parse_statement + layouts.folio_wise_mf
@@ -1627,6 +1673,23 @@ def _extract_universal_file(name: str, data: bytes, password: str = "", from_bun
         blocks = len(re.findall(r"Avg NAV:", "\n".join(pages_layout or [text])))
         if blocks > len(txn["holdings"]):  # a scheme block the reader could not parse must never vanish silently
             res["warnings"].append(f"{name}: {blocks} scheme blocks found but {len(txn['holdings'])} read; check the statement before sending the report.")
+        # Step 4 record for the gates: opening balances per scheme, as printed.
+        # The parser already raises on a non-zero opening, so a record here means
+        # they tied; the gate re-verifies from this record. Dated-line counts are
+        # not recorded for this layout: every transaction row is either a dated
+        # flow or a no-flow lot row, and the parser consumes both (raising on an
+        # unknown type), so an independent count here would only repeat the scan.
+        _txn_pages = pages_layout or [text]
+        openings: list[dict[str, Any]] = []
+        _cur_scheme: str | None = None
+        for _pi, _pg in enumerate(_txn_pages, 1):
+            for _ln in _pg.splitlines():
+                if _m := pr_api._TX_SCHEME.match(_ln):
+                    _cur_scheme = _m["name"].strip()
+                elif _m := pr_api._TX_OPEN.match(_ln):
+                    openings.append({"scheme": _cur_scheme or "", "units": ing.to_num(_m["units"]) or 0.0,
+                                     "page": _pi if pages_layout else None})
+        res["reconciliation"] = {"file": name, "kind": "proaffluence_ledger", "opening_balances": openings}
         return res
 
     # 3. CAMS / KFintech / NSDL / CDSL Consolidated Account Statement (CAS)
@@ -1862,6 +1925,7 @@ def parse_files(files: list[tuple[str, bytes]], password: str = "") -> dict[str,
         "factsheets": [],
         "warnings": [],
         "file_results": [],
+        "reconciliation": [],  # step 4 records, one per parsed file; check_gates blocks on any failure
         "source_files": [],
         "attach_statements": True,
         "dashboard": None,
@@ -1912,6 +1976,10 @@ def parse_files(files: list[tuple[str, bytes]], password: str = "") -> dict[str,
             continue
 
         out["warnings"].extend(r.get("warnings") or [])
+        if r.get("reconciliation"):  # step 4 record for the gates, with this file's name on it
+            rec = dict(r["reconciliation"])
+            rec.setdefault("file", name)
+            out["reconciliation"].append(rec)
         names_by_file[name] = (r.get("client") or {}).get("name") or ""
         dates_by_file[name] = (r.get("client") or {}).get("date") or ""
         for k, v in (r.get("client") or {}).items():

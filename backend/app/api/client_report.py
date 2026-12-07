@@ -228,6 +228,22 @@ def check_parse_belonging(data: dict[str, Any], slot_pairs: list[tuple[str, str]
     return payload
 
 
+def _unmatched_schemes(data: dict[str, Any]) -> list[str]:
+    """Methodology step 5 over a parse_files result, run by v2/parse after the belonging check.
+
+    Classifies every holding's scheme (staff-confirmed rules first, then the ordered table).
+    Returns the names nothing covers; an empty list means every scheme classified. A PMS
+    row or a directly held share never lands here: the classifier decides those from the
+    row first, so they are never counted as an equity fund."""
+    from app.report.classify import UnmatchedSchemeError, classify_xirr_rows
+
+    try:
+        classify_xirr_rows(data.get("rows") or [], rules=load_rules())
+    except UnmatchedSchemeError as e:
+        return list(e.unmatched)
+    return []
+
+
 @router.post("/parse")
 async def parse(me: Me, request: Request, files: Annotated[list[UploadFile], File()], password: Annotated[str, Form()] = ""):
     if not files or len(files) > MAX_FILES:
@@ -299,8 +315,13 @@ async def parse_v2(me: Me, request: Request, files: Annotated[list[UploadFile], 
             raise HTTPException(422, "No holdings found. Upload a Summary Report workbook, a CAS, a valuation or PMS statement, or a spreadsheet.")
         slot_pairs = list(zip([n for n, _ in blobs], slots)) if len(slots) == len(blobs) else []
         check_parse_belonging(data, slot_pairs)  # 422 here: no audit entry, no usable report
+        # Methodology step 5: an unmatched scheme stops the run. The response carries
+        # `unmatched` and the confirm screen is shown instead of the summary; the run is
+        # still audited so staff can see the stopped attempt. Confirming the names stores
+        # rules and the next Build report classifies them.
+        unmatched = _unmatched_schemes(data)
         audit_id = await run_in_threadpool(audit.record_run, me, blobs, data, password, None, device)
-        return {**data, "wb": None, "summary": summarize(data), "audit_id": audit_id}
+        return {**data, "wb": None, "summary": summarize(data), "audit_id": audit_id, "unmatched": unmatched}
     try:
         parsed = parse_workbook(blobs[wb_i][1])
     except Exception as e:  # openpyxl raises many types on a corrupt file

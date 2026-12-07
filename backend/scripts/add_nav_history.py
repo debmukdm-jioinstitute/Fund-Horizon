@@ -20,6 +20,7 @@ Usage:
     python backend/scripts/add_nav_history.py 151133 --chain 129223       # HSBC Small Cap <- L&T Emerging Businesses
     python backend/scripts/add_nav_history.py --fill-gaps                 # every scheme with no NAV file (daily refresh)
     python backend/scripts/add_nav_history.py --hmf                       # install the fallback archive (~380 MB), then exit
+    python backend/scripts/add_nav_history.py --daily 120503              # daily NAVs for the XIRR 31 March valuation (nav_daily/<code>.csv)
 """
 from __future__ import annotations
 
@@ -32,7 +33,7 @@ from pathlib import Path
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from app.data.loader import HMF_PATH, HMF_URL, data_dir, fetch_nav_monthly, hmf_db, load_nav  # noqa: E402
+from app.data.loader import HMF_PATH, HMF_URL, data_dir, fetch_nav_monthly, hmf_db, load_nav, load_nav_daily  # noqa: E402
 
 
 def _unzstd(src: Path, dst: Path) -> None:
@@ -122,6 +123,20 @@ def fill_gaps() -> None:
         print(f"  {c}: {meta.get('scheme_name')} from {meta.get('source', 'mfapi')}, {len(nav)} month-ends")
 
 
+def daily(codes: list[str]) -> None:
+    """Fetch and store daily NAVs for the given codes (XIRR step 7: the 31 March valuation needs true
+    NAV dates, which the month-end files cannot give). load_nav_daily writes nav_daily/<code>.csv."""
+    d = Path(data_dir()) / "nav_daily"
+    for code in codes:
+        try:
+            nav = load_nav_daily(code)
+        except Exception as e:  # noqa: BLE001 - report the ones no source has, never fail the batch
+            print(f"  {code}: no daily NAV history ({e})")
+            continue
+        print(f"{code}: {len(nav)} daily NAVs {nav.index[0]:%Y-%m-%d}..{nav.index[-1]:%Y-%m-%d}, last {nav.iloc[-1]} "
+              f"(wrote {d / f'{code}.csv'})")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("codes", nargs="*")
@@ -131,11 +146,16 @@ def main() -> None:
                     help="predecessor scheme whose earlier history belongs to the same units (repeatable)")
     ap.add_argument("--hmf", action="store_true", help="install the historical-mf-data fallback archive and exit")
     ap.add_argument("--fill-gaps", action="store_true", help="fetch every scheme in the metrics file that has no NAV history file")
+    ap.add_argument("--daily", action="store_true", help="fetch daily NAVs for the given codes (XIRR 31 March valuation) and exit")
     a = ap.parse_args()
     if a.hmf:
         return install_hmf()
     if a.fill_gaps:
         return fill_gaps()
+    if a.daily:
+        if not a.codes:
+            ap.error("--daily needs scheme codes")
+        return daily(a.codes)
     print("fallback archive:", hmf_db() or "not installed (mfapi only; run --hmf to add it)")
     if a.all:
         return backfill_all()

@@ -76,7 +76,56 @@ def _nav_at(nav, d: str) -> float | None:
     return float(s.iloc[-1]) if len(s) else None
 
 
-def _lots(r: dict[str, Any], nav) -> tuple[list[tuple[str, float]], bool] | None:
+# XIRR report, methodology step 7: the closest earlier NAV, never a later one, and when it is more than
+# 7 days old the run stops so staff check the scheme mapping. Month-end series cannot be checked this
+# way (a month-end label hides the true NAV date), so strict mode needs a daily NAV loader.
+MAX_NAV_STALENESS_DAYS = 7
+
+
+class NAVStaleError(ValueError):
+    """The closest earlier NAV is more than 7 days before the valuation date. Check the scheme mapping."""
+
+    def __init__(self, scheme: str, valuation_date: str, nav_date: str | None, gap_days: int | None = None):
+        self.scheme = scheme
+        self.valuation_date = valuation_date
+        self.nav_date = nav_date
+        self.gap_days = gap_days
+        if nav_date is None:
+            detail = f"{scheme}: no NAV on or before {valuation_date}; check the scheme mapping."
+        else:
+            detail = (f"{scheme}: closest earlier NAV is {nav_date}, {gap_days} days before {valuation_date} "
+                      f"(limit {MAX_NAV_STALENESS_DAYS} days); check the scheme mapping.")
+        super().__init__(detail)
+
+
+def _nav_at_strict(nav, d: str, scheme: str = "") -> tuple[float, str]:
+    """(NAV, NAV date) for the closest NAV on or before ``d``. Raises NAVStaleError when the closest
+    earlier NAV is more than 7 days old, or when there is no NAV on or before ``d``. Never a later NAV."""
+    import pandas as pd
+
+    if nav is None or len(nav) == 0 or not isinstance(nav.index, pd.DatetimeIndex):
+        raise NAVStaleError(scheme or "scheme", d, None)
+    s = nav[nav.index <= pd.Timestamp(d)]
+    if not len(s):
+        raise NAVStaleError(scheme or "scheme", d, None)
+    nav_date = s.index[-1].strftime("%Y-%m-%d")
+    gap = (pd.Timestamp(d) - s.index[-1]).days
+    if gap > MAX_NAV_STALENESS_DAYS:
+        raise NAVStaleError(scheme or "scheme", d, nav_date, gap)
+    return float(s.iloc[-1]), nav_date
+
+
+def resolve_row_scheme_code(row: dict[str, Any], candidate_codes: list[str], fetch_daily=None) -> str:
+    """Match one parsed row to its AMFI code by transaction-NAV agreement (step 7). The row carries its
+    parsed transactions under ``transactions``: {date, nav, type} dicts. Raises SchemeMatchError when
+    no candidate agrees, so the caller stops instead of valuing against the wrong scheme."""
+    from app.data.loader import match_scheme_code
+
+    return match_scheme_code(str(row.get("name") or ""), list(row.get("transactions") or []),
+                             candidate_codes, fetch_daily=fetch_daily)
+
+
+def _lots(r: dict[str, Any], nav, strict_nav: bool = False) -> tuple[list[tuple[str, float]], bool] | None:
     """(date, units) lots and whether they are exact. Exact = statement gave units per lot; else rebuilt from flows / NAV."""
     if r.get("lots"):
         return [(str(d), float(u)) for d, u in r["lots"]], True
@@ -85,7 +134,10 @@ def _lots(r: dict[str, Any], nav) -> tuple[list[tuple[str, float]], bool] | None
         return None
     out = []
     for d, a in fl:
-        n = _nav_at(nav, d) or float(nav.iloc[0])
+        if strict_nav:  # a flow-date NAV is a valuation date too: the same 7-day stop applies
+            n, _ = _nav_at_strict(nav, d, scheme=str(r.get("name") or ""))
+        else:
+            n = _nav_at(nav, d) or float(nav.iloc[0])
         out.append((d, a / n))
     want = float(r.get("units") or 0)
     buys = sum(u for _, u in out if u > 0)
@@ -96,7 +148,14 @@ def _lots(r: dict[str, Any], nav) -> tuple[list[tuple[str, float]], bool] | None
     return out, False
 
 
-def _compute(data: dict[str, Any], nav_loader) -> dict[str, Any] | None:
+def _compute(data: dict[str, Any], nav_loader, strict_nav: bool = False, daily_nav_loader=None) -> dict[str, Any] | None:
+    """strict_nav (XIRR report, step 7): value every 31 March from daily NAVs and stop the run (raise)
+    when the closest earlier NAV is more than 7 days old, when a mutual-fund holding has no daily NAV
+    history, or when it has no AMFI scheme code. A daily loader is required: month-end NAVs cannot
+    prove how old a NAV is. strict_nav=False keeps the existing warn-and-blank behaviour."""
+    if strict_nav and daily_nav_loader is None:
+        raise ValueError("strict NAV valuation needs a daily NAV loader (app.data.loader.load_nav_daily); "
+                         "month-end NAVs cannot prove how old a NAV is")
     # a holding redeemed in full before the report date reports value 0 and invested 0, but its units WERE in the portfolio
     # in earlier years: keep it whenever the statement gives its history, or every earlier 31 Mar total is understated
     rows = [r for r in (data.get("rows") or [])
@@ -113,22 +172,29 @@ def _compute(data: dict[str, Any], nav_loader) -> dict[str, Any] | None:
     for r in rows:
         nav = None
         if _cls(r) == "MF" and r.get("code"):
+            loader = daily_nav_loader if strict_nav else nav_loader
             try:
-                nav = nav_loader(str(r["code"]))
+                nav = loader(str(r["code"]))
             except Exception:
                 nav = None
+            if strict_nav and (nav is None or not len(nav)):
+                raise ValueError(f"{r.get('name')}: no daily NAV history for AMFI code {r['code']}; "
+                                 f"check the scheme mapping before reporting.")
             # a taken-over or renamed scheme can be matched to a real code the shipped dataset has no NAV file for; without
             # this the holding is simply blank at every 31 Mar and one such holding blanks the whole portfolio row
             if (nav is None or not len(nav)) and str(r["code"]).isdigit() and int(r["code"]) < 990000:
                 warn(f"{r.get('name')}: no NAV history in the dataset for AMFI code {r['code']}, so its value at each 31 March "
                      f"cannot be computed; add it with `python backend/scripts/add_nav_history.py {r['code']}`.")
+        elif strict_nav and _cls(r) == "MF" and not r.get("fy_values"):
+            raise ValueError(f"{r.get('name')}: no AMFI scheme code, so its value at each 31 March cannot be computed; "
+                             f"match it to a scheme code (transaction-NAV agreement) before reporting.")
         fl = [(str(d), float(a)) for d, a in (r.get("flows") or []) if re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(d)) and str(d) <= val_iso]
         est = False
         f0 = str(r.get("from_date") or "")[:10]
         if not fl and _cls(r) == "MF" and float(r.get("invested") or 0) > 0 and re.fullmatch(r"\d{4}-\d{2}-\d{2}", f0) and f0 <= val_iso:
             # No dated transactions (e.g. a folio-wise statement): model one purchase on the start date implied by the provider's XIRR. Marked as estimated.
             fl, est = [(f0, float(r["invested"]))], True
-        lots = _lots({**r, "flows": fl} if est else r, nav)
+        lots = _lots({**r, "flows": fl} if est else r, nav, strict_nav=strict_nav)
         start = min([d for d, _ in fl] + ([str(r["from_date"])[:10]] if re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(r.get("from_date") or "")[:10]) else []), default=None)
         rate = float(r.get("ann_ret") or 0) / 100
         pos.append({"est": est, "rate": rate if est and rate > -0.99 else None, "name": str(r.get("name") or "holding"), "folio": str(r.get("folio") or ""), "cls": _cls(r), "bkt": _bucket(r), "sub": _subcat(r), "fl": fl, "lots": lots, "nav": nav, "val": float(r.get("value") or 0), "start": start,
@@ -142,6 +208,9 @@ def _compute(data: dict[str, Any], nav_loader) -> dict[str, Any] | None:
                 warn(f"{pos[-1]['name']} (folio {pos[-1]['folio'] or '-'}): transactions add up to {lot_u:,.3f} units but the statement's balance is "
                      f"{rep_u:,.3f} (difference {lot_u - rep_u:+,.3f}); 31 Mar values for this holding are computed from the transactions, so check the source.")
         if lots is None and not float(r.get("value") or 0) and not float(r.get("invested") or 0):
+            if strict_nav:
+                raise ValueError(f"{pos[-1]['name']} (folio {pos[-1]['folio'] or '-'}): fully exited and the statement gives "
+                                 f"no lot units or NAV history, so it cannot be valued at any 31 March; check the source before reporting.")
             # an exited holding with no lot units and no NAV cannot be valued at any 31 Mar; keeping it would blank
             # every year instead of understating them, so drop it and say so
             warn(f"{pos[-1]['name']} (folio {pos[-1]['folio'] or '-'}): fully exited and the statement gives no lot units or NAV history, "
@@ -161,6 +230,12 @@ def _compute(data: dict[str, Any], nav_loader) -> dict[str, Any] | None:
             return 0.0
         if d in p["fyv"]:  # a dated value supplied for this holding (PMS / stock statement, provider sheet)
             return p["fyv"][d]
+        if strict_nav and p["lots"] and p["nav"] is None:
+            raise ValueError(f"{p['name']}: no daily NAV history, so its value at {d} cannot be computed; "
+                             f"check the scheme mapping before reporting.")
+        if strict_nav and p["lots"] and p["nav"] is not None:
+            n, _ = _nav_at_strict(p["nav"], d, scheme=p["name"])
+            return sum(u for ld, u in p["lots"][0] if ld <= d) * n
         n = _nav_at(p["nav"], d) if p["lots"] and p["nav"] is not None else None
         if n is not None:
             return sum(u for ld, u in p["lots"][0] if ld <= d) * n
@@ -300,12 +375,14 @@ def _fy_key(y: int) -> str:
     return f"{y}-{(y + 1) % 100:02d}"
 
 
-def fy_matrix(data: dict[str, Any], nav_loader) -> dict[str, Any] | None:
+def fy_matrix(data: dict[str, Any], nav_loader, strict_nav: bool = False, daily_nav_loader=None) -> dict[str, Any] | None:
     from app.report.client_report import _iso_date  # local: avoid an import cycle
 
     """Computed FY table (exact, from statements) topped up with the provider's own FY dashboard where history is missing.
-    Provider-filled cells are listed in year['rep'] so the PDF marks them; computed cells are never overwritten."""
-    comp, dash = _compute(data, nav_loader), (data.get("dashboard") or {})
+    Provider-filled cells are listed in year['rep'] so the PDF marks them; computed cells are never overwritten.
+    strict_nav=True (XIRR report, step 7) values every 31 March from daily NAVs and raises NAVStaleError when the
+    closest earlier NAV is more than 7 days old, instead of warning and omitting the FY section."""
+    comp, dash = _compute(data, nav_loader, strict_nav=strict_nav, daily_nav_loader=daily_nav_loader), (data.get("dashboard") or {})
     table = dash.get("table") or {}
     if not comp and not table:
         return None

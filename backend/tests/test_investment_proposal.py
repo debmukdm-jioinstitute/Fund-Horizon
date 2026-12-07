@@ -89,10 +89,11 @@ def test_pdf_is_branded_with_charts():
 
 
 def test_mode_math():
-    assert ip._sip_fv(10_000, 12, 12) == pytest.approx(10_000 * ((1.01) ** 12 - 1) / 0.01 * 1.01)
+    i = 1.12 ** (1 / 12) - 1
+    assert ip._sip_fv(10_000, 12, 12) == pytest.approx(10_000 * 0.12 / i * (1 + i))
     assert ip._sip_fv(1000, 0, 12) == 12_000
     rows = [{"amount": 0, "sip": 10_000, "exp_ret": 12}]
-    assert ip._project("sip", rows, 1, 12, 0, 0)["fv"] == 128_094  # ceil(128093.3)
+    assert ip._project("sip", rows, 1, 12, 0, 0)["fv"] == round(ip._sip_fv(10_000, 12, 12))
     lump = [{"amount": 1_000_000, "sip": 0, "exp_ret": 12}]
     assert ip._project("swp", lump, 10, 12, 5_000, 0)["fv"] > 0
     r = ip._project("swp", lump, 10, 12, 20_000, 0)
@@ -125,3 +126,31 @@ def test_api_all_modes(client):
         pdf = client.post(f"{u}/pdf", json={**body, "client": "T", "risk": "Moderate"})
         assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF"), mode
     assert client.post(f"{u}/result", json={**body, "mode": "swp", "withdraw": 0}).status_code == 422
+
+
+def test_sip_report_matches_reference_presentation():
+    # Reference: 4 x Rs.1,00,000 a month, 15 years, 12%.
+    rows = [{"code": str(i), "name": f"Fund {i} - Regular Plan - Growth", "category": "Equity: Flexi Cap", "sip": 100_000, "exp_ret": 12.0} for i in range(4)]
+    r = ip._sip_report(rows, 15, ip.pd.NaT)
+    assert r["schemes"][0]["fv"] == pytest.approx(47_593_140, abs=5)
+    assert r["cashflow"][0]["end"] == pytest.approx(403_795, abs=2) and r["cashflow"][1]["end"] == pytest.approx(811_422, abs=2)
+    assert len(r["cashflow"]) == 180 and r["cashflow"][-1]["end"] == pytest.approx(sum(x["fv"] for x in r["schemes"]), abs=3)
+    t = {x["pct"]: x for x in r["topup"]}
+    assert t[0]["fv"] == pytest.approx(190_372_560, abs=20) and t[0]["invested"] == 72_000_000
+    assert t[5]["invested"] == pytest.approx(103_577_105, abs=2) and t[5]["fv"] == pytest.approx(247_643_620, abs=50)
+    assert t[15]["fv"] == pytest.approx(453_380_192, abs=100) and t[15]["extra_pct"] == 138.15
+
+
+def test_api_sip_presentation(client):
+    _login_staff(client, _create_staff())
+    u = "/api/backoffice/investment-proposal"
+    rows = client.post(f"{u}/suggest", json={"mode": "sip", "sip": 7000, "years": 5, "risk": "Moderate"}).json()["rows"]
+    body = {"mode": "sip_custom", "years": 5, "sip": 7000, "client": "Deb <x>", "purpose": "HOME " * 60,
+            "rows": [{"code": x["code"], "sip": x["sip"], "exp_ret": x["exp_ret"]} for x in rows]}
+    d = client.post(f"{u}/result", json=body).json()
+    rep = d["sip_report"]
+    assert sum(x["fv"] for x in rep["schemes"]) == d["future_value"] and len(rep["cashflow"]) == 60
+    assert len(rep["history"]) == len(rows) and rep["history"][0]["1"]["invested"] == 120_000
+    for risk in ("", "Moderately Aggressive"):
+        pdf = client.post(f"{u}/pdf", json={**body, "risk": risk})
+        assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF"), pdf.text

@@ -85,6 +85,9 @@ def _split(title, rows, W, col="Amount (Rs.)"):
 
 
 def build_pdf(r: dict, client: str, risk: str, purpose: str, cover: bool = True) -> bytes:
+    if r.get("sip_report"):  # SIP has its own presentation layout (no cover page)
+        from app.report.sip_proposal import build_sip_pdf
+        return build_sip_pdf(r, client, risk, purpose)
     buf = io.BytesIO()
     doc = SimpleDocTemplate(buf, pagesize=landscape(A4), leftMargin=14 * mm, rightMargin=14 * mm, topMargin=20 * mm, bottomMargin=14 * mm,
                             title="Investment Proposal", author="Fund Horizon")

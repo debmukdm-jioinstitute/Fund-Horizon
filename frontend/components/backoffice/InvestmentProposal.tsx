@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { API_URL, ApiError, resolveApiUrl } from "@/lib/api";
 import FundSearch, { type FundHit } from "@/components/backoffice/FundSearch";
+import SipReport, { type SipData } from "@/components/backoffice/SipReport";
 import { DEFAULT_PAGE_SIZE } from "@/lib/pagination";
 
 const RISKS = ["Conservative", "Moderately Conservative", "Moderate", "Moderately Aggressive", "Aggressive"];
@@ -28,7 +29,7 @@ interface Trailing { code: string; name: string; category: string; aum_cr: numbe
 interface Rolling { code: string; name: string; category: string; average: number; median: number; maximum: number; minimum: number; distribution: Record<string, number> }
 interface Named { name: string; pct: number }
 interface Result {
-  mode: Mode; title: string; sip: number; kpis: Kpi[]; source: { name: string } | null;
+  sip_report?: SipData; invested: number; mode: Mode; title: string; sip: number; kpis: Kpi[]; source: { name: string } | null;
   amount: number; years: number; expected_return: number; future_value: number;
   schemes: { code: string; name: string; category: string; amount: number; sip: number; exp_ret: number; alloc_pct: number; ret_1y: number | null; ret_3y: number | null; ret_5y: number | null }[];
   trailing: Trailing[]; rolling: Rolling[]; amc: Split[]; category: Split[]; asset: Split[];
@@ -204,10 +205,10 @@ export default function InvestmentProposal() {
           {hasSip && <Box label="Monthly SIP Amount (Rs.):" addon="₹"><input className={`${field} rounded-r-none`} inputMode="numeric" value={sipAmt} placeholder="Enter SIP Amount" onChange={(e) => { const d = digits(e.target.value); setSipAmt(d ? inr(Number(d)) : ""); stale(); }} /></Box>}
           {mode === "swp" && <Box label="Monthly Withdrawal (Rs.):" addon="₹"><input className={`${field} rounded-r-none`} inputMode="numeric" value={withdraw} placeholder="Enter Withdrawal" onChange={(e) => { const d = digits(e.target.value); setWithdraw(d ? inr(Number(d)) : ""); stale(); }} /></Box>}
           <Box label={mode === "stp" ? "STP Period (Years):" : "Period (Years):"} addon="Yrs"><input className={`${field} rounded-r-none`} inputMode="decimal" value={years} placeholder="Enter years" onChange={(e) => { setYears(e.target.value.replace(/[^\d.]/g, "")); stale(); }} /></Box>
-          {!isCustom && <Box label="Risk Profile:"><select className={field} value={risk} onChange={(e) => { setRisk(e.target.value); stale(); }}><option value="">Select Risk Profile</option>{RISKS.map((r) => <option key={r}>{r}</option>)}</select></Box>}
+          {(!isCustom || mode === "sip_custom") && <Box label={isCustom ? "Risk Profile (optional):" : "Risk Profile:"}><select className={field} value={risk} onChange={(e) => { setRisk(e.target.value); stale(); }}><option value="">Select Risk Profile</option>{RISKS.map((r) => <option key={r}>{r}</option>)}</select></Box>}
           <Box label="Expected Returns:"><select className={field} value={custom} onChange={(e) => { setCustom(e.target.value as "" | "1" | "2"); stale(); }}><option value="">Select Expected Returns</option><option value="1">Standard expected returns</option><option value="2">Custom expected returns</option></select></Box>
           <Box label="Plan:"><select className={field} value={plan} onChange={(e) => { setPlan(e.target.value as "Regular" | "Direct"); stale(); }}><option>Regular</option><option>Direct</option></select></Box>
-          <Box label="Investment Purpose:"><input className={field} value={purpose} maxLength={300} placeholder="Enter Purpose" onChange={(e) => setPurpose(e.target.value)} /></Box>
+          <Box label="Investment Purpose:"><input className={field} value={purpose} maxLength={300} placeholder="Enter Purpose" onChange={(e) => { setPurpose(e.target.value); stale(); }} /></Box>
           <div className="flex items-center gap-3"><button type="button" className={btnPrimary} onClick={submit} disabled={!!busy}>{busy === "suggest" ? "Suggesting…" : "Submit"}</button></div>
         </div>
         <p className={hint}>{isCustom ? "Submit opens an empty scheme table — add the schemes yourself." : "Submit replaces the scheme table below with a fresh suggestion."}</p>
@@ -242,13 +243,19 @@ export default function InvestmentProposal() {
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <button type="button" className={btnPrimary} onClick={show} disabled={!!busy}>{busy === "result" ? "Calculating…" : "Show result"}</button>
-            <label className="flex items-center gap-1.5 text-[12.5px]"><input type="checkbox" checked={cover} onChange={(e) => setCover(e.target.checked)} /> Include cover page in PDF</label>
+            {mode !== "sip" && mode !== "sip_custom" && <label className="flex items-center gap-1.5 text-[12.5px]"><input type="checkbox" checked={cover} onChange={(e) => setCover(e.target.checked)} /> Include cover page in PDF</label>}
             <button type="button" className={btn} onClick={pdf} disabled={!!busy}>{busy === "pdf" ? "Preparing PDF…" : "Download PDF"}</button>
           </div>
         </div>
       )}
 
-      {res && (
+      {res?.sip_report && (
+        <div className={`${card} p-3 sm:p-5`}>
+          <SipReport data={res.sip_report} client={client.trim()} risk={risk} purpose={purpose.trim()} sip={res.sip} years={res.years} expectedReturn={res.expected_return} invested={res.invested} futureValue={res.future_value} category={res.category} />
+        </div>
+      )}
+
+      {res && !res.sip_report && (
         <div className={`${card} space-y-5 p-5`}>
           <h3 className="text-[15px] font-bold">Investment proposal — {res.title}</h3>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

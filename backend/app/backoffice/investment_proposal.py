@@ -11,9 +11,12 @@ Deliberate differences: scheme picks rank by the Fund Horizon score (the origina
 table uses month-end NAV; holdings tables come from the shipped portfolio-disclosure snapshot (partial coverage, shown).
 """
 
+import csv
+import gzip
 import json
 import math
 import re
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -240,8 +243,12 @@ def _holdings(snapshot: dict[str, Any], rows: list[dict[str, Any]], total: float
     return {"sector": top(sector), "equity": top(eq), "debt": top(debt), "coverage_pct": round(covered / total * 100, 1), "as_of": snapshot.get("as_of")}
 
 
+def _monthly(rate: float) -> float:
+    return (1 + rate / 100) ** (1 / 12) - 1  # effective monthly rate, so a year of months compounds to exactly the annual rate
+
+
 def _sip_fv(p: float, rate: float, n: int) -> float:
-    i = rate / 1200  # monthly rate = annual / 12, instalment at the start of each month
+    i = _monthly(rate)  # instalment at the start of each month
     return p * n if i == 0 else p * ((1 + i) ** n - 1) / i * (1 + i)
 
 
@@ -254,6 +261,8 @@ def _project(mode: str, rows: list[dict[str, Any]], years: float, ret: float, wi
     x: dict[str, Any] = {"invested": int(lump + sip * m)}
     if mode in ("lumpsum", "lumpsum_custom"):
         x["fv"] = future_value(lump, ret, yrs)
+    elif mode in ("sip", "sip_custom"):
+        x["fv"] = sum(round(_sip_fv(r["sip"], r["exp_ret"], m)) for r in rows)  # rows on the report add up to the total
     elif mode in _HAS_SIP:
         x["fv"] = math.ceil(sum(r["amount"] * (1 + r["exp_ret"] / 100) ** yrs + _sip_fv(r["sip"], r["exp_ret"], m) for r in rows))
     elif mode == "stp":
@@ -279,6 +288,71 @@ def _project(mode: str, rows: list[dict[str, Any]], years: float, ret: float, wi
             bal *= 1 + i
         x.update(fv=math.ceil(bal), withdrawn=int(round(out)), months=months, planned=n)
     return x
+
+
+@lru_cache(maxsize=1)
+def _reference() -> dict[str, tuple[str, str]]:
+    """Scheme code -> (riskometer wording, launch date) from the bundled AMFI/SEBI snapshot."""
+    from app.backoffice.mf_reference import SNAPSHOT
+    out: dict[str, tuple[str, str]] = {}
+    if SNAPSHOT.exists():
+        csv.field_size_limit(10**9)
+        with gzip.open(SNAPSHOT, "rt", encoding="utf-8-sig", newline="") as fh:
+            for r in csv.DictReader(fh):
+                code = r.get("amfi_scheme_code")
+                if code:
+                    risk, launch = out.get(code, ("", ""))
+                    out[code] = (risk or r.get("riskometer_level") or "", launch or r.get("launch_allotment_date") or "")
+    return out
+
+
+def _history(code: str, latest: pd.Timestamp, amount: float = 10_000) -> dict[str, Any]:
+    """Rs.10,000 a month over the last 1 / 3 / 5 / 10 years on month-end NAV; None where the fund is younger than the period."""
+    from app.backoffice.fund_performance import _nav
+    from app.backoffice.fund_tools import xirr
+    s = _nav(code)
+    out: dict[str, Any] = {}
+    for y in (1, 3, 5, 10):
+        out[str(y)] = None
+        if s is None or len(s) <= y * 12:
+            continue
+        pts = s.iloc[-(y * 12 + 1):]  # N instalments, valued one month after the last
+        end = pts.index[-1] if pd.isna(latest) else min(pts.index[-1], latest)  # the running month is labelled with its month end
+        value = amount * float((pts.iloc[-1] / pts.iloc[:-1]).sum())
+        rate = xirr([(d, -amount) for d in pts.index[:-1]] + [(end, value)])
+        out[str(y)] = {"invested": round(amount * y * 12), "value": round(value), "xirr": None if rate is None else round(rate, 2)}
+    return out
+
+
+def _sip_report(clean: list[dict[str, Any]], years: float, latest: pd.Timestamp) -> dict[str, Any]:
+    """The tables of the SIP presentation: scheme projections, historical SIP returns, month-by-month cash flow and annual top-ups."""
+    from app.backoffice.fund_performance import _launch_dates, _short, dmy
+    n = max(1, round(years * 12))
+    ref = _reference()
+    schemes, history = [], []
+    for c in clean:
+        risk, launch = ref.get(c["code"], ("", ""))
+        launch = launch or _launch_dates().get(c["code"], "")
+        launched = pd.to_datetime(launch, errors="coerce", format="mixed", dayfirst=not re.match(r"\d{4}-", launch))
+        schemes.append({"code": c["code"], "name": c["name"], "category": c["category"], "inception": "-" if pd.isna(launched) else dmy(launched),
+                        "riskometer": re.sub(r"\s*risk$", "", risk.strip(), flags=re.I).title().replace(" To ", " to ") or "-",
+                        "exp_ret": c["exp_ret"], "sip": c["sip"], "invested": c["sip"] * n, "fv": round(_sip_fv(c["sip"], c["exp_ret"], n))})
+        history.append({"code": c["code"], "name": _short(c["name"]), **_history(c["code"], latest)})
+    total = sum(c["sip"] for c in clean)
+    cashflow, prev = [], 0
+    for m in range(1, n + 1):
+        end = round(sum(_sip_fv(c["sip"], c["exp_ret"], m) for c in clean))
+        cashflow.append({"month": m, "start": prev, "sip": total, "gain": end - prev, "end": end})  # "gain" includes that month's instalment
+        prev = end
+    topup = []
+    base = sum(x["fv"] for x in schemes)
+    for g in (0, 5, 10, 15):
+        step = [(1 + g / 100) ** (m // 12) for m in range(n)]
+        invested = round(total * sum(step))
+        fv = base if g == 0 else round(sum(c["sip"] * sum(f * (1 + _monthly(c["exp_ret"])) ** (n - m) for m, f in enumerate(step)) for c in clean))
+        topup.append({"pct": g, "initial": total, "invested": invested, "growth": fv - invested, "fv": fv,
+                      "extra": fv - base if g else None, "extra_pct": round((fv - base) / base * 100, 2) if g else None})
+    return {"schemes": schemes, "history": history, "cashflow": cashflow, "topup": topup}
 
 
 def _kpis(mode: str, lump: float, sip: float, years: float, ret: float, x: dict[str, Any], withdraw: float, src_rate: float) -> list[dict[str, Any]]:
@@ -374,8 +448,12 @@ def build(frame: pd.DataFrame, snapshot: dict[str, Any], years: float, rows: lis
             if rl:
                 rolling.append({"code": c["code"], "name": c["name"], "category": c["category"], **rl})
     flat = [{**{k: v for k, v in c.items() if k != "s"}, "amount": c["inv"]} for c in clean]
+    extra: dict[str, Any] = {}
+    if mode in ("sip", "sip_custom"):
+        latest = pd.to_datetime(frame["nav_date"], format="%d-%b-%Y", errors="coerce").max()
+        extra["sip_report"] = _sip_report(clean, years, latest)
     return {
-        "mode": mode, "title": MODES[mode], "amount": int(total), "sip": int(sip_total), "invested": x["invested"], "years": years, "expected_return": ret,
+        **extra, "mode": mode, "title": MODES[mode], "amount": int(total), "sip": int(sip_total), "invested": x["invested"], "years": years, "expected_return": ret,
         "future_value": x["fv"], "curve": curve, "kpis": _kpis(mode, total, sip_total, years, ret, x, withdraw, src_rate), "source": src,
         "schemes": schemes, "trailing": trailing, "rolling": rolling,
         "amc": _split(flat, "amc", inv_total), "category": _split(flat, "category", inv_total), "asset": _split(flat, "group", inv_total),

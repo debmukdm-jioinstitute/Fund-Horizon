@@ -87,7 +87,8 @@ def _letterhead(p: _Pen, first: bool, title: str, report_date: str) -> None:
             p.c.drawImage(str(LOGO), 719, H - 78, 75, 75, mask="auto")
         p.rect(X0, 100.9, X1, 102.1, "#000000")
         p.text(title, 45.0, 128.6, 13.5, R, "#345D94")
-        p.text(f"Report Dt: {report_date}", 797.0, 120.6, FS, B, "#000000", "r")
+        if report_date:
+            p.text(f"Report Dt: {report_date}", 797.0, 120.6, FS, B, "#000000", "r")
     else:
         p.text("FUND HORIZON", 45.8, 18.6, 12, B, NAVY)
         p.text("AMFI Registered Mutual Fund Distributor", 45.8, 33.0, 8, R)

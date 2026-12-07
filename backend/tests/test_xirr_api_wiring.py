@@ -17,8 +17,19 @@ RULES_BODY = {"rules": [
 ]}
 
 
+def _iter_routes(routes, prefix=""):
+    for r in routes:
+        if hasattr(r, "methods"):
+            yield prefix + r.path, tuple(sorted(r.methods or []))
+        elif hasattr(r, "original_router"):
+            # Included routers already carry their full prefixed paths.
+            yield from _iter_routes(r.original_router.routes)
+        elif hasattr(r, "routes"):
+            yield from _iter_routes(r.routes, prefix + r.path)
+
+
 def _routes(a):
-    return {(r.path, tuple(sorted(r.methods or []))) for r in a.routes if hasattr(r, "methods")}
+    return set(_iter_routes(a.routes))
 
 
 def test_app_includes_xirr_review_router():

@@ -191,10 +191,26 @@ def _matrix_gates(data: dict[str, Any]) -> list[dict[str, Any]]:
         if str(w).startswith("G17:"):
             out.append({"gate": "G17", "message": str(w)[5:], "row": "", "expected": None, "actual": None})
     years = ((data.get("matrices") or {}).get("fy") or {}).get("years") or []
-    # G15/G15b: a part-year FY never carries an annualised XIRR (its period return is printed instead)
+    # G15b (Modified Dietz rule): a part-year FY shows its Modified Dietz
+    # period return, marked with a caret, never an annualised XIRR. One
+    # failure per year, however many cells break the rule.
     for y in years:
-        if y.get("period") and any(v is not None and f"xirr.{g}" not in (y.get("rep") or []) + (y.get("part") or []) for g, v in (y.get("xirr") or {}).items()):  # provider-reported cells are labelled, not computed
-            out.append({"gate": "G15b", "message": f"{y['fy']} is a part year ({y['period']['days']} days) but prints an annualised XIRR", "row": y["fy"], "expected": None, "actual": y["xirr"]})
+        period = y.get("period") or {}
+        if not period:
+            continue
+        rep_part = (y.get("rep") or []) + (y.get("part") or [])
+        bad_xirr = [g for g, v in (y.get("xirr") or {}).items()
+                    if v is not None and f"xirr.{g}" not in rep_part]
+        no_dietz = "return" in period and (period.get("method") != "Modified Dietz" or period.get("return") is None)
+        if not bad_xirr and not no_dietz:
+            continue
+        reasons = []
+        if no_dietz:
+            reasons.append("its period return is not a Modified Dietz return")
+        if bad_xirr:
+            reasons.append(f"it prints an annualised XIRR ({', '.join(sorted(bad_xirr))})")
+        out.append({"gate": "G15b", "message": f"{y['fy']} is a part year ({period.get('days')} days) but " + " and ".join(reasons),
+                    "row": y["fy"], "expected": "Modified Dietz ^", "actual": y.get("xirr")})
     # G20: every category in the holdings table is a category in the latest FY allocation, and the reverse
     latest = next((y for y in reversed(years) if y.get("alloc_sub")), None)
     if latest:

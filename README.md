@@ -42,7 +42,7 @@ every number it writes is checked against the engine's output.
 [Goals and Monte Carlo](#goal-planning-and-monte-carlo) · [Stress test](#stress-test-on-past-data) · [Tax planning](#smart-tax-planning) ·
 [Beyond the plan](#beyond-the-plan) · [Quick start](#quick-start) · [Configure](#configure-assumptions) ·
 [Database](#database-and-persistence) · [API](#api) · [Deploy](#12-deploying-and-operating) · [Quality](#quality-and-compliance) ·
-[Credits](#credits)
+[Release history](#release-history) · [Credits](#credits)
 
 ---
 
@@ -59,6 +59,7 @@ every number it writes is checked against the engine's output.
 | **6. Safety net** | Emergency-fund target and gap, term and health cover gaps. When there is a gap, an illustrative shortlist of researched cover plans appears (curated October 2026; not a recommendation). |
 | **7. PDF** | A branded report with the disclosures on every page. |
 | **8. Monthly client reports** | Free self-hosted n8n on the same EC2 reads new statements from Drive on the 3rd of the month, calls the report API, and emails the consolidated PDF only if every gate passes. See [`automation/n8n/README.md`](automation/n8n/README.md). |
+| **8b. Client XIRR Summary Report** | A consolidated XIRR report for a client family: FundsIndia, ProAffluence and Prudent statements plus PMS factsheets, reconciled before calculating, with year-wise mutual fund figures, asset allocation, member-wise splits, fully redeemed schemes, and PMS factsheets. Staff review it on screen first (checks, independent recomputation, every page, as-on dates, open items) and any manual change is recorded with who changed what and why. A platform comparison shows each platform's printed XIRR next to the recomputed figure. See [`docs/xirr/XIRR_METHODOLOGY.md`](docs/xirr/XIRR_METHODOLOGY.md). |
 
 ## System architecture (end to end)
 
@@ -148,6 +149,7 @@ refresh fund data on a schedule and commit it back to GitHub, and the API picks 
 | 10 | **Fund dataset** | NAV history and metrics for about 3,600 schemes, shipped inside the API image. | In the repo, baked into the image | CSV files | [`data/`](data) |
 | 11 | **AI layer** | Picks funds, writes plain-English explanations. Never does the maths. | Inside the API, calls OpenAI | OpenAI Responses API | [`backend/app/ai/`](backend/app/ai) |
 | 12 | **Source code** | The single source of truth for everything above. | GitHub | git | this repository |
+| 13 | **Client XIRR Summary Report** | The consolidated XIRR report: statement parsers, reconciliation gates, scheme classification, 31 March valuation, XIRR calculator, step 10 report pages, step 11 review screen with audited manual override, and the step 12 platform comparison. | Inside the API (`backend/app/report/xirr/`) and the back office (`frontend/components/operations/XirrReview.tsx`) | Python, FastAPI, reportlab | [`backend/app/report/xirr/`](backend/app/report/xirr/) · [`docs/xirr/`](docs/xirr/) |
 
 ### 3. How a click travels (request path)
 
@@ -629,6 +631,12 @@ backup cron job.
 | **Session Manager** | AWS's browser-based terminal for the server. |
 
 ---
+
+## Release history
+
+| When | What changed |
+|---|---|
+| December 2026 | **Client XIRR Summary Report.** Consolidated XIRR report for a client family (FundsIndia, ProAffluence, Prudent, PMS factsheets) with reconciliation gates, 31 March valuation, step 10 report pages, a step 11 review screen with an audited manual override, and a step 12 platform comparison. Prudent figures carry the units-held footnote on every page that shows them. |
 
 ## How the plan engine fits together
 

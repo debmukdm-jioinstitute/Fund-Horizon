@@ -23,9 +23,20 @@ from app.db import sqlite
 from app.mailer import MailerError, send_email
 from app.repo_crm_core import get_crm_repository
 from app.report import audit
+from app.report.client_report import (
+    build_client_report,
+    enrich_and_compute_matrices,
+    parse_files,
+    store_statement_blob,
+    summarize,
+)
 from app.report.gates import GateFailure
-from app.report.client_report import build_client_report, enrich_and_compute_matrices, parse_files, store_statement_blob, summarize
 from app.report.workbook_report import apply_workbook_fy, is_summary_workbook, parse_workbook
+from app.report.xirr.belonging import (
+    CROSSCHECK_SOURCES,
+    check_belonging,
+    summaries_from_parse_result,
+)
 
 router = APIRouter(prefix="/api/backoffice/client-report", tags=["client-report"])
 MAX_FILES, MAX_BYTES = 20, 15 * 1024 * 1024
@@ -161,6 +172,34 @@ def _filename(r: Report) -> str:
     return re.sub(r"[^\w.\- ]", "_", f"Portfolio Valuation Report - {r.client.name or 'Client'} - {r.client.date or 'Report'}")[:100] + ".pdf"
 
 
+def check_parse_belonging(data: dict[str, Any], slot_pairs: list[tuple[str, str]] | None = None) -> dict[str, Any]:
+    """Methodology step 2 over a parse_files result, run by v2/parse after parsing.
+
+    Raises 422 when the files name different investors, or when two transaction
+    sources report the same holding (the same money twice). Either way no
+    report is produced: investors are never merged and the report is never
+    silently titled with the largest investor (bug 5). A FundsIndia valuation
+    that cross-checks a holding already reported is flagged as a warning, not
+    a block. Records the passing result on the data and returns it.
+    """
+    result = check_belonging(summaries_from_parse_result(data, slot_pairs))
+    payload = result.to_dict()
+    data["belonging"] = payload
+    if result.multi_investor:
+        parts = "; ".join(f"{f} names {inv}" for inv, files in result.investors for f in files)
+        raise HTTPException(422, f"These files name different investors, so they cannot be combined into one report: {parts}. Upload statements for one investor only.")
+    if result.blocking_duplicates:
+        d = result.blocking_duplicates[0]
+        raise HTTPException(422, f"The same holding appears on two platforms, so the same money would be counted twice: folio {d.folio}, {d.scheme}, in {d.files[0]} and {d.files[1]}. Remove one of the files and upload again.")
+    for d in result.duplicates:
+        if d.blocking:
+            continue
+        cross = next((f for f, s in zip(d.files, d.sources) if s in CROSSCHECK_SOURCES), d.files[-1])
+        data.setdefault("warnings", []).append(
+            f"{d.scheme} (folio {d.folio}) appears in {', '.join(d.files)}; {cross} is a cross-check, so the holding is counted once.")
+    return payload
+
+
 @router.post("/parse")
 async def parse(me: Me, request: Request, files: Annotated[list[UploadFile], File()], password: Annotated[str, Form()] = ""):
     if not files or len(files) > MAX_FILES:
@@ -178,9 +217,14 @@ async def parse(me: Me, request: Request, files: Annotated[list[UploadFile], Fil
 
 
 @router.post("/v2/parse")
-async def parse_v2(me: Me, request: Request, files: Annotated[list[UploadFile], File()], password: Annotated[str, Form()] = ""):
+async def parse_v2(me: Me, request: Request, files: Annotated[list[UploadFile], File()], password: Annotated[str, Form()] = "",
+                   slots: Annotated[list[str] | None, Form()] = None):
     """Client report 2.0: any mix of files (PDF, Word, Excel, PowerPoint, Markdown, CSV, HTML, text, images).
-    A Summary Report workbook among them is the truth and the rest are attached; otherwise the 1.0 universal reader builds the report."""
+    A Summary Report workbook among them is the truth and the rest are attached; otherwise the 1.0 universal reader builds the report.
+    `slots` labels each file with its upload slot (fundsindia-ledger, proaffluence-ledger, prudent-valuation,
+    fundsindia-valuation, pms-factsheet), in the same order as `files`; a mismatch falls back to the engine kind."""
+    if slots is None:
+        slots = []
     if not files or len(files) > MAX_FILES:
         raise HTTPException(422, f"Upload 1 to {MAX_FILES} files.")
     blobs = []
@@ -195,6 +239,8 @@ async def parse_v2(me: Me, request: Request, files: Annotated[list[UploadFile], 
         data = parse_files(blobs, password=password)
         if not data.get("rows"):
             raise HTTPException(422, "No holdings found. Upload a Summary Report workbook, a CAS, a valuation or PMS statement, or a spreadsheet.")
+        slot_pairs = list(zip([n for n, _ in blobs], slots)) if len(slots) == len(blobs) else []
+        check_parse_belonging(data, slot_pairs)  # 422 here: no audit entry, no usable report
         audit_id = await run_in_threadpool(audit.record_run, me, blobs, data, password, None, device)
         return {**data, "wb": None, "summary": summarize(data), "audit_id": audit_id}
     try:

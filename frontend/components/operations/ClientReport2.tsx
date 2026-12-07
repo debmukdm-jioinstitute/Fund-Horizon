@@ -18,6 +18,30 @@ interface Report {
   rows: { name: string; value: number; invested: number; div_payout: number; asset_class?: string }[];
   source_files?: { id: string; name: string; size: number }[]; wb: Wb | null; xirr?: number | null; client?: { name: string; date: string };
   warnings?: string[];
+  belonging?: { ok: boolean; investors: { investor: string; files: string[] }[]; duplicates: { folio: string; scheme: string; files: string[]; blocking: boolean }[]; unknown_investor_files: string[] };
+}
+
+// Per-source upload slots (methodology steps 1 and 2). Each file is posted with
+// its slot id so the server knows which source it came from.
+export type XirrUploadSlot = "fundsindia-ledger" | "proaffluence-ledger" | "prudent-valuation" | "fundsindia-valuation" | "pms-factsheet";
+interface SlotDef { id: XirrUploadSlot; badge: string; title: string; hint: string; needed: string; required: boolean; tone: "indigo" | "green"; primary?: boolean; wide?: boolean }
+const SLOTS: SlotDef[] = [
+  { id: "fundsindia-ledger", badge: "Required", title: "FundsIndia transaction statement", hint: "Full transaction statement, all investors, from first date. Every cash flow, plus current NAV and value per holding.", needed: "the FundsIndia full transaction statement, all investors, from first date", required: true, tone: "indigo", primary: true },
+  { id: "proaffluence-ledger", badge: "Required for money held there", title: "ProAffluence All Transactions", hint: "Same purpose as the FundsIndia statement, for money held on ProAffluence.", needed: "the ProAffluence All Transactions statement, if any money is held there", required: true, tone: "indigo" },
+  { id: "prudent-valuation", badge: "Required for money held there", title: "Prudent Client Wise Valuation", hint: "The only Prudent input. Calculated on units currently held; redemptions are not included.", needed: "the Prudent Client Wise Valuation report, if any money is held there", required: true, tone: "indigo" },
+  { id: "fundsindia-valuation", badge: "Optional", title: "FundsIndia valuation report", hint: "Cross-check only. Lists units still held.", needed: "the FundsIndia valuation report (optional, cross-check only)", required: false, tone: "green" },
+  { id: "pms-factsheet", badge: "Required for PMS", title: "PMS factsheets", hint: "One factsheet per PMS account (WealthSpectrum format): contribution, withdrawal, value, returns.", needed: "one PMS factsheet per PMS account, if any PMS money is held", required: true, tone: "indigo", wide: true },
+];
+const MAX_FILES = 20;
+const MAX_BYTES = 15 * 1024 * 1024;
+
+// XIRR wiring points for later commits. Commit 4 (classification confirm) calls
+// onUnknownSchemes with scheme names the classifier could not match; commit 7
+// (review screen) calls onReviewReady with the parsed report. Neither is wired
+// yet: see the marked lines in build() below.
+export interface XirrScreenHooks {
+  onUnknownSchemes?: (names: string[]) => void;
+  onReviewReady?: (report: Report) => void;
 }
 
 const inr = (v: number | null | undefined, d = 0) => (v == null ? "–" : v.toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d }));
@@ -48,7 +72,9 @@ const IconFiles = icon("M9 7h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9a
 const IconUp = icon("M12 16V4M7 9l5-5 5 5M5 20h14");
 
 // Upload card: any file type, by click or by dropping files on it.
-function DropCard({ tone, icon: ic, badge, title, files, onFiles, button, primary }: { tone: "indigo" | "green"; icon: React.ReactNode; badge: string; title: string; files: File[]; onFiles: (f: File[]) => void; button: string; primary?: boolean }) {
+// `hint` says what the slot is for. `needed` names exactly what is missing when
+// the slot is empty, shown as N/A (never guessed).
+function DropCard({ tone, icon: ic, badge, title, hint, needed, required, files, onFiles, button, primary }: { tone: "indigo" | "green"; icon: React.ReactNode; badge: string; title: string; hint?: string; needed?: string; required?: boolean; files: File[]; onFiles: (f: File[]) => void; button: string; primary?: boolean }) {
   const t = tone === "indigo" ? "border-[#DAD7F2] bg-[#F1EFFD] dark:border-[#2E3158] " : "border-[#D9E6DF] bg-[#EEF4F0] dark:border-[#24382F] dark:bg-[#17241E]";
   return (
     <div className={` border p-5 ${t}`} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); onFiles(Array.from(e.dataTransfer.files)); }}>
@@ -57,32 +83,54 @@ function DropCard({ tone, icon: ic, badge, title, files, onFiles, button, primar
         <span className="text-[12.5px] text-[#4B4F6E] dark:text-[#B8BBDD]">{badge}</span>
       </div>
       <h3 className="mt-5 text-[16px] font-semibold text-[#1F2340] dark:text-white">{title}</h3>
+      {hint && <p className="mt-1 text-[13px] leading-snug text-[#4B4F6E] dark:text-[#B8BBDD]">{hint}</p>}
       <label className={`mt-4 inline-flex cursor-pointer items-center gap-2  px-5 py-3 text-[14.5px] font-semibold ${primary ? "bg-terminal-accent text-terminal-bg hover:bg-[#4338CA]" : "border border-[#D5D8DD] bg-terminal-surface text-[#1F2340] hover:border-terminal-accent dark:border-[#2E3158] dark:bg-[#161826] dark:text-white"}`}>
         <IconUp className="h-4 w-4" />{button}
         <input type="file" multiple className="hidden" onChange={(e) => { onFiles(Array.from(e.target.files ?? [])); e.target.value = ""; }} />
       </label>
       {!!files.length && <p className="mt-3 break-words text-[12.5px] text-[#4B4F6E] dark:text-[#B8BBDD]">✔ {files.map((f) => f.name).join(", ")}</p>}
+      {!files.length && needed && (
+        <p className={`mt-3 text-[12.5px] ${required ? "font-semibold text-[#B42318] dark:text-[#FF7D86]" : "text-[#4B4F6E] dark:text-[#B8BBDD]"}`}>
+          N/A — needed: {needed}.
+        </p>
+      )}
     </div>
   );
 }
 
-export default function ClientReport2({ customerId }: { customerId?: string }) {
+export default function ClientReport2({ customerId, xirrHooks }: { customerId?: string; xirrHooks?: XirrScreenHooks }) {
   const [report, setReport] = useState<Report | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const [files, setFiles] = useState<File[]>([]);
-  const [extra, setExtra] = useState<File[]>([]);
+  const [slotFiles, setSlotFiles] = useState<Record<XirrUploadSlot, File[]>>({
+    "fundsindia-ledger": [], "proaffluence-ledger": [], "prudent-valuation": [], "fundsindia-valuation": [], "pms-factsheet": [],
+  });
   const [password, setPassword] = useState("");
 
+  const allFiles = SLOTS.flatMap((s) => slotFiles[s.id].map((f) => ({ slot: s.id, file: f })));
+  const setSlot = (id: XirrUploadSlot, incoming: File[]) => {
+    const kept = incoming.filter((f) => f.size <= MAX_BYTES);
+    if (kept.length < incoming.length) setMsg({ ok: false, text: "A file larger than 15 MB was left out." });
+    const room = MAX_FILES - (allFiles.length - slotFiles[id].length);
+    const add = kept.slice(0, Math.max(0, room));
+    if (add.length < kept.length) setMsg({ ok: false, text: `Only ${MAX_FILES} files can be uploaded at once.` });
+    else if (kept.length === incoming.length) setMsg(null);
+    setSlotFiles((prev) => ({ ...prev, [id]: [...prev[id], ...add] }));
+  };
+
   const build = async () => {
-    if (!files.length) return;
+    if (!allFiles.length) return;
     setBusy(true); setMsg(null);
     try {
       const fd = new FormData();
-      [...files, ...extra].forEach((f) => fd.append("files", f));
+      allFiles.forEach(({ slot, file }) => { fd.append("files", file); fd.append("slot", slot); });
       if (password.trim()) fd.append("password", password.trim());
       const d = await call<Report>("/v2/parse", { method: "POST", body: fd });
       setReport(d);
+      // XIRR wiring point, commit 4 (classification confirm): when the parse
+      // response carries unknown scheme names, call xirrHooks?.onUnknownSchemes(names) here.
+      // XIRR wiring point, commit 7 (review screen): call xirrHooks?.onReviewReady?.(d) here.
+      xirrHooks?.onReviewReady?.(d);
       setMsg({ ok: true, text: `${d.rows.length} holdings read${d.wb ? " from the workbook." : "."}` });
     } catch (e) { setMsg({ ok: false, text: e instanceof Error ? e.message : "Something went wrong." }); } finally { setBusy(false); }
   };
@@ -131,22 +179,25 @@ export default function ClientReport2({ customerId }: { customerId?: string }) {
         </div>
         <p className="mt-3 text-[15px] text-terminal-accent ">Summary Report workbook</p>
         <p className="mt-3 max-w-4xl text-[14.5px] leading-relaxed text-[#2B2F52] dark:text-[#D5D7F0]">
-          Upload the Summary Report .xlsx. Its figures are used unchanged. Also accepts PDF, Word, PowerPoint, Markdown, CSV, HTML, text and images.
+          Upload each statement into its own slot. A Summary Report workbook is also accepted and its figures are used unchanged.
         </p>
       </section>
 
       <section className=" border border-[#E4E2F5] bg-terminal-surface p-4 dark:border-[#2E3158] dark:bg-[#1B1E36] sm:p-6">
         <div className="grid gap-4 md:grid-cols-2">
-          <DropCard tone="indigo" icon={<IconFile className="h-5 w-5" />} badge="Required workbook" title="Workbook (.xlsx) or any statement" files={files} onFiles={setFiles} button="Choose files" primary />
-          <DropCard tone="green" icon={<IconFiles className="h-5 w-5" />} badge="Optional attachments" title="Supporting statements" files={extra} onFiles={setExtra} button="Add statements" />
+          {SLOTS.map((s) => (
+            <div key={s.id} className={s.wide ? "md:col-span-2" : ""}>
+              <DropCard tone={s.tone} icon={s.id === "pms-factsheet" ? <IconFiles className="h-5 w-5" /> : <IconFile className="h-5 w-5" />} badge={s.badge} title={s.title} hint={s.hint} needed={s.needed} required={s.required} files={slotFiles[s.id]} onFiles={(f) => setSlot(s.id, f)} button="Choose files" primary={s.primary} />
+            </div>
+          ))}
         </div>
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#ECEAF8] pt-4 dark:border-[#2E3158]">
           <p role="status" className={`text-[13px] ${msg ? (msg.ok ? "text-[#147A3D] dark:text-[#6EE7A0]" : "text-[#B42318] dark:text-[#FF7D86]") : "text-[#4B4F6E] dark:text-[#B8BBDD]"}`}>
-            {msg ? msg.text : files.length ? `${files.length + extra.length} file(s) ready.` : "Upload a file to build."}
+            {msg ? msg.text : allFiles.length ? `${allFiles.length} file(s) ready.` : "Upload a file to build."}
           </p>
           <div className="flex flex-wrap items-center gap-2.5">
             <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="PDF password (if any)" aria-label="PDF password" className="w-44  border border-[#DAD7F2] bg-terminal-surface px-2.5 py-2 text-[13px] dark:border-[#2E3158] dark:bg-[#161826]" />
-            <button className=" bg-terminal-accent px-5 py-2.5 text-[14.5px] font-semibold text-terminal-bg hover:bg-[#4338CA] disabled:bg-[#ECEAF8] disabled:text-[#8A8DA8] dark:disabled:bg-[#2E3158]" disabled={!files.length || busy} onClick={build}>{busy ? "Working…" : "Build report"}</button>
+            <button className=" bg-terminal-accent px-5 py-2.5 text-[14.5px] font-semibold text-terminal-bg hover:bg-[#4338CA] disabled:bg-[#ECEAF8] disabled:text-[#8A8DA8] dark:disabled:bg-[#2E3158]" disabled={!allFiles.length || busy} onClick={build}>{busy ? "Working…" : "Build report"}</button>
           </div>
         </div>
       </section>

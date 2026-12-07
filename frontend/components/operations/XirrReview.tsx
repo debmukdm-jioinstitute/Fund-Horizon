@@ -2,6 +2,20 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 
+type ComparisonData = {
+  holdings: {
+    name: string;
+    platform: string | null;
+    printed_xirr: number | null;
+    our_xirr: number | null;
+    gap: number | null;
+    over_threshold: boolean;
+    variance_warning: boolean;
+  }[];
+  fundsindia: { compared: number; differed: number; note: string };
+  reconciliation: { step: number; label: string; xirr: number | null; change_from_previous: number | null }[];
+};
+
 type ReviewData = {
   run_id: string;
   client_name: string | null;
@@ -41,6 +55,7 @@ type ReviewData = {
  */
 export default function XirrReview({ runId }: { runId: string }) {
   const [data, setData] = useState<ReviewData | null>(null);
+  const [comparison, setComparison] = useState<ComparisonData | null>(null);
   const [error, setError] = useState("");
   const [field, setField] = useState("");
   const [oldValue, setOldValue] = useState("");
@@ -56,6 +71,8 @@ export default function XirrReview({ runId }: { runId: string }) {
       return;
     }
     setData(await res.json());
+    const comp = await fetch(`/api/backoffice/client-report/xirr/review/${runId}/comparison`);
+    if (comp.ok) setComparison(await comp.json());
   }, [runId]);
 
   useEffect(() => {
@@ -137,6 +154,30 @@ export default function XirrReview({ runId }: { runId: string }) {
           <ul className="list-disc pl-5">
             {data.open_items.map((item, i) => (
               <li key={i}>{item}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {comparison && (
+        <div>
+          <p className="font-semibold">Platform comparison</p>
+          <ul className="list-disc pl-5">
+            {comparison.reconciliation.map((line) => (
+              <li key={line.step}>
+                {line.label}: {line.xirr === null ? "N/A" : `${line.xirr.toFixed(2)}%`}
+                {line.change_from_previous !== null && ` (${line.change_from_previous > 0 ? "+" : ""}${line.change_from_previous.toFixed(2)} points)`}
+              </li>
+            ))}
+          </ul>
+          {comparison.fundsindia.note && <p className="mt-1">{comparison.fundsindia.note}</p>}
+          <ul className="mt-1 list-disc pl-5">
+            {comparison.holdings.map((h) => (
+              <li key={h.name}>
+                {h.name}: printed {h.printed_xirr === null ? "N/A" : `${h.printed_xirr.toFixed(2)}%`} · ours{" "}
+                {h.our_xirr === null ? "N/A" : `${h.our_xirr.toFixed(2)}%`}
+                {h.gap !== null && ` · gap ${h.gap.toFixed(2)} points`}
+                {h.over_threshold && " · over 0.10 points"}
+              </li>
             ))}
           </ul>
         </div>

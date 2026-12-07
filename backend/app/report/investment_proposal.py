@@ -1,34 +1,29 @@
 from __future__ import annotations
-"""Client-ready lumpsum investment proposal (A4, ReportLab). Fonts are Google Sans only (see report/fonts.py)."""
+"""Investment presentation for every proposal option (A4 landscape): letterhead, summary with riskometer, scheme table,
+historical returns, month-by-month cash flow, SIP top-up comparison, charts and disclaimer. Google Sans only."""
 
 import io
-from datetime import date
-from pathlib import Path
 
-from reportlab.lib import colors
-from reportlab.lib.pagesizes import A4, landscape
+from reportlab.graphics.shapes import Drawing, Polygon, Rect, String
+from reportlab.lib.colors import HexColor, white
+from reportlab.lib.enums import TA_JUSTIFY
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
-from reportlab.platypus import CondPageBreak, Image, KeepTogether, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from reportlab.platypus import CondPageBreak, Image, KeepTogether, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
-from app.config.disclosures import ARN, FIRM
+from app.backoffice.investment_proposal import RISKS
 from app.report import charts
-from app.report.fmt import canvas_text, inr, xml_escape
-from app.report.fonts import BODY_FONT, BOLD_FONT
+from app.report.fmt import inr, xml_escape
+from app.report.fonts import BODY_FONT as R, BOLD_FONT as B
+from app.report.overlap_pdf import BLUE, DISCLAIMER, EDGE, GREY, H, RULE, W, X0, X1, _letterhead, _Pen
 
-NAVY, LIGHT, GREEN = colors.HexColor("#183883"), colors.HexColor("#EEF2FA"), colors.HexColor("#5BB031")
 BRAND = ["#183883", "#5BB031", "#13A89E", "#F2A541", "#6C8EAD", "#8E5572", "#B8B8D1", "#3D5A80", "#98C1D9"]
-LOGO = Path(__file__).parent / "assets" / "logo-full.png"
-BODY = ParagraphStyle("b", fontName=BODY_FONT, fontSize=8.5, leading=11.5)
-CELL = ParagraphStyle("c", parent=BODY, fontSize=7.4, leading=9.2)
-H1 = ParagraphStyle("h1", parent=BODY, fontName=BOLD_FONT, fontSize=17, leading=22, textColor=NAVY, spaceAfter=6)
-H2 = ParagraphStyle("h2", parent=BODY, fontName=BOLD_FONT, fontSize=11, leading=14, textColor=NAVY, spaceBefore=9, spaceAfter=4)
-DISCLAIMER = (
-    "Mutual fund investments are subject to market risks, read all scheme related documents carefully. Past performance may or may not be "
-    "sustained in the future. This is not an investment recommendation or personal financial, investment or professional advice. Expected "
-    "returns are assumptions, not guarantees. Returns under 1 year are absolute; over 1 year are annualised (CAGR). The risk level of any "
-    "scheme must be commensurate with the investor's risk profile, objective and goals; consult your Mutual Fund Distributor or Financial Advisor."
-)
+WIDTH = X1 - X0
+BAR = "#F2F2F2"
+CELL = ParagraphStyle("c", fontName=R, fontSize=8, leading=10)
+HEAD = ParagraphStyle("h", parent=CELL, fontName=B, textColor=HexColor(BLUE))
+NOTE = ParagraphStyle("n", parent=CELL, fontSize=7, leading=11)
+PERIODS = ["1 Yr", "3 Yrs", "5 Yrs", "10 Yrs"]
 
 
 def _img(png: bytes, w_mm: float) -> Image:
@@ -37,134 +32,134 @@ def _img(png: bytes, w_mm: float) -> Image:
     return Image(io.BytesIO(png), width=w_mm * mm, height=w_mm * mm * h / w, hAlign="LEFT")
 
 
-def _row(*cells, widths):
-    t = Table([list(cells)], colWidths=widths)
-    t.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 0)]))
-    return t
-
-
-def kpi_text(x: dict) -> str:
+def _kpi(x: dict) -> str:
     v = x["value"]
-    return {"inr": lambda: inr(v), "pct": lambda: f"{v:.2f}% p.a.", "yrs": lambda: f"{v:g} years"}.get(x["fmt"], lambda: str(v))()
+    return inr(v) if x["fmt"] == "inr" else f"{v:g}%" if x["fmt"] == "pct" else f"{v:g} Years" if x["fmt"] == "yrs" else str(v)
 
 
-def _kpis(r: dict, W: float) -> Table:
-    k = ParagraphStyle("k", parent=BODY, fontName=BOLD_FONT, fontSize=15, leading=19, textColor=NAVY, alignment=1)
-    l = ParagraphStyle("l", parent=BODY, fontSize=7.5, textColor=colors.HexColor("#5A6472"), alignment=1)
-    items = [(kpi_text(x), x["label"]) for x in r["kpis"]]
-    t = Table([[Paragraph(xml_escape(a), k) for a, _ in items], [Paragraph(b, l) for _, b in items]], colWidths=[W / len(items)] * len(items))
-    t.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, -1), LIGHT), ("LINEABOVE", (0, 0), (-1, 0), 2, GREEN),
-                           ("TOPPADDING", (0, 0), (-1, 0), 8), ("BOTTOMPADDING", (0, 1), (-1, 1), 8), ("VALIGN", (0, 0), (-1, -1), "MIDDLE")]))
-    return t
+def _summary(client: str, risk: str, kpis: list[dict]) -> Table:
+    """Investor, the option's key figures and the riskometer, in as many columns as fit; more than six figures wrap to a second band."""
+    centre = ParagraphStyle("m", parent=CELL, fontName=B, alignment=1)
+    items = [("Investor Name", _p(client or "-", centre), False)] + [(x["label"], _kpi(x), bool(x.get("main"))) for x in kpis]
+    per = len(items) if len(items) <= 7 else (len(items) + 1) // 2
+    gauge_w = 160
+    col = (WIDTH - gauge_w) / per
+    rows, style = [], [("ALIGN", (0, 1), (-1, -1), "CENTER")]
+    for k in range(0, len(items), per):
+        band = items[k:k + per] + [("", "", False)] * (per - len(items[k:k + per]))
+        top = len(rows) + 1
+        rows += [[a for a, _, _ in band] + ["Risk Profile" if k == 0 else ""], [b for _, b, _ in band] + [_gauge(risk, gauge_w - 14) if k == 0 else ""]]
+        style += [("FONT", (0, top), (per - 1, top), B, 8), ("TEXTCOLOR", (0, top), (per - 1, top), HexColor(BLUE)), ("FONT", (0, top + 1), (per - 1, top + 1), B, 8)]
+        style += [x for i, (_, _, main) in enumerate(band) if main
+                  for x in (("TEXTCOLOR", (i, top + 1), (i, top + 1), HexColor("#4C9A2A")), ("FONTSIZE", (i, top + 1), (i, top + 1), 9.5))]
+    if len(rows) > 2:
+        style += [("SPAN", (per, 2), (per, len(rows)))]
+    return _box("Investment Presentation - Summary", rows, [col] * per + [gauge_w], extra=tuple(style))
 
 
-def _p(t, st=CELL):
-    return Paragraph(xml_escape(str(t)), st)
+def _p(v, style=CELL) -> Paragraph:
+    return Paragraph(xml_escape(v), style)
 
 
-def _f(v, d=2):
-    return "-" if v is None else f"{v:,.{d}f}"
-
-
-def _tbl(rows, widths, right_from=1, header=True):
-    t = Table(rows, colWidths=widths, repeatRows=1)
+def _box(title: str, rows: list[list], widths: list[float], heads: int = 1, extra: tuple = ()) -> Table:
+    """A titled, bordered table; the title and column headings repeat when it runs onto the next page."""
+    data = [[Paragraph(title, ParagraphStyle("t", parent=HEAD, fontSize=9, leading=12))] + [""] * (len(widths) - 1)] + rows
+    t = Table(data, colWidths=widths, repeatRows=heads + 1)
     t.setStyle(TableStyle([
-        ("FONT", (0, 0), (-1, -1), BODY_FONT, 7.4),
-        *([("FONT", (0, 0), (-1, 0), BOLD_FONT, 7.4), ("BACKGROUND", (0, 0), (-1, 0), NAVY), ("TEXTCOLOR", (0, 0), (-1, 0), colors.white)] if header else []),
-        ("ROWBACKGROUNDS", (0, 1 if header else 0), (-1, -1), [colors.white, LIGHT]), ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("ALIGN", (right_from, 0), (-1, -1), "RIGHT"), ("LINEBELOW", (0, 0), (-1, -1), 0.25, colors.HexColor("#D5DCE4")),
-        ("TOPPADDING", (0, 0), (-1, -1), 2.5), ("BOTTOMPADDING", (0, 0), (-1, -1), 2.5),
+        ("SPAN", (0, 0), (-1, 0)), ("BACKGROUND", (0, 0), (-1, 0), HexColor(BAR)), ("BOX", (0, 0), (-1, -1), 0.8, HexColor(EDGE)),
+        ("FONT", (0, 1), (-1, -1), R, 8), ("FONT", (0, 1), (-1, heads), B, 8), ("TEXTCOLOR", (0, 1), (-1, heads), HexColor(BLUE)),
+        ("LINEBELOW", (0, heads), (-1, heads), 0.8, HexColor("#000000")), ("LINEBELOW", (0, heads + 1), (-1, -2), 0.6, HexColor("#999999"), 1, (1, 2)),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"), ("TOPPADDING", (0, 0), (-1, -1), 5), ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+        ("LEFTPADDING", (0, 0), (-1, -1), 5), ("RIGHTPADDING", (0, 0), (-1, -1), 5), *extra,
     ]))
     return t
 
 
-def _split(title, rows, W, col="Amount (Rs.)"):
-    body = [[title, col, "Allocation (%)"]] + [[_p(r["name"]), inr(r["amount"]), f"{r['pct']:.2f}"] for r in rows]
-    body.append(["Grand Total", inr(sum(r["amount"] for r in rows)), "100.00"])
-    return _tbl(body, [W - 70 * mm, 35 * mm, 35 * mm])
+def _gauge(risk: str, width: float) -> Drawing | str:
+    if risk not in RISKS:
+        return "Not selected"
+    d = Drawing(width, 36)
+    seg = width / 5
+    for i, c in enumerate(["#9CC653", "#C5CF5B", "#E0B252", "#D69256", "#B85A55"]):
+        d.add(Rect(i * seg, 13, seg, 9, fillColor=HexColor(c), strokeColor=None))
+    i = RISKS.index(risk)
+    x = (i + 0.5) * seg
+    d.add(Polygon([x - 5, 25, x + 5, 25, x, 14], fillColor=HexColor("#16215C"), strokeColor=None))
+    d.add(String(0, 28, "Riskometer", fontName=B, fontSize=6.5))
+    d.add(String(x, 3, risk, fontName=B, fontSize=6.5, textAnchor="start" if i == 0 else "end" if i == 4 else "middle", fillColor=HexColor("#444444")))
+    return d
 
 
-def build_pdf(r: dict, client: str, risk: str, purpose: str, cover: bool = True) -> bytes:
-    if r.get("sip_report"):  # SIP has its own presentation layout (no cover page)
-        from app.report.sip_proposal import build_sip_pdf
-        return build_sip_pdf(r, client, risk, purpose)
+def build_pdf(r: dict, client: str, risk: str, purpose: str) -> bytes:
+    rep = r["report"]
+    name = r["title"].replace(" Custom", "")
     buf = io.BytesIO()
-    doc = SimpleDocTemplate(buf, pagesize=landscape(A4), leftMargin=14 * mm, rightMargin=14 * mm, topMargin=20 * mm, bottomMargin=14 * mm,
-                            title="Investment Proposal", author="Fund Horizon")
-    W = landscape(A4)[0] - 28 * mm
-    today = date.today().strftime("%d-%m-%Y")
-    title = r.get("title", "Lumpsum")
+    doc = SimpleDocTemplate(buf, pagesize=(W, H), leftMargin=X0, rightMargin=W - X1, topMargin=48, bottomMargin=26,
+                            title=f"Investment Presentation - {name}", author="Fund Horizon")
 
-    def decorate(c, d):
-        w, h = landscape(A4)
-        c.saveState()
-        if not (cover and d.page == 1):  # the cover carries the big logo instead
-            if LOGO.exists():
-                c.drawImage(str(LOGO), 14 * mm, h - 13 * mm, width=19.4 * mm, height=10 * mm, mask="auto")
-            c.setFont(BODY_FONT, 7.5)
-            c.setFillColor(NAVY)
-            c.drawRightString(w - 14 * mm, h - 8 * mm, f"Investment Proposal - {r.get('title', 'Lumpsum')}  |  {canvas_text(client or 'Client')}")
-            c.setFillColor(GREEN)
-            c.rect(14 * mm, h - 14.5 * mm, w - 28 * mm, 0.8 * mm, stroke=0, fill=1)
-        c.setFillColor(colors.HexColor("#5A6472"))
-        c.setFont(BODY_FONT, 6.5)
-        c.drawString(14 * mm, 7 * mm, f"{FIRM}  |  AMFI-registered Mutual Fund Distributor, {ARN}  |  {today}  |  Mutual fund investments are subject to market risks.")
-        c.drawRightString(w - 14 * mm, 7 * mm, f"Page {d.page}")
-        c.restoreState()
+    def head(first: bool):
+        def draw(c, d):
+            c.saveState()
+            _letterhead(_Pen(c), first, "", "")
+            c.setFont(R, 7)
+            c.setFillColor(HexColor(GREY))
+            c.drawRightString(X1, 14, f"Page {d.page}")
+            c.restoreState()
+        return draw
 
-    def sec(heading, *flow):  # a heading always travels with its content, so no heading or chart is stranded alone on a page
-        return KeepTogether([Paragraph(xml_escape(heading), H2), *flow])
+    gap = Spacer(1, 8)
+    s: list = [Spacer(1, 58), Paragraph(xml_escape(f"Investment Presentation - {name} (Investment Purpose: {purpose})"),
+                                        ParagraphStyle("title", fontName=R, fontSize=14, leading=18, textColor=HexColor("#345D94"), spaceAfter=6)),
+               _summary(client, risk, r["kpis"])]
 
-    s: list = []
-    if cover:
-        s += [Spacer(1, 12 * mm), _img(LOGO.read_bytes(), 70) if LOGO.exists() else Spacer(1, 1), Spacer(1, 14 * mm),
-              Paragraph(f"Investment Proposal - {title}", ParagraphStyle("t", parent=H1, fontSize=28, leading=34)),
-              Paragraph(xml_escape(f"Prepared for {client or 'Client'}"), H2), Paragraph(today, BODY), Spacer(1, 16 * mm), _kpis(r, W), PageBreak()]
-    summary = [["Client", client or "-"], ["Risk profile", risk or "-"], ["Investment purpose", purpose or "-"]] + [[x["label"], kpi_text(x)] for x in r["kpis"]]
-    if r.get("source"):
-        summary.append(["STP source fund", r["source"]["name"]])
-    summary += [["", ""]] * (len(summary) % 2)
-    pairs = [[_p(a), _p(b), _p(c), _p(d)] for (a, b), (c, d) in zip(summary[0::2], summary[1::2])]  # two label/value pairs per row keeps page 2 compact
-    s += [Paragraph(f"Investment Proposal - {title}", H1), _tbl(pairs, [42 * mm, W / 2 - 42 * mm, 42 * mm, W / 2 - 42 * mm], 1, header=False)]
-    lump, sip = r["amount"] > 0, r.get("sip", 0) > 0
-    head = ["Scheme", "Category", "1 Yr Ret (%)", "3 Yrs Ret (%)", "5 Yrs Ret (%)", "Expected Ret (%)"] + (["Amount (Rs.)"] if lump else []) + (["SIP (Rs./month)"] if sip else []) + ["Allocation (%)"]
-    rows = [head] + [[_p(x["name"]), _p(x["category"]), _f(x["ret_1y"]), _f(x["ret_3y"]), _f(x["ret_5y"]), _f(x["exp_ret"])]
-                     + ([inr(x["amount"])] if lump else []) + ([inr(x["sip"])] if sip else []) + [f"{x['alloc_pct']:.2f}"] for x in r["schemes"]]
-    rows.append(["Grand Total", "", "", "", "", f"{r['expected_return']:.2f}"] + ([inr(r["amount"])] if lump else []) + ([inr(r["sip"])] if sip else []) + ["100.00"])
-    extra = 26 * mm * (lump + sip)
-    s += [CondPageBreak(60 * mm), sec("Proposed Portfolio Allocation", _tbl(rows, [W - 139 * mm - extra, 38 * mm] + [19 * mm] * 3 + [24 * mm] + [26 * mm] * (lump + sip) + [20 * mm], 2),
-          Spacer(1, 1.5 * mm), Paragraph(xml_escape(f"Expected value after {r['years']:g} years at {r['expected_return']:.2f}% p.a.: Rs. {inr(r['future_value'])}. "
-                                                    "Expected returns are the category assumptions (mean 10-year rolling returns per AMFI circular 135/BP/109/2023-24) unless changed by the adviser."), BODY))]
-    labels = {"stp": ("Value of STP portfolio", "Amount in source fund"), "swp": ("Corpus remaining", "Starting corpus")}.get(r.get("mode"), (f"Projected value @ {r['expected_return']:.2f}% p.a.", "Amount invested"))
-    half = (W - 6 * mm) / 2
-    s += [CondPageBreak(65 * mm), sec("Growth and Category Mix", _row(_img(charts.growth_chart(r["curve"], *labels), 95),
-                                                                       _img(charts.donut({x["name"]: x["pct"] for x in r["category"]}, BRAND), 80), widths=[half + 3 * mm, half - 3 * mm]))]
+    t = rep["schemes"]
+    money = len(t["total"])
+    heads = [h.replace(" Amount", "\nAmount").replace("Total Invested", "Total\nInvested").replace("Expected Return", "Expected\nReturn") for h in t["head"]]
+    rows = [heads] + [[_p(x[0]), x[1], _p(x[2]), _p(x[3])] + x[4:] for x in t["rows"]] + [["Grand Total :"] + [""] * 5 + t["total"]]
+    n = len(rows)
+    widths = [62, 100, 56, 48, 52] + [74] * money
+    s += [gap, _box("Suggested Schemes", rows, [WIDTH - sum(widths)] + widths, extra=(
+        ("ALIGN", (5, 1), (-1, -1), "RIGHT"), ("SPAN", (0, n), (5, n)), ("ALIGN", (0, n), (5, n), "RIGHT"), ("FONT", (0, n), (-1, n), B, 8),
+        ("LINEABOVE", (0, n), (-1, n), 0.8, HexColor(EDGE)))),
+        Spacer(1, 6), Paragraph("Note: Expected returns are the category assumptions (mean 10-year rolling returns, AMFI circular 135/BP/109/2023-24) unless changed "
+                                "by the adviser. They are not guaranteed.", NOTE)]
 
-    rk = lambda t, k: (f"{_f(t['returns'][k])} / {t['rank'][k]}" if t["rank"][k] else _f(t["returns"][k]))  # noqa: E731
-    head = ["Scheme", "AUM (Cr)", "TER (%)"] + [f"{p} Ret (%) / Rank" for p in ("1 Yr", "3 Yrs", "5 Yrs", "10 Yrs")]
-    rows = [head] + [[_p(t["name"]), _f(t["aum_cr"], 0), _f(t["ter"])] + [rk(t, k) for k in ("1y", "3y", "5y", "10y")] for t in r["trailing"]]
-    for cat in dict.fromkeys(t["category"] for t in r["trailing"]):  # one average row per category, not one per scheme
-        t = next(x for x in r["trailing"] if x["category"] == cat)
-        rows.append([_p(f"Category average - {cat} ({t['peers']} funds)"), "", ""] + [_f(t["avg"][k]) for k in ("1y", "3y", "5y", "10y")])
-    s += [CondPageBreak(70 * mm), sec("Trailing Returns", _tbl(rows, [W - 205 * mm, 25 * mm, 20 * mm] + [40 * mm] * 4, 1))]
-    if any(t["returns"]["3y"] is not None for t in r["trailing"]):
-        s += [sec("3-Year Return vs Category Average", _img(charts.returns_bar(r["trailing"], "3y"), 100))]
-    if r["rolling"]:
-        head = ["Scheme", "Average", "Median", "Maximum", "Minimum", "Negative", "0 - 8%", "8 - 12%", "12 - 15%", "15 - 20%", "> 20%"]
-        rows = [head] + [[_p(x["name"]), _f(x["average"]), _f(x["median"]), _f(x["maximum"]), _f(x["minimum"])] + [_f(x["distribution"][k]) for k in ("negative", "0-8", "8-12", "12-15", "15-20", ">20")] for x in r["rolling"]]
-        s += [CondPageBreak(50 * mm), sec("Rolling Return Analysis (Equity & Hybrid Schemes), 3-year rolling", _tbl(rows, [W - 190 * mm] + [19 * mm] * 10, 1))]
-    col = "Total Invested (Rs.)" if r.get("sip") else "Amount (Rs.)"
-    s += [CondPageBreak(75 * mm), sec("Portfolio Composition", _row(_img(charts.donut({x["name"]: x["pct"] for x in r["asset"]}, BRAND), 85),
-                                                                 _img(charts.donut({x["name"]: x["pct"] for x in r["amc"]}, BRAND), 85), widths=[W / 2] * 2))]
-    for t, k in (("AMC Allocation", "amc"), ("Asset Allocation", "asset"), ("Category Allocation", "category")):
-        s += [Spacer(1, 3 * mm), sec(t, _split(t.replace(" Allocation", ""), r[k], W, col))]
-    h = r["holdings"]
-    if h["sector"] or h["equity"] or h["debt"]:
-        asof = "-" if not h["as_of"] else "-".join(reversed(str(h["as_of"])[:10].split("-")))
-        s += [Spacer(1, 3 * mm), Paragraph(f"Portfolio holdings: latest disclosures as of {asof}, covering {h['coverage_pct']:.0f}% of the amount.", BODY)]
-        for title_, key, c in (("Top 10 Sector Allocation", "sector", "Sector"), ("Top 10 Equity Holdings", "equity", "Company"), ("Top 10 Debt Holdings", "debt", "Company")):
-            if h[key]:
-                s += [sec(title_, _tbl([[c, "Allocation (%)"]] + [[_p(x["name"]), f"{x['pct']:.2f}"] for x in h[key]], [W - 40 * mm, 40 * mm]))]
-    s += [Spacer(1, 6 * mm), sec("Disclaimer", Paragraph(xml_escape(DISCLAIMER), BODY))]
-    doc.build(s, onFirstPage=decorate, onLaterPages=decorate)
+    for h in rep["history"]:
+        rows = [[""] + [c for label in PERIODS for c in (label, "", "")], ["Scheme Name"] + h["head"] * 4] + [[_p(x[0])] + x[1:] for x in h["rows"]]
+        style: list = [("ALIGN", (1, 1), (-1, -1), "RIGHT"), ("ALIGN", (1, 1), (-1, 1), "CENTER")]
+        for i, tint in enumerate(["#E8F4E1", "#FDF3D9", "#E8EEFA", "#FBEDED"]):
+            a = 1 + 3 * i
+            style += [("SPAN", (a, 1), (a + 2, 1)), ("BACKGROUND", (a, 1), (a + 2, -1), HexColor(tint))]
+        s += [gap, CondPageBreak(90), _box(h["title"], rows, [WIDTH - 12 * 51] + [51] * 12, heads=2, extra=tuple(style))]
+
+    flow = rep["cashflow"]
+    half = (len(flow["rows"]) + 1) // 2
+    rows = [flow["head"] + [""] + flow["head"]] + [flow["rows"][i] + [""] + (flow["rows"][half + i] if half + i < len(flow["rows"]) else [""] * 5) for i in range(half)]
+    side = [44, 96, 90, 68, 78]
+    style = [("ALIGN", (0, 1), (-1, -1), "RIGHT")]
+    for a in (0, 6):
+        style += [("ALIGN", (a, 1), (a, -1), "CENTER"), ("BOX", (a, 1), (a + 4, -1), 0.6, HexColor(EDGE)),
+                  ("ROWBACKGROUNDS", (a, 2), (a + 4, -1), [HexColor("#F8F8F8"), white])]
+    flow_box = _box(flow["title"], rows, side + [WIDTH - 2 * sum(side)] + side, extra=tuple(style))
+    flow_box.setStyle(TableStyle([("LINEBELOW", (0, 2), (-1, -2), 0, white)]))  # drop the dotted rule across the gutter
+    flow_box.setStyle(TableStyle([("LINEBELOW", (a, 1), (a + 4, -1), 0.4, HexColor(EDGE)) for a in (0, 6)]))
+    s += [gap, CondPageBreak(120), flow_box]
+
+    top = rep["topup"]
+    if top:
+        rows = [top["head"]] + top["rows"]
+        s += [gap, KeepTogether(_box(f"{top['title']}<br/>{top['subtitle']}", rows, [WIDTH - 590, 90, 105, 90, 95, 120, 90],
+                                     extra=(("ALIGN", (1, 1), (-1, -1), "RIGHT"), ("FONT", (5, 3), (-1, -1), B, 8.5))))]
+
+    pair = lambda a, b: Table([[_img(a, 128), _img(b, 128) if b else ""]], colWidths=[WIDTH / 2] * 2, style=[("VALIGN", (0, 0), (-1, -1), "TOP")])  # noqa: E731
+    title = ParagraphStyle("v", parent=HEAD, fontSize=11, leading=15, spaceAfter=6)
+    donuts = [charts.donut({x["name"][:40]: x["alloc_pct"] for x in r["schemes"]}, BRAND), charts.donut({c["name"]: c["pct"] for c in r["category"]}, BRAND)]
+    s += [CondPageBreak(250), KeepTogether([Spacer(1, 10), Paragraph("Your Plan at a Glance", title),
+                                            pair(charts.growth_chart(r["curve"], *rep["curve_labels"]), charts.topup_bar(top["chart"]) if top else None)]),
+          KeepTogether([Spacer(1, 8), pair(*donuts)])]
+    s += [KeepTogether([Spacer(1, 8), _img(charts.returns_history(h["series"], h["chart_title"]), 138)]) for h in rep["history"]]
+
+    st = ParagraphStyle("d", fontName=R, fontSize=9, leading=12.5, textColor=HexColor(GREY), alignment=TA_JUSTIFY, spaceAfter=4)
+    s += [Spacer(1, 14), KeepTogether([Paragraph(x, st) for x in DISCLAIMER])]
+    doc.build(s, onFirstPage=head(True), onLaterPages=head(False))
     return buf.getvalue()

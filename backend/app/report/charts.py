@@ -5,7 +5,6 @@ from fastapi import HTTPException
 """matplotlib charts rendered offline to PNG bytes (Agg backend)."""
 
 import io
-import re
 import textwrap
 
 if not on_workers():
@@ -99,30 +98,14 @@ def growth_chart(curve: list[dict], value_label: str = "Projected value", invest
     return _png(fig)
 
 
-def returns_bar(rows: list[dict], period: str = "3y") -> bytes:
-    """Scheme return vs category average for one trailing period (rows are the proposal's `trailing` entries)."""
-    rows = [r for r in rows if r["returns"].get(period) is not None]
-    fig, ax = plt.subplots(figsize=(5.2, max(1.6, 0.34 * len(rows) + 0.9)))
-    ys = list(range(len(rows)))
-    ax.barh([y + 0.2 for y in ys], [r["returns"][period] for r in rows], height=0.36, color="#183883", label="Scheme")
-    ax.barh([y - 0.2 for y in ys], [r["avg"][period] or 0 for r in rows], height=0.36, color="#5BB031", label="Category average")
-    ax.set_yticks(ys, [textwrap.shorten(re.sub(r"\s*-\s*(Regular|Direct) Plan.*$", "", r["name"]), 38, placeholder="…") for r in rows], fontsize=6.5)
-    ax.invert_yaxis()
-    ax.tick_params(axis="x", labelsize=7)
-    ax.spines[["top", "right"]].set_visible(False)
-    ax.legend(fontsize=6.5, frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.08), ncol=2)  # below the bars, never on them
-    ax.set_title(f"{period.upper()} return (% p.a.)", fontsize=8, color=NAVY)
-    return _png(fig)
-
-
-def xirr_bar(history: list[dict]) -> bytes:
-    """Historical SIP XIRR of each scheme over 1 / 3 / 5 / 10 years; a missing bar means the fund is younger than that."""
+def returns_history(series: list[dict], title: str) -> bytes:
+    """Historical return of each scheme over 1 / 3 / 5 / 10 years; a missing bar means the fund is younger than that."""
     fig, ax = plt.subplots(figsize=(5.2, 3.0))
     colours = ["#5BB031", "#F2A541", "#183883", "#C0657A"]
-    width = 0.8 / len(history)
+    width = 0.8 / len(series)
     names = ["1 Year", "3 Years", "5 Years", "10 Years"]
-    for i, h in enumerate(history):
-        vals = [(h[k] or {}).get("xirr") for k in ("1", "3", "5", "10")]
+    for i, h in enumerate(series):
+        vals = h["values"]
         ax.bar([x - 0.4 + width * (i + 0.5) for x in range(4)], [v or 0 for v in vals], width=width * 0.92,
                color=(colours + PALETTE)[i % 13], label=textwrap.shorten(h["name"], 34, placeholder="…"))
     ax.set_xticks(range(4), names, fontsize=7)
@@ -130,7 +113,7 @@ def xirr_bar(history: list[dict]) -> bytes:
     ax.tick_params(axis="y", labelsize=7)
     ax.spines[["top", "right"]].set_visible(False)
     ax.legend(fontsize=6, frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=2)
-    ax.set_title("Historical SIP return, XIRR (%)", fontsize=8, color=NAVY)
+    ax.set_title(title, fontsize=8, color=NAVY)
     return _png(fig)
 
 
@@ -141,7 +124,7 @@ def topup_bar(topup: list[dict]) -> bytes:
     ax.bar(xs, [t["growth"] for t in topup], bottom=[t["invested"] for t in topup], color="#5BB031", label="Total growth")
     for x, t in zip(xs, topup):
         ax.annotate(short_inr(t["fv"]), (x, t["fv"]), ha="center", va="bottom", fontsize=7)
-    ax.set_xticks(list(xs), [f"{t['pct']}% top-up" if t["pct"] else "No top-up" for t in topup], fontsize=7)
+    ax.set_xticks(list(xs), [t["name"] for t in topup], fontsize=7)
     ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: short_inr(v)))
     ax.tick_params(axis="y", labelsize=7)
     ax.spines[["top", "right"]].set_visible(False)

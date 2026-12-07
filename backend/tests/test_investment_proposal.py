@@ -25,11 +25,11 @@ def test_small_amounts_collapse_into_fewer_categories_and_still_total_100():
     assert ip.allocation(8_000, 10, "Moderate") == {"hagg": 100}  # mid -> large&mid -> flexi -> large -> hybrid, chained as in the original
 
 
-def test_future_value_matches_original_capture():
-    # Original: weighted 12.50% on Rs.10,00,000 for 10 years -> 32,47,322; its server calc at 11.5% -> 29,69,947.
-    assert ip.future_value(1_000_000, 12.5, 10) == 3_247_322
-    assert ip.future_value(1_000_000, 11.5, 10) == 2_969_947
-    assert ip.future_value(1_000_000, 10, 1) == 1_100_000  # float noise must not push an exact result up
+def test_lumpsum_value_matches_original_capture():
+    # Original: 12.50% on Rs.10,00,000 for 10 years -> 32,47,322; its server calc at 11.5% -> 29,69,947.
+    for rate, want in ((12.5, 3_247_322), (11.5, 2_969_947)):
+        row = [{"amount": 1_000_000, "sip": 0, "exp_ret": rate}]
+        assert ip._project("lumpsum", row, 10, rate, 0, 0)["fv"] == pytest.approx(want, abs=1)
 
 
 def test_validation():
@@ -57,7 +57,8 @@ def test_api_suggest_result_pdf(client):
     assert client.get("/api/backoffice/investment-proposal/scheme/99999999").status_code == 422
     body = {"years": 10, "rows": [{"code": x["code"], "amount": x["amount"], "exp_ret": x["exp_ret"]} for x in rows], "client": "Test"}
     res = client.post("/api/backoffice/investment-proposal/result", json=body).json()
-    assert res["amount"] == 1_000_000 and res["future_value"] == ip.future_value(1_000_000, res["expected_return"], 10)
+    assert res["amount"] == 1_000_000
+    assert res["future_value"] == sum(round(x["amount"] * (1 + x["exp_ret"] / 100) ** 10) for x in res["schemes"])
     assert abs(sum(x["alloc_pct"] for x in res["schemes"]) - 100) < 0.1
     assert sum(x["pct"] for x in res["category"]) == pytest.approx(100, abs=0.1)
     pdf = client.post("/api/backoffice/investment-proposal/pdf", json={**body, "risk": "Moderate", "purpose": "Wealth"})
@@ -71,21 +72,6 @@ def test_api_suggest_result_pdf(client):
     assert dup.status_code == 422 and "twice" in dup.json()["detail"]
     small = client.post("/api/backoffice/investment-proposal/suggest", json={"amount": 8000, "years": 10, "risk": "Moderate"}).json()
     assert len(small["rows"]) == 1 and small["rows"][0]["amount"] == 8000
-
-
-def test_pdf_is_branded_with_charts():
-    import re
-    from app.report.investment_proposal import build_pdf
-    r = {"amount": 100000, "years": 5, "expected_return": 10, "future_value": 161051, "title": "Lumpsum", "mode": "lumpsum", "sip": 0, "curve": [{"year": 0, "invested": 100000, "value": 100000}, {"year": 5, "invested": 100000, "value": 161051}],
-         "kpis": [{"label": "Lumpsum amount", "value": 100000, "fmt": "inr"}, {"label": "Investment period", "value": 5, "fmt": "yrs"},
-                  {"label": "Expected return", "value": 10, "fmt": "pct"}, {"label": "Expected value at maturity", "value": 161051, "fmt": "inr"}],
-         "schemes": [{"name": "A", "category": "Equity: Flexi Cap", "ret_1y": 1, "ret_3y": 2, "ret_5y": 3, "exp_ret": 10, "amount": 100000, "alloc_pct": 100}],
-         "trailing": [{"name": "A", "category": "Equity: Flexi Cap", "aum_cr": 1, "ter": 1, "peers": 2, "returns": {"1y": 1, "3y": 2, "5y": 3, "10y": None},
-                       "avg": {"1y": 1, "3y": 2, "5y": 3, "10y": None}, "rank": {"1y": 1, "3y": 1, "5y": 1, "10y": None}}], "rolling": [],
-         "amc": [{"name": "X", "amount": 100000, "pct": 100}], "asset": [{"name": "Equity Schemes", "amount": 100000, "pct": 100}],
-         "category": [{"name": "Equity: Flexi Cap", "amount": 100000, "pct": 100}], "holdings": {"sector": [], "equity": [], "debt": [], "coverage_pct": 0, "as_of": None}}
-    pdf = build_pdf(r, "Deb", "Moderate", "Wealth")
-    assert pdf.startswith(b"%PDF") and len(re.findall(rb"/Subtype\s*/Image", pdf)) >= 5  # logo x2 + charts
 
 
 def test_mode_math():
@@ -110,7 +96,9 @@ def test_mode_math():
 def test_api_all_modes(client):
     _login_staff(client, _create_staff())
     u = "/api/backoffice/investment-proposal"
-    cases = {"sip": {"sip": 10_000}, "stp": {"amount": 600_000}, "swp": {"amount": 2_000_000}, "lumpsum_sip": {"amount": 500_000, "sip": 10_000}}
+    cases = {"lumpsum": {"amount": 500_000}, "sip": {"sip": 10_000}, "stp": {"amount": 600_000}, "swp": {"amount": 2_000_000},
+             "lumpsum_sip": {"amount": 500_000, "sip": 10_000}}
+    money = lambda t: int(t.replace(",", "").replace("₹", ""))  # noqa: E731
     for mode, extra in cases.items():
         s = client.post(f"{u}/suggest", json={"mode": mode, "years": 10, "risk": "Moderate", **extra}).json()
         rows = s["rows"]
@@ -121,36 +109,33 @@ def test_api_all_modes(client):
         res = client.post(f"{u}/result", json=body)
         assert res.status_code == 200, (mode, res.text)
         d = res.json()
-        assert d["future_value"] >= 0 and d["kpis"] and d["title"]
+        rep = d["report"]
         assert d["curve"][0]["year"] == 0 and d["curve"][-1]["value"] == d["future_value"], mode  # chart ends where the headline figure does
-        pdf = client.post(f"{u}/pdf", json={**body, "client": "T", "risk": "Moderate"})
-        assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF"), mode
+        flow = rep["cashflow"]["rows"]
+        assert len(flow) == 120 and money(flow[-1][4]) == d["future_value"], mode  # cash flow ends there too
+        table = rep["schemes"]
+        assert len(table["head"]) == len(table["rows"][0]) == 6 + len(table["total"]), mode
+        if mode != "swp":  # rows add up to the total
+            assert sum(money(r[-1]) for r in table["rows"]) == money(table["total"][-1]) == d["future_value"], mode
+        if mode == "swp":  # corpus + gain - withdrawals = what is left
+            assert sum(money(r[3]) - money(r[2]) for r in flow) + extra["amount"] == d["future_value"]
+        assert len(rep["history"]) == (2 if mode == "lumpsum_sip" else 1), mode
+        assert (rep["topup"] is not None) == (mode in ("sip", "lumpsum_sip")), mode
+        for risk in ("", "Moderately Aggressive"):
+            pdf = client.post(f"{u}/pdf", json={**body, "client": "T <x>", "purpose": "HOME " * 60, "risk": risk})
+            assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF"), (mode, pdf.text)
     assert client.post(f"{u}/result", json={**body, "mode": "swp", "withdraw": 0}).status_code == 422
 
 
 def test_sip_report_matches_reference_presentation():
     # Reference: 4 x Rs.1,00,000 a month, 15 years, 12%.
-    rows = [{"code": str(i), "name": f"Fund {i} - Regular Plan - Growth", "category": "Equity: Flexi Cap", "sip": 100_000, "exp_ret": 12.0} for i in range(4)]
-    r = ip._sip_report(rows, 15, ip.pd.NaT)
-    assert r["schemes"][0]["fv"] == pytest.approx(47_593_140, abs=5)
-    assert r["cashflow"][0]["end"] == pytest.approx(403_795, abs=2) and r["cashflow"][1]["end"] == pytest.approx(811_422, abs=2)
-    assert len(r["cashflow"]) == 180 and r["cashflow"][-1]["end"] == pytest.approx(sum(x["fv"] for x in r["schemes"]), abs=3)
-    t = {x["pct"]: x for x in r["topup"]}
-    assert t[0]["fv"] == pytest.approx(190_372_560, abs=20) and t[0]["invested"] == 72_000_000
-    assert t[5]["invested"] == pytest.approx(103_577_105, abs=2) and t[5]["fv"] == pytest.approx(247_643_620, abs=50)
-    assert t[15]["fv"] == pytest.approx(453_380_192, abs=100) and t[15]["extra_pct"] == 138.15
-
-
-def test_api_sip_presentation(client):
-    _login_staff(client, _create_staff())
-    u = "/api/backoffice/investment-proposal"
-    rows = client.post(f"{u}/suggest", json={"mode": "sip", "sip": 7000, "years": 5, "risk": "Moderate"}).json()["rows"]
-    body = {"mode": "sip_custom", "years": 5, "sip": 7000, "client": "Deb <x>", "purpose": "HOME " * 60,
-            "rows": [{"code": x["code"], "sip": x["sip"], "exp_ret": x["exp_ret"]} for x in rows]}
-    d = client.post(f"{u}/result", json=body).json()
-    rep = d["sip_report"]
-    assert sum(x["fv"] for x in rep["schemes"]) == d["future_value"] and len(rep["cashflow"]) == 60
-    assert len(rep["history"]) == len(rows) and rep["history"][0]["1"]["invested"] == 120_000
-    for risk in ("", "Moderately Aggressive"):
-        pdf = client.post(f"{u}/pdf", json={**body, "risk": risk})
-        assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF"), pdf.text
+    rows = [{"amount": 0, "sip": 100_000, "exp_ret": 12.0} for _ in range(4)]
+    x = ip._project("sip", rows, 15, 12, 0, 0)
+    assert x["rows"][0] == pytest.approx(47_593_140, abs=5) and x["fv"] == pytest.approx(190_372_560, abs=20)
+    money = lambda t: int(t.replace(",", ""))  # noqa: E731
+    flow = ip._cashflow("sip", rows, 15, 12, 0, 0)["rows"]
+    assert money(flow[0][4]) == pytest.approx(403_795, abs=2) and money(flow[1][4]) == pytest.approx(811_422, abs=2) and len(flow) == 180
+    top = ip._topup(rows, 15, x["fv"])
+    c = top["chart"]
+    assert c[1]["invested"] == pytest.approx(103_577_105, abs=2) and c[1]["fv"] == pytest.approx(247_643_620, abs=50)
+    assert c[3]["fv"] == pytest.approx(453_380_192, abs=100) and top["rows"][3][-1] == "138.15"

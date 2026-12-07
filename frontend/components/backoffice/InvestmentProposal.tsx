@@ -3,8 +3,7 @@
 import React, { useState } from "react";
 import { API_URL, ApiError, resolveApiUrl } from "@/lib/api";
 import FundSearch, { type FundHit } from "@/components/backoffice/FundSearch";
-import SipReport, { type SipData } from "@/components/backoffice/SipReport";
-import { DEFAULT_PAGE_SIZE } from "@/lib/pagination";
+import ProposalReport, { type Kpi, type Report } from "@/components/backoffice/ProposalReport";
 
 const RISKS = ["Conservative", "Moderately Conservative", "Moderate", "Moderately Aggressive", "Aggressive"];
 const MIN_AMOUNT = 5000;
@@ -23,18 +22,9 @@ const th = "px-2 py-1.5 text-left text-[11.5px] font-semibold whitespace-nowrap"
 const td = "px-2 py-1.5 text-[12.5px] tabular-nums";
 
 interface Row { code: string; name: string; category: string; amount: string; sip: string; exp_ret: string }
-interface Kpi { label: string; value: number | string; fmt: "inr" | "pct" | "yrs" | "text" }
-interface Split { name: string; amount: number; pct: number }
-interface Trailing { code: string; name: string; category: string; aum_cr: number | null; ter: number | null; peers: number; returns: Record<string, number | null>; avg: Record<string, number | null>; rank: Record<string, number | null> }
-interface Rolling { code: string; name: string; category: string; average: number; median: number; maximum: number; minimum: number; distribution: Record<string, number> }
-interface Named { name: string; pct: number }
 interface Result {
-  sip_report?: SipData; invested: number; mode: Mode; title: string; sip: number; kpis: Kpi[]; source: { name: string } | null;
-  amount: number; years: number; expected_return: number; future_value: number;
-  schemes: { code: string; name: string; category: string; amount: number; sip: number; exp_ret: number; alloc_pct: number; ret_1y: number | null; ret_3y: number | null; ret_5y: number | null }[];
-  trailing: Trailing[]; rolling: Rolling[]; amc: Split[]; category: Split[]; asset: Split[];
-  holdings: { sector: Named[]; equity: Named[]; debt: Named[]; coverage_pct: number; as_of: string | null };
-  notes: { nav_as_of: string; rolling: string; returns: string };
+  title: string; report: Report; kpis: Kpi[]; curve: { year: number; invested: number; value: number }[];
+  schemes: { name: string; alloc_pct: number }[]; category: { name: string; pct: number }[];
 }
 
 async function call<T>(path: string, init: RequestInit = {}, blob = false): Promise<T> {
@@ -53,11 +43,8 @@ async function call<T>(path: string, init: RequestInit = {}, blob = false): Prom
 }
 
 const inr = (n: number) => n.toLocaleString("en-IN", { maximumFractionDigits: 0 });
-const f2 = (v: number | null | undefined) => (v == null ? "-" : v.toFixed(2));
 const digits = (s: string) => s.replace(/[^\d]/g, "");
 const num = (s: string) => (s.trim() === "" || isNaN(Number(s)) ? NaN : Number(s));
-
-const kpiText = (k: Kpi) => (k.fmt === "inr" ? `Rs. ${inr(k.value as number)}` : k.fmt === "pct" ? `${(k.value as number).toFixed(2)}% p.a.` : k.fmt === "yrs" ? `${k.value} years` : String(k.value));
 
 function Box({ label, addon, children }: { label: string; addon?: string; children: React.ReactNode }) {
   return (
@@ -67,31 +54,6 @@ function Box({ label, addon, children }: { label: string; addon?: string; childr
     </div>
   );
 }
-
-function Table({ head, rows, right = 1 }: { head: string[]; rows: React.ReactNode[][]; right?: number }) {
-  return (
-    <div className="overflow-x-auto">
-      <table className="w-full border-collapse">
-        <thead><tr className="bg-[#183883] text-white">{head.map((h, i) => <th key={h + i} className={`${th} ${i >= right ? "text-right" : ""}`}>{h}</th>)}</tr></thead>
-        <tbody>{rows.slice(0, DEFAULT_PAGE_SIZE).map((r, i) => <tr key={i} className="border-b border-[#E4E9EF] dark:border-[#2B3644] odd:bg-[#F5F7FB] dark:odd:bg-[#1B2433]">{r.map((c, j) => <td key={j} className={`${td} ${j >= right ? "text-right" : ""}`}>{c}</td>)}</tr>)}</tbody>
-      </table>
-    </div>
-  );
-}
-
-const SplitTable = ({ title, rows }: { title: string; rows: Split[] }) => (
-  <div>
-    <h3 className="mb-1.5 text-[13.5px] font-bold">{title}</h3>
-    <Table head={[title.replace(" Allocation", ""), "Amount (Rs.)", "Allocation (%)"]} rows={[...rows.map((r) => [r.name, inr(r.amount), r.pct.toFixed(2)]), [<b key="t">Grand Total</b>, <b key="a">{inr(rows.reduce((s, r) => s + r.amount, 0))}</b>, <b key="p">100.00</b>]]} />
-  </div>
-);
-
-const Top10 = ({ title, rows, col }: { title: string; rows: Named[]; col: string }) => (
-  <div>
-    <h3 className="mb-1.5 text-[13.5px] font-bold">{title}</h3>
-    {rows.length ? <Table head={[col, "Allocation (%)"]} rows={rows.map((r) => [r.name, r.pct.toFixed(2)])} /> : <p className={hint}>No disclosure data for these schemes.</p>}
-  </div>
-);
 
 export default function InvestmentProposal() {
   const [client, setClient] = useState("");
@@ -110,7 +72,6 @@ export default function InvestmentProposal() {
   const [res, setRes] = useState<Result | null>(null);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState("");
-  const [cover, setCover] = useState(true);
   const amt = num(amount.replace(/,/g, "")), yrs = num(years), sipV = num(sipAmt.replace(/,/g, "")), wdV = num(withdraw.replace(/,/g, ""));
   const hasLump = HAS_LUMP.includes(mode), hasSip = HAS_SIP.includes(mode), isCustom = mode.endsWith("_custom");
   const lumpLabel = mode === "swp" ? "Corpus amount" : mode === "stp" ? "STP amount" : "Lumpsum amount";
@@ -156,7 +117,7 @@ export default function InvestmentProposal() {
   const n = (v: string) => num(v.replace(/,/g, "")) || 0;
   const total = rows.reduce((s, r) => s + n(r.amount), 0), sipTotal = rows.reduce((s, r) => s + n(r.sip), 0);
   const body = () => ({ mode, years: yrs, amount: hasLump ? amt : undefined, sip: hasSip ? sipV : undefined, withdraw: mode === "swp" ? wdV : 0, source: mode === "stp" ? source?.code : undefined,
-    client: client.trim(), risk, purpose: purpose.trim(), cover, rows: rows.map((r) => ({ code: r.code, amount: n(r.amount), sip: n(r.sip), exp_ret: num(r.exp_ret) })) });
+    client: client.trim(), risk, purpose: purpose.trim(), rows: rows.map((r) => ({ code: r.code, amount: n(r.amount), sip: n(r.sip), exp_ret: num(r.exp_ret) })) });
   const checkRows = (): string => {
     const m = checkForm();
     if (m) return m;
@@ -205,7 +166,7 @@ export default function InvestmentProposal() {
           {hasSip && <Box label="Monthly SIP Amount (Rs.):" addon="₹"><input className={`${field} rounded-r-none`} inputMode="numeric" value={sipAmt} placeholder="Enter SIP Amount" onChange={(e) => { const d = digits(e.target.value); setSipAmt(d ? inr(Number(d)) : ""); stale(); }} /></Box>}
           {mode === "swp" && <Box label="Monthly Withdrawal (Rs.):" addon="₹"><input className={`${field} rounded-r-none`} inputMode="numeric" value={withdraw} placeholder="Enter Withdrawal" onChange={(e) => { const d = digits(e.target.value); setWithdraw(d ? inr(Number(d)) : ""); stale(); }} /></Box>}
           <Box label={mode === "stp" ? "STP Period (Years):" : "Period (Years):"} addon="Yrs"><input className={`${field} rounded-r-none`} inputMode="decimal" value={years} placeholder="Enter years" onChange={(e) => { setYears(e.target.value.replace(/[^\d.]/g, "")); stale(); }} /></Box>
-          {(!isCustom || mode === "sip_custom") && <Box label={isCustom ? "Risk Profile (optional):" : "Risk Profile:"}><select className={field} value={risk} onChange={(e) => { setRisk(e.target.value); stale(); }}><option value="">Select Risk Profile</option>{RISKS.map((r) => <option key={r}>{r}</option>)}</select></Box>}
+          <Box label={isCustom ? "Risk Profile (optional):" : "Risk Profile:"}><select className={field} value={risk} onChange={(e) => { setRisk(e.target.value); stale(); }}><option value="">Select Risk Profile</option>{RISKS.map((r) => <option key={r}>{r}</option>)}</select></Box>
           <Box label="Expected Returns:"><select className={field} value={custom} onChange={(e) => { setCustom(e.target.value as "" | "1" | "2"); stale(); }}><option value="">Select Expected Returns</option><option value="1">Standard expected returns</option><option value="2">Custom expected returns</option></select></Box>
           <Box label="Plan:"><select className={field} value={plan} onChange={(e) => { setPlan(e.target.value as "Regular" | "Direct"); stale(); }}><option>Regular</option><option>Direct</option></select></Box>
           <Box label="Investment Purpose:"><input className={field} value={purpose} maxLength={300} placeholder="Enter Purpose" onChange={(e) => { setPurpose(e.target.value); stale(); }} /></Box>
@@ -243,54 +204,14 @@ export default function InvestmentProposal() {
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <button type="button" className={btnPrimary} onClick={show} disabled={!!busy}>{busy === "result" ? "Calculating…" : "Show result"}</button>
-            {mode !== "sip" && mode !== "sip_custom" && <label className="flex items-center gap-1.5 text-[12.5px]"><input type="checkbox" checked={cover} onChange={(e) => setCover(e.target.checked)} /> Include cover page in PDF</label>}
             <button type="button" className={btn} onClick={pdf} disabled={!!busy}>{busy === "pdf" ? "Preparing PDF…" : "Download PDF"}</button>
           </div>
         </div>
       )}
 
-      {res?.sip_report && (
+      {res && (
         <div className={`${card} p-3 sm:p-5`}>
-          <SipReport data={res.sip_report} client={client.trim()} risk={risk} purpose={purpose.trim()} sip={res.sip} years={res.years} expectedReturn={res.expected_return} invested={res.invested} futureValue={res.future_value} category={res.category} />
-        </div>
-      )}
-
-      {res && !res.sip_report && (
-        <div className={`${card} space-y-5 p-5`}>
-          <h3 className="text-[15px] font-bold">Investment proposal — {res.title}</h3>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {res.kpis.map((k) => (
-              <div key={k.label} className="rounded-lg bg-[#F5F7FB] dark:bg-[#1B2433] p-3"><div className={hint}>{k.label}</div><div className="text-[18px] font-bold tabular-nums">{kpiText(k)}</div></div>
-            ))}
-          </div>
-          <div>
-            <h3 className="mb-1.5 text-[13.5px] font-bold">Suggested portfolio allocation</h3>
-            <Table right={2} head={["Scheme", "Category", "1 Yr Ret (%)", "3 Yrs Ret (%)", "5 Yrs Ret (%)", "Expected Ret (%)", ...(res.amount ? ["Amount (Rs.)"] : []), ...(res.sip ? ["SIP (Rs./month)"] : []), "Allocation (%)"]}
-              rows={[...res.schemes.map((s) => [s.name, s.category, f2(s.ret_1y), f2(s.ret_3y), f2(s.ret_5y), s.exp_ret.toFixed(2), ...(res.amount ? [inr(s.amount)] : []), ...(res.sip ? [inr(s.sip)] : []), s.alloc_pct.toFixed(2)]),
-                [<b key="g">Grand Total</b>, "", "", "", "", <b key="r">{res.expected_return.toFixed(2)}</b>, ...(res.amount ? [<b key="a">{inr(res.amount)}</b>] : []), ...(res.sip ? [<b key="s">{inr(res.sip)}</b>] : []), <b key="p">100.00</b>]]} />
-            <p className={`${hint} mt-1`}>{res.notes.returns} Net asset value (NAV) as on {res.notes.nav_as_of}.</p>
-          </div>
-          <div>
-            <h3 className="mb-1.5 text-[13.5px] font-bold">Trailing returns</h3>
-            <Table right={2} head={["Scheme", "Category", "AUM (Cr)", "TER (%)", "1 Yr Ret / Rank", "3 Yrs Ret / Rank", "5 Yrs Ret / Rank", "10 Yrs Ret / Rank"]}
-              rows={res.trailing.flatMap((t) => [
-                [t.name, t.category, t.aum_cr == null ? "-" : inr(t.aum_cr), f2(t.ter), ...["1y", "3y", "5y", "10y"].map((k) => `${f2(t.returns[k])} / ${t.rank[k] == null ? "-" : `${t.rank[k]} of ${t.rank[k + "_of"]}`}`)],
-                [<i key="a">{`Category average (${t.peers} funds)`}</i>, "", "", "", ...["1y", "3y", "5y", "10y"].map((k) => <i key={k}>{f2(t.avg[k])}</i>)],
-              ])} />
-          </div>
-          {res.rolling.length > 0 && (
-            <div>
-              <h3 className="mb-1.5 text-[13.5px] font-bold">Rolling return analysis (equity and hybrid schemes)</h3>
-              <Table right={2} head={["Scheme", "Category", "Average", "Median", "Maximum", "Minimum", "Negative", "0 - 8%", "8 - 12%", "12 - 15%", "15 - 20%", "> 20%"]}
-                rows={res.rolling.map((r) => [r.name, r.category, f2(r.average), f2(r.median), f2(r.maximum), f2(r.minimum), ...["negative", "0-8", "8-12", "12-15", "15-20", ">20"].map((k) => f2(r.distribution[k]))])} />
-              <p className={`${hint} mt-1`}>{res.notes.rolling} Distribution is the share of rolling periods (%).</p>
-            </div>
-          )}
-          <div className="grid gap-5 lg:grid-cols-3"><SplitTable title="AMC Allocation" rows={res.amc} /><SplitTable title="Asset Allocation" rows={res.asset} /><SplitTable title="Category Allocation" rows={res.category} /></div>
-          <div>
-            <p className={`${hint} mb-2`}>Holdings are from the latest portfolio disclosures ({res.holdings.as_of ?? "date not available"}) and cover {res.holdings.coverage_pct}% of the amount.</p>
-            <div className="grid gap-5 lg:grid-cols-3"><Top10 title="Top 10 sector allocation" rows={res.holdings.sector} col="Sector" /><Top10 title="Top 10 equity allocation" rows={res.holdings.equity} col="Company" /><Top10 title="Top 10 debt allocation" rows={res.holdings.debt} col="Company" /></div>
-          </div>
+          <ProposalReport title={res.title} report={res.report} kpis={res.kpis} client={client.trim()} risk={risk} purpose={purpose.trim()} curve={res.curve} schemes={res.schemes} category={res.category} />
         </div>
       )}
     </div>

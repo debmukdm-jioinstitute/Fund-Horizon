@@ -16,7 +16,7 @@ import FundQuartile from "@/components/backoffice/FundQuartile";
 import MfManagerDrawer from "@/components/backoffice/MfManagerDrawer";
 import MfResearchBlocks from "@/components/backoffice/MfResearchBlocks";
 import { NavChart } from "@/components/FundCharts";
-import FundTabs from "@/components/fund/FundTabs";
+import FundTabs, { Icon, type FundTab } from "@/components/fund/FundTabs";
 import { AssetAllocation, HoldingsTable, PeerTable, ReturnsCalculator, SectorAllocation } from "@/components/fund/FundExtras";
 import type { FundPeers, FundPortfolio } from "@/lib/types";
 import SignedValue from "@/components/terminal/SignedValue";
@@ -26,12 +26,18 @@ import { formatISTDate, formatNumber } from "@/lib/terminal-format";
 import { DEFAULT_PAGE_SIZE } from "@/lib/pagination";
 
 import { useUrlPage, useUrlState, useUrlFlag } from "@/lib/useUrlState";
-const TABS = [
-  { id: "fund-price", label: "Fund Price" }, { id: "performance", label: "Performance" }, { id: "peers", label: "Peer Comparison" },
-  { id: "calculator", label: "Calculator" }, { id: "asset-allocation", label: "Asset Allocation" }, { id: "sector-allocation", label: "Sector Allocation" },
-  { id: "holdings", label: "Holdings" }, { id: "fund-overview", label: "Overview" }, { id: "about", label: "About" },
-  { id: "compare", label: "Compare Funds" }, { id: "faqs", label: "FAQs" },
+const TABS: FundTab[] = [
+  { id: "fund-price", label: "Fund Price", icon: "line" }, { id: "performance", label: "Performance", icon: "trend" }, { id: "peers", label: "Peer Comparison", icon: "bars" },
+  { id: "calculator", label: "Calculator", icon: "calculator" }, { id: "asset-allocation", label: "Asset Allocation", icon: "pie" }, { id: "sector-allocation", label: "Sector Allocation", icon: "donut" },
+  { id: "holdings", label: "Holdings", icon: "wallet" }, { id: "fund-overview", label: "Overview", icon: "grid" }, { id: "about", label: "About", icon: "info" },
+  { id: "compare", label: "Compare Funds", icon: "compare" }, { id: "faqs", label: "FAQs", icon: "help" },
 ];
+// Top of the page (header card, metric boxes, tab bar): square-cornered glass boxes.
+const BLUE = "text-[#004AC6] dark:text-[#8AB8FF]";
+const EDGE = "border border-[#1B2B45]/20 dark:border-[#2B3644]";
+const ACTION = "inline-flex items-center justify-center gap-1.5 rounded-[6px] border border-[#1B2B45]/25 bg-white/85 px-4 py-2 text-[14px] font-medium hover:border-[#004AC6] hover:bg-[#EFF6FF] dark:border-[#2B3644] dark:bg-[#171E27] dark:hover:bg-[#10243A]";
+const CHIP = `rounded-[6px] bg-[#EFF6FF] px-3 py-1 text-[12px] font-medium dark:bg-[#202936] ${EDGE}`;
+const METRIC = `flex min-w-0 flex-col gap-1 rounded-[6px] bg-[#EFF6FF]/60 px-4 py-4 lg:px-5 dark:bg-[#151D28] ${EDGE}`;
 const MUTED = "text-[#706E6B] dark:text-[#A8B4C4]";
 const H2 = "text-[20px] sm:text-[22px] font-semibold text-[#181818] dark:text-[#EDF2F7]";
 
@@ -279,20 +285,34 @@ export default function FundDetailPage({ scheme }: { scheme: MutualFundItem & { 
 
   return (
     <div className="w-full space-y-6 px-4 py-4 sm:px-6">
-      <nav className={`text-[13px] ${MUTED}`}><Link href="/backoffice/mutual-funds" className="hover:underline">Mutual funds</Link> / <span className="text-[#181818] dark:text-[#EDF2F7]">{shortDisplayName(scheme.scheme_name)}</span></nav>
+      <div className="space-y-2">
+        <div className="flex items-center justify-between gap-4">
+          <Link href="/backoffice/mutual-funds" className={`inline-flex items-center gap-1.5 text-[12px] font-medium uppercase tracking-wide hover:underline ${BLUE}`}><Icon name="back" />Mutual funds</Link>
+          <nav aria-label="Breadcrumb" className={`hidden items-center gap-2 text-[13px] sm:flex ${MUTED}`}><Link href="/backoffice/mutual-funds" className="hover:underline">Mutual funds</Link><span aria-hidden>/</span><span className="text-[#181818] dark:text-[#EDF2F7]">{shortDisplayName(scheme.scheme_name)}</span></nav>
+        </div>
+        <p className="text-[28px] font-semibold leading-tight sm:text-[32px]">Fund detail</p>
+      </div>
 
-      <header className="space-y-3">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex min-w-0 items-start gap-3">
-            {scheme.amc_name && <AmcLogo amc={scheme.amc_name} className="h-14 min-w-14 max-w-[5rem] text-[10px] shrink-0" />}
-            <div className="min-w-0">
-              <h1 className="text-[24px] sm:text-[30px] font-semibold leading-tight">{shortDisplayName(scheme.scheme_name)}</h1>
-              <div className={`text-[14px] ${MUTED}`}>{scheme.amc_name || "Asset management company"}</div>
+      <section aria-label="Fund overview" className={`space-y-6 rounded-[6px] bg-white/75 p-4 shadow-[0_8px_32px_rgba(37,99,235,0.05)] dark:bg-[#171E27] sm:p-6 ${EDGE}`}>
+        <div className="flex flex-col gap-6 xl:flex-row xl:items-start xl:justify-between">
+          <div className="flex min-w-0 items-start gap-4">
+            {scheme.amc_name && <AmcLogo amc={scheme.amc_name} className="h-14 min-w-14 shrink-0 text-[10px]" />}
+            <div className="min-w-0 space-y-2">
+              <div>
+                <h1 className="text-balance text-[30px] font-semibold leading-tight lg:text-[40px]">{shortDisplayName(scheme.scheme_name)}</h1>
+                <div className={`text-[14px] ${MUTED}`}>{scheme.amc_name || "Asset management company"}</div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                {[classified.plan, classified.option, code].filter(Boolean).map((t) => <span key={String(t)} className={`${CHIP} tabular-nums ${MUTED}`}>{t}</span>)}
+                <button type="button" aria-pressed={rec.isMfRecommended(code)} onClick={() => rec.toggleMf(code, scheme.scheme_name)} title="Toggle FH Recommended" className={`inline-flex items-center gap-1.5 rounded-[6px] border border-[#004AC6]/40 px-3 py-1 text-[12px] font-medium ${rec.isMfRecommended(code) ? "bg-[#004AC6] text-white" : `bg-[#EFF6FF] dark:bg-[#10243A] ${BLUE}`}`}><Icon name="star" className="h-3.5 w-3.5" />{rec.isMfRecommended(code) ? "FH Recommended" : "Mark recommended"}</button>
+                {isNavStale(scheme.nav_date) && <span className="rounded-[6px] bg-[#FFF4D6] px-3 py-1 text-[12px] text-[#7A5600] dark:bg-[#3A2E0A] dark:text-[#FBBF24]">Stale NAV</span>}
+              </div>
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-3">
+
+          <div className="flex shrink-0 flex-wrap items-center gap-2.5">
             {!form ? (
-              <button type="button" onClick={() => { setReason(""); setForm(true); }} className="terminal-btn text-[13px] py-1.5 px-3">☆ Add to shortlist</button>
+              <button type="button" onClick={() => { setReason(""); setForm(true); }} className={ACTION}><Icon name="star" className={`h-4 w-4 ${BLUE}`} />Add to shortlist</button>
             ) : (
               <span className="flex flex-wrap items-center gap-1.5">
                 <input aria-label="Shortlist reason" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Reason (optional)" maxLength={200} className="terminal-input text-[13px] py-1 px-2" />
@@ -300,31 +320,28 @@ export default function FundDetailPage({ scheme }: { scheme: MutualFundItem & { 
                 <button type="button" onClick={() => setForm(false)} className="terminal-btn text-[13px] py-1 px-2">Cancel</button>
               </span>
             )}
-            <AddToWatchlist code={code} className="terminal-btn text-[13px] py-1.5 px-3" />
-            <button type="button" onClick={copy} className="terminal-btn text-[13px] py-1.5 px-3">{copied ? "Copied" : "Copy details"}</button>
-            {perf?.publicPage && <a href={`/funds/${code}`} target="_blank" rel="noreferrer" className="terminal-btn text-[13px] py-1.5 px-3">Public page ↗</a>}
+            <AddToWatchlist code={code} className={ACTION} label={<><Icon name="bookmark" className={`h-4 w-4 ${BLUE}`} />Watchlist</>} />
+            <button type="button" onClick={copy} className={ACTION}><Icon name="copy" />{copied ? "Copied" : "Copy details"}</button>
+            {perf?.publicPage && <a href={`/funds/${code}`} target="_blank" rel="noreferrer" className={ACTION}>Public page<Icon name="external" /></a>}
           </div>
         </div>
         {msg && <p className={`text-[12px] ${MUTED}`}>{msg}</p>}
-        <div className="flex flex-wrap gap-1.5 text-[12px]">
-          {[scheme.category, scheme.benchmark || row?.benchmark, classified.plan, classified.option, code].filter(Boolean).map((t) => <span key={String(t)} className="rounded-md bg-[#EEF1F5] dark:bg-[#202936] px-2.5 py-1">{t}</span>)}
-          <button type="button" onClick={() => rec.toggleMf(code, scheme.scheme_name)} title="Toggle FH Recommended" className={`rounded-md px-2.5 py-1 ${rec.isMfRecommended(code) ? "bg-[#0176D3] text-white dark:bg-[#1B96FF] dark:text-[#10151C]" : "bg-[#EEF1F5] dark:bg-[#202936]"}`}>★ {rec.isMfRecommended(code) ? "FH Recommended" : "Mark recommended"}</button>
-          {isNavStale(scheme.nav_date) && <span className="rounded-md bg-[#FFF4D6] px-2.5 py-1 text-[#7A5600] dark:bg-[#3A2E0A] dark:text-[#FBBF24]">Stale NAV</span>}
-        </div>
-      </header>
 
-      <div className="grid gap-4 border-y border-[#E5E5E5] dark:border-[#2B3644] py-4 sm:grid-cols-3 sm:divide-x sm:divide-[#E5E5E5] dark:sm:divide-[#2B3644]">
-        <div><div className={`text-[13px] ${MUTED}`}>Latest NAV</div><div className="text-[28px] font-semibold tabular-nums">{nav}</div><div className={`text-[13px] ${MUTED}`}>As of {formatISTDate(scheme.nav_date)}</div></div>
-        <div className="sm:pl-6"><div className={`text-[13px] ${MUTED}`}>Expense ratio (TER)</div><div className="text-[28px] font-semibold tabular-nums">{scheme.ter_pct ? `${Number(scheme.ter_pct).toFixed(2)}%` : "—"}</div></div>
-        <div className="sm:pl-6"><div className={`text-[13px] ${MUTED}`}>Fund manager</div>
-          {manager ? <><button type="button" onClick={() => setManagerOpen(true)} className="text-[20px] font-semibold text-[#0176D3] dark:text-[#1B96FF] hover:underline">{manager.manager_name}</button><div className={`text-[13px] ${MUTED}`}>Since {manager.manager_start ? formatISTDate(manager.manager_start) : "—"}</div></> : <div className="text-[20px] font-semibold">—</div>}
+        <div className="grid gap-4 border-t border-[#1B2B45]/15 pt-5 dark:border-[#2B3644] md:grid-cols-3">
+          <div className={METRIC}><div className={`text-[12px] font-medium ${MUTED}`}>Latest NAV</div><div className="text-[26px] font-semibold leading-tight tabular-nums lg:text-[32px]">{nav}</div><div className={`text-[13px] ${MUTED}`}>As of {formatISTDate(scheme.nav_date)}</div></div>
+          <div className={METRIC}><div className={`text-[12px] font-medium ${MUTED}`}>Expense ratio (TER)</div><div className="text-[26px] font-semibold leading-tight tabular-nums lg:text-[32px]">{scheme.ter_pct ? `${Number(scheme.ter_pct).toFixed(2)}%` : "—"}</div>{classified.plan && <div className={`text-[13px] ${MUTED}`}>{classified.plan} plan</div>}</div>
+          <div className={METRIC}><div className={`text-[12px] font-medium ${MUTED}`}>Fund manager</div>
+            {manager ? <><button type="button" onClick={() => setManagerOpen(true)} className={`text-left text-[24px] font-semibold leading-tight hover:underline ${BLUE}`}>{manager.manager_name}</button><div className={`text-[13px] ${MUTED}`}>Since {manager.manager_start ? formatISTDate(manager.manager_start) : "—"}</div></> : <div className="text-[24px] font-semibold">—</div>}
+          </div>
         </div>
-      </div>
+      </section>
 
       <FundTabs
         tabs={TABS}
+        boxed
         barCls="bg-white dark:bg-[#10151C]"
-        activeCls="border-[#0176D3] font-semibold text-[#0176D3] dark:border-[#1B96FF] dark:text-[#1B96FF]"
+        activeCls="bg-[#004AC6] text-white"
+        idleCls="text-[#5B6B85] hover:bg-[#EFF6FF] hover:text-[#004AC6] dark:text-[#A8B4C4] dark:hover:bg-[#10243A]"
       />
 
       {perf === undefined && <p className={`text-[13px] ${MUTED}`}>Loading performance…</p>}

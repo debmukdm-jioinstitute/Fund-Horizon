@@ -15,7 +15,7 @@ test("fund detail page: header, stat strip, tabs and NAV history", async ({ page
   });
   await page.goto(`/backoffice/mutual-funds/101209?s=${encodeURIComponent(JSON.stringify(SCHEME))}`);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Taurus Large Cap Fund");
-  await expect(page.getByText("Latest NAV")).toBeVisible();
+  await expect(page.getByText("Latest NAV").first()).toBeVisible();
   await expect(page.getByText("Expense ratio (TER)")).toBeVisible();
   await expect(page.getByRole("button", { name: "Anuj Kapil" }).first()).toBeVisible();
   for (const t of ["Fund Price", "Performance", "Peer Comparison", "Calculator", "Asset Allocation", "Sector Allocation", "Holdings", "Overview", "About", "Compare Funds", "FAQs"]) await expect(page.getByRole("tab", { name: t })).toBeVisible();

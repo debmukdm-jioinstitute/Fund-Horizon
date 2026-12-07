@@ -5,8 +5,8 @@ import { createMfWatchlist, listMfWatchlists, setMfWatchlistFund, type MfWatchli
 import DropdownClose from "@/components/DropdownClose";
 
 /** "☆ Watchlist" popover: tick the lists a fund belongs to, or start a new one. Lists load on open so they are always current. */
-export default function AddToWatchlist({ code, onChange, className = "terminal-btn text-[11px] py-0.5 px-2" }: {
-  code: string; onChange?: () => void; className?: string;
+export default function AddToWatchlist({ code, onChange, className = "terminal-btn text-[11px] py-0.5 px-2", label = "☆ Watchlist" }: {
+  code: string; onChange?: () => void; className?: string; label?: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const [lists, setLists] = useState<MfWatchlist[]>([]);
@@ -21,7 +21,7 @@ export default function AddToWatchlist({ code, onChange, className = "terminal-b
   return (
     <span className="relative inline-block text-left">
       <button type="button" className={className} aria-expanded={open}
-        onClick={() => { setOpen((o) => !o); if (!open) load(); }}>☆ Watchlist</button>
+        onClick={() => { setOpen((o) => !o); if (!open) load(); }}>{label}</button>
       {open && (
         <div role="dialog" aria-label="Add to watchlist" className="terminal-panel absolute right-0 z-30 mt-1 w-60 p-2 space-y-1.5 text-[12px] shadow-lg">
           <DropdownClose onClose={() => setOpen(false)} />

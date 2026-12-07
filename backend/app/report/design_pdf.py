@@ -663,7 +663,7 @@ def fy_page(p: Pages) -> None:
         p.txt(84 + 382 * i, y + 16, lb, 13, False, MUTED, w=360)
         p.txt(84 + 382 * i, y + 38, v, 18, False, NAVY, w=360)
     p.y = y + 79 + 24
-    mk = lambda yy, key: (" §" if key in yy.get("part", []) else (" †" if key in yy["rep"] else "")) + (" ^" if yy.get("abs") and key == "xirr.PORTFOLIO" else "")  # noqa: E731
+    mk = lambda yy, key: (" §" if key in yy.get("part", []) else (" †" if key in yy["rep"] else "")) + (" ^" if (yy.get("abs") or yy.get("period")) and key == "xirr.PORTFOLIO" else "")  # noqa: E731
     gone = lambda lab, cells: lab.strip() in p.hidden or (lay.get("hide_empty") and all(x in ("", DASH) for x in cells))  # noqa: E731
 
     def table(title, labels, cols, body, since=None, total=None, w=RIGHT - LEFT, x=LEFT, h=38, size=18):
@@ -712,7 +712,13 @@ def fy_page(p: Pages) -> None:
     wd = 762
     step = (wd - 276) / len(cls)
     cols2 = [(74, 340, "l")] + [(340 + step * i, 340 + step * (i + 1) - 10, "r") for i in range(len(cls))]
-    cell = lambda yy, g: xc(yy["xirr"].get(g)) if yy["xirr"].get(g) is None or "§" not in mk(yy, f"xirr.{g}") else (f"{yy['xirr'][g]:.2f} §",) + xc(yy["xirr"][g])[1:]  # noqa: E731
+    def cell(yy, g):  # part year: the Modified Dietz period return, marked ^, never an annualised XIRR
+        if yy.get("period") and g == "PORTFOLIO":
+            ret = yy["period"]["return"]
+            return (f"{ret:.2f}% ^", GREEN if ret >= 0 else RED)
+        if yy["xirr"].get(g) is None or "§" not in mk(yy, f"xirr.{g}"):
+            return xc(yy["xirr"].get(g))
+        return (f"{yy['xirr'][g]:.2f} §",) + xc(yy["xirr"][g])[1:]
     body2 = [(yy["fy"], [cell(yy, g) for g in cls]) for yy in yrs]
     p.room(43 + 30 + 35 * (len(yrs) + 1))
     yt = p.y
@@ -730,7 +736,7 @@ def fy_page(p: Pages) -> None:
     p.y = max(p.y, y1) + 20
     nt = (("§ Partial portfolio only: " + "; ".join(fy["partial"]) + " could not be valued at the relevant 31 March. ") if fy.get("partial") else "") + \
          ("† Figure reported by the provider FY dashboard, not recomputed. " if any(yy["rep"] for yy in yrs) or fy.get("since_rep") else "") + \
-         ("^ Absolute return (period under one year; part years by Modified Dietz). " if any(yy.get("abs") for yy in yrs) else "") + \
+         ("^ Absolute return (period under one year; part years by Modified Dietz). " if any(yy.get("abs") or yy.get("period") for yy in yrs) else "") + \
          "The final financial-year row is valued as at the report date, not 31 March. “—” means data unavailable; no history is estimated." + prudent_note(p)
     p.note(nt)
     # net investment vs invested amount: shown whenever redemptions or reinvested dividends make them differ
@@ -808,7 +814,7 @@ def alloc_page(p: Pages) -> None:
     p.txt(LEFT, p.y, "Classification & valuation notes", 18, True, NAVY)
     p.y = p.para(LEFT, p.y + 34, RIGHT - LEFT, "Classes follow each scheme’s recorded SEBI category and name. Unclassified funds are shown as Other / Unclassified, never guessed; PMS and direct equity are separate classes. "
                  "Index, large & mid cap, sectoral / thematic and small cap are equity; liquid is debt; multi asset allocation is hybrid.", 16, False, MUTED, 1.4)
-    p.y = p.para(LEFT, p.y + 6, RIGHT - LEFT, "31 March value = units held × AMFI month-end NAV, with units taken lot-by-lot from the supplied statements. The last row uses the report date. First and last partial-year XIRRs are annualised. "
+    p.y = p.para(LEFT, p.y + 6, RIGHT - LEFT, "31 March value = units held × AMFI month-end NAV, with units taken lot-by-lot from the supplied statements. The last row uses the report date. First and last partial years show the Modified Dietz period return, marked ^, never an annualised XIRR. "
                  "Missing PMS history is not estimated; § values cover only schemes that could be valued.", 16, False, MUTED, 1.4)
     if (asset or cat) and prudent_note(p):  # methodology step 1: footnote on every page that includes Prudent figures
         p.note(PRUDENT_NOTE)

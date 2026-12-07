@@ -2202,14 +2202,14 @@ def _annex_jpegs(fid: str, name: str, data: bytes, pw: str) -> tuple:
     return tuple(out), len(pages)
 
 
-SECTION_KEYS = ("kpi", "summary", "pms", "holdings", "fy", "alloc", "charts", "benchmark", "heatmap", "cashflow", "risk", "stress", "factsheets", "notes", "transactions", "annex")
+SECTION_KEYS = ("kpi", "summary", "pms", "holdings", "fy", "alloc", "charts", "benchmark", "heatmap", "cashflow", "risk", "stress", "exited", "factsheets", "notes", "transactions", "annex")
 DEFAULT_SECTIONS = tuple(k for k in SECTION_KEYS if k != "transactions")  # the transaction report is long: opt-in
 
 
 def build_client_report(data: dict[str, Any]) -> bytes:
     """The downloadable report: drawn to the Figma "Report design" by app.report.design_pdf. data["sections"] = the keys to
-    print, in print order (None = DEFAULT_SECTIONS)."""
-    from app.report.design_pdf import build
+    print, in print order (None = the methodology step 10 order, XIRR_SECTION_ORDER)."""
+    from app.report.design_pdf import XIRR_SECTION_ORDER, build
 
     if "matrices" not in data:
         enrich_and_compute_matrices(data)
@@ -2218,5 +2218,5 @@ def build_client_report(data: dict[str, Any]) -> bytes:
 
     if failures := check_gates(data):  # a failed gate never becomes a footnote: no PDF
         raise GateFailure(failures)
-    order = [k for k in dict.fromkeys(data["sections"] if data.get("sections") is not None else DEFAULT_SECTIONS) if k in SECTION_KEYS]
+    order = [k for k in dict.fromkeys(data["sections"] if data.get("sections") is not None else XIRR_SECTION_ORDER) if k in SECTION_KEYS]
     return build(data, order)

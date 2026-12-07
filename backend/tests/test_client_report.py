@@ -7,7 +7,7 @@ import pandas as pd
 import pytest
 
 from app.api import portfolio_review as pr_api
-from app.report.client_report import build_client_report, enrich_and_compute_matrices, ind, parse_files, summarize
+from app.report.client_report import DEFAULT_SECTIONS, build_client_report, enrich_and_compute_matrices, ind, parse_files, summarize
 from app.report.gates import GateFailure
 
 ROWS = ("Bandhan Nifty 50 Index Fund-  2696308/03   3,52,103.35   3,52,103.35   0.00   0.00   16,250.46   49.07   7,97,440.90   1.94%   126.48%   14.31%\n"
@@ -104,7 +104,7 @@ def test_universal_client_report_parses_mf_txn_spreadsheet_pms_and_direct_equity
     assert len(d["matrices"]["compare"]["matrix_rows"]) == 2
     assert len(d["factsheets"]) == 1
 
-    pdf = build_client_report(d)
+    pdf = build_client_report({**d, "sections": list(DEFAULT_SECTIONS)})  # legacy full order: the default is now the step 10 order
     txt = "\n".join(p.extract_text() or "" for p in PdfReader(io.BytesIO(pdf)).pages)
     for expected in (
         "valuation report",

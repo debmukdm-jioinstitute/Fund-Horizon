@@ -118,6 +118,7 @@ class Pages:
         self.again = None  # called after a flow page break to repeat a table heading
         self.new_ranges: dict[str, tuple[int, int]] = {}
         self.sec = 0  # section number of the page being drawn (the design's "01".."12")
+        self.order: list[str] = []  # section keys this build prints, in print order (set by _pass)
         self.ranges: dict[str, tuple[int, int]] = {}  # annex file id -> its page range in the finished report (known after pass 1)
 
     # ---- primitives ---------------------------------------------------------------------------------------------
@@ -349,11 +350,29 @@ class Pages:
 from app.report.client_report import ind, summarize  # noqa: E402
 from app.report.fy_matrix import _cls  # noqa: E402
 
+# ---- Client XIRR Summary Report: methodology step 10 page order -------------------------------------------
+# WIRING POINT (build_client_report in app/report/client_report.py, owned by another builder): for the XIRR
+# report, pass data["sections"] = list(XIRR_SECTION_ORDER). build_client_report hands its order straight to
+# build() below, so the XIRR report prints exactly these sections, in this order, and nothing else.
+# Benchmark, stress, risk, charts, heatmap, cashflow and transactions are not in this order: they are not
+# printed in the XIRR report. Page 1 is the overview (portfolio at a glance, MF year wise is the "fy"
+# section, PMS rows, asset allocation, member wise) plus footnotes; page 2 is the MF summary by
+# sub category ("alloc") plus holdings with units; page 3 is schemes fully redeemed or switched out
+# ("exited"); page 4 is the PMS factsheets, unchanged. No stock section. No Portfolio column.
+XIRR_SECTION_ORDER = ("kpi", "summary", "pms", "fy", "alloc", "holdings", "exited", "factsheets", "notes")
+
+
+def xirr_order(order: list[str]) -> list[str]:
+    """Reduce any section order to the step 10 order: keep only the XIRR sections, in step 10 order."""
+    return [k for k in XIRR_SECTION_ORDER if k in order]
+
+
 GROUPS = (("overview", "Portfolio overview", ("kpi", "summary", "pms")), ("holdings", "Consolidated holdings", ("holdings",)),
           ("fy", "Financial-year summary", ("fy",)), ("alloc", "Asset allocation", ("alloc",)), ("charts", "Portfolio analytics", ("charts",)),
           ("benchmark", "Benchmark comparison", ("benchmark",)), ("heatmap", "Category valuation & gains", ("heatmap",)),
           ("cashflow", "Investment & cash-flow activity", ("cashflow",)), ("risk", "Quality & risk metrics", ("risk",)),
-          ("stress", "Stress tests & observations", ("stress",)), ("notes", "PMS strategy & disclosures", ("factsheets", "notes")),
+          ("stress", "Stress tests & observations", ("stress",)), ("exited", "Schemes fully redeemed or switched out", ("exited",)),
+          ("notes", "PMS strategy & disclosures", ("factsheets", "notes")),
           ("transactions", "Transaction report", ("transactions",)))
 PCT = lambda v, d=2: "—" if v is None else f"{v:.{d}f}%"  # noqa: E731
 TONE = lambda v: GREEN if (v or 0) >= 0 else RED  # noqa: E731
@@ -501,6 +520,9 @@ def overview(p: Pages, keys, nums) -> None:
         p.y = p.para(LEFT, p.y + 30, RIGHT - LEFT, f"Valuation: {c.get('date')}. Risk metrics use live NAV dated {tf.get('live_nav_date') or DASH}. Figures and source-specific dates are retained; see page {nums.get('notes', '')} for methodology, data gaps and disclosures.", 16, False, MUTED) + 8
         p.txt(LEFT, p.y, f"Fund Horizon · AMFI-registered Mutual Fund Distributor · ARN {c.get('arn') or '345439'}" + (f" · Phone {c['phone']}" if c.get("phone") else ""), 15, False, GREEN)
         p.y += 30
+    if prudent_note(p):  # methodology step 1: the footnote goes on every page that includes Prudent figures
+        p.room(60)
+        p.note(PRUDENT_NOTE)
 
 
 def dmy(iso: str | None) -> str:
@@ -581,7 +603,8 @@ def holdings(p: Pages) -> None:
     p.again = None
     p.note(f"Invested = Investments (A) + Dividend reinvestment (B). For every holding: invested equals investments; dividend reinvestment and dividend payout are ₹{ind(t['div_reinv'] + t['div_payout'])} "
            f"(portfolio totals ₹{ind(t['div_reinv'])} reinvested, ₹{ind(t['div_payout'])} paid out). † Return is absolute for holdings under one year; otherwise XIRR. Values retained from the supplied statements." + prudent_note(p))
-    exited_table(p)
+    if "exited" not in (getattr(p, "order", None) or []):  # the XIRR report prints exited schemes as their own section (step 10, page 3)
+        exited_table(p)
 
 
 def exited_rows(rows: list[dict[str, Any]], val_iso: str) -> list[dict[str, Any]]:
@@ -599,16 +622,21 @@ def exited_rows(rows: list[dict[str, Any]], val_iso: str) -> list[dict[str, Any]
     return out
 
 
-def exited_table(p: Pages) -> None:
+def exited_table(p: Pages, title: bool = True) -> None:
+    """Schemes fully redeemed or switched out. As its own step 10 section (title=False) the section
+    heading already names it, and the section is never left empty: with no exited schemes it says so."""
     vd = _d(p.data["client"].get("date"))
     ex = exited_rows(p.data["rows"], vd.isoformat()) if vd else []
     if not ex:
+        if not title:
+            p.note("No schemes were fully redeemed or switched out in this period.")
         return
     dmy = lambda x: f"{x[8:10]}-{x[5:7]}-{x[:4]}"  # noqa: E731
     cols = [(74, 700, "l"), (700, 830, "r"), (830, 960, "r"), (960, 1170, "r"), (1170, 1380, "r"), (1380, 1520, "r"), (1520, 1621, "r")]
     p.room(120)
-    p.txt(LEFT, p.y, "Schemes fully redeemed or switched out", 23, False, NAVY)
-    p.y += 43
+    if title:
+        p.txt(LEFT, p.y, "Schemes fully redeemed or switched out", 23, False, NAVY)
+        p.y += 43
     head = lambda: p.thead(cols, ["Scheme / folio", "First", "Last", "Bought (₹)", "Received (₹)", "Gain (₹)", "XIRR"], 32, "#f0f3f6", size=13)  # noqa: E731
     head()
     p.again = head
@@ -782,6 +810,8 @@ def alloc_page(p: Pages) -> None:
                  "Index, large & mid cap, sectoral / thematic and small cap are equity; liquid is debt; multi asset allocation is hybrid.", 16, False, MUTED, 1.4)
     p.y = p.para(LEFT, p.y + 6, RIGHT - LEFT, "31 March value = units held × AMFI month-end NAV, with units taken lot-by-lot from the supplied statements. The last row uses the report date. First and last partial-year XIRRs are annualised. "
                  "Missing PMS history is not estimated; § values cover only schemes that could be valued.", 16, False, MUTED, 1.4)
+    if (asset or cat) and prudent_note(p):  # methodology step 1: footnote on every page that includes Prudent figures
+        p.note(PRUDENT_NOTE)
 
 
 def charts_page(p: Pages) -> None:
@@ -1297,7 +1327,8 @@ def _has(d: dict, k: str) -> bool:
     return {"fy": bool(m.get("fy")), "alloc": bool(m.get("asset_allocation") or m.get("category_allocation")), "charts": bool(d["rows"]),
             "benchmark": bool((m.get("compare") or {}).get("matrix_rows") and (m.get("compare") or {}).get("index_totals")),
             "heatmap": bool((m.get("category_flow_matrix") or {}).get("groups")), "cashflow": bool(len(m.get("monthly_trend") or []) >= 2 or (m.get("category_monthly_heatmap") or {}).get("rows")),
-            "risk": bool(m.get("risk_matrix")), "stress": bool(m.get("stress_test") or m.get("recommendations"))}.get(k, True)
+            "risk": bool(m.get("risk_matrix")), "stress": bool(m.get("stress_test") or m.get("recommendations")),
+            "exited": True}.get(k, True)  # exited is always present: with no exited schemes the section says so
 
 
 def _pass(data: dict[str, Any], order: list[str], total: int | None, ranges: dict) -> tuple[bytes, int, dict, dict]:
@@ -1306,6 +1337,7 @@ def _pass(data: dict[str, Any], order: list[str], total: int | None, ranges: dic
         data["family"] = ", ".join(sorted(names))  # shown as "Family member" on the covers
     p = Pages(data, total)
     p.ranges, p.new_ranges, nums = ranges, {}, {}
+    p.order = list(order)  # holdings() reads this: it skips its inline exited table when "exited" is its own section
     p.covers(True)
     done: set[str] = set()
     spans: dict[str, Any] = {}
@@ -1326,6 +1358,7 @@ def _pass(data: dict[str, Any], order: list[str], total: int | None, ranges: dic
         p.data.setdefault("_spans", {})[gk] = [p.n, p.n]
         {"overview": lambda: overview(p, keys, nums), "holdings": lambda: holdings(p), "fy": lambda: fy_page(p), "alloc": lambda: alloc_page(p), "charts": lambda: charts_page(p),
          "benchmark": lambda: benchmark_page(p), "heatmap": lambda: heatmap_page(p), "cashflow": lambda: cashflow_pages(p, nums), "risk": lambda: risk_page(p), "stress": lambda: stress_page(p),
+         "exited": lambda: exited_table(p, title=False),
          "notes": lambda: notes_page(p, keys + (["annex"] if "annex" in order else [])), "transactions": lambda: transactions_pages(p)}[gk]()
         p.data["_spans"][gk][1] = p.n
         spans[gk] = {"t": title, "k": keys, "p": [first + 1, p.n + 1]}

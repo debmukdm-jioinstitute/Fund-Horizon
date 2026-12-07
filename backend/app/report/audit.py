@@ -25,6 +25,9 @@ _SCHEMA = (
         id TEXT PRIMARY KEY, created_at TEXT NOT NULL, created_by TEXT, customer_id TEXT, client_name TEXT, report_date TEXT,
         engine TEXT NOT NULL, files TEXT NOT NULL, warnings TEXT NOT NULL, summary TEXT NOT NULL, result BLOB NOT NULL,
         verdict TEXT, review_note TEXT, reviewed_by TEXT, reviewed_at TEXT, report_id TEXT, device TEXT)""",
+    """CREATE TABLE IF NOT EXISTS report_audit_overrides (
+        id TEXT PRIMARY KEY, run_id TEXT NOT NULL, field TEXT NOT NULL, old_value TEXT NOT NULL, new_value TEXT NOT NULL,
+        reason TEXT NOT NULL, changed_by TEXT, changed_at TEXT NOT NULL)""",
 )
 _SRC = ("app/report/client_report.py", "app/report/fy_matrix.py", "app/report/statements.py", "app/backoffice/valuation/layouts.py",
         "app/backoffice/valuation/ingestion.py", "app/api/portfolio_review.py")
@@ -187,6 +190,44 @@ def review(run_id: str, verdict: str, note: str, me: dict[str, Any]) -> bool:
         return cur.rowcount > 0
     finally:
         conn.close()
+
+
+def record_override(run_id: str, field: str, old_value: Any, new_value: Any, reason: str, me: dict[str, Any]) -> dict[str, Any] | None:
+    """Audited manual override (methodology step 11): who changed what, old and new values, and why.
+
+    Returns the stored entry, or None when the run does not exist or the write fails. Never raises:
+    an audit failure must not block the report.
+    """
+    try:
+        if not get_run(run_id):
+            return None
+        entry = {"id": uuid.uuid4().hex[:16], "run_id": run_id, "field": field,
+                 "old_value": old_value, "new_value": new_value, "reason": reason,
+                 "changed_by": me.get("id"), "changed_at": _now()}
+        conn = _conn()
+        try:
+            with conn:
+                conn.execute("INSERT INTO report_audit_overrides (id, run_id, field, old_value, new_value, reason, changed_by, changed_at)"
+                             " VALUES (?,?,?,?,?,?,?,?)",
+                             (entry["id"], run_id, field, json.dumps(old_value, default=str), json.dumps(new_value, default=str),
+                              reason[:2000], me.get("id"), entry["changed_at"]))
+        finally:
+            conn.close()
+        return entry
+    except Exception:  # noqa: BLE001
+        log.exception("report audit override failed")
+        return None
+
+
+def list_overrides(run_id: str) -> list[dict[str, Any]]:
+    """Every audited manual override on a run, oldest first."""
+    conn = _conn()
+    try:
+        rows = conn.execute("SELECT id, run_id, field, old_value, new_value, reason, changed_by, changed_at FROM report_audit_overrides"
+                            " WHERE run_id=? ORDER BY changed_at, id", (run_id,)).fetchall()
+    finally:
+        conn.close()
+    return [{**dict(r), "old_value": json.loads(r["old_value"]), "new_value": json.loads(r["new_value"])} for r in rows]
 
 
 def replay(run_id: str) -> dict[str, Any] | None:

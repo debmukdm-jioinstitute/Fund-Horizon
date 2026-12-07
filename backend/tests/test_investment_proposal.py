@@ -139,3 +139,17 @@ def test_sip_report_matches_reference_presentation():
     c = top["chart"]
     assert c[1]["invested"] == pytest.approx(103_577_105, abs=2) and c[1]["fv"] == pytest.approx(247_643_620, abs=50)
     assert c[3]["fv"] == pytest.approx(453_380_192, abs=100) and top["rows"][3][-1] == "138.15"
+
+
+def test_standard_conventions(monkeypatch):
+    from app.backoffice import fund_performance as fp
+    # SWP and STP compound like SIP and lumpsum: twelve months equal the annual rate.
+    row = [{"amount": 1_000_000, "sip": 0, "exp_ret": 12.0}]
+    assert ip._project("swp", row, 1, 12, 0.000001, 0)["fv"] == pytest.approx(1_120_000, abs=2)
+    # Historical returns run month-end to month-end; the running month is ignored.
+    idx = ip.pd.date_range("2024-01-31", periods=36, freq="ME")  # ends 31-12-2026, still running
+    nav = ip.pd.Series([100 * 1.12 ** (i / 12) for i in range(35)] + [1.0], index=idx)
+    monkeypatch.setattr(fp, "_nav", lambda code: nav)
+    for sip in (False, True):
+        one = ip._history("x", ip.pd.Timestamp("2026-12-06"), sip)[0]
+        assert one["rate"] == pytest.approx(12, abs=0.05) and one["invested"] == (120_000 if sip else 10_000)

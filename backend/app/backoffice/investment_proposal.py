@@ -6,6 +6,7 @@ and future value, then the presentation tables (schemes, historical returns, cas
 script: the 5x5 mix grid, the small-amount category collapse (amount <= 50,000), 1 scheme per category up to a 15% share
 (2 above), amounts rounded to the nearest 1,000 with the last scheme taking the remainder, portfolio return rounded to
 2 decimals. Future value is worked out per scheme at its own expected return, so the report's rows add up to its total.
+Every option compounds so that twelve months equal the annual rate; historical returns run month-end to month-end.
 
 Deliberate differences: scheme picks rank by the Fund Horizon score (the original uses Advisorkhoj ratings); historical
 returns use month-end NAV.
@@ -194,17 +195,17 @@ def _project(mode: str, rows: list[dict[str, Any]], years: float, ret: float, wi
     if mode == "stp":
         tv = [0.0] * len(rows)
         src = lump
-        i_s = src_rate / 1200
+        i_s = _monthly(src_rate)
         for _ in range(m):
             for k, r in enumerate(rows):
                 tv[k] += r["amount"] / n
             src -= lump / n
             src *= 1 + i_s
-            tv = [v * (1 + r["exp_ret"] / 1200) for v, r in zip(tv, rows)]
+            tv = [v * (1 + _monthly(r["exp_ret"])) for v, r in zip(tv, rows)]
         x.update(rows=[round(v) for v in tv], source=round(max(src, 0)))
         x["fv"] = sum(x["rows"]) + x["source"]
     elif mode == "swp":
-        bal, out, months, i = lump, 0.0, 0, ret / 1200
+        bal, out, months, i = lump, 0.0, 0, _monthly(ret)
         for _ in range(m):
             w = min(bal, withdraw)
             if w <= 0:
@@ -241,16 +242,17 @@ def _history(code: str, latest: pd.Timestamp, sip: bool, amount: float = 10_000)
     from app.backoffice.fund_performance import _nav
     from app.backoffice.fund_tools import xirr
     s = _nav(code)
+    if s is not None and not pd.isna(latest):
+        s = s[s.index <= latest]  # drop the running month (labelled with its future month end), or "1 year" would span 11 months
     out: list[dict[str, Any] | None] = []
     for y in (1, 3, 5, 10):
         if s is None or len(s) <= y * 12:
             out.append(None)
             continue
         pts = s.iloc[-(y * 12 + 1):]  # SIP: N instalments, valued one month after the last
-        end = pts.index[-1] if pd.isna(latest) else min(pts.index[-1], latest)  # the running month is labelled with its month end
         buys = pts.iloc[:-1] if sip else pts.iloc[:1]
         value = amount * float((pts.iloc[-1] / buys).sum())
-        rate = xirr([(d, -amount) for d in buys.index] + [(end, value)])
+        rate = xirr([(d, -amount) for d in buys.index] + [(pts.index[-1], value)])
         out.append({"invested": round(amount * len(buys)), "value": round(value), "rate": None if rate is None else round(rate, 2)})
     return out
 
@@ -288,6 +290,7 @@ def _scheme_table(mode: str, clean: list[dict[str, Any]], years: float, x: dict[
 def _history_tables(mode: str, clean: list[dict[str, Any]], latest: pd.Timestamp) -> list[dict[str, Any]]:
     from app.backoffice.fund_performance import _short
     out = []
+    as_on = "" if pd.isna(latest) else f" as on {(latest if latest.is_month_end else latest - pd.offsets.MonthEnd(1)):%d-%m-%Y}"
     for sip in [False] * (mode in _HAS_LUMP) + [True] * (mode in _HAS_SIP):
         rate = "XIRR" if sip else "CAGR"
         rows, series = [], []
@@ -296,7 +299,7 @@ def _history_tables(mode: str, clean: list[dict[str, Any]], latest: pd.Timestamp
             name = _short(c["name"])
             rows.append([name] + [v for h in hist for v in (["-"] * 3 if h is None else [_n(h["invested"]), _n(h["value"]), "-" if h["rate"] is None else f"{h['rate']:.2f}"])])
             series.append({"name": name, "values": [None if h is None else h["rate"] for h in hist]})
-        out.append({"title": f"Growth of Rs. 10,000 {'Monthly SIP' if sip else 'Lumpsum'} - (Historical Return)",
+        out.append({"title": f"Growth of Rs. 10,000 {'Monthly SIP' if sip else 'Lumpsum'} - (Historical Return{as_on})",
                     "head": ["Tot SIP Inv" if sip else "Invested", "Curr Value", f"{rate} (%)"], "rows": rows,
                     "chart_title": f"Historical {'SIP' if sip else 'lumpsum'} return, {rate} (%)", "series": series})
     return out

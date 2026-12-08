@@ -40,7 +40,7 @@ export default function RiskClientLink() {
   const label = "block text-xs font-medium";
 
   return (
-    <section className="terminal-panel mx-auto mt-4 max-w-[980px] space-y-3 p-4 text-terminal-primary" aria-label="Send to client">
+    <section className="terminal-panel mx-auto mt-4 w-[calc(100%-2rem)] max-w-[948px] space-y-3 p-4 text-terminal-primary sm:p-[22px]" aria-label="Send to client">
       <div>
         <h2 className="text-base font-semibold">Send to client</h2>
         <p className="text-xs text-terminal-secondary">

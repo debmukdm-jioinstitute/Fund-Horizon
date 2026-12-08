@@ -78,7 +78,7 @@ function VerifyEmployeeContent() {
               placeholder="Enter Employee ID (e.g. FH-001) or Verification Code..."
               value={inputCode}
               onChange={(e) => setInputCode(e.target.value)}
-              className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-mono text-slate-900 placeholder:text-slate-400 focus:border-[#006F64] focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-mono text-slate-900 focus:border-[#006F64] focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
             />
             <button
               type="submit"

@@ -75,7 +75,7 @@ function Card({ v, n, big, newTab }: { v: HomeView; n: number; big?: boolean; ne
 export default function PerspectiveHome(p: HomeProps) {
   const [first, ...rest] = p.views;
   return (
-    <div className="-mx-4 -my-4 text-terminal-primary sm:-mx-6">
+    <div className="-m-3 text-terminal-primary sm:-m-4 md:-m-5">
       <TopBar badge={p.badge} meta={p.meta} />
       <div className={`grid gap-10 px-4 py-10 sm:px-10 ${p.rail ? "lg:grid-cols-[300px_1fr]" : ""}`}>
         {p.rail && <aside className="space-y-6 lg:border-r lg:border-terminal-border lg:pr-8">{p.rail}</aside>}
@@ -114,7 +114,7 @@ export default function PerspectiveHome(p: HomeProps) {
 /** Inner page in the same frame: top bar, mono kicker, title; body is the page's own content. */
 export function ResearchFrame(p: { badge: string; title?: string; subtitle?: string; back?: { label: string; href: string; onClick?: () => void }; actions?: React.ReactNode; meta?: React.ReactNode; rail?: React.ReactNode; kicker?: string; children: React.ReactNode }) {
   return (
-    <div className="-mx-4 -my-4 min-h-screen text-terminal-primary sm:-mx-6">
+    <div className="-m-3 min-h-screen text-terminal-primary sm:-m-4 md:-m-5">
       <TopBar badge={p.badge} meta={p.meta} />
       <div className={`px-4 py-8 sm:px-10 ${p.rail ? "grid gap-10 lg:grid-cols-[300px_1fr]" : ""}`}>
         {p.rail && <aside className="space-y-6 lg:border-r lg:border-terminal-border lg:pr-8">{p.rail}</aside>}

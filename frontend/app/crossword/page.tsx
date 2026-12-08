@@ -156,7 +156,7 @@ export default function CrosswordPage() {
     >
       <div className={`w-full max-w-md space-y-4 ${phase === "intro" ? "my-auto" : ""}`}>
         <div className="flex justify-center">
-          <div className={phase === "intro" ? "rounded-xl bg-white/90 px-4 py-2 shadow-md" : ""}>
+          <div className={phase === "intro" ? "rounded-xl bg-white/90 dark:bg-slate-900/90 px-4 py-2 shadow-md" : ""}>
             <Logo size="md" showSubtitle={phase === "intro"} href="/" />
           </div>
         </div>

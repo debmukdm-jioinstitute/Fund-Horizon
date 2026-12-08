@@ -1093,7 +1093,7 @@ function Cell({ col, row, summary, onExplain }: { col: Col; row: MfScreenerRow; 
       <td {...click} className={cls + "text-right whitespace-nowrap"} title={n ? `${n} of 5 (FH rating from the FH score, not Morningstar)` : "Not rated: too little data behind the FH score"}>
         {n ? (
           <>
-            <span className="text-[#E8A317] dark:text-[#FBBF24]">★</span> <span className="tabular-nums text-[#181818] dark:text-[#EDF2F7]">{n}/5</span>
+            <span className="text-[#B45309] dark:text-[#FBBF24]">★</span> <span className="tabular-nums text-[#181818] dark:text-[#EDF2F7]">{n}/5</span>
           </>
         ) : (
           <span className="text-[#706E6B] dark:text-[#A8B4C4]">-</span>

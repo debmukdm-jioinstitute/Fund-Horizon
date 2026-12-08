@@ -95,7 +95,7 @@ export default function FundTabs({ tabs, boxed = false, barCls = "bg-[var(--term
   );
 
   return (
-    <nav aria-label="Fund sections" style={{ top }} className={`sticky z-30 ${boxed ? "flex items-stretch gap-2 py-1" : "-mx-1 px-1 pt-1 shadow-sm"} ${barCls}`}>
+    <nav aria-label="Fund sections" style={{ top }} className={`sticky z-30 ${boxed ? "flex items-stretch gap-2 py-1" : "pt-1 shadow-sm"} ${barCls}`}>
       {boxed && arrow(-1)}
       <div ref={bar} role="tablist" className={`no-scrollbar relative flex overflow-x-auto whitespace-nowrap ${boxed ? `min-w-0 flex-1 ${BOX}` : "gap-6 sm:gap-9"}`}>
         {tabs.map((t) => (

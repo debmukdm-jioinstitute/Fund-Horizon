@@ -610,3 +610,5 @@ html.dark :is(.text-teal-800, .text-teal-700):not([class~="bg-white"], [class*="
 html.dark :is(.text-slate-900, .text-slate-800, .text-slate-700):not([class~="bg-white"], [class*="dark:text-"]) { color: var(--terminal-text-primary); }
 html.dark :is(.text-slate-600, .text-slate-500):not([class~="bg-white"], [class*="dark:text-"]) { color: var(--terminal-text-secondary); }
 html.dark :is([class~="bg-white/50"], [class~="bg-white/60"], [class~="bg-white/70"], [class~="bg-white/80"]):not([class*="dark:bg-"]) { background-color: var(--glass-strong); }
+/* slate-400 is 2.5:1 on white; use slate-500 for text in light mode (icons keep their tint). */
+html:not(.dark) .text-slate-400:not(svg) { color: #64748b; }

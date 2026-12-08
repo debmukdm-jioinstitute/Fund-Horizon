@@ -13,7 +13,7 @@ export default function CommandPalette({ open, onClose, modules }: { open: boole
       className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 px-4 pt-16" onClick={onClose}
       onKeyDown={(e) => e.key === "Escape" && onClose()}
     >
-      <div className="w-full max-w-3xl  border border-terminal-border  bg-[#F7FAFD]  p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+      <div className="w-full max-w-3xl  border border-terminal-border  bg-[#F7FAFD] dark:bg-[#12233A]  p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <UniversalSearch modules={modules} onDone={onClose} autoFocus />
       </div>
     </div>

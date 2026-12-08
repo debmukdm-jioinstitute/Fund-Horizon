@@ -41,7 +41,7 @@ export default function ViewNav({ items, active, onSelect }: { items: NavItem[];
               onBlur={() => setHot(null)}
               className={`relative z-10 flex shrink-0 items-center gap-2 h-12 px-5 text-[14px] whitespace-nowrap transition-[color,transform] duration-200 ${active === it.key ? "bg-terminal-accent font-bold text-white" : on ? "text-terminal-primary -translate-y-px" : "text-terminal-secondary"}`}
             >
-              {active === it.key && <span className="text-[10px] tabular-nums text-white/80">{String(i + 1).padStart(2, "0")}</span>}
+              {active === it.key && <span className="text-[10px] tabular-nums">{String(i + 1).padStart(2, "0")}</span>}
               {it.label}
             </button>
           );

@@ -36,7 +36,7 @@ export default function PmsHome(p: Props) {
   const select = `${box} !py-3 cursor-pointer`;
 
   return (
-    <div className="-mx-4 -my-4 text-terminal-primary sm:-mx-6">
+    <div className="-m-3 text-terminal-primary sm:-m-4 md:-m-5">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-terminal-border px-4 py-4 sm:px-10">
         <div className="flex items-center gap-4 font-mono text-[12px] uppercase tracking-[0.08em] text-terminal-secondary">
           <span>Research</span><span aria-hidden>/</span>

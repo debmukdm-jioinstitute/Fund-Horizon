@@ -111,7 +111,7 @@ export default function FhScorePanel({ fh, row }: { fh: FhExplain; row: MfScreen
         <div className="flex flex-wrap items-end gap-x-8 gap-y-3">
           <div><span className="text-[72px] leading-none font-extralight tabular-nums">{typeof shown.score === "number" ? <CountUp value={shown.score} fmt={(n) => n.toFixed(1)} /> : f(shown.score)}</span><span className={`ml-2 text-[16px] ${MUTED}`}>out of 100</span></div>
           <div className="pb-2 space-y-2">
-            {stars ? <div className="text-[22px] tracking-wider text-[#F29900]" aria-label={`${shown.rating} out of 5 stars`}>{stars}</div> : <div className={MUTED}>Not rated yet</div>}
+            {stars ? <div className="text-[22px] tracking-wider text-[#B45309] dark:text-[#FBBF24]" aria-label={`${shown.rating} out of 5 stars`}>{stars}</div> : <div className={MUTED}>Not rated yet</div>}
             {shown.signal && <span className={`inline-block rounded-full px-4 py-1 text-[14px] font-medium shadow-sm ${SIGNAL[shown.signal]}`}>{shown.signal}</span>}
           </div>
         </div>

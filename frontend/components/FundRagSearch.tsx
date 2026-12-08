@@ -100,7 +100,7 @@ export default function FundRagSearch() {
                 setQuery(sq);
                 handleSearch(sq);
               }}
-              className="rounded-full bg-navy-100 px-2.5 py-1 text-navy-800 hover:bg-teal-100 hover:text-teal-900 transition-colors"
+              className="rounded-full bg-navy-100 px-2.5 py-1 text-navy-800 dark:bg-slate-700 dark:text-slate-100 hover:bg-teal-100 hover:text-teal-900 transition-colors"
             >
               {sq}
             </button>
@@ -125,7 +125,7 @@ export default function FundRagSearch() {
                 </span>
                 <h2 className="text-xl font-bold text-navy-950">Knowledge Base Response</h2>
               </div>
-              <span className="rounded bg-navy-100 px-2.5 py-1 text-xs font-medium text-navy-800">
+              <span className="rounded bg-navy-100 px-2.5 py-1 text-xs font-medium text-navy-800 dark:bg-slate-700 dark:text-slate-100">
                 Data as of {result.as_of}
               </span>
             </div>

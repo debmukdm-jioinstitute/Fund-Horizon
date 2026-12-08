@@ -809,7 +809,7 @@ export default function HrmsPage() {
                 placeholder="Search by name, code, designation or email..."
                 value={empSearch}
                 onChange={(e) => setEmpSearch(e.target.value)}
-                className={`w-full max-w-sm  border border-terminal-border  bg-terminal-surface  px-3 py-1.5 text-xs ${INK_CLS} placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-terminal-accent`}
+                className={`w-full max-w-sm  border border-terminal-border  bg-terminal-surface  px-3 py-1.5 text-xs ${INK_CLS} focus:outline-none focus:ring-1 focus:ring-terminal-accent`}
               />
               <select
                 value={empDeptFilter}
@@ -1465,7 +1465,7 @@ export default function HrmsPage() {
                 placeholder="Search by card #, employee name, code, dept or QR code..."
                 value={idCardSearch}
                 onChange={(e) => setIdCardSearch(e.target.value)}
-                className={`w-full max-w-md  border border-terminal-border  bg-terminal-surface  px-3 py-1.5 text-xs ${INK_CLS} placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-terminal-accent`}
+                className={`w-full max-w-md  border border-terminal-border  bg-terminal-surface  px-3 py-1.5 text-xs ${INK_CLS} focus:outline-none focus:ring-1 focus:ring-terminal-accent`}
               />
               <select
                 value={idCardFilter}

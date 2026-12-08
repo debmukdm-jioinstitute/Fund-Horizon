@@ -854,6 +854,7 @@ export const PMS_BENCHMARKS: Record<string, PmsBenchmarkData> = {
 
 /** Swap the fallback above for the benchmarks APMI published for the current month. */
 function loadPmsBenchmarks(rows: Json[]) {
+  rows = rows.filter((r) => num(r.return_1y) !== undefined && num(r.return_3y) !== undefined); // nothing to score against otherwise
   if (!rows.length) return;
   for (const k of Object.keys(PMS_BENCHMARKS)) delete PMS_BENCHMARKS[k];
   for (const r of rows) {

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { useAuth } from "@/components/AuthContext";
 import StaffDrawer, { accessSummary } from "@/components/backoffice/StaffDrawer";
 import {
@@ -120,9 +121,8 @@ export default function StaffPermissionsPage() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [drawer, setDrawer] = useState<{ mode: "create" | "edit"; member?: StaffMemberItem } | null>(null);
   const [detail, setDetail] = useState<StaffMemberItem | null>(null);
-  const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const [openMenu, setOpenMenu] = useState<{ id: string; style: React.CSSProperties } | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
-  const menuRef = useRef<HTMLDivElement | null>(null);
 
   async function load() {
     setLoadingList(true);
@@ -146,14 +146,20 @@ export default function StaffPermissionsPage() {
   // bubbling, so a mousedown closer would reopen the menu it just closed.
   useEffect(() => {
     const onDoc = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setOpenMenu(null);
+      if (!(e.target as Element).closest("[data-staff-menu]")) setOpenMenu(null);
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpenMenu(null);
     };
+    // The menu is position:fixed, so it would drift from its button on scroll or resize.
+    const close = () => setOpenMenu(null);
+    window.addEventListener("scroll", close, true);
+    window.addEventListener("resize", close);
     document.addEventListener("click", onDoc);
     document.addEventListener("keydown", onKey);
     return () => {
+      window.removeEventListener("scroll", close, true);
+      window.removeEventListener("resize", close);
       document.removeEventListener("click", onDoc);
       document.removeEventListener("keydown", onKey);
     };
@@ -324,18 +330,25 @@ export default function StaffPermissionsPage() {
                       {inactive ? "Inactive" : "Active"}
                     </td>
                     <td className="text-right">
-                      <div className="relative inline-block" ref={openMenu === m.id ? menuRef : undefined}>
+                      <div className="inline-block" data-staff-menu>
                         <button
                           type="button"
                           aria-haspopup="true"
-                          aria-expanded={openMenu === m.id}
-                          onClick={() => setOpenMenu((cur) => (cur === m.id ? null : m.id))}
+                          aria-expanded={openMenu?.id === m.id}
+                          onClick={(e) => {
+                            const b = e.currentTarget.getBoundingClientRect();
+                            const { clientWidth: w, clientHeight: h } = document.documentElement; // excludes scrollbars
+                            const up = h - b.bottom < 280;
+                            const style = { right: w - b.right, ...(up ? { bottom: h - b.top + 4 } : { top: b.bottom + 4 }) };
+                            setOpenMenu((cur) => (cur?.id === m.id ? null : { id: m.id, style }));
+                          }}
                           className="terminal-btn"
                         >
                           Manage ▾
                         </button>
-                        {openMenu === m.id && (
-                          <div role="menu" className="absolute right-0 top-9 z-20 w-48  border border-terminal-border  bg-terminal-surface  p-1 text-left shadow-xl">
+                        {openMenu?.id === m.id && createPortal(
+                          // Portal: row animations and the scrolling panel would otherwise cover and clip the menu.
+                          <div role="menu" data-staff-menu style={openMenu.style} className="fixed z-50 w-48  border border-terminal-border  bg-terminal-surface  p-1 text-left shadow-xl">
                             <DropdownClose onClose={() => setOpenMenu(null)} />
                             <button type="button" role="menuitem" onClick={() => { setDetail(m); setOpenMenu(null); }} className="block w-full  px-3 py-2 text-left text-[13px] hover:bg-terminal-surface ">
                               View details
@@ -376,7 +389,8 @@ export default function StaffPermissionsPage() {
                             >
                               Delete record
                             </button>
-                          </div>
+                          </div>,
+                          document.body,
                         )}
                       </div>
                     </td>

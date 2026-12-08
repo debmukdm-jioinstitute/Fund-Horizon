@@ -1,9 +1,12 @@
 """Client XIRR Summary Report, commit 9: step 10 section order through build_client_report
 and the ^ marker on part-year Modified Dietz period cells (methodology steps 8 and 10).
 
-Synthetic data only. No client files, names, PAN or account numbers.
+OPEN ITEM 1 fix: the preview page now POSTs the step 10 list as its default `chosen`
+sections, so the PDF it builds must match the Review list. Synthetic data only.
+No client files, names, PAN or account numbers.
 """
 import io
+import json
 
 from pypdf import PdfReader
 
@@ -138,3 +141,28 @@ def test_full_year_cells_carry_no_caret():
     txt = _pdf_text(_data())
     assert " % ^" not in txt and "period ^" not in txt
     assert CARET_LEGEND not in txt
+
+
+def test_frontend_default_chosen_list_builds_step_10_pdf():
+    """OPEN ITEM 1: the preview page POSTs its default `chosen` list to POST /pdf, so that
+    explicit list must build the step 10 PDF, not the legacy order. The payload goes
+    through the Report model and render(), exactly as the live path receives it."""
+    from app.api.client_report import Report, render
+
+    # The preview page's default `chosen`: its SECTIONS list, all ticked, in step 10
+    # order (frontend/app/backoffice/operations/report-preview/page.tsx).
+    frontend_default_chosen = ["kpi", "summary", "pms", "fy", "alloc",
+                               "holdings", "exited", "factsheets", "notes"]
+    assert frontend_default_chosen == list(XIRR_SECTION_ORDER)
+    payload = {**_data(), "sections": frontend_default_chosen, "attach_statements": True}
+    resp = render(Report(**payload), {"id": "staff-test"})
+    pdf = resp.body
+    assert pdf.startswith(b"%PDF")
+    reader = PdfReader(io.BytesIO(pdf))
+    txt = " ".join(" ".join((p.extract_text() or "") for p in reader.pages).split())
+    positions = [txt.index(t) for t in STEP_10_TITLES]
+    assert positions == sorted(positions), "step 10 sections out of order"
+    for title in REMOVED_TITLES:
+        assert title not in txt
+    spans = json.loads((reader.metadata or {}).get("/Keywords") or "{}")
+    assert list(spans) == ["overview", "fy", "alloc", "holdings", "exited", "notes"]

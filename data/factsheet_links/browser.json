@@ -2823,6 +2823,11 @@
  ],
  "shriram": [
   {
+   "period": "2026-11",
+   "title": "Shriram Mutual Fund factsheet 2026-11",
+   "url": "https://cdn.shriramamc.in/uploads/fact-sheet/Fact-Sheet/2026-2027/Shriram-AMC-November-2026.pdf"
+  },
+  {
    "period": "2026-10",
    "title": "Shriram Mutual Fund factsheet 2026-10",
    "url": "https://cdn.shriramamc.in/uploads/fact-sheet/Fact-Sheet/2026-2027/Shriram-AMC-October-2026.pdf"
@@ -3711,7 +3716,7 @@
   {
    "period": "2026-10",
    "title": "Invesco Mutual Fund factsheet 2026-10",
-   "url": "https://www.invescomutualfund.com/docs/default-source/fact-sheet/invesco-mf-factsheet-october-2026.pdf?sfvrsn=cf9a10cd_2"
+   "url": "https://www.invescomutualfund.com/docs/default-source/fact-sheet/invesco-factsheet-october-2026.pdf?sfvrsn=d76e13cd_1"
   },
   {
    "period": "2026-09",
@@ -5333,6 +5338,11 @@
   }
  ],
  "helios": [
+  {
+   "period": "2026-11",
+   "title": "Helios factsheet November 2026",
+   "url": "https://www.heliosmf.in/wp-content/uploads/2026/12/helios-mutual-fund-factsheet-nov26.pdf"
+  },
   {
    "period": "2026-10",
    "title": "Helios factsheet October 2026",

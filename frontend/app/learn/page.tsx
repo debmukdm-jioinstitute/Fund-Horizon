@@ -37,7 +37,7 @@ export default function LearnPage() {
   }, [data, q, kind, benefitOnly, maxLock]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 px-4 lg:px-0">
       <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Learn" }]} />
       <header>
         <h1 className="text-3xl font-extrabold tracking-tight text-navy-950">Savings and tax-saving options, explained</h1>

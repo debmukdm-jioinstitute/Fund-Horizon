@@ -3,6 +3,7 @@ import "@fontsource-variable/google-sans";
 import "./globals.css";
 import { AuthProvider } from "@/components/AuthContext";
 import { ThemeProvider } from "@/components/terminal/ThemeContext";
+import MobileNav from "@/components/MobileNav";
 import GlobalFooter from "@/components/terminal/GlobalFooter";
 import TableResizer from "@/components/TableResizer";
 import SelectMenu from "@/components/SelectMenu";
@@ -30,7 +31,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary", title: BRAND.name, description: BRAND.description, images: [BRAND.logo] },
 };
 
-export const viewport: Viewport = { themeColor: BRAND.navy, width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: BRAND.navy, width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export const dynamic = "force-dynamic";
 
@@ -51,6 +52,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               {children}
             </main>
             <GlobalFooter />
+            <MobileNav />
             <TableResizer />
             <SelectMenu />
             <MotionFx />

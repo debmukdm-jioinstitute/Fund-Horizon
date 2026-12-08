@@ -53,7 +53,7 @@ export default function PlanView({ initialPlan, id }: { initialPlan: Plan; id: s
   );
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-10 px-4 lg:px-0">
       <BackBar fallback="/account/plans" label="Back" />
       {error && (
         <div className="card" role="alert">

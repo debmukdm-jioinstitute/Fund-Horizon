@@ -1,15 +1,27 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
-/** "Back" control for pages that hide the site navigation. Goes to the previous page when the visitor came from this site, else to `fallback`. */
-export default function BackBar({ fallback, label = "Back" }: { fallback: string; label?: string }) {
+// document.referrer never changes on client-side navigation, so remember the first path this tab loaded.
+let firstPath: string | null = null;
+let moved = false;
+
+/** Previous page when the visitor came from this site, else `fallback`. */
+export function useBack(fallback: string) {
   const router = useRouter();
-  const back = () => {
-    const sameSite = typeof document !== "undefined" && document.referrer.startsWith(window.location.origin);
+  const path = usePathname();
+  firstPath ??= path;
+  if (path !== firstPath) moved = true;
+  return () => {
+    const sameSite = moved || document.referrer.startsWith(window.location.origin);
     if (sameSite && window.history.length > 1) router.back();
     else router.push(fallback);
   };
+}
+
+/** "Back" control for pages that hide the site navigation. Goes to the previous page when the visitor came from this site, else to `fallback`. */
+export default function BackBar({ fallback, label = "Back" }: { fallback: string; label?: string }) {
+  const back = useBack(fallback);
   return (
     <div className="sticky top-0 z-30 border-b border-white/70 bg-white/60 backdrop-blur-xl dark:border-white/10 dark:bg-[#0B1626]/70">
       <div className="flex w-full items-center px-4 py-2">

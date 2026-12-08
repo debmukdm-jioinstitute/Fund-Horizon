@@ -57,7 +57,7 @@ export default function TaxCalculator() {
   };
 
   return (
-    <div className="w-full space-y-6">
+    <div className="w-full space-y-6 px-4 lg:px-0">
       <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Tax calculator" }]} />
       <header>
         <h1 className="text-3xl font-extrabold tracking-tight text-navy-950">Tax calculator</h1>

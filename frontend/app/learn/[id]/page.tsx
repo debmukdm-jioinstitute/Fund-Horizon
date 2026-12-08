@@ -47,7 +47,7 @@ export default function InstrumentPage({ params }: { params: { id: string } }) {
   if (!item) return <p role="status">Loading…</p>;
 
   return (
-    <article className="w-full space-y-6">
+    <article className="w-full space-y-6 px-4 lg:px-0">
       <Breadcrumb items={[{ label: "All options", href: "/learn" }, { label: item.name }]} />
       <header>
         <h1 className="text-3xl font-extrabold tracking-tight text-navy-950">{item.name}</h1>

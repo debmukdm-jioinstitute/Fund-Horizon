@@ -54,7 +54,7 @@ export default function MyPlansPage() {
   }
 
   return (
-    <div className="w-full py-8">
+    <div className="w-full py-8 px-4 lg:px-0">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-navy-950">My plans</h1>

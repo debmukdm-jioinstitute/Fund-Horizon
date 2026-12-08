@@ -152,7 +152,7 @@ export default function NewPlan() {
   };
 
   return (
-    <div className="w-full">
+    <div className="w-full px-4 lg:px-0">
       {/* Progress Header */}
       <div className="mb-6 rounded-2xl border border-white/80 bg-white/60 p-4 shadow-glass backdrop-blur-md">
         <div className="mb-2 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-navy-800">

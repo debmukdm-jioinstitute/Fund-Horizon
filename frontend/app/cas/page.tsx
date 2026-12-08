@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function CasPage() {
   return (
-    <div className="w-full space-y-6">
+    <div className="w-full space-y-6 px-4 lg:px-0">
       <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "CAS Analysis" }]} />
 
       <div className="space-y-2">

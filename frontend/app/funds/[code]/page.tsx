@@ -252,7 +252,7 @@ export default async function FundDetailPage({ params }: PageProps) {
   ];
 
   return (
-    <div className="w-full space-y-6">
+    <div className="w-full space-y-6 px-4 lg:px-0">
       <Breadcrumb items={[{ label: "Home", href: "/" }, { label: detail.scheme_name }]} />
 
       {/* Scheme Header */}

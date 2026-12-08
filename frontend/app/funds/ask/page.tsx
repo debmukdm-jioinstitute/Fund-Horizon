@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function FundAskPage() {
   return (
-    <div className="w-full space-y-6">
+    <div className="w-full space-y-6 px-4 lg:px-0">
       <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Funds", href: "/funds/compare" }, { label: "Ask Knowledge Base" }]} />
 
       <div className="space-y-2">

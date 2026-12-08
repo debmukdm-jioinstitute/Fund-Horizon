@@ -202,7 +202,7 @@ export default function EmailDialog({ recipients: fixed, filing, onClose, onSent
 
   if (minimised) {
     return (
-      <button type="button" onClick={() => setMinimised(false)} className="fixed bottom-4 right-4 z-50 rounded-full bg-[#EAF1F8]  px-4 py-2 text-sm font-semibold text-terminal-primary  shadow-xl ring-1 ring-[#C9D6E8] ">
+      <button type="button" onClick={() => setMinimised(false)} className="fixed bottom-16 right-4 lg:bottom-4 z-50 rounded-full bg-[#EAF1F8]  px-4 py-2 text-sm font-semibold text-terminal-primary  shadow-xl ring-1 ring-[#C9D6E8] ">
         New message
       </button>
     );

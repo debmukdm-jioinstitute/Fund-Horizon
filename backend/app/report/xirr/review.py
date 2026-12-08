@@ -121,6 +121,12 @@ def build_review_data(run: dict[str, Any], data: dict[str, Any],
                       overrides: list[dict[str, Any]] | None = None) -> dict[str, Any]:
     """The full review screen payload for one audit run."""
     checks = checks_summary(data)
+    if not data.get("summary") and run.get("summary"):
+        # The stored audit blob never carries a summary: parse_files() discards
+        # summarize() and only the audit table's summary column holds the totals.
+        # Without this fallback the recomputation compares against nothing and
+        # every stored run flags a false mismatch.
+        data = {**data, "summary": run.get("summary")}
     recomputation = independent_recomputation(data)
     return {
         "run_id": run.get("id"),

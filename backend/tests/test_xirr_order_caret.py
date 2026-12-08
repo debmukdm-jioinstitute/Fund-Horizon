@@ -12,6 +12,8 @@ from pypdf import PdfReader
 
 from app.report.client_report import SECTION_KEYS, build_client_report
 from app.report.design_pdf import XIRR_SECTION_ORDER
+from app.report.fy_matrix import fy_matrix
+from app.report.gates import check_gates
 
 STEP_10_TITLES = ("Portfolio overview", "Financial-year summary", "Asset allocation",
                   "Consolidated holdings", "Schemes fully redeemed or switched out",
@@ -166,3 +168,135 @@ def test_frontend_default_chosen_list_builds_step_10_pdf():
         assert title not in txt
     spans = json.loads((reader.metadata or {}).get("/Keywords") or "{}")
     assert list(spans) == ["overview", "fy", "alloc", "holdings", "exited", "notes"]
+
+
+# --- real fy_matrix cases: the caret must render for part years even when the
+# full portfolio cannot be Dietz-valued, and since-inception must be the
+# absolute return (marked ^) for a sub-one-year portfolio. ---
+
+def _mf_real(name, folio, invested, value, units, flows, lots, fy_values, from_date,
+            category="Flexi Cap", ann_ret=9.5):
+    return {"name": name, "folio": folio, "invested": invested, "value": value,
+            "units": units, "nav": value / units if units else 0.0,
+            "nav_date": "2026-12-01", "from_date": from_date, "to_date": "2026-12-01",
+            "asset_class": "Mutual Fund", "category": category,
+            "investments": invested, "div_payout": 0.0, "div_reinv": 0.0,
+            "ann_ret": ann_ret, "provider_xirr": ann_ret,
+            "period": f"{from_date} to 2026-12-01",
+            "flows": flows, "lots": lots, "fy_values": fy_values}
+
+
+def _mf1_real():
+    # 1000u @100 on 2023-04-10, 500u @100 on 2024-06-01, 1000u @100 on 2025-06-01
+    return _mf_real("Synthetic Flexi Cap Fund - Growth", "12345/01", 250000.0, 425000.0,
+                    2500.0,
+                    [["2023-04-10", 100000.0], ["2024-06-01", 50000.0], ["2025-06-01", 100000.0]],
+                    [["2023-04-10", 1000.0], ["2024-06-01", 500.0], ["2025-06-01", 1000.0]],
+                    {"2024-03-31": 120000.0, "2025-03-31": 185000.0, "2026-03-31": 300000.0},
+                    "2023-04-10")
+
+
+def _pms_flowless_real():
+    return {"name": "Synthetic PMS - Growth", "folio": "PMS-1", "invested": 200000.0,
+            "value": 240000.0, "units": 0.0, "nav": 0.0, "nav_date": "2026-11-30",
+            "from_date": "2022-01-01", "to_date": "2026-11-30", "asset_class": "PMS",
+            "provider": "Synthetic PMS", "category": "PMS", "investments": 200000.0,
+            "div_payout": 0.0, "div_reinv": 0.0, "ann_ret": 12.0,
+            "period": "2022-01-01 to 2026-11-30", "flows": []}
+
+
+def _mf2_unvaluable_real():
+    # Dated flows but no lots, no AMFI code, no fy_values: value at every 31 Mar is None.
+    return _mf_real("Synthetic Unvalued Debt Fund - Growth", "12345/02", 50000.0, 55000.0,
+                    0.0, [["2023-05-01", 50000.0]], [], {}, "2023-05-01",
+                    category="Liquid", ann_ret=6.0)
+
+
+def _fy_data_real(rows, xirr, net_investment):
+    return {
+        "client": {"name": "Synthetic Client", "date": "01 Dec 2026",
+                   "inception": "10 Apr 2023", "arn": "345439"},
+        "xirr": xirr, "xirr_scope": "MF only",
+        "net_investment": net_investment,
+        "rows": rows, "factsheets": [],
+        "matrices": {"fy": None,
+                     "asset_allocation": [
+                         {"name": "Equity", "count": 1, "invested": 250000.0, "value": 425000.0,
+                          "gain": 175000.0, "weight": 100.0, "abs_ret": 70.0}],
+                     "category_allocation": [
+                         {"name": "Flexi Cap", "count": 1, "invested": 250000.0, "value": 425000.0,
+                          "gain": 175000.0, "weight": 100.0, "abs_ret": 70.0}]},
+    }
+
+
+def _nav_loader_real(code):
+    raise AssertionError(f"nav_loader should not be called for synthetic rows (code={code})")
+
+
+def _fy_matrix_and_text(rows, xirr, net_investment):
+    data = _fy_data_real(rows, xirr, net_investment)
+    data["matrices"]["fy"] = fy_matrix(data, _nav_loader_real)
+    return _pdf_text(data), data
+
+
+def test_part_year_with_flowless_pms_shows_subset_dietz_with_both_marks():
+    # A2: one flow-less PMS row used to blank every period, leaving a bare
+    # covered-subset annualised XIRR (20.55 §) and an unmarked MF 68.02 in the
+    # part years. The part years must now show the covered-subset Dietz § ^.
+    txt, _data = _fy_matrix_and_text([_mf1_real(), _pms_flowless_real()], 8.11, 450000.0)
+    assert "20.00% · 356d period § ^" in txt
+    assert "20.00% § ^" in txt
+    assert "41.67% · 245d period § ^" in txt
+    assert "41.67% § ^" in txt
+    assert CARET_LEGEND in txt
+    assert "20.55" not in txt
+    assert "68.02" not in txt
+
+
+def test_part_year_with_unvaluable_holding_shows_subset_dietz():
+    # C: an MF holding with flows but no 31 Mar value used to do the same.
+    txt, _data = _fy_matrix_and_text([_mf1_real(), _mf2_unvaluable_real()], 8.11, 300000.0)
+    assert "20.00% · 356d period § ^" in txt
+    assert "20.00% § ^" in txt
+    assert "41.67% · 245d period § ^" in txt
+    assert CARET_LEGEND in txt
+    assert "20.55" not in txt
+
+
+def test_sub_one_year_since_inception_is_absolute_return_with_caret():
+    # B: single purchase 2026-06-15, report 01 Dec 2026. Since inception must be
+    # the recomputed absolute return 12.00% ^, never the provider's 27.63.
+    bought = _mf_real("Synthetic Recent Flexi Cap Fund - Growth", "12345/09", 100000.0, 112000.0,
+                      1000.0, [["2026-06-15", 100000.0]], [["2026-06-15", 1000.0]], {},
+                      "2026-06-15")
+    txt, _data = _fy_matrix_and_text([bought], 27.63, 100000.0)
+    assert "12.00% · 169d period ^" in txt
+    assert "12.00 ^" in txt
+    assert CARET_LEGEND in txt
+    assert "Since inception — — 12.00 ^" in txt  # Financial-year valuation since row
+    # the page-1 KPI card must not show the provider's annualised XIRR either
+    assert "27.63" not in txt
+    assert "ANNUALISED RETURN" not in txt
+    assert "ABSOLUTE RETURN" in txt
+    assert "12.00% ^" in txt
+
+
+def test_g15b_fails_part_year_printing_xirr_without_period():
+    # A corrupted A2 matrix (period dropped, annualised XIRR restored) must fail G15b;
+    # the uncorrupted A2/B/C matrices must not fail it.
+    cases = [
+        ([_mf1_real(), _pms_flowless_real()], 8.11, 450000.0),
+        ([_mf1_real(), _mf2_unvaluable_real()], 8.11, 300000.0),
+    ]
+    for rows, xirr, net in cases:
+        data = _fy_data_real(rows, xirr, net)
+        data["matrices"]["fy"] = fy_matrix(data, _nav_loader_real)
+        assert not [g for g in check_gates(data) if g["gate"] == "G15b"]
+    data = _fy_data_real([_mf1_real(), _pms_flowless_real()], 8.11, 450000.0)
+    data["matrices"]["fy"] = fy_matrix(data, _nav_loader_real)
+    year = data["matrices"]["fy"]["years"][0]
+    year["period"] = None
+    year["xirr"]["PORTFOLIO"] = 20.55
+    failures = [g for g in check_gates(data) if g["gate"] == "G15b"]
+    assert failures, "a part year with no period return but a printed XIRR must fail G15b"
+    assert "part year" in failures[0]["message"]

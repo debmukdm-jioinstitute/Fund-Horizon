@@ -68,7 +68,7 @@ function OppCard({
           <button
             type="button"
             aria-label={`Drag ${o.title}`}
-            className="mt-0.5 cursor-grab touch-none select-none text-[#939393] hover:text-terminal-primary "
+            className="mt-0.5 cursor-grab touch-none select-none text-terminal-secondary hover:text-terminal-primary "
             {...listeners}
             {...attributes}
           >

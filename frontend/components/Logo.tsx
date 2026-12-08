@@ -54,7 +54,7 @@ export default function Logo({
       <span className="flex flex-col leading-none" aria-label="Fund Horizon">
         <span className={`${wordSize} font-bold uppercase tracking-[0.04em]`}>
           <span style={{ color: "#1E3A8A" }} className="dark:!text-[#9DB7FF]">Fund</span>{" "}
-          <span style={{ color: "#4C9F38" }}>Horizon</span>
+          <span style={{ color: "#3F8A2E" }}>Horizon</span>
         </span>
         {showSubtitle && <span className="mt-1 text-[10px] tracking-[0.14em] text-terminal-secondary uppercase">Your Future Our Focus</span>}
       </span>

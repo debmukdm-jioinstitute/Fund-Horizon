@@ -822,11 +822,11 @@ function PmsTracker() {
                                       {s.fh_score} <span className="text-[10px] font-normal text-[#706E6B] dark:text-[#A8B4C4]">/ 100</span>
                                     </span>
                                   ) : (
-                                    <span className="text-[#98A2B3]">—</span>
+                                    <span className="text-terminal-secondary">—</span>
                                   )}
                                 </td>
                                 <td
-                                  className="text-center font-bold text-[#D97706] text-[12px] cursor-pointer hover:bg-[#F2F4F7] dark:hover:bg-[#202936] transition"
+                                  className="text-center font-bold text-[#B45309] dark:text-[#FBBF24] text-[12px] cursor-pointer hover:bg-[#F2F4F7] dark:hover:bg-[#202936] transition"
                                   onClick={() => {
                                     setMethodologyStrategy(s);
                                     setMethodologyModalOpen(true);
@@ -897,11 +897,11 @@ function PmsTracker() {
                                       {s.fh_score} <span className="text-[10px] font-normal text-[#706E6B] dark:text-[#A8B4C4]">/ 100</span>
                                     </span>
                                   ) : (
-                                    <span className="text-[#98A2B3]">—</span>
+                                    <span className="text-terminal-secondary">—</span>
                                   )}
                                 </td>
                                 <td
-                                  className="text-center font-bold text-[#D97706] text-[12px] cursor-pointer hover:bg-[#F2F4F7] dark:hover:bg-[#202936] transition"
+                                  className="text-center font-bold text-[#B45309] dark:text-[#FBBF24] text-[12px] cursor-pointer hover:bg-[#F2F4F7] dark:hover:bg-[#202936] transition"
                                   onClick={() => {
                                     setMethodologyStrategy(s);
                                     setMethodologyModalOpen(true);
@@ -979,13 +979,13 @@ function PmsTracker() {
                                     {s.fh_score} <span className="text-[10px] font-normal text-[#706E6B] dark:text-[#A8B4C4]">/ 100</span>
                                   </span>
                                 ) : (
-                                  <span className="text-[#98A2B3] text-[11px] font-normal cursor-help" title={s.fh_signal_reasons && s.fh_signal_reasons.length > 0 ? s.fh_signal_reasons.join(" • ") : "Requires 3Y performance history to compute quantitative score"}>
+                                  <span className="text-terminal-secondary text-[11px] font-normal cursor-help" title={s.fh_signal_reasons && s.fh_signal_reasons.length > 0 ? s.fh_signal_reasons.join(" • ") : "Requires 3Y performance history to compute quantitative score"}>
                                     —
                                   </span>
                                 )}
                               </td>
                               <td
-                                className="text-center font-bold text-[#D97706] text-[12px] cursor-pointer hover:bg-[#F2F4F7] dark:hover:bg-[#202936] transition"
+                                className="text-center font-bold text-[#B45309] dark:text-[#FBBF24] text-[12px] cursor-pointer hover:bg-[#F2F4F7] dark:hover:bg-[#202936] transition"
                                 onClick={() => {
                                   setMethodologyStrategy(s);
                                   setMethodologyModalOpen(true);
@@ -993,7 +993,7 @@ function PmsTracker() {
                                 title={s.fh_signal_reasons && s.fh_signal_reasons.length > 0 ? s.fh_signal_reasons.join(" • ") : "Click to view ranking methodology & formula breakdown"}
                               >
                                 {s.fh_rating != null ? `★ ${s.fh_rating}/5` : (
-                                  <span className="text-[#98A2B3] text-[11px] font-normal cursor-help" title={s.fh_signal_reasons && s.fh_signal_reasons.length > 0 ? s.fh_signal_reasons.join(" • ") : "Requires 3Y performance history to compute rating"}>
+                                  <span className="text-terminal-secondary text-[11px] font-normal cursor-help" title={s.fh_signal_reasons && s.fh_signal_reasons.length > 0 ? s.fh_signal_reasons.join(" • ") : "Requires 3Y performance history to compute rating"}>
                                     —
                                   </span>
                                 )}

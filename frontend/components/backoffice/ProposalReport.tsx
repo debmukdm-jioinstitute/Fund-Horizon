@@ -239,7 +239,7 @@ export default function ProposalReport({ title, report, kpis, client, risk, purp
       <h2 className="break-words text-lg text-[#345D94] dark:text-[#9DB4E0]">Investment Presentation - {title.replace(" Custom", "")} (Investment Purpose: {purpose})</h2>
       <Box title="Investment Presentation - Summary">
         <div className="grid grid-cols-2 gap-3 p-3 sm:grid-cols-4">
-          {stats.map((s) => <div key={s.label}><div className="text-[12px] font-semibold text-[#415D8D] dark:text-[#9DB4E0]">{s.label}</div><div className={`break-words text-[15px] font-bold ${s.main ? "text-[#4C9A2A]" : ""}`}>{s.text}</div></div>)}
+          {stats.map((s) => <div key={s.label}><div className="text-[12px] font-semibold text-[#415D8D] dark:text-[#9DB4E0]">{s.label}</div><div className={`break-words text-[15px] font-bold ${s.main ? "text-terminal-positive" : ""}`}>{s.text}</div></div>)}
           <div>
             <div className="text-[12px] font-semibold text-[#415D8D] dark:text-[#9DB4E0]">Risk Profile</div>
             {level < 0 ? <div className="text-[13px]">Not selected</div> : (

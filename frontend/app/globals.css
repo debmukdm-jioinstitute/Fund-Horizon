@@ -98,6 +98,12 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Tailwind's default placeholder grey is under 3:1 on the glass theme. */
+input::placeholder,
+textarea::placeholder {
+  color: var(--terminal-text-secondary);
+}
+
 /* Slim Terminal Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
@@ -160,7 +166,7 @@ body {
     font-size: 13px;
     font-weight: 500;
     color: #FFFFFF;
-    background: linear-gradient(180deg, #4C9AFF 0%, #1A73E8 100%);
+    background: linear-gradient(180deg, #2377EA 0%, #1765CC 100%);
     border: 1px solid #1A73E8;
     border-radius: 12px;
     box-shadow: 0 6px 16px -6px rgba(26, 115, 232, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.35);
@@ -340,13 +346,13 @@ html.dark [class~="dark:bg-[#1B2432]"] { background-color: var(--glass); }
 html.dark [class~="dark:border-[#2B3644]"] { border-color: var(--glass-line); }
 
 /* Primary blue (was Salesforce #0176D3) becomes the glass gradient. */
-[class~="bg-[#0176D3]"] { background-image: linear-gradient(180deg, #4C9AFF 0%, #1A73E8 100%); border-color: #1A73E8; }
+[class~="bg-[#0176D3]"] { background-image: linear-gradient(180deg, #2377EA 0%, #1765CC 100%); border-color: #1A73E8; }
 
 /* The older teal accent (#006F64 and its tints) maps onto the glass blue everywhere, e.g. the calculators and operations pages. */
-[class~="bg-[#006F64]"], [class~="bg-[#00554D]"] { background-color: #1A73E8; background-image: linear-gradient(180deg, #4C9AFF 0%, #1A73E8 100%); border-color: #1A73E8; }
+[class~="bg-[#006F64]"], [class~="bg-[#00554D]"] { background-color: #1A73E8; background-image: linear-gradient(180deg, #2377EA 0%, #1765CC 100%); border-color: #1A73E8; }
 [class~="hover:bg-[#00554D]"]:hover { background-image: linear-gradient(180deg, #5AA3FF 0%, #1765CC 100%); }
 /* Any other solid blue/indigo action button joins the same gradient. */
-button[class~="bg-[#0B6FD1]"], button[class~="bg-[#4F46E5]"], label[class~="bg-[#4F46E5]"], button[class~="bg-[#0176D3]"] { background-image: linear-gradient(180deg, #4C9AFF 0%, #1A73E8 100%); background-color: #1A73E8; border-color: #1A73E8; color: #fff; }
+button[class~="bg-[#0B6FD1]"], button[class~="bg-[#4F46E5]"], label[class~="bg-[#4F46E5]"], button[class~="bg-[#0176D3]"] { background-image: linear-gradient(180deg, #2377EA 0%, #1765CC 100%); background-color: #1A73E8; border-color: #1A73E8; color: #fff; }
 /* Every remaining button, upload label and button-like link: 12px (circular icon buttons and tabs untouched). */
 button:is(.rounded, .rounded-md, .rounded-lg, .rounded-xl):not([role="tab"]), label:is(.rounded-md, .rounded-lg, .rounded-xl)[class~="cursor-pointer"][class*="px-"], a:is(.rounded-md, .rounded-lg, .rounded-xl)[class*="px-"] { border-radius: 12px; }
 /* One shape for every button and box, matching the Upload button: 12px corners. */
@@ -594,3 +600,13 @@ main :is(button, a, input, select, textarea, kbd)[class~="border"]:not([class*="
 [role="search"] { border: 1px solid var(--box-border); border-radius: 12px; }
 [role="search"] input { border: 0 !important; box-shadow: none !important; background: transparent !important; outline: none; }
 [role="search"]:focus-within { border-color: var(--terminal-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--terminal-accent) 22%, transparent); }
+
+/* ---------- Dark mode contrast. Dark accent fills are light blue, so their text is ink; navy and teal text written for white
+   pages is lifted. Elements that bring their own white background or dark: colour are left alone. ---------- */
+html.dark .bg-terminal-accent, html.dark [style*="background: var(--terminal-accent)"] { color: #0B1626 !important; }
+html.dark :is(.text-navy-950, .text-navy-900, .text-navy-800, .label):not([class~="bg-white"], [class*="dark:text-"]) { color: var(--terminal-text-primary); }
+html.dark :is(.text-navy-700, .text-navy-600, .text-navy-500):not([class~="bg-white"], [class*="dark:text-"]) { color: var(--terminal-text-secondary); }
+html.dark :is(.text-teal-800, .text-teal-700):not([class~="bg-white"], [class*="bg-teal-"], [class*="dark:text-"]) { color: var(--terminal-accent); }
+html.dark :is(.text-slate-900, .text-slate-800, .text-slate-700):not([class~="bg-white"], [class*="dark:text-"]) { color: var(--terminal-text-primary); }
+html.dark :is(.text-slate-600, .text-slate-500):not([class~="bg-white"], [class*="dark:text-"]) { color: var(--terminal-text-secondary); }
+html.dark :is([class~="bg-white/50"], [class~="bg-white/60"], [class~="bg-white/70"], [class~="bg-white/80"]):not([class*="dark:bg-"]) { background-color: var(--glass-strong); }

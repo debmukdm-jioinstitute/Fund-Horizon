@@ -209,7 +209,7 @@ const SPOKES = SOURCES.map((name, n) => {
 function Sources() {
   const seen = { once: true, margin: "0px 0px -80px 0px" }; // bottom only: side margins hide edge chips on phones
   return (
-    <div id="sources" className="relative overflow-hidden bg-[radial-gradient(ellipse_at_50%_65%,#f3e3cc,#c9a97f_45%,#6d4f35)] px-5 py-24 text-center text-[#fff]">
+    <div id="sources" className="relative overflow-hidden bg-[radial-gradient(ellipse_at_50%_75%,#f3e3cc,#a8865f_40%,#4f3826_75%)] px-5 py-24 text-center text-[#fff]">
       <Reveal>
         <h2 className={H2}>Built on the sources you already use</h2>
         <p className="mx-auto mt-4 max-w-xl text-[#fff]/85">Industry and exchange data, official fund house forms, and your own assistant over MCP.</p>

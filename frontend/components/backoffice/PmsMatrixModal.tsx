@@ -119,7 +119,7 @@ export default function PmsMatrixModal({ onClose }: { onClose: () => void }) {
                       <td className="py-3 px-3 align-top text-center tabular-nums font-bold text-[#181818] dark:text-[#EDF2F7]">
                         {item.score != null ? `${item.score} / 100` : "—"}
                       </td>
-                      <td className="py-3 px-3 align-top text-center font-bold text-[#D97706]">
+                      <td className="py-3 px-3 align-top text-center font-bold text-[#B45309] dark:text-[#FBBF24]">
                         {item.rating != null ? `★ ${item.rating}/5` : "—"}
                       </td>
                       <td className="py-3 px-3 align-top whitespace-nowrap">

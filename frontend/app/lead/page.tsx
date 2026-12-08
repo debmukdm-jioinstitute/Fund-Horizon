@@ -250,7 +250,7 @@ export default function PublicLeadCapturePage() {
               {/* Notes */}
               <div>
                 <label htmlFor="lead-notes" className="block text-xs font-medium text-[#536176] dark:text-[#A8B4C4] mb-1.5">
-                  Specific Requirements / Questions <span className="text-[#8796A8] text-[11px] font-normal">(Optional)</span>
+                  Specific Requirements / Questions <span className="text-terminal-secondary text-[11px] font-normal">(Optional)</span>
                 </label>
                 <textarea
                   id="lead-notes"
@@ -281,7 +281,7 @@ export default function PublicLeadCapturePage() {
                 )}
               </button>
 
-              <p className="text-center text-[11px] text-[#8796A8] dark:text-[#6A788A] pt-1">
+              <p className="text-center text-[11px] text-terminal-secondary dark:text-[#6A788A] pt-1">
                 Fund Horizon strictly maintains investor confidentiality in compliance with SEBI and AMFI guidelines.
               </p>
             </form>
@@ -289,7 +289,7 @@ export default function PublicLeadCapturePage() {
         </div>
 
         {/* Footer */}
-        <div className="text-center text-[11px] text-[#8796A8] dark:text-[#6A788A]">
+        <div className="text-center text-[11px] text-terminal-secondary dark:text-[#6A788A]">
           Fund Horizon Wealth Management Pvt. Ltd. · AMFI Registered Mutual Fund Distributor
         </div>
       </div>

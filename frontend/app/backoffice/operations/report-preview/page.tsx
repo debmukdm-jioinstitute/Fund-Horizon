@@ -225,7 +225,7 @@ export default function ReportPreview() {
                   onDrop={(e) => { e.preventDefault(); if (drag && drag !== k) move(drag, i); setDrag(null); }}
                   onKeyDown={(e) => { if (e.target !== e.currentTarget) return; if (e.key === "ArrowUp") { e.preventDefault(); move(k, i - 1); } else if (e.key === "ArrowDown") { e.preventDefault(); move(k, i + 1); } }}
                   className={`flex min-h-[38px] items-center gap-2.5  px-2 py-1 outline-none focus-visible:ring-2 focus-visible:ring-terminal-accent ${on ? "bg-[#EEF5FE] dark:bg-[#1B2A3F]" : ""} ${drag === k ? "opacity-40" : ""}`}>
-                  <span aria-hidden className="cursor-grab select-none text-[13px] leading-none tracking-[-2px] text-[#A3AEBD]">⋮⋮</span>
+                  <span aria-hidden className="cursor-grab select-none text-[13px] leading-none tracking-[-2px] text-terminal-secondary">⋮⋮</span>
                   <label className={`flex flex-1 cursor-pointer items-center gap-2.5 text-[13px] leading-[15px] ${on ? `${ink} font-medium` : mute}`}>
                     <input type="checkbox" className={box} checked={on} onChange={() => toggle(k)} /> <span>{LABEL[k]}</span>
                   </label>

@@ -587,7 +587,7 @@ export default function MfPortfolioScreen({ onBackToScreener }: Props) {
                               </span>
                             </div>
                           ) : (
-                            <span className="text-[#98A2B3]">—</span>
+                            <span className="text-terminal-secondary">—</span>
                           )}
                         </td>
 
@@ -595,7 +595,7 @@ export default function MfPortfolioScreen({ onBackToScreener }: Props) {
                         <td className="py-3.5 px-3 align-top text-center">
                           {h.fh_rating != null ? (
                             <div className="inline-flex flex-col items-center">
-                              <span className="font-bold text-[#D97706] text-[13.5px]">
+                              <span className="font-bold text-[#B45309] dark:text-[#FBBF24] text-[13.5px]">
                                 {"★".repeat(Math.round(h.fh_rating))}
                               </span>
                               <span className="text-[11px] font-semibold text-[#706E6B] dark:text-[#A8B4C4]">
@@ -603,7 +603,7 @@ export default function MfPortfolioScreen({ onBackToScreener }: Props) {
                               </span>
                             </div>
                           ) : (
-                            <span className="text-[#98A2B3]">—</span>
+                            <span className="text-terminal-secondary">—</span>
                           )}
                         </td>
 

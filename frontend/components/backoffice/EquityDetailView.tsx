@@ -48,7 +48,7 @@ const pct = (v?: number | null) =>
   v === undefined || v === null ? "—" : `${v >= 0 ? "+" : ""}${formatNumber(v, 2)}%`;
 
 const tone = (v?: number | null) =>
-  v === undefined || v === null ? "text-terminal-secondary" : v >= 0 ? "text-[#1EA672]" : "text-[#E5484D]";
+  v === undefined || v === null ? "text-terminal-secondary" : v >= 0 ? "text-terminal-positive" : "text-[#E5484D]";
 
 function RangeBar({ low, high, current, label }: { low?: number | null; high?: number | null; current?: number | null; label: string }) {
   if (low == null || high == null || current == null || high <= low) {

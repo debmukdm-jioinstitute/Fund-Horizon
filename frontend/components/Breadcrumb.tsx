@@ -29,7 +29,7 @@ export default function Breadcrumb({ items, tone = "blue" }: { items: Crumb[]; t
         {items.map((c, i) => (
           <li key={`${c.label}-${i}`} className={`flex min-w-0 items-center gap-2 ${i === last ? "" : "shrink-0"}`}>
             {i > 0 && (
-              <svg aria-hidden viewBox="0 0 24 24" className="h-3.5 w-3.5 shrink-0 text-[#8C9BB0]" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
+              <svg aria-hidden viewBox="0 0 24 24" className="h-3.5 w-3.5 shrink-0 text-terminal-secondary" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
                 <path d="M9 6l6 6-6 6" />
               </svg>
             )}

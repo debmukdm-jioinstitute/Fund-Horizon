@@ -386,7 +386,7 @@ function MutualFunds() {
           >
             <span aria-hidden className="text-terminal-accent">▤</span> Upload portfolio PDF
           </button>
-          <div className="text-[11px] uppercase text-[#9ea590] sm:text-right">NAV {asOf ? formatISTDate(asOf) : "-"} &nbsp;/&nbsp; AMFI + mfapi.in</div>
+          <div className="text-[11px] uppercase text-terminal-secondary sm:text-right">NAV {asOf ? formatISTDate(asOf) : "-"} &nbsp;/&nbsp; AMFI + mfapi.in</div>
         </div>
       </header>
 
@@ -480,7 +480,7 @@ function MutualFunds() {
             </button>
           </span>
         ))}
-        <span className="ml-auto text-[13px] text-[#9ea98e]">Growth option</span>
+        <span className="ml-auto text-[13px] text-terminal-secondary">Growth option</span>
       </div>
 
 
@@ -496,7 +496,7 @@ function MutualFunds() {
           aria-label="Search fund, AMC or scheme code"
           className="terminal-input fh-tall w-full pl-12 pr-10 text-[16px]"
         />
-          <kbd aria-hidden className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[12px] text-[#a6b094]">/</kbd>
+          <kbd aria-hidden className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[12px] text-terminal-secondary">/</kbd>
         </div>
         <div className="relative">
           <button
@@ -624,12 +624,12 @@ function MutualFunds() {
         </>
       )}
 
-      <div className={`flex flex-wrap items-center justify-between gap-4 border-t border-[#344029] pt-6 ${home ? "hidden" : ""}`}>
+      <div className={`flex flex-wrap items-center justify-between gap-4 border-t border-terminal-border pt-6 ${home ? "hidden" : ""}`}>
         <div className="flex items-center gap-3">
           <span className="text-[42px] leading-none tabular-nums text-terminal-accent">{loading ? "…" : total.toLocaleString("en-IN")}</span>
           <span>
-            <span className="block text-[16px] font-medium text-[#ebf0e1]">funds in your universe</span>
-            <span className="block text-[12px] text-[#93a080]">{selectedLabels.length ? selectedLabels.join(" & ") : "All categories"} · Growth option</span>
+            <span className="block text-[16px] font-medium text-terminal-primary">funds in your universe</span>
+            <span className="block text-[12px] text-terminal-secondary">{selectedLabels.length ? selectedLabels.join(" & ") : "All categories"} · Growth option</span>
           </span>
         </div>
         <div className="flex flex-wrap items-start justify-end gap-2">

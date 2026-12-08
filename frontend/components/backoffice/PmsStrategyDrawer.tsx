@@ -218,7 +218,7 @@ export default function PmsStrategyDrawer({ strategy, onClose, onSelectSibling, 
                     {strategy.fh_score != null ? `${strategy.fh_score} / 100` : "—"}
                   </span>
                   {strategy.fh_rating != null && (
-                    <span className="font-bold text-[#D97706]">
+                    <span className="font-bold text-[#B45309] dark:text-[#FBBF24]">
                       ★ {strategy.fh_rating} / 5
                     </span>
                   )}

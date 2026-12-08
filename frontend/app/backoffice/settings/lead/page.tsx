@@ -81,7 +81,7 @@ export default function LeadSettingsPage() {
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={qrDataUrl} alt="Client intake QR" className="w-full h-full object-contain" />
               ) : (
-                <div className="grid grid-cols-2 gap-2 text-[#94A3B8]">
+                <div className="grid grid-cols-2 gap-2 text-terminal-secondary">
                   <div className="w-4 h-4 border-2 border-current rounded-sm flex items-center justify-center"><div className="w-1.5 h-1.5 bg-current" /></div>
                   <div className="w-4 h-4 border-2 border-current rounded-sm flex items-center justify-center"><div className="w-1.5 h-1.5 bg-current" /></div>
                   <div className="w-4 h-4 border-2 border-current rounded-sm flex items-center justify-center"><div className="w-1.5 h-1.5 bg-current" /></div>
@@ -151,7 +151,7 @@ export default function LeadSettingsPage() {
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={gameQr} alt="Crossword game QR" className="w-full h-full object-contain" />
               ) : (
-                <div className="grid grid-cols-2 gap-2 text-[#94A3B8]">
+                <div className="grid grid-cols-2 gap-2 text-terminal-secondary">
                   <div className="w-4 h-4 border-2 border-current rounded-sm flex items-center justify-center"><div className="w-1.5 h-1.5 bg-current" /></div>
                   <div className="w-4 h-4 border-2 border-current rounded-sm flex items-center justify-center"><div className="w-1.5 h-1.5 bg-current" /></div>
                   <div className="w-4 h-4 border-2 border-current rounded-sm flex items-center justify-center"><div className="w-1.5 h-1.5 bg-current" /></div>

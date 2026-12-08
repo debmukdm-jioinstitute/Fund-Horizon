@@ -132,7 +132,7 @@ export default function PmsMethodologyModal({
                 </div>
               </div>
               {breakdown.rating != null && (
-                <div className="text-[18px] font-bold text-[#D97706]">
+                <div className="text-[18px] font-bold text-[#B45309] dark:text-[#FBBF24]">
                   ★ {breakdown.rating} / 5
                 </div>
               )}

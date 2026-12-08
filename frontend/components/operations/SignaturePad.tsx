@@ -303,7 +303,7 @@ export default function SignaturePad({
         />
 
         {/* Watermark Guide Line */}
-        <div className="absolute inset-x-8 bottom-6 border-b border-dashed border-[#CBD5E1]/60 dark:border-[#334155]/60 pointer-events-none flex justify-between text-[9px] text-[#94A3B8]">
+        <div className="absolute inset-x-8 bottom-6 border-b border-dashed border-[#CBD5E1]/60 dark:border-[#334155]/60 pointer-events-none flex justify-between text-[9px] text-terminal-secondary">
           <span>Sign above the line</span>
           <span>Verified AMFI Signature Block</span>
         </div>

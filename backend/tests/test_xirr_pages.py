@@ -153,6 +153,34 @@ def test_review_data_flags_failing_checks_and_recomputation_gap():
     assert review["open_items"], "a failing check or a gap must be listed as open"
 
 
+def test_review_data_uses_run_summary_when_blob_has_none():
+    # Stored audit blobs carry no "summary" key (parse_files() discards
+    # summarize()); the totals live in the audit table's summary column, which
+    # get_run() returns on the run. The recomputation must compare against
+    # that, not against nothing.
+    data = _data()
+    data["checks"] = [{"name": "units", "failures": 0}, {"name": "totals", "failures": 0}]
+    assert "summary" not in data
+    run = {"id": "synthetic-run",
+           "summary": {"holdings": 4, "invested": 390000.0, "value": 425000.0,
+                       "gain": 35000.0, "abs_ret": 8.97, "xirr": 8.11}}
+    review = build_review_data(run, data, overrides=[])
+    assert review["recomputation"]["matches"] is True
+    assert review["recomputation"]["stored"] == run["summary"]
+    assert not any("recomputation" in item for item in review["open_items"])
+
+
+def test_review_data_still_flags_a_real_gap_from_run_summary():
+    data = _data()
+    data["checks"] = [{"name": "units", "failures": 0}, {"name": "totals", "failures": 0}]
+    run = {"id": "synthetic-run",
+           "summary": {"holdings": 4, "invested": 390000.0, "value": 999999.0,
+                       "gain": 35000.0, "abs_ret": 8.97, "xirr": 8.11}}
+    review = build_review_data(run, data, overrides=[])
+    assert review["recomputation"]["matches"] is False
+    assert any("recomputation" in item for item in review["open_items"])
+
+
 def test_manual_override_is_audited(monkeypatch, tmp_path):
     monkeypatch.setenv("FH_DB_PATH", str(tmp_path / "test.db"))
     entry = apply_override("missing-run", "value", 100.0, 101.0, "test", {"id": "staff-1"})

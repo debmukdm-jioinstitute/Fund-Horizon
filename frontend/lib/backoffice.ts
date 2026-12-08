@@ -527,6 +527,8 @@ export interface StaffProvisionResponse {
   temporary_password: string | null;
   /** "created" or "promoted" (an existing account given staff access). */
   action?: string;
+  /** "sent", "failed" or "no_address" (login is a username). */
+  welcomeEmail?: string;
 }
 
 type Json = Record<string, unknown>;
@@ -1441,10 +1443,11 @@ export const createStaffMember = async (body: {
     },
     temporary_password: str(raw.temporary_password) ?? null,
     action: typeof raw.action === "string" ? raw.action : undefined,
+    welcomeEmail: str(raw.welcome_email),
   };
 };
 
-export const updateStaffMember = (id: string, body: { role?: string; status?: "active" | "inactive"; reset_password?: boolean; pages?: string[] }) =>
+export const updateStaffMember = (id: string, body: { name?: string; email?: string; mobile?: string; password?: string; role?: string; status?: "active" | "inactive"; reset_password?: boolean; pages?: string[] }) =>
   boFetch<{ temporary_password: string | null }>(`/api/backoffice/staff/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(body) });
 
 export const deleteStaffMember = (id: string) =>

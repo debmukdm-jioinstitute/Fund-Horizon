@@ -32,10 +32,10 @@ const mutedCls = "text-terminal-secondary ";
 /** The wizard from the Staff & permissions screenshot: Details → Access → Review, in a right-side drawer. */
 export default function StaffDrawer({ mode, member, onClose, onDone }: StaffDrawerProps) {
   const isEdit = mode === "edit";
-  const [step, setStep] = useState<1 | 2 | 3>(isEdit ? 2 : 1);
+  const [step, setStep] = useState<1 | 2 | 3>(1);
   const [name, setName] = useState(member?.name ?? "");
   const [email, setEmail] = useState(member?.email ?? "");
-  const [mobile, setMobile] = useState("");
+  const [mobile, setMobile] = useState(member?.mobile ?? "");
   const [password, setPassword] = useState("");
   const [role, setRole] = useState(member?.role ?? "analyst");
   const [pages, setPages] = useState<string[]>(member?.pages ?? []);
@@ -44,7 +44,7 @@ export default function StaffDrawer({ mode, member, onClose, onDone }: StaffDraw
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-  const [created, setCreated] = useState<{ login: string; temporaryPassword: string | null; promoted: boolean } | null>(null);
+  const [created, setCreated] = useState<{ login: string; temporaryPassword: string | null; promoted: boolean; welcomeEmail?: string } | null>(null);
   const [mounted, setMounted] = useState(false);
   const firstRef = useRef<HTMLElement | null>(null);
 
@@ -55,10 +55,18 @@ export default function StaffDrawer({ mode, member, onClose, onDone }: StaffDraw
   const initialRole = member?.role ?? "analyst";
   const initialPages = member?.pages ?? [];
   const memberWasUnrestricted = !!member && hasAllPages(member.role, member.pages);
+  const accessChanged = role !== initialRole || pages.slice().sort().join() !== initialPages.slice().sort().join();
+  // Only changed fields are sent, so untouched legacy values are never re-validated.
+  const detailChanges = {
+    ...(name.trim() !== (member?.name ?? "") && { name: name.trim() }),
+    ...(email.trim().toLowerCase() !== (member?.email ?? "").toLowerCase() && { email: email.trim().toLowerCase() }),
+    ...(mobile.trim() !== (member?.mobile ?? "") && { mobile: normaliseMobile(mobile) ?? "" }),
+    ...(password && { password }),
+  };
   const dirty = isEdit
-    ? role !== initialRole || pages.slice().sort().join() !== initialPages.slice().sort().join()
+    ? accessChanged || Object.keys(detailChanges).length > 0
     : !!(name.trim() || email.trim() || mobile.trim() || password || role !== "analyst" || pages.length);
-  const needsPages = role !== "admin" && pages.length === 0;
+  const needsPages = role !== "admin" && pages.length === 0 && (!isEdit || accessChanged);
   const editUnchanged = isEdit && !dirty;
 
   useEffect(() => {
@@ -116,7 +124,9 @@ export default function StaffDrawer({ mode, member, onClose, onDone }: StaffDraw
     if (!name.trim()) return setError("Enter the staff member's full name.");
     if (!email.trim()) return setError("Enter an email address or username.");
     const norm = normaliseMobile(mobile);
-    if (norm === null) return setError("Enter a 10-digit Indian mobile number starting with 6–9, or leave it blank.");
+    if (isEdit && password && password.length < 8) return setError("Password must be at least 8 characters.");
+    if (isEdit && member?.mobile && !mobile.trim()) return setError("A mobile number can be changed but not removed.");
+    if (norm === null && mobile.trim() !== (member?.mobile ?? "")) return setError("Enter a 10-digit Indian mobile number starting with 6–9, or leave it blank.");
     setError(null);
     setStep(2);
   }
@@ -138,6 +148,7 @@ export default function StaffDrawer({ mode, member, onClose, onDone }: StaffDraw
         login: email.trim().toLowerCase(),
         temporaryPassword: res.temporary_password,
         promoted: res.action === "promoted",
+        welcomeEmail: res.welcomeEmail,
       });
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not create the account.");
@@ -151,8 +162,8 @@ export default function StaffDrawer({ mode, member, onClose, onDone }: StaffDraw
     setBusy(true);
     setError(null);
     try {
-      await updateStaffMember(member.id, { role, pages: role === "admin" ? [] : pages });
-      onDone(`Access updated for ${member.name}.`);
+      await updateStaffMember(member.id, { ...detailChanges, ...(accessChanged && { role, pages: role === "admin" ? [] : pages }) });
+      onDone(`Updated ${name.trim()}.`);
       onClose();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not update access.");
@@ -166,7 +177,7 @@ export default function StaffDrawer({ mode, member, onClose, onDone }: StaffDraw
     <div className="flex items-center gap-2" aria-label={`Step ${step} of 3: ${steps[step - 1]}`}>
       {steps.map((label, i) => {
         const n = (i + 1) as 1 | 2 | 3;
-        const done = n < step || (isEdit && n === 1);
+        const done = n < step;
         const current = n === step;
         return (
           <div key={label} className="flex items-center gap-2">
@@ -322,11 +333,11 @@ export default function StaffDrawer({ mode, member, onClose, onDone }: StaffDraw
         <div className="flex items-start justify-between gap-3 border-b border-terminal-border  px-5 py-4">
           <div>
             <h2 id="staff-drawer-title" className="text-[20px] font-semibold text-terminal-primary ">
-              {isEdit ? "Edit access" : "Add staff"}
+              {isEdit ? "Edit staff" : "Add staff"}
             </h2>
             <p className={`mt-0.5 text-[13px] ${mutedCls}`}>
               {isEdit
-                ? `Change the role and page access for ${member?.name ?? "this staff member"}.`
+                ? `Change details, password, role and page access for ${member?.name ?? "this staff member"}.`
                 : "Set up an account and choose page access."}
             </p>
           </div>
@@ -348,7 +359,7 @@ export default function StaffDrawer({ mode, member, onClose, onDone }: StaffDraw
                 <p className="text-[13px] text-terminal-primary ">
                   Temporary password: <span className="font-mono break-all font-semibold">{created.temporaryPassword}</span>
                 </p>
-                <p className={`mt-1 text-[12px] ${mutedCls}`}>Shown once, share securely. They will be asked to change it on sign-in.</p>
+                <p className={`mt-1 text-[12px] ${mutedCls}`}>Shown once, share securely.</p>
                 <button
                   type="button"
                   onClick={async () => {
@@ -367,6 +378,13 @@ export default function StaffDrawer({ mode, member, onClose, onDone }: StaffDraw
             ) : (
               <p className="text-[13px] text-terminal-primary ">They can sign in with the password you set.</p>
             )}
+            <p className={`text-[13px] ${mutedCls}`}>
+              {created.welcomeEmail === "sent"
+                ? "Welcome email sent. It does not contain the password."
+                : created.welcomeEmail === "no_address"
+                  ? "No welcome email: the login is a username, not an email address."
+                  : "Welcome email could not be sent. Share the login details yourself."}
+            </p>
             <div className="flex justify-end">
               <button type="button" onClick={close} className="terminal-btn-accent">
                 Done
@@ -377,18 +395,7 @@ export default function StaffDrawer({ mode, member, onClose, onDone }: StaffDraw
           <>
             <div className="px-5 pt-4">{stepIndicator}</div>
             <div className="flex-1 px-5 py-4">
-              {step === 1 &&
-                (isEdit ? (
-                  <div className="space-y-3">
-                    <p className="text-[13px] text-terminal-primary ">
-                      <span className="font-semibold">{member?.name}</span> · <span className="break-all">{member?.email}</span>
-                    </p>
-                    <p className={`text-[13px] ${mutedCls}`}>
-                      Name and email cannot be changed here — the staff API does not support name or email changes.
-                    </p>
-                    <p className={`text-[13px] ${mutedCls}`}>Current role: {roleLabel(member?.role ?? "")}</p>
-                  </div>
-                ) : (
+              {step === 1 && (
                   <div className="space-y-3">
                     <div>
                       <label className={labelCls} htmlFor="staff-name">Full name</label>
@@ -427,29 +434,23 @@ export default function StaffDrawer({ mode, member, onClose, onDone }: StaffDraw
                       <p className={`mt-1 text-[12px] ${mutedCls}`}>10-digit Indian mobile number, if given.</p>
                     </div>
                     <div>
-                      <label className={labelCls} htmlFor="staff-password">Password (optional)</label>
+                      <label className={labelCls} htmlFor="staff-password">{isEdit ? "New password (optional)" : "Password (optional)"}</label>
                       <input
                         id="staff-password"
                         type="password"
                         autoComplete="new-password"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        placeholder="Blank = a temporary password is generated"
+                        placeholder={isEdit ? "Blank = keep current password" : "Blank = a temporary password is generated"}
                         className={inputCls}
                       />
                     </div>
                   </div>
-                ))}
+              )}
               {step === 2 && accessSection}
               {step === 3 && (
                 <div className="space-y-3 text-[13px] text-terminal-primary ">
                   <h3 className="text-[15px] font-semibold">Review account</h3>
-                  {isEdit ? (
-                    <p>
-                      <span className="font-semibold">{member?.name}</span> · <span className="break-all">{member?.email}</span>
-                    </p>
-                  ) : (
-                    <>
                       <p>
                         <span className="font-semibold">Name: </span>
                         {name.trim()}
@@ -464,10 +465,8 @@ export default function StaffDrawer({ mode, member, onClose, onDone }: StaffDraw
                       </p>
                       <p>
                         <span className="font-semibold">Password: </span>
-                        {password ? "Password you set" : "Temporary password will be generated"}
+                        {password ? "Password you set" : isEdit ? "Unchanged" : "Temporary password will be generated"}
                       </p>
-                    </>
-                  )}
                   <p>
                     <span className="font-semibold">Role: </span>
                     {roleLabel(role)} — {roleDescription(role)}

@@ -192,3 +192,27 @@ def test_admin_provisions_page_restricted_login(client):
     assert r.status_code == 201, r.text
     assert client.post("/api/backoffice/staff/provision", json={**body, "email": "x", "pages": ["/nope"]}, headers=h).status_code == 422
     assert client.post("/api/backoffice/staff/provision", json={**body, "email": "y", "pages": []}, headers=h).status_code == 422
+
+
+def test_staff_edit_login_password_delete_and_welcome_email(client, monkeypatch):
+    from app.api import backoffice
+
+    sent = []
+    monkeypatch.setattr(backoffice, "send_email", lambda to, subject, text: sent.append((to, text)))
+    _login(client, _create_user(role="admin", is_staff=1))
+    h = {"Origin": "http://testserver"}
+    tag = secrets.token_hex(4)
+    body = {"name": "New Person", "email": f"{tag}@example.com", "role": "admin", "password": "first-pass-123"}
+    r = client.post("/api/backoffice/staff/provision", json=body, headers=h)
+    assert r.json()["welcome_email"] == "sent"
+    assert sent[0][0] == body["email"] and "first-pass-123" not in sent[0][1]
+
+    url = f"/api/backoffice/staff/{r.json()['staff_member']['id']}"
+    r = client.patch(url, json={"name": "Renamed", "email": f"u{tag}", "password": "second-pass-123"}, headers=h)
+    assert r.status_code == 200, r.text
+    assert r.json()["staff_member"]["email"] == f"u{tag}"
+    assert "password_hash" not in r.json()["staff_member"]
+    assert client.patch(url, json={"password": "short"}, headers=h).status_code == 422
+    other = sqlite.get_customer_by_id(_create_user(role="analyst", is_staff=1))["email"]
+    assert client.patch(url, json={"email": other}, headers=h).status_code == 422
+    assert client.delete(url, headers=h).status_code == 200

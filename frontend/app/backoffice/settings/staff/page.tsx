@@ -354,7 +354,7 @@ export default function StaffPermissionsPage() {
                               View details
                             </button>
                             <button type="button" role="menuitem" onClick={() => { setDrawer({ mode: "edit", member: m }); setOpenMenu(null); }} className="block w-full  px-3 py-2 text-left text-[13px] hover:bg-terminal-surface ">
-                              Edit access
+                              Edit details &amp; access
                             </button>
                             <button
                               type="button"

@@ -57,6 +57,10 @@ class StaffMemberCreateRequest(BaseModel):
 
 
 class StaffMemberUpdateRequest(BaseModel):
+    name: str | None = None
+    email: str | None = None  # login id: email address or username
+    mobile: str | None = None
+    password: str | None = None  # admin-chosen password; signs the user out everywhere
     role: str | None = None
     status: str | None = None  # active | inactive
     pages: list[str] | None = None  # replace allowed pages; [] = unrestricted

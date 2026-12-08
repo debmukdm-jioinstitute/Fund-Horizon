@@ -71,6 +71,7 @@ from app.backoffice.compare import build_compare_payload
 from app.backoffice import market_desk, search as universal_search
 from app.backoffice.service import BackofficeService
 from app.data.loader import data_dir, load_metrics, load_nav
+from app.mailer import MailerError, send_email
 from app.db import get_repository
 
 router = APIRouter(prefix="/api/backoffice", tags=["backoffice"])
@@ -2276,6 +2277,21 @@ def list_staff_members(admin: Annotated[dict, Depends(require_role("admin"))]):
     return {"data": _REPO.list_staff()}
 
 
+def _welcome_email(name: str, login: str) -> str:
+    """Best effort: a mail failure never undoes the account. The password is deliberately not emailed."""
+    if "@" not in login:
+        return "no_address"
+    try:
+        send_email(login, "Welcome to Fund Horizon",
+                   f"Hello {name},\n\nYour Fund Horizon staff account is ready.\n\n"
+                   f"Sign in: https://fundhorizon.website/login\nLogin ID: {login}\n\n"
+                   "Your administrator will share your password with you.\n\nFund Horizon")
+    except MailerError as e:
+        logging.getLogger(__name__).warning("welcome email not sent: %s", e)
+        return "failed"
+    return "sent"
+
+
 @router.post("/staff/provision", status_code=201)
 def provision_staff_member(
     body: StaffMemberCreateRequest,
@@ -2313,7 +2329,7 @@ def provision_staff_member(
             },
         )
         _REPO.log_audit(admin["id"], "staff_promoted", "staff", existing["id"], {"email": email, "role": body.role})
-        return {"success": True, "action": "promoted", "staff": updated, "staff_member": updated, "temporary_password": temporary_password}
+        return {"success": True, "action": "promoted", "welcome_email": _welcome_email(body.name, email), "staff": updated, "staff_member": updated, "temporary_password": temporary_password}
     else:
         created = repo.create_customer(
             name=body.name,
@@ -2332,7 +2348,7 @@ def provision_staff_member(
             },
         )
         _REPO.log_audit(admin["id"], "staff_created", "staff", created["id"], {"email": email, "role": body.role})
-        return {"success": True, "action": "created", "staff": created, "staff_member": created, "temporary_password": temporary_password}
+        return {"success": True, "action": "created", "welcome_email": _welcome_email(body.name, email), "staff": created, "staff_member": created, "temporary_password": temporary_password}
 
 
 STAFF_ROLES = ("admin", "analyst", "rm", "operations", "read_only", "compliance")
@@ -2371,6 +2387,30 @@ def update_staff_member(
     if staff_id == admin["id"] and (body.status == "inactive" or (body.role and body.role != "admin")):
         raise HTTPException(422, "You cannot deactivate or demote your own account.")
     fields: dict = {}
+    if body.name is not None:
+        fields["name"] = body.name.strip()
+        if len(fields["name"]) < 2:
+            raise HTTPException(422, "name must be at least 2 characters")
+    if body.email is not None:
+        email = body.email.strip().lower()
+        if not email or any(c.isspace() for c in email):
+            raise HTTPException(422, "Enter an email address or username without spaces.")
+        other = repo.get_customer_by_email(email)
+        if other and other["id"] != staff_id:
+            raise HTTPException(422, "Another account already uses that login.")
+        fields["email"] = email
+    if body.mobile is not None:
+        if not re.fullmatch(r"[6-9]\d{9}", body.mobile):
+            raise HTTPException(422, "Enter a 10-digit Indian mobile number.")
+        other = repo.get_customer_by_mobile(body.mobile)
+        if other and other["id"] != staff_id:
+            raise HTTPException(422, "Another account already uses that mobile number.")
+        fields["mobile"] = body.mobile
+    if body.password is not None:
+        if len(body.password) < 8:
+            raise HTTPException(422, "password must be at least 8 characters")
+        fields["password_hash"] = _hash_password(body.password)
+        fields["must_change_password"] = 0
     if body.role is not None:
         fields["role"] = body.role
     if body.status is not None:
@@ -2384,10 +2424,11 @@ def update_staff_member(
         temporary_password = secrets.token_urlsafe(9)
         fields["password_hash"] = _hash_password(temporary_password)
         fields["must_change_password"] = 1
-    if body.status == "inactive" or body.reset_password:
+    if body.status == "inactive" or body.reset_password or body.password is not None:
         fields["revoked_before"] = datetime.now(UTC).isoformat()  # ends their open sessions
     updated = repo.update_customer(staff_id, fields)
     _REPO.log_audit(admin["id"], "staff_updated", "staff", staff_id, {k: v for k, v in fields.items() if k != "password_hash"})
+    updated = {k: v for k, v in (updated or {}).items() if k != "password_hash"}  # never send hashes to the browser
     return {"success": True, "staff_member": updated, "temporary_password": temporary_password}
 
 

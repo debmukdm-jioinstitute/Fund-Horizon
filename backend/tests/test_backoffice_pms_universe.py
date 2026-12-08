@@ -59,6 +59,19 @@ def test_benchmark_rows_take_the_majority_and_skip_garbage():
     assert len(apmi.parse_report(REPORT + good, "Equity", "D")) == 2
 
 
+def test_displayed_month_without_benchmarks_is_refetched(monkeypatch):
+    from app.backoffice import collectors
+
+    saved, asked = [], []
+    monkeypatch.setattr(collectors._REPO, "latest_pms_as_on", lambda: "2026-10-31")
+    monkeypatch.setattr(collectors._REPO, "list_pms_benchmarks", lambda as_on: saved)
+    monkeypatch.setattr(collectors._REPO, "replace_pms_universe", lambda *a: saved.extend(a[3]))
+    monkeypatch.setattr(apmi, "fetch_snapshot", lambda months: asked.extend(months) or apmi.ApmiSnapshot(months[0], [], [], [{"name": "BSE 500 TRI"}]))
+    collectors._fill_apmi_benchmarks()
+    collectors._fill_apmi_benchmarks()
+    assert asked == ["2026-10-31"] and saved == [{"name": "BSE 500 TRI"}]
+
+
 def test_candidate_months_are_latest_completed_first():
     assert apmi.candidate_months(datetime(2026, 1, 15, tzinfo=UTC), 3) == ["2025-12-31", "2025-11-30", "2025-10-31"]
     assert apmi.candidate_months(datetime(2026, 3, 1, tzinfo=UTC), 1) == ["2026-02-28"]

@@ -223,8 +223,10 @@ flowchart TB
 | **Customer area** | `/account/plans`, `/account/crm`, `/account/messages` | Their saved plans, a read-only view of their household, holdings, SIPs and service requests, and chat with the team. |
 | **Plan and tools** | `/plan/new`, `/plan/[id]`, `/portal/[id]/*`, `/tax`, `/cas`, `/funds/*`, `/learn/*` | Five-minute plan wizard, results (allocation, shortlist, stress test, goals, tax, **AI fund picks with Edit and a backtest**), CAS statement reader, tax planner, fund detail, compare and Q&A, the Academy. |
 | **Lead capture** | `/crossword`, `/lead`, `/risk-profile?ref=...` | Pages reached by QR code or a shared link. They post to the public lead endpoints and the lead lands in the CRM. |
-| **Back office (staff)** | `/backoffice/*` | Overview, **Operations** (form filling, Paperwork Processing, Download Content), **Risk profiling studio**, **CRM** (households, contacts, leads, opportunities, cases), **Customer chats**, mutual funds, PMS, derivatives, macro, micro, flows, impact, research, briefings, data health, Academy admin, settings. |
+| **Back office (staff)** | `/backoffice/*` | Overview, **Operations** (form filling, Paperwork Processing, Download Content), **Risk profiling studio**, **CRM** (households, contacts, leads, opportunities, cases), **Customer chats**, mutual funds, PMS, derivatives, macro, micro, flows, impact, research, briefings, data health, Academy admin, Process Note, settings. |
 | **Admin tools** | `/admin` | Admin control centre (plans, CAS sessions, customers, config). |
+
+The backoffice header has a Process Note button that opens `/backoffice/learn/process-note`, the Desktop Procedure for the whole backoffice, phase by phase and topic by topic.
 
 Code layout:
 
@@ -636,6 +638,7 @@ backup cron job.
 
 | When | What changed |
 |---|---|
+| 8 December 2026 | **Process Note.** A Process Note button in the backoffice header opens `/backoffice/learn/process-note`, the Desktop Procedure for the whole backoffice, phase by phase and topic by topic. It is also listed under Academy in the backoffice navigation. |
 | December 2026 | **Client XIRR Summary Report.** Consolidated XIRR report for a client family (FundsIndia, ProAffluence, Prudent, PMS factsheets) with reconciliation gates, 31 March valuation, step 10 report pages, a step 11 review screen with an audited manual override, and a step 12 platform comparison. Prudent figures carry the units-held footnote on every page that shows them. |
 
 ## How the plan engine fits together

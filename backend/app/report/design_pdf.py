@@ -404,8 +404,12 @@ def overview(p: Pages, keys, nums) -> None:
         p.txt(1158, y + 126.5, f"{PCT(t['abs_ret'])} absolute return", 19, False, "#91dbb5")
         p.y = y + 190 + 23
         net = d.get("net_investment")
+        _sub1 = "PORTFOLIO" in (fy.get("since_abs") or []) and (fy.get("since") or {}).get("PORTFOLIO") is not None
+        _ret_card = (("ABSOLUTE RETURN", f"{fy['since']['PORTFOLIO']:.2f}% ^", GREEN, 25, "Absolute return (under one year)")
+                     if _sub1 else
+                     ("ANNUALISED RETURN", DASH if d.get("xirr") is None else f"{d['xirr']:.2f}% p.a.", GREEN, 25, "Mutual fund XIRR (PMS excluded)" if d.get("xirr_scope") else "Portfolio XIRR"))
         cards = [("NET INVESTMENT", "₹" + ind(net), NAVY, 25, "Purchases less withdrawals") if net is not None else ("INVESTED AMOUNT", "₹" + ind(t["invested"]), NAVY, 25, "Since inception"),
-                 ("ANNUALISED RETURN", DASH if d.get("xirr") is None else f"{d['xirr']:.2f}% p.a.", GREEN, 25, "Mutual fund XIRR (PMS excluded)" if d.get("xirr_scope") else "Portfolio XIRR"),
+                 _ret_card,
                  ("RELATIONSHIP SINCE", c.get("inception") or DASH, NAVY, 25, ymd(inc, vd, False)),
                  ("REPORTING PERIOD", f"{c.get('inception') or DASH} – {c.get('date') or DASH}", NAVY, 19, f"{tf.get('span_days') or (vd - inc).days if vd and inc else ''} days · Since inception")]
         for i, (lb, v, col, sz, sub) in enumerate(cards):
@@ -486,7 +490,7 @@ def overview(p: Pages, keys, nums) -> None:
                 p.row(cols, [name, str(n), ind(inv, 0), ind(wd, 0), ind(val, 0), (ind(gain, 0), TONE(gain)), (PCT(ab), TONE(ab)), (DASH, MUTED)], 49, size=17)
             n, inv, wd, val, gain, ab = sums(grp)
             x = (fy.get("since") or {}).get(cls)
-            p.row(cols, [tot, str(n), ind(inv, 0), ind(wd, 0), ind(val, 0), (ind(gain, 0), TONE(gain)), (PCT(ab), TONE(ab)), (PCT(x), TONE(x))], 49, fill="#edf4ee", size=17, bold=True)
+            p.row(cols, [tot, str(n), ind(inv, 0), ind(wd, 0), ind(val, 0), (ind(gain, 0), TONE(gain)), (PCT(ab), TONE(ab)), (PCT(x) + (" ^" if x is not None and cls in (fy.get("since_abs") or []) else ""), TONE(x))], 49, fill="#edf4ee", size=17, bold=True)
             dts = sorted({r["nav_date"] for r in grp if r.get("nav_date")})
             p.gap(6)
             p.note(f"NAV as on {_fmt(dts[-1])}" if dts else f"As on {long_date(c.get('date'))}")
@@ -597,7 +601,11 @@ def holdings(p: Pages) -> None:
     p.rect(X[5], y, X[6] - X[5], 56, "#264d3b")
     p.txt(X[1], y + 16, f"Grand total · {ymd(_d(c.get('inception')), vd)}", 17, False, "#ffffff", w=500)
     xi = d.get("xirr")
-    for (a, b, al), v, col in ((cols[2], ind(t["invested"]), "#ffffff"), (cols[5], ind(t["value"]), "#ffffff"), (cols[6], "100.00%", "#ffffff"), (cols[7], PCT(t["abs_ret"]), "#91dbb5"), (cols[8], PCT(xi), "#91dbb5")):
+    _fy = (d.get("matrices") or {}).get("fy") or {}
+    _xi_txt = (f"{_fy['since']['PORTFOLIO']:.2f}% ^"  # sub-one-year: the grand total is the absolute return, marked ^
+               if "PORTFOLIO" in (_fy.get("since_abs") or []) and (_fy.get("since") or {}).get("PORTFOLIO") is not None
+               else PCT(xi))
+    for (a, b, al), v, col in ((cols[2], ind(t["invested"]), "#ffffff"), (cols[5], ind(t["value"]), "#ffffff"), (cols[6], "100.00%", "#ffffff"), (cols[7], PCT(t["abs_ret"]), "#91dbb5"), (cols[8], _xi_txt, "#91dbb5")):
         p.txt(a, y + 15, v, 17, True, col, al, b - a)
     p.y = y + 56 + 18
     p.again = None
@@ -698,8 +706,10 @@ def fy_page(p: Pages) -> None:
     for (lab, cells), yy in zip(body, yrs):
         if cells[2][0] != DASH:
             cells[2] = (cells[2][0] + mk(yy, "xirr.PORTFOLIO"),) + cells[2][1:]
+    since_pf = fy["since"].get("PORTFOLIO")
+    since_pf_txt = (f"{since_pf:.2f}" + (" ^" if "PORTFOLIO" in (fy.get("since_abs") or []) else "")) if since_pf is not None else DASH
     table("Financial-year valuation", ["Financial year", "Value as on 31/03 (₹)", "New investments (₹)", "XIRR (%)"], cols, body,
-          since=["Since inception", (DASH, NAVY, True), (DASH, NAVY, True), (f"{fy['since']['PORTFOLIO']:.2f}" if fy["since"].get("PORTFOLIO") is not None else DASH, GREEN, True)],
+          since=["Since inception", (DASH, NAVY, True), (DASH, NAVY, True), (since_pf_txt, GREEN, True)],
           total=["Net investment", DASH, num(fy["net_new"]) if fy.get("net_new") is not None else num(sum(yy["new"] or 0 for yy in yrs)), DASH])
     p.gap(24)
     from app.report.fy_matrix import CLASS_LABEL, CLASS_ORDER
@@ -715,7 +725,8 @@ def fy_page(p: Pages) -> None:
     def cell(yy, g):  # part year: the Modified Dietz period return, marked ^, never an annualised XIRR
         if yy.get("period") and g == "PORTFOLIO":
             ret = yy["period"]["return"]
-            return (f"{ret:.2f}% ^", GREEN if ret >= 0 else RED)
+            mark = " § ^" if "xirr.PORTFOLIO" in (yy.get("part") or []) else " ^"
+            return (f"{ret:.2f}%{mark}", GREEN if ret >= 0 else RED)
         if yy["xirr"].get(g) is None or "§" not in mk(yy, f"xirr.{g}"):
             return xc(yy["xirr"].get(g))
         return (f"{yy['xirr'][g]:.2f} §",) + xc(yy["xirr"][g])[1:]
@@ -723,7 +734,7 @@ def fy_page(p: Pages) -> None:
     p.room(43 + 30 + 35 * (len(yrs) + 1))
     yt = p.y
     table("Annualised returns · XIRR (%)", ["Financial year"] + [lab[g] for g in cls], cols2, body2,
-          since=["Since inception"] + [((f"{fy['since'][g]:.2f}" if fy["since"].get(g) is not None else DASH) + (" †" if g in fy.get("since_rep", []) else ""), GREEN, True) for g in cls], w=wd, size=17, h=35)
+          since=["Since inception"] + [((f"{fy['since'][g]:.2f}" if fy["since"].get(g) is not None else DASH) + (" †" if g in fy.get("since_rep", []) else "") + (" ^" if g in (fy.get("since_abs") or []) else ""), GREEN, True) for g in cls], w=wd, size=17, h=35)
     ab = [b for b in CLASS_ORDER if any((yy["alloc"] or {}).get(b) for yy in yrs)] or ["EQUITY"]
     am = lambda yy, b: DASH if not yy["alloc"] or yy["alloc"].get(b) is None else f"{yy['alloc'][b]:.2f}%" + (" §" if "alloc" in yy.get("part", []) else "")  # noqa: E731
     body3 = [(yy["fy"], [am(yy, b) for b in ab]) for yy in yrs]
@@ -736,7 +747,7 @@ def fy_page(p: Pages) -> None:
     p.y = max(p.y, y1) + 20
     nt = (("§ Partial portfolio only: " + "; ".join(fy["partial"]) + " could not be valued at the relevant 31 March. ") if fy.get("partial") else "") + \
          ("† Figure reported by the provider FY dashboard, not recomputed. " if any(yy["rep"] for yy in yrs) or fy.get("since_rep") else "") + \
-         ("^ Absolute return (period under one year; part years by Modified Dietz). " if any(yy.get("abs") or yy.get("period") for yy in yrs) else "") + \
+         ("^ Absolute return (period under one year; part years by Modified Dietz). " if any(yy.get("abs") or yy.get("period") for yy in yrs) or fy.get("since_abs") else "") + \
          "The final financial-year row is valued as at the report date, not 31 March. “—” means data unavailable; no history is estimated." + prudent_note(p)
     p.note(nt)
     # net investment vs invested amount: shown whenever redemptions or reinvested dividends make them differ

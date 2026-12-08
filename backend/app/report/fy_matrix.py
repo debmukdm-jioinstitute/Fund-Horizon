@@ -294,8 +294,11 @@ def _compute(data: dict[str, Any], nav_loader, strict_nav: bool = False, daily_n
             ps_d = min(fl_dates) if fl_dates else None
         else:
             ps_d = beg
-        if ps_d and ok and v is not None:
-            days = (date.fromisoformat(end) - date.fromisoformat(ps_d)).days
+        if ps_d is None:
+            ps_d = inc  # no dated flows at all: the window length is still known from inception
+        days = (date.fromisoformat(end) - date.fromisoformat(ps_d)).days
+        is_part = days < DAY_COUNT  # part-year-ness comes from the window length, before computability
+        if ok and v is not None:
             opening = 0.0 if first else (agg(pos, beg) or 0.0)
             t0 = date.fromisoformat(ps_d)
             # Modified Dietz: gain / (opening + each flow weighted by the share of the period it was invested)
@@ -303,6 +306,8 @@ def _compute(data: dict[str, Any], nav_loader, strict_nav: bool = False, daily_n
             if days < DAY_COUNT and base > 0:
                 period = {"days": days, "return": round((v - opening - (new or 0.0)) / base * 100, 2), "annualised": x_by.get("PORTFOLIO"), "from": ps_d, "method": "Modified Dietz"}
                 x_by = {g: None for g in x_by}
+        if is_part:
+            x_by = {g: None for g in x_by}  # a part year never prints an annualised XIRR, even when no Dietz can be computed
         alloc = alloc_sub = None
         if v:
             tot = {b: agg(pos, end, lambda p, b=b: p["bkt"] == b) for b in CLASS_ORDER}
@@ -335,10 +340,40 @@ def _compute(data: dict[str, Any], nav_loader, strict_nav: bool = False, daily_n
                 "xirr": {g: (xirr(ps2, None if first else beg, end) if ps2 and covered(ps2, end) else None)
                          for g, ps in groups.items() if (ps2 := [p for p in ps if id(p) in cov_x])},
             }
+        # part year, full-portfolio Dietz unavailable: Dietz over the holdings valuable at both ends of the window.
+        # The subset's own window starts when its money starts: the earliest flow in the window, or the window
+        # start when it was already invested. A year whose valuable holdings were first bought mid-year is a
+        # part year for the subset even when the calendar year is full.
+        win_days = days
+        if period is None:
+            if first:
+                sub = [p for p in pos if p["fl"] and value_at(p, end) is not None]
+            else:
+                sub = [p for p in pos if value_at(p, beg) is not None and value_at(p, end) is not None]
+            if sub:
+                sub_ps_d = max(ps_d, min([d for p in sub for d, _ in p["fl"] if d <= end], default=ps_d))
+                sub_days = (date.fromisoformat(end) - date.fromisoformat(sub_ps_d)).days
+                if sub_days < DAY_COUNT:
+                    sub_open = 0.0 if first else sum(value_at(p, beg) for p in sub)
+                    sub_close = sum(value_at(p, end) for p in sub)
+                    sub_new = round(sum(x for p in sub for d, x in p["fl"] if (first or d > beg) and d <= end), 2)
+                    t0 = date.fromisoformat(sub_ps_d)
+                    sub_base = sub_open + sum(x * (sub_days - (date.fromisoformat(d) - t0).days) / sub_days for p in sub for d, x in p["fl"] if (first or d > beg) and d <= end and sub_days > 0)
+                    if sub_days > 0 and sub_base > 0:
+                        sub_period = {"days": sub_days, "return": round((sub_close - sub_open - sub_new) / sub_base * 100, 2), "annualised": None, "from": sub_ps_d, "method": "Modified Dietz"}
+                        if partial is None:
+                            miss = [p for p in pos if p not in sub]
+                            partial = {"value": None, "schemes": len(sub), "of": len(pos), "missing": names(miss),
+                                       "missing_value_now": round(sum(p["val"] for p in miss)),
+                                       "alloc": None, "xirr": {}}
+                        partial["period"] = sub_period
+                        win_days = sub_days  # the year's reported window is the subset's window
+        if win_days < DAY_COUNT:  # the year's reported window is a part year: no annualised XIRR, even a subset one
+            x_by = {g: None for g in x_by}
         cum_new = None if new is None or cum_new is None else round(cum_new + new, 2)
         years.append({"fy": f"FY {y}-{str(y + 1)[2:]}", "end": end, "value": None if v is None else round(v), "new": None if new is None else round(new), "cum_new": cum_new,
                       "bought": bought, "sold": sold, "xirr": x_by, "period": period, "alloc": alloc, "alloc_sub": alloc_sub, "gaps": gaps, "work": wk, "partial": partial,
-                      "new_n": sum(1 for p in pos for d, _ in p["fl"] if (first or d > beg) and d <= end)})
+                      "new_n": sum(1 for p in pos for d, _ in p["fl"] if (first or d > beg) and d <= end), "window_days": win_days})
     # scheme-wise ledger behind every portfolio total: units and cost carried forward, closing units x as-of NAV = closing value
     schemes = []
     for p in pos:
@@ -362,9 +397,21 @@ def _compute(data: dict[str, Any], nav_loader, strict_nav: bool = False, daily_n
             since_work[g] = {**info, "xirr": v}
         if g != "PORTFOLIO":
             since[g] = v
+    # sub-one-year portfolio: since-inception is the recomputed absolute return, marked ^,
+    # never the provider's annualised XIRR (methodology step 8; same formula as xirr_core.absolute_return)
+    since_abs: dict[str, float] = {}
+    if (date.fromisoformat(val_iso) - date.fromisoformat(inc)).days < DAY_COUNT:
+        for g, ps in groups.items():
+            if not covered(ps, val_iso):
+                continue
+            purchases = sum(x for p in ps for _, x in p["fl"] if x > 0)
+            received = sum(-x for p in ps for _, x in p["fl"] if x < 0)
+            closing = agg(ps, val_iso)
+            if purchases > 0 and closing is not None:
+                since_abs[g] = round((closing + received - purchases) / purchases * 100, 2)
     return {
         "inception": inc, "from": inc, "to": val_iso, "years": years, "exact": exact,
-        "since": since, "since_work": since_work,
+        "since": since, "since_work": since_work, "since_abs": since_abs,
         "net_new": None if any(y["new"] is None for y in years) else sum(y["new"] for y in years),
         "classes": [c for c in CLASSES if groups[c]],
         "est": [p["name"] for p in pos if p["est"]], "schemes": schemes,
@@ -416,14 +463,21 @@ def fy_matrix(data: dict[str, Any], nav_loader, strict_nav: bool = False, daily_
             new = d["new"]; rep.append("new")
         # last resort, after the provider's own figures: the covered schemes' subtotal, marked and with the rest named
         pt, part = (c or {}).get("partial"), []
+        period = (c or {}).get("period")
+        is_part = (c or {}).get("window_days") is not None and (c or {}).get("window_days") < DAY_COUNT
         if pt:
-            if val is None:
+            if val is None and pt.get("value") is not None:
                 val, _ = pt["value"], part.append("value")
             if not al and pt.get("alloc"):
                 al, _ = pt["alloc"], part.append("alloc")
-            for g in ("PORTFOLIO", *CLASSES):
-                if xr.get(g) is None and pt["xirr"].get(g) is not None:
-                    xr[g], _ = pt["xirr"][g], part.append(f"xirr.{g}")
+            if not is_part:  # a part year never takes the covered-subset annualised XIRR
+                for g in ("PORTFOLIO", *CLASSES):
+                    if xr.get(g) is None and (pt.get("xirr") or {}).get(g) is not None:
+                        xr[g], _ = pt["xirr"][g], part.append(f"xirr.{g}")
+            if pt.get("period"):
+                # covered-subset Modified Dietz for a part year: shown with both § and ^
+                period = pt["period"]
+                part.append("xirr.PORTFOLIO")
         # a provider-reported cell closes its own gap; match the message's leading label, not any substring of it
         # ("XIRR: no value at the previous 31 Mar" was being closed by a reported value, leaving a blank XIRR unexplained).
         # A partial subtotal closes nothing: the gap is what explains the mark.
@@ -431,8 +485,8 @@ def fy_matrix(data: dict[str, Any], nav_loader, strict_nav: bool = False, daily_
         filled = {"value at": val is not None and "value" not in part, "new investments": new is not None and full_x, "XIRR": full_x}
         gaps = [g for g in (c or {}).get("gaps", []) if not any(g.startswith(k) and f for k, f in filled.items())]
         years.append({"fy": f"FY {k}", "end": end, "value": val, "new": new, "cum_new": (c or {}).get("cum_new"), "bought": (c or {}).get("bought"), "sold": (c or {}).get("sold"),
-                      "xirr": xr, "period": (c or {}).get("period"), "alloc": al, "alloc_sub": (c or {}).get("alloc_sub"), "rep": rep, "part": part, "partial": pt if part else None, "gaps": gaps,
-                      "work": (c or {}).get("work", {}), "new_n": (c or {}).get("new_n")})
+                      "xirr": xr, "period": period, "alloc": al, "alloc_sub": (c or {}).get("alloc_sub"), "rep": rep, "part": part, "partial": pt if part else None, "gaps": gaps,
+                      "work": (c or {}).get("work", {}), "new_n": (c or {}).get("new_n"), "window_days": (c or {}).get("window_days")})
     since_d = dash.get("since") or {}
     since = {"PORTFOLIO": data.get("xirr") if data.get("xirr") is not None else since_d.get("portfolio")}
     srep = []
@@ -466,12 +520,17 @@ def fy_matrix(data: dict[str, Any], nav_loader, strict_nav: bool = False, daily_
         since[g] = cv if cv is not None else dv
         if cv is None and dv is not None:
             srep.append(g)
+    for g, v in ((comp or {}).get("since_abs") or {}).items():
+        since[g] = v  # sub-one-year: the recomputed absolute return wins over the provider's annualised XIRR
+        if g in srep:
+            srep.remove(g)
     hdr = dash.get("header") or {}
     inc = (comp or {}).get("inception") or (dash.get("from") or "")
     news = [y["new"] for y in years]
     return {
         "inception": inc, "from": (comp or {}).get("from") or dash.get("from") or inc, "to": (comp or {}).get("to") or dash.get("to") or "",
         "years": years, "exact": (comp or {}).get("exact", True), "since": since, "since_rep": srep, "since_work": (comp or {}).get("since_work", {}),
+        "since_abs": sorted((comp or {}).get("since_abs") or {}),
         "net_new": sum(news) if news and all(n is not None for n in news) else dash.get("net_investment"),
         "classes": (comp or {}).get("classes", []), "header": hdr, "est": (comp or {}).get("est", []),
         "schemes": (comp or {}).get("schemes", []),  # scheme-wise units / cost / value behind every portfolio total

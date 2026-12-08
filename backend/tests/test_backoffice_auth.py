@@ -205,7 +205,7 @@ def test_staff_edit_login_password_delete_and_welcome_email(client, monkeypatch)
     body = {"name": "New Person", "email": f"{tag}@example.com", "role": "admin", "password": "first-pass-123"}
     r = client.post("/api/backoffice/staff/provision", json=body, headers=h)
     assert r.json()["welcome_email"] == "sent"
-    assert sent[0][0] == body["email"] and "first-pass-123" not in sent[0][1]
+    assert sent[0][0] == body["email"] and "first-pass-123" in sent[0][1]
 
     url = f"/api/backoffice/staff/{r.json()['staff_member']['id']}"
     r = client.patch(url, json={"name": "Renamed", "email": f"u{tag}", "password": "second-pass-123"}, headers=h)

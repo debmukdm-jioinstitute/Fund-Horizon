@@ -2277,15 +2277,15 @@ def list_staff_members(admin: Annotated[dict, Depends(require_role("admin"))]):
     return {"data": _REPO.list_staff()}
 
 
-def _welcome_email(name: str, login: str) -> str:
-    """Best effort: a mail failure never undoes the account. The password is deliberately not emailed."""
+def _welcome_email(name: str, login: str, password: str) -> str:
+    """Best effort: a mail failure never undoes the account. Emails the password at the owner's request."""
     if "@" not in login:
         return "no_address"
     try:
         send_email(login, "Welcome to Fund Horizon",
                    f"Hello {name},\n\nYour Fund Horizon staff account is ready.\n\n"
-                   f"Sign in: https://fundhorizon.website/login\nLogin ID: {login}\n\n"
-                   "Your administrator will share your password with you.\n\nFund Horizon")
+                   f"Sign in: https://fundhorizon.website/login\nLogin ID: {login}\nPassword: {password}\n\n"
+                   "Keep this email private.\n\nFund Horizon")
     except MailerError as e:
         logging.getLogger(__name__).warning("welcome email not sent: %s", e)
         return "failed"
@@ -2329,7 +2329,7 @@ def provision_staff_member(
             },
         )
         _REPO.log_audit(admin["id"], "staff_promoted", "staff", existing["id"], {"email": email, "role": body.role})
-        return {"success": True, "action": "promoted", "welcome_email": _welcome_email(body.name, email), "staff": updated, "staff_member": updated, "temporary_password": temporary_password}
+        return {"success": True, "action": "promoted", "welcome_email": _welcome_email(body.name, email, password), "staff": updated, "staff_member": updated, "temporary_password": temporary_password}
     else:
         created = repo.create_customer(
             name=body.name,
@@ -2348,7 +2348,7 @@ def provision_staff_member(
             },
         )
         _REPO.log_audit(admin["id"], "staff_created", "staff", created["id"], {"email": email, "role": body.role})
-        return {"success": True, "action": "created", "welcome_email": _welcome_email(body.name, email), "staff": created, "staff_member": created, "temporary_password": temporary_password}
+        return {"success": True, "action": "created", "welcome_email": _welcome_email(body.name, email, password), "staff": created, "staff_member": created, "temporary_password": temporary_password}
 
 
 STAFF_ROLES = ("admin", "analyst", "rm", "operations", "read_only", "compliance")

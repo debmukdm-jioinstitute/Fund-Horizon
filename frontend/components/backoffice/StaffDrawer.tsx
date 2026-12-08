@@ -380,7 +380,7 @@ export default function StaffDrawer({ mode, member, onClose, onDone }: StaffDraw
             )}
             <p className={`text-[13px] ${mutedCls}`}>
               {created.welcomeEmail === "sent"
-                ? "Welcome email sent. It does not contain the password."
+                ? "Welcome email sent with the login ID and password."
                 : created.welcomeEmail === "no_address"
                   ? "No welcome email: the login is a username, not an email address."
                   : "Welcome email could not be sent. Share the login details yourself."}

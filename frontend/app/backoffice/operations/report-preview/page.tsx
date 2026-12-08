@@ -5,28 +5,23 @@ import { PREVIEW_KEY, call } from "@/components/operations/ClientReport";
 import ExplainViewer from "@/components/operations/ExplainViewer";
 import type { Ctx } from "@/lib/report-methods";
 
-// Keys match SECTION_KEYS in backend/app/report/client_report.py; the PDF prints the ticked ones in the order shown here.
+// Client XIRR Summary Report only (methodology step 10): the preview prints exactly these
+// sections, in this order. Keys match SECTION_KEYS in backend/app/report/client_report.py.
+// The legacy full-report sections (charts, benchmark, heatmap, cashflow, risk, stress,
+// transactions) are not offered here; attached source statements stay available as a
+// separate toggle below (attachStatements), not as a section.
 const SECTIONS: [string, string][] = [
   ["kpi", "Headline KPI banner"],
   ["summary", "PMS summary and Mutual fund summary, each separate (totals, XIRR, data gaps)"],
   ["pms", "PMS accounts (provider, contribution, withdrawal, value as on)"],
-  ["holdings", "1. Folio & holding-wise valuation table"],
   ["fy", "Financial-year summary (value, new investments, XIRR, allocation)"],
-  ["charts", "1B. Visual analytics & graphs"],
   ["alloc", "2. Asset-class & category allocation"],
-  ["heatmap", "2B. Category-wise flows & valuation heatmap"],
-  ["cashflow", "2C/2D. Period cash-flow & monthly inflow trend"],
-  ["benchmark", "3. Nifty index benchmark comparison"],
-  ["risk", "4. Quality, risk, capture & drawdown matrix"],
-  ["stress", "5. Stress test & portfolio observations"],
+  ["holdings", "1. Folio & holding-wise valuation table"],
   ["exited", "Schemes fully redeemed or switched out"],
-  ["transactions", "Transaction report (dated transactions per folio)"],
   ["factsheets", "Factsheet & strategy highlights"],
   ["notes", "Notes & regulatory disclosures"],
-  ["annex", "Transaction annexure: attached source statements"],
 ];
 const LABEL = Object.fromEntries(SECTIONS);
-const fyOf = (iso: string) => { const y = +iso.slice(0, 4) - (+iso.slice(5, 7) < 4 ? 1 : 0); return `${y}-${String((y + 1) % 100).padStart(2, "0")}`; };
 
 type Fmt = { margins: { left: number; right: number; top: number; bottom: number }; font_scale: number; indent_mm: number; hide_empty: boolean; hidden: string[]; edits: [string, string][] };
 const FMT0: Fmt = { margins: { left: 10, right: 10, top: 10, bottom: 13 }, font_scale: 1, indent_mm: 0, hide_empty: false, hidden: [], edits: [] };
@@ -37,7 +32,8 @@ type Rep = { client: { name?: string; date?: string }; attach_statements?: boole
 export default function ReportPreview() {
   const [report, setReport] = useState<Rep | null | undefined>(undefined); // undefined = still reading storage
   const [order, setOrder] = useState<string[]>(SECTIONS.map(([k]) => k));
-  const [picked, setPicked] = useState<Set<string>>(new Set(SECTIONS.map(([k]) => k).filter((k) => k !== "transactions"))); // the transaction report is long: opt-in
+  const [picked, setPicked] = useState<Set<string>>(new Set(SECTIONS.map(([k]) => k)));
+  const [attachStatements, setAttachStatements] = useState(true); // attached source statements (annexure): a separate toggle, not a section
   const [mfSplit, setMfSplit] = useState(false); // Portfolio Summary: mutual funds listed per uploaded file
   // Distinct uploaded files holding mutual funds, labelled by the account holder; a repeated holder gets the file name appended.
   const mfFiles = useMemo(() => {
@@ -55,7 +51,6 @@ export default function ReportPreview() {
   const [menu, setMenu] = useState<"" | "sections" | "preview">("");
   const [layoutOpen, setLayoutOpen] = useState(true);
   const frame = useRef<HTMLIFrameElement>(null);
-  const [years, setYears] = useState<Set<string> | null>(null); // FYs shown in the transaction report; null = all
   const [drag, setDrag] = useState<string | null>(null);
   const [url, setUrl] = useState<string | null>(null);
   const [pdf, setPdf] = useState<Blob | null>(null);
@@ -79,13 +74,9 @@ export default function ReportPreview() {
     let r: Rep | null = null;
     try { r = JSON.parse(localStorage.getItem(PREVIEW_KEY) || "null"); } catch { /* corrupt or blocked */ }
     setReport(r);
-    if (r?.attach_statements === false) setPicked((p) => { const n = new Set(p); n.delete("annex"); return n; });
+    if (r?.attach_statements === false) setAttachStatements(false);
   }, []);
 
-  const allYears = useMemo(() => {
-    const rows = (report?.rows ?? []) as { flows?: [string, number][] }[];
-    return Array.from(new Set(rows.flatMap((r) => (r.flows ?? []).map(([d]) => String(d)).filter((d) => /^\d{4}-\d{2}-\d{2}/.test(d)).map(fyOf)))).sort();
-  }, [report]);
   // FY lines with no data at all in every table ("-" everywhere): offered for removal
   const emptyFys = useMemo(() => {
     const ys = ((report?.matrices as { fy?: { years?: { fy: string; value: unknown; new: unknown; xirr: Record<string, unknown>; alloc: unknown }[] } } | undefined)?.fy?.years) ?? [];
@@ -103,7 +94,7 @@ export default function ReportPreview() {
       try {
         const blob = await call<Blob>("/pdf", {
           method: "POST", headers: { "Content-Type": "application/json" }, signal: ctl.signal,
-          body: JSON.stringify({ ...report, sections: chosen, attach_statements: picked.has("annex"), mf_split: mfSplit, mf_labels: Object.fromEntries(mfFiles.map((f) => [f.file, (mfLabels[f.file]?.trim() || f.label).trim()]).filter(([, v]) => v)), txn_years: years && years.size < allYears.length ? Array.from(years) : null,
+          body: JSON.stringify({ ...report, sections: attachStatements ? [...chosen, "annex"] : chosen, attach_statements: attachStatements, mf_split: mfSplit, mf_labels: Object.fromEntries(mfFiles.map((f) => [f.file, (mfLabels[f.file]?.trim() || f.label).trim()]).filter(([, v]) => v)),
             layout: { margins_mm: fmt.margins, font_scale: fmt.font_scale, indent_mm: fmt.indent_mm, hide_empty: fmt.hide_empty, hidden_rows: fmt.hidden, edits: Object.fromEntries(fmt.edits.filter(([a]) => a.trim())) } }),
         }, true);
         if (ctl.signal.aborted) return;
@@ -116,12 +107,11 @@ export default function ReportPreview() {
       } finally { if (!ctl.signal.aborted) setBusy(false); }
     }, 300);
     return () => { clearTimeout(t); ctl.abort(); };
-  }, [report, picked, chosen, years, allYears.length, fmt, mfSplit, mfLabels, mfFiles]);
+  }, [report, picked, chosen, attachStatements, fmt, mfSplit, mfLabels, mfFiles]);
 
   useEffect(() => () => { if (blobUrl.current) URL.revokeObjectURL(blobUrl.current); }, []);
 
   const fileName = useMemo(() => `Portfolio Valuation Report - ${report?.client?.name || "Client"} - ${report?.client?.date || "Report"}.pdf`, [report]);
-  const toggleYear = (y: string) => setYears((p) => { const n = new Set(p ?? allYears); if (n.has(y)) n.delete(y); else n.add(y); return n; });
   const toggle = (k: string) => setPicked((p) => { const n = new Set(p); if (n.has(k)) n.delete(k); else n.add(k); return n; });
   const ZOOMS = ["50", "75", "100", "125", "150", "page-fit"];
   const zoomLabel = (z: string) => (z === "page-fit" ? "Fit page" : `${z}%`);
@@ -222,7 +212,7 @@ export default function ReportPreview() {
                 <button type="button" className={link} onClick={() => setPicked(new Set(SECTIONS.map(([k]) => k)))}>Select all</button>
                 <button type="button" className={link} onClick={() => setPicked(new Set())}>Clear</button>
               </div>
-              {kebab("sections", [["Reset section order", () => setOrder(SECTIONS.map(([k]) => k))], ["Back to the default selection", () => { setOrder(SECTIONS.map(([k]) => k)); setPicked(new Set(SECTIONS.map(([k]) => k).filter((k) => k !== "transactions"))); }]])}
+              {kebab("sections", [["Reset section order", () => setOrder(SECTIONS.map(([k]) => k))], ["Back to the default selection", () => { setOrder(SECTIONS.map(([k]) => k)); setPicked(new Set(SECTIONS.map(([k]) => k))); setAttachStatements(true); }]])}
             </div>
             <p className={`mb-2 mt-2 text-[12px] ${mute}`}>Drag to reorder sections</p>
           </div>
@@ -248,6 +238,10 @@ export default function ReportPreview() {
               <input type="checkbox" className={`${box} mt-0.5`} checked={mfSplit} disabled={!picked.has("summary")} onChange={(e) => setMfSplit(e.target.checked)} />
               <span>Show mutual funds separately for each uploaded file (plus the overall total)</span>
             </label>
+            <label className={`mt-3 flex cursor-pointer items-start gap-2.5 text-[13px] leading-[18px] ${ink}`}>
+              <input type="checkbox" className={`${box} mt-0.5`} checked={attachStatements} onChange={(e) => setAttachStatements(e.target.checked)} />
+              <span>Attach source statements (transaction annexure)</span>
+            </label>
             {picked.has("summary") && mfSplit && mfFiles.length > 1 && (
               <div className="mt-3 space-y-2">
                 <p className={`text-[12px] ${mute}`}>Name on each line. Pre-filled with the account holder read from the statement; edit if wrong.</p>
@@ -255,23 +249,6 @@ export default function ReportPreview() {
                   <input key={f.file} type="text" maxLength={120} aria-label={`Summary name for ${f.file}`} placeholder={f.label} title={f.file}
                     value={mfLabels[f.file] ?? f.label} onChange={(e) => setMfLabels({ ...mfLabels, [f.file]: e.target.value })} className={field} />
                 ))}
-              </div>
-            )}
-            {picked.has("transactions") && allYears.length > 0 && (
-              <div className={`mt-3 border-t ${line} pt-3`}>
-                <p className={`mb-2 text-[13px] font-semibold ${ink}`}>Years in the transaction report</p>
-                <div className="mb-2 flex gap-2">
-                  <button type="button" className={btn} onClick={() => setYears(null)}>All years</button>
-                  <button type="button" className={btn} onClick={() => setYears(new Set())}>None</button>
-                </div>
-                <div className="flex flex-wrap gap-x-3 gap-y-1.5">
-                  {allYears.map((y) => (
-                    <label key={y} className={`flex cursor-pointer items-center gap-1.5 text-[12px] ${ink}`}>
-                      <input type="checkbox" className={box} checked={years === null || years.has(y)} onChange={() => toggleYear(y)} /> {y}
-                    </label>
-                  ))}
-                </div>
-                <p className={`mt-1.5 text-[12px] ${mute}`}>Totals outside the chosen years are stated under each folio, not hidden.</p>
               </div>
             )}
             <p className={`mt-3 text-[12px] ${mute}`}>Reorder with drag or use ↑ / ↓ keys.</p>

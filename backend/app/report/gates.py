@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+from datetime import date
 from typing import Any
 
 MONEY_TOL = 0.01  # rupees
@@ -194,9 +195,28 @@ def _matrix_gates(data: dict[str, Any]) -> list[dict[str, Any]]:
     # G15b (Modified Dietz rule): a part-year FY shows its Modified Dietz
     # period return, marked with a caret, never an annualised XIRR. One
     # failure per year, however many cells break the rule.
-    for y in years:
+    for i, y in enumerate(years):
         period = y.get("period") or {}
         if not period:
+            # part-year window with no period return at all must not print any XIRR,
+            # including a provider-dashboard figure marked †
+            days = y.get("window_days")
+            if days is None:
+                try:
+                    end = date.fromisoformat(y["end"])
+                    if i == 0:
+                        inc = ((data.get("matrices") or {}).get("fy") or {}).get("inception")
+                        start = date.fromisoformat(inc) if inc else None
+                    else:
+                        start = date.fromisoformat(years[i - 1]["end"])
+                    days = (end - start).days if start else None
+                except (KeyError, TypeError, ValueError):
+                    days = None
+            if days is not None and days < 365:
+                bad = [g for g, v in (y.get("xirr") or {}).items() if v is not None]
+                if bad:
+                    out.append({"gate": "G15b", "message": f"{y['fy']} is a part year ({days} days) with no Modified Dietz period return but prints an annualised XIRR ({', '.join(sorted(bad))})",
+                                "row": y["fy"], "expected": "Modified Dietz ^", "actual": y.get("xirr")})
             continue
         rep_part = (y.get("rep") or []) + (y.get("part") or [])
         bad_xirr = [g for g, v in (y.get("xirr") or {}).items()

@@ -9,7 +9,7 @@ import {
   getMfManagers, listMfShortlist, addMfShortlist, removeMfShortlist, mfShortlistCsvUrl, mfScreenerCsvUrl,
   getMfPortfolioCoverage, listMfWatchlists, createMfWatchlist, deleteMfWatchlist,
   type MfScreenerGroup, type MfScreenerRow, type MfManagerDirectoryRow, type MfShortlistItem,
-  type ScreeningPresetItem, type MutualFundItem, type MfScreenerFreshness,
+  type ScreeningPresetItem, type MutualFundItem,
   type MfPortfolioCoverage, type MfWatchlist,
 } from "@/lib/backoffice";
 import { formatISTDate } from "@/lib/terminal-format";
@@ -203,8 +203,6 @@ function MfResearch() {
   const [rows, setRows] = useState<MfScreenerRow[]>([]);
   const [total, setTotal] = useState(0);
   const [groups, setGroups] = useState<MfScreenerGroup[]>([]);
-  const [freshness, setFreshness] = useState<MfScreenerFreshness | null>(null);
-  const [asOf, setAsOf] = useState<string | null | undefined>();
   const [amcs, setAmcs] = useState<string[]>([]);
   const [coverage, setCoverage] = useState<MfPortfolioCoverage | null>(null);
   const [loading, setLoading] = useState(true);
@@ -329,8 +327,6 @@ function MfResearch() {
         setRows(sorted);
         setTotal(res.total);
         setGroups(res.groups);
-        setAsOf(res.as_of);
-        setFreshness(res.screenerMeta ?? null);
         if (amcs.length === 0) {
           const derived = Array.from(new Set(res.data.map((r) => r.amc).filter((x): x is string => typeof x === "string"))).sort();
           if (derived.length) setAmcs(derived);
@@ -516,8 +512,6 @@ function MfResearch() {
     include_unknown: filters.includeUnknown, include_unavailable: filters.includeUnavailable,
     watchlist: tab === "watchlists" ? wlId : undefined,
   };
-  const universeLine = `${filters.category.length ? filters.category.map(catLabel).join(", ") : "All categories"} · ${filters.plan.join(" + ")} plans`;
-  const fresh = freshness ?? { nav_as_of: asOf ?? null };
 
   // Slider bounds per range field, in the field's own units as the backend
   // applies them (returns/CAGR/alpha/volatility/drawdown in %, Sharpe/Sortino/
@@ -595,16 +589,6 @@ function MfResearch() {
   return (
     <ResearchFrame badge="Mutual funds" title="MF Research" back={{ label: "Mutual funds", href: "/backoffice/mutual-funds" }}>
     <div className={`space-y-4 ${compare.selectedIds.length ? "pb-[88px]" : ""}`}>
-      <div className="pb-3 border-b border-[#E5E5E5] dark:border-[#2B3644]">
-        <p className="text-[12px] text-[#706E6B] dark:text-[#A8B4C4] mt-0.5">
-          {universeLine} · {loading && tab !== "managers" && tab !== "shortlist" ? "Loading…" : `${total.toLocaleString("en-IN")} funds`}
-        </p>
-        <p className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4] mt-0.5">
-          Freshness — NAV: {fmtAsOf(fresh.nav_as_of)} · AUM: {fmtAsOf(fresh.aum_as_of)} · Expense ratio: {fmtAsOf(fresh.ter_as_of)} · Managers: {fmtAsOf(fresh.managers_as_of)} · Quartile (computed): {fmtAsOf(fresh.quartile_as_of)}
-        </p>
-        <p className="text-[11px] text-[#706E6B] dark:text-[#A8B4C4] mt-0.5">Past performance is not a guide to future returns. FH Star Rating is our own risk-adjusted rank, not Morningstar&apos;s. Alpha, beta and Treynor are vs category median; the separate &ldquo;vs index TRI&rdquo; columns stay empty until a real total-return index series is ingested, and are never filled with the tracker-fund proxy.</p>
-      </div>
-
       <div role="tablist" className="flex flex-wrap gap-1">
         {(["research", "watchlists", "managers", "shortlist"] as const).map((t) => (
           <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}

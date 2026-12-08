@@ -48,6 +48,17 @@ def test_report_rows_handle_missing_9m_column_and_na():
     assert a["service_type"] == "Discretionary"
 
 
+def test_benchmark_rows_take_the_majority_and_skip_garbage():
+    def row(*cells):
+        return "<tr>" + "".join(f"<td>{c}</td>" for c in cells) + "</tr>"
+    good = row("", "CRISIL Credit Index", "NA", "0.80", "1.54", "4.54", "8.28", "9.58", "9.66", "NA", "NA", "7.0")
+    bad = row("", "CRISIL Credit Index", "NA", "0.01", "0.02", "0.05", "0.08", "0.10", "0.10", "NA", "NA", "1.0")
+    parsed = apmi.parse_benchmarks(REPORT + good * 3 + bad * 2)
+    (b,) = apmi.summarize_benchmarks(parsed, "Debt")
+    assert (b["name"], b["return_1m"], b["return_9m"], b["return_1y"], b["return_2y"], b["return_3y"]) == ("CRISIL Credit Index", 0.8, None, 8.28, 9.58, 9.66)
+    assert len(apmi.parse_report(REPORT + good, "Equity", "D")) == 2
+
+
 def test_candidate_months_are_latest_completed_first():
     assert apmi.candidate_months(datetime(2026, 1, 15, tzinfo=UTC), 3) == ["2025-12-31", "2025-11-30", "2025-10-31"]
     assert apmi.candidate_months(datetime(2026, 3, 1, tzinfo=UTC), 1) == ["2026-02-28"]

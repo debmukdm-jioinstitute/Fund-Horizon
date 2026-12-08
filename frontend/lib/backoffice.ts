@@ -830,12 +830,12 @@ export interface PmsBenchmarkData {
   id: string;
   name: string;
   category: string;
-  return_1m: number;
-  return_3m: number;
-  return_6m: number;
-  return_1y: number;
-  return_3y: number;
-  return_since_inception: number;
+  return_1m?: number;
+  return_3m?: number;
+  return_6m?: number;
+  return_1y?: number;
+  return_3y?: number;
+  return_since_inception?: number;
 }
 
 export const PMS_BENCHMARKS: Record<string, PmsBenchmarkData> = {
@@ -850,51 +850,26 @@ export const PMS_BENCHMARKS: Record<string, PmsBenchmarkData> = {
     return_3y: 9.20,
     return_since_inception: 13.72,
   },
-  "NIFTY 50 TRI": {
-    id: "nifty_50",
-    name: "NIFTY 50 TRI",
-    category: "Large Cap",
-    return_1m: -6.22,
-    return_3m: -4.10,
-    return_6m: 6.85,
-    return_1y: -0.85,
-    return_3y: 11.45,
-    return_since_inception: 14.10,
-  },
-  "NIFTY MIDCAP 150 TRI": {
-    id: "nifty_midcap_150",
-    name: "NIFTY MIDCAP 150 TRI",
-    category: "Mid Cap",
-    return_1m: -5.10,
-    return_3m: -2.90,
-    return_6m: 9.40,
-    return_1y: 5.20,
-    return_3y: 18.60,
-    return_since_inception: 16.80,
-  },
-  "NIFTY SMALLCAP 250 TRI": {
-    id: "nifty_smallcap_250",
-    name: "NIFTY SMALLCAP 250 TRI",
-    category: "Small Cap",
-    return_1m: -4.80,
-    return_3m: -2.20,
-    return_6m: 11.10,
-    return_1y: 7.40,
-    return_3y: 19.80,
-    return_since_inception: 17.20,
-  },
-  "BSE 200 TRI": {
-    id: "bse_200",
-    name: "BSE 200 TRI",
-    category: "Large & Mid Cap",
-    return_1m: -5.80,
-    return_3m: -3.80,
-    return_6m: 7.40,
-    return_1y: -1.50,
-    return_3y: 10.80,
-    return_since_inception: 13.90,
-  },
 };
+
+/** Swap the fallback above for the benchmarks APMI published for the current month. */
+function loadPmsBenchmarks(rows: Json[]) {
+  if (!rows.length) return;
+  for (const k of Object.keys(PMS_BENCHMARKS)) delete PMS_BENCHMARKS[k];
+  for (const r of rows) {
+    const name = String(r.name);
+    PMS_BENCHMARKS[name] = {
+      id: name,
+      name,
+      category: String(r.strategy_type),
+      return_1m: num(r.return_1m),
+      return_3m: num(r.return_3m),
+      return_6m: num(r.return_6m),
+      return_1y: num(r.return_1y),
+      return_3y: num(r.return_3y),
+    };
+  }
+}
 
 export interface PmsScreeningBreakdown {
   score?: number;
@@ -950,7 +925,7 @@ export function evaluatePmsScreening(
 
   const reasons: string[] = [];
 
-  if (r1y === undefined || r3y === undefined) {
+  if (r1y === undefined || r3y === undefined || b1y === undefined || b3y === undefined) {
     return {
       signal: "Needs review",
       reasons: ["Insufficient 3-year performance history to compute reliable screening signal."],
@@ -1021,7 +996,7 @@ export function evaluatePmsScreening(
   // 3. Downside protection & operational scale (30 pts max)
   let downsideResiliencePoints = 0;
   if (r1m !== undefined) {
-    if (b1m < 0) {
+    if (b1m !== undefined && b1m < 0) {
       if (r1m > b1m) {
         downsideResiliencePoints = 15;
         reasons.push(`Demonstrated downside protection in 1M correction (${r1m.toFixed(1)}% vs ${b1m.toFixed(1)}%).`);
@@ -1150,6 +1125,7 @@ export const getPmsStrategies = async (): Promise<BackofficeEnvelope<PmsStrategy
   try {
     raw = await boFetch<Json>("/api/backoffice/pms/strategies");
     asOn = str(raw.as_on) || "";
+    loadPmsBenchmarks(arr(raw.benchmarks));
     apiItems = arr(raw.data).map((r) => mapPmsRow(r, asOn));
   } catch {
     // boFetch failure fallback

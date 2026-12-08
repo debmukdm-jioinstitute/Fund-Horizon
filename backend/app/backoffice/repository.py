@@ -77,6 +77,12 @@ CREATE TABLE IF NOT EXISTS pms_apmi_strategies (
     PRIMARY KEY (provider, strategy_name, strategy_type, service_type, as_on)
 );
 CREATE INDEX IF NOT EXISTS ix_pms_apmi_as_on ON pms_apmi_strategies(as_on);
+CREATE TABLE IF NOT EXISTS pms_apmi_benchmarks (
+    as_on TEXT NOT NULL,
+    name TEXT NOT NULL,
+    data TEXT NOT NULL,
+    PRIMARY KEY (as_on, name)
+);
 CREATE TABLE IF NOT EXISTS pms_strategy_details (
     ia_id TEXT PRIMARY KEY,
     detail_json TEXT NOT NULL,
@@ -998,7 +1004,7 @@ class BackofficeRepository:
         "return_2y", "return_3y", "return_4y", "return_5y", "return_since_inception",
     )
 
-    def replace_pms_universe(self, as_on: str, providers: list[dict[str, Any]], strategies: list[dict[str, Any]]) -> int:
+    def replace_pms_universe(self, as_on: str, providers: list[dict[str, Any]], strategies: list[dict[str, Any]], benchmarks: list[dict[str, Any]] | None = None) -> int:
         """Replace the provider list and that month's strategy rows (older months are kept as history)."""
         now = _utcnow()
         cols = self._PMS_RETURN_COLS
@@ -1029,7 +1035,20 @@ class BackofficeRepository:
                         for s in strategies
                     ],
                 )
+                if benchmarks:
+                    conn.execute("DELETE FROM pms_apmi_benchmarks WHERE as_on = ?", (as_on,))
+                    conn.executemany(
+                        "INSERT OR REPLACE INTO pms_apmi_benchmarks (as_on, name, data) VALUES (?, ?, ?)",
+                        [(as_on, b["name"], json.dumps(b)) for b in benchmarks],
+                    )
             return len(strategies)
+        finally:
+            conn.close()
+
+    def list_pms_benchmarks(self, as_on: str | None) -> list[dict[str, Any]]:
+        conn = self._conn()
+        try:
+            return [json.loads(r[0]) for r in conn.execute("SELECT data FROM pms_apmi_benchmarks WHERE as_on = ? ORDER BY rowid", (as_on,)).fetchall()]
         finally:
             conn.close()
 

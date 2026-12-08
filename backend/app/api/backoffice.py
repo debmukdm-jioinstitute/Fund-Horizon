@@ -232,6 +232,8 @@ def backoffice_pms_strategies(
     cached_benchmarks = _REPO.list_pms_cached_benchmarks()
     cached_managers = _REPO.list_pms_cached_managers()
     cached_inceptions = _REPO.list_pms_cached_inceptions()
+    benchmarks = _REPO.list_pms_benchmarks(as_on)
+    default_perf = next(({k: v for k, v in b.items() if v is not None} for b in benchmarks if b["name"] == "BSE 500 TRI"), None)
     for row in universe:
         if row.get("ia_id") and not row.get("principal_officer"):
             row["principal_officer"] = cached_managers.get(str(row["ia_id"]))
@@ -247,7 +249,7 @@ def backoffice_pms_strategies(
         # Attach evidence-based PMS screening score, rating and Buy/Hold/Sell signal
         try:
             from app.backoffice.pms_screen import score_pms_strategy
-            res_eval = score_pms_strategy(row)
+            res_eval = score_pms_strategy(row, default_perf)
             row["fh_score"] = res_eval["score"]
             row["fh_rating"] = res_eval["rating"]
             row["fh_signal"] = res_eval["signal"]
@@ -278,6 +280,7 @@ def backoffice_pms_strategies(
     ]
     res = {
         "data": universe + manual,
+        "benchmarks": benchmarks,
         "count": len(universe) + len(manual),
         "as_on": as_on,
         "as_of": as_on,

@@ -98,7 +98,7 @@ def refresh_apmi() -> dict[str, Any]:
     if snap is None:
         _REPO.update_source_health(source_id, "unavailable", error_message="APMI returned no providers or strategies", success=False)
         return {"status": "unavailable", "source_id": source_id, "error": "APMI returned no data"}
-    saved = _REPO.replace_pms_universe(snap.as_on, snap.providers, snap.strategies)
+    saved = _REPO.replace_pms_universe(snap.as_on, snap.providers, snap.strategies, snap.benchmarks)
     backfilled = _backfill_apmi_history()
     _REPO.update_source_health(source_id, "ready", success=True)
     return {"status": "success", "source_id": source_id, "records_ingested": saved, "as_on": snap.as_on, "backfilled_months": backfilled}
@@ -124,7 +124,7 @@ def _backfill_apmi_history() -> int:
             continue
         # shortcut: months before APMI's first publication re-fetch every run (~2s each), cap this if the window grows
         if snap:
-            _REPO.replace_pms_universe(snap.as_on, snap.providers, snap.strategies)
+            _REPO.replace_pms_universe(snap.as_on, snap.providers, snap.strategies, snap.benchmarks)
             done += 1
     return done
 

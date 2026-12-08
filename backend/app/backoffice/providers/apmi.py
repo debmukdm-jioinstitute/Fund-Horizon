@@ -11,7 +11,8 @@ import html
 import logging
 import re
 import urllib.parse
-from dataclasses import dataclass
+from collections import Counter
+from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -45,6 +46,7 @@ class ApmiSnapshot:
     as_on: str  # YYYY-MM-DD month end
     providers: list[dict[str, Any]]
     strategies: list[dict[str, Any]]
+    benchmarks: list[dict[str, Any]] = field(default_factory=list)
 
 
 def _text(fragment: str) -> str:
@@ -102,6 +104,39 @@ def parse_report(report_html: str, strategy_type: str, service_code: str) -> lis
     return out
 
 
+def parse_benchmarks(report_html: str) -> list[tuple[str, tuple[float | None, ...]]]:
+    """Benchmark rows (blank provider) of a report requested with "Compare With Benchmark": ``(name, returns)``."""
+    out = []
+    for row in _ROW_RE.findall(report_html):
+        cells = _TD_RE.findall(_COMMENT_RE.sub("", row))
+        if len(cells) < 12 or _text(cells[0]) or not _text(cells[1]):
+            continue
+        values = [_num(_text(c)) for c in cells[3:13]]
+        if len(values) == len(RETURN_COLUMNS) - 1:  # no 9-month column
+            values.insert(RETURN_COLUMNS.index("9m"), None)
+        out.append((_text(cells[1]), tuple(values)))
+    return out
+
+
+def summarize_benchmarks(rows: list[tuple[str, tuple[float | None, ...]]], strategy_type: str) -> list[dict[str, Any]]:
+    """One record per benchmark. APMI repeats it under each strategy, with some odd rows, so take the majority.
+    Since-inception is dropped: it depends on each strategy's inception date."""
+    by_name: dict[str, list[tuple[float | None, ...]]] = {}
+    for name, values in rows:
+        by_name.setdefault(name, []).append(values)
+    out = []
+    for name, all_rows in by_name.items():
+        # rows agreeing on the majority 1-month figure, so garbage rows cannot win the thinner long periods
+        ones = Counter(v[0] for v in all_rows if v[0])
+        agree = [v for v in all_rows if v[0] == ones.most_common(1)[0][0]] if ones else all_rows
+        rec: dict[str, Any] = {"name": name, "strategy_type": strategy_type}
+        for i, key in enumerate(RETURN_COLUMNS[:-1]):
+            seen = Counter(v[i] for v in agree if v[i] is not None)
+            rec[f"return_{key}"] = seen.most_common(1)[0][0] if seen else None
+        out.append(rec)
+    return out
+
+
 def month_end(year: int, month: int) -> str:
     nxt = datetime(year + (month == 12), month % 12 + 1, 1, tzinfo=UTC)
     return (nxt - timedelta(days=1)).strftime("%Y-%m-%d")
@@ -122,7 +157,7 @@ def candidate_months(now: datetime | None = None, count: int = 4) -> list[str]:
 
 def _post_report(client: httpx.Client, as_on: str, strategy_type: str, service: str, provider_ids: list[str]) -> str:
     data = urllib.parse.urlencode(
-        [("asOnDate", as_on), ("servicetype", service), ("strategyname", strategy_type), ("benchmark", "")]
+        [("asOnDate", as_on), ("servicetype", service), ("strategyname", strategy_type), ("benchmark", "benchmark")]
         + [("pmsProvideName", pid) for pid in provider_ids]
     )
     res = client.post(
@@ -151,14 +186,19 @@ def fetch_snapshot(months: list[str] | None = None) -> ApmiSnapshot | None:
         ids = [p["apmi_id"] for p in providers]
         for as_on in months or candidate_months():
             strategies: list[dict[str, Any]] = []
+            benchmarks: list[dict[str, Any]] = []
             for stype in STRATEGY_TYPES:
+                bench_rows: list[tuple[str, tuple[float | None, ...]]] = []
                 for service in SERVICE_TYPES:
                     try:
-                        strategies += parse_report(_post_report(client, as_on, stype, service, ids), stype, service)
+                        report = _post_report(client, as_on, stype, service, ids)
+                        strategies += parse_report(report, stype, service)
+                        bench_rows += parse_benchmarks(report)
                     except httpx.HTTPError as e:
                         logger.warning("APMI %s/%s/%s failed: %s", as_on, stype, service, e)
+                benchmarks += summarize_benchmarks(bench_rows, stype)
             if strategies:
-                return ApmiSnapshot(as_on=as_on, providers=providers, strategies=strategies)
+                return ApmiSnapshot(as_on=as_on, providers=providers, strategies=strategies, benchmarks=benchmarks)
     return None
 
 

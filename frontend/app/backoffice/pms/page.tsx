@@ -305,7 +305,8 @@ function PmsTracker() {
     { key: "fh-details", title: "FH Recommended: details", tag: "Recommended · Structure and fees", text: "Structure, fees, manager and inception for each recommended strategy." },
   ].map((i) => ({ ...i, href: sectionHref(i.key) }));
 
-  const colSpan = 12;
+  const bench = PMS_BENCHMARKS[selectedBenchmark] ?? PMS_BENCHMARKS["BSE 500 TRI"];
+  const colSpan = 13;
   const trayVisible = compare.selectedIds.length > 0;
 
   if (home)
@@ -721,6 +722,25 @@ function PmsTracker() {
                   </tr>
                 ) : (
                   <>
+                    {bench && (!isRecommended || fhSubTab === "returns") && (
+                      <tr className="bg-[#E8F0FE] dark:bg-[#1A2332] font-medium" data-testid="benchmark-row">
+                        <td />
+                        {isRecommended && <td />}
+                        <td>
+                          {bench.name}
+                          <div className="text-[11px] font-normal text-[#706E6B] dark:text-[#A8B4C4]">Benchmark · APMI</div>
+                        </td>
+                        {!isRecommended && <><td>{bench.category}</td><td className="text-right">—</td></>}
+                        {(isRecommended
+                          ? [bench.return_1m, bench.return_3m, bench.return_6m, bench.return_1y, bench.return_3y]
+                          : [bench.return_1m, bench.return_1y, bench.return_3y]
+                        ).map((v, i) => (
+                          <td key={i} className="text-right">{v == null ? "—" : <SignedValue value={v} unit="%" />}</td>
+                        ))}
+                        <td className="text-right" title="APMI reports the benchmark since inception separately for each strategy">—</td>
+                        <td colSpan={isRecommended ? 4 : 5} />
+                      </tr>
+                    )}
                     {pageRows.map((s, idx) => {
                       const warning = pmsReturnWarning(s);
                       const approach = normalizeApproach(s.investment_approach || s.strategy_type) || "—";

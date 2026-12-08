@@ -17,7 +17,7 @@ function ToolBadge({ href, label }: ToolLinkProps) {
       href={href}
       target="_blank"
       rel="noreferrer"
-      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold bg-[#EAF5FE] dark:bg-[#11304F] text-[#0176D3] dark:text-[#1B96FF] border border-[#0176D3]/20 hover:border-[#0176D3] transition mr-1.5 mb-1"
+      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold bg-[#E3EEFF] dark:bg-[#11304F] text-[#1A73E8] dark:text-[#8AB8FF] border border-[#1A73E8]/20 hover:border-[#1A73E8] transition mr-1.5 mb-1"
     >
       <span>{label}</span>
       <span aria-hidden="true" className="text-[10px]">↗</span>
@@ -60,7 +60,7 @@ export function ProcessNote() {
             <span className={muted}>›</span>
             <span className="font-medium text-[#172033] dark:text-[#EDF2F7]">New Joiner Process Note</span>
           </nav>
-          <span className="text-xs px-2.5 py-1 rounded-full bg-[#EAF5FE] dark:bg-[#11304F] text-[#0176D3] dark:text-[#1B96FF] font-semibold border border-[#0176D3]/30">
+          <span className="text-xs px-2.5 py-1 rounded-full bg-[#E3EEFF] dark:bg-[#11304F] text-[#1A73E8] dark:text-[#8AB8FF] font-semibold border border-[#1A73E8]/30">
             Internal SOP &amp; Onboarding
           </span>
         </div>
@@ -100,7 +100,7 @@ export function ProcessNote() {
           <a
             key={href}
             href={href}
-            className="px-3 py-1.5 rounded-full border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#10151C] text-[#536176] dark:text-[#A8B4C4] hover:text-[#0176D3] dark:hover:text-[#1B96FF] hover:border-[#0176D3] transition font-medium"
+            className="px-3 py-1.5 rounded-full border border-[#E4E9EF] dark:border-[#2B3644] bg-white dark:bg-[#10151C] text-[#536176] dark:text-[#A8B4C4] hover:text-[#1A73E8] dark:hover:text-[#8AB8FF] hover:border-[#1A73E8] transition font-medium"
           >
             {label}
           </a>
@@ -110,14 +110,14 @@ export function ProcessNote() {
       {/* 1. What is Fund Horizon? */}
       <section id="sec-1" className={`${card} p-6 space-y-4`}>
         <div className="flex items-center gap-2.5">
-          <span className="flex items-center justify-center w-7 h-7 rounded-full bg-[#0176D3]/10 text-[#0176D3] dark:text-[#1B96FF] font-bold text-sm">1</span>
+          <span className="flex items-center justify-center w-7 h-7 rounded-full bg-[#1A73E8]/10 text-[#1A73E8] dark:text-[#8AB8FF] font-bold text-sm">1</span>
           <h2 className="text-xl font-bold text-[#172033] dark:text-[#EDF2F7]">What is Fund Horizon?</h2>
         </div>
         <p className="text-[15px] text-[#172033] dark:text-[#EDF2F7] leading-relaxed">
           Fund Horizon is our one-stop platform for <strong>mutual fund and PMS (portfolio management services) research</strong> and for the <strong>day-to-day client work</strong> around it: client records, forms, monthly valuations and reports. Data is pulled in automatically from public sources (AMFI for NAVs, APMI for PMS performance, news feeds, etc.), so you rarely type numbers by hand.
         </p>
-        <div className="p-4 rounded-lg bg-[#EAF5FE]/60 dark:bg-[#11304F]/40 border border-[#0176D3]/20 text-[14.5px] leading-relaxed">
-          <p className="font-medium text-[#0176D3] dark:text-[#1B96FF] mb-1">🤖 Claude AI Integration</p>
+        <div className="p-4 rounded-lg bg-[#E3EEFF]/60 dark:bg-[#11304F]/40 border border-[#1A73E8]/20 text-[14.5px] leading-relaxed">
+          <p className="font-medium text-[#1A73E8] dark:text-[#8AB8FF] mb-1">🤖 Claude AI Integration</p>
           <p className="text-[#172033] dark:text-[#EDF2F7]">
             You can work directly in the website (<strong>Backoffice</strong>), or simply <strong>ask Claude in plain English</strong>. Claude uses the Fund Horizon tools for you. Example: <em>&ldquo;Show me the top large-cap funds and compare the best two.&rdquo;</em>
           </p>
@@ -127,7 +127,7 @@ export function ProcessNote() {
       {/* 2. The work at a glance */}
       <section id="sec-2" className={`${card} p-6 space-y-4`}>
         <div className="flex items-center gap-2.5">
-          <span className="flex items-center justify-center w-7 h-7 rounded-full bg-[#0176D3]/10 text-[#0176D3] dark:text-[#1B96FF] font-bold text-sm">2</span>
+          <span className="flex items-center justify-center w-7 h-7 rounded-full bg-[#1A73E8]/10 text-[#1A73E8] dark:text-[#8AB8FF] font-bold text-sm">2</span>
           <h2 className="text-xl font-bold text-[#172033] dark:text-[#EDF2F7]">The work at a glance</h2>
         </div>
         <div className="overflow-x-auto rounded-lg border border-[#E4E9EF] dark:border-[#2B3644]">
@@ -187,7 +187,7 @@ export function ProcessNote() {
       {/* 3. Research (mutual funds and PMS) */}
       <section id="sec-3" className={`${card} p-6 space-y-5`}>
         <div className="flex items-center gap-2.5">
-          <span className="flex items-center justify-center w-7 h-7 rounded-full bg-[#0176D3]/10 text-[#0176D3] dark:text-[#1B96FF] font-bold text-sm">3</span>
+          <span className="flex items-center justify-center w-7 h-7 rounded-full bg-[#1A73E8]/10 text-[#1A73E8] dark:text-[#8AB8FF] font-bold text-sm">3</span>
           <h2 className="text-xl font-bold text-[#172033] dark:text-[#EDF2F7]">Research (mutual funds and PMS)</h2>
         </div>
 
@@ -226,7 +226,7 @@ export function ProcessNote() {
       {/* 4. Forms */}
       <section id="sec-4" className={`${card} p-6 space-y-4`}>
         <div className="flex items-center gap-2.5">
-          <span className="flex items-center justify-center w-7 h-7 rounded-full bg-[#0176D3]/10 text-[#0176D3] dark:text-[#1B96FF] font-bold text-sm">4</span>
+          <span className="flex items-center justify-center w-7 h-7 rounded-full bg-[#1A73E8]/10 text-[#1A73E8] dark:text-[#8AB8FF] font-bold text-sm">4</span>
           <h2 className="text-xl font-bold text-[#172033] dark:text-[#EDF2F7]">Forms (CAMS, KFintech, AMCs, PMS)</h2>
         </div>
         <p className={`text-[14.5px] ${muted}`}>
@@ -235,25 +235,25 @@ export function ProcessNote() {
 
         <ol className="grid gap-3 sm:grid-cols-2 text-[14.5px]">
           <li className="p-4 rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-[#F7F9FB] dark:bg-[#171E27] space-y-1">
-            <div className="font-bold text-[#0176D3] dark:text-[#1B96FF]">Step 1 · Search or Browse</div>
+            <div className="font-bold text-[#1A73E8] dark:text-[#8AB8FF]">Step 1 · Search or Browse</div>
             <p className="text-[#172033] dark:text-[#EDF2F7]">
               Browse <strong>Official Forms</strong>. Hundreds of official publisher PDFs grouped by purpose: purchase, redemption, switch, SIP stop, bank mandate, nominee, KYC, FATCA, PAN, contact update, transmission (death claim), etc.
             </p>
           </li>
           <li className="p-4 rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-[#F7F9FB] dark:bg-[#171E27] space-y-1">
-            <div className="font-bold text-[#0176D3] dark:text-[#1B96FF]">Step 2 · Pick Registrar</div>
+            <div className="font-bold text-[#1A73E8] dark:text-[#8AB8FF]">Step 2 · Pick Registrar</div>
             <p className="text-[#172033] dark:text-[#EDF2F7]">
               Pick the right form for the client&apos;s mutual fund registrar (<strong>CAMS</strong> or <strong>KFintech</strong>) or the AMC&apos;s own specialized slip.
             </p>
           </li>
           <li className="p-4 rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-[#F7F9FB] dark:bg-[#171E27] space-y-1">
-            <div className="font-bold text-[#0176D3] dark:text-[#1B96FF]">Step 3 · Form Fields &amp; Auto-fill</div>
+            <div className="font-bold text-[#1A73E8] dark:text-[#8AB8FF]">Step 3 · Form Fields &amp; Auto-fill</div>
             <p className="text-[#172033] dark:text-[#EDF2F7]">
               Use <strong>Form Fields</strong> to inspect what the form requires, then launch <strong>Form Fill</strong> to auto-draw the client&apos;s details directly onto the publisher PDF from CRM.
             </p>
           </li>
           <li className="p-4 rounded-lg border border-[#E4E9EF] dark:border-[#2B3644] bg-[#F7F9FB] dark:bg-[#171E27] space-y-1">
-            <div className="font-bold text-[#0176D3] dark:text-[#1B96FF]">Step 4 · Review &amp; Sign</div>
+            <div className="font-bold text-[#1A73E8] dark:text-[#8AB8FF]">Step 4 · Review &amp; Sign</div>
             <p className="text-[#172033] dark:text-[#EDF2F7]">
               Review the filled PDF, obtain the client&apos;s wet or digital signature, and submit to the RTA/AMC.
             </p>
@@ -264,7 +264,7 @@ export function ProcessNote() {
       {/* 5. Client monthly reports (valuation) */}
       <section id="sec-5" className={`${card} p-6 space-y-4`}>
         <div className="flex items-center gap-2.5">
-          <span className="flex items-center justify-center w-7 h-7 rounded-full bg-[#0176D3]/10 text-[#0176D3] dark:text-[#1B96FF] font-bold text-sm">5</span>
+          <span className="flex items-center justify-center w-7 h-7 rounded-full bg-[#1A73E8]/10 text-[#1A73E8] dark:text-[#8AB8FF] font-bold text-sm">5</span>
           <h2 className="text-xl font-bold text-[#172033] dark:text-[#EDF2F7]">Client monthly reports (valuation)</h2>
         </div>
         <p className="text-[14.5px] text-[#172033] dark:text-[#EDF2F7]">
@@ -291,7 +291,7 @@ export function ProcessNote() {
       {/* 6. Portfolio review and risk profiling */}
       <section id="sec-6" className={`${card} p-6 space-y-4`}>
         <div className="flex items-center gap-2.5">
-          <span className="flex items-center justify-center w-7 h-7 rounded-full bg-[#0176D3]/10 text-[#0176D3] dark:text-[#1B96FF] font-bold text-sm">6</span>
+          <span className="flex items-center justify-center w-7 h-7 rounded-full bg-[#1A73E8]/10 text-[#1A73E8] dark:text-[#8AB8FF] font-bold text-sm">6</span>
           <h2 className="text-xl font-bold text-[#172033] dark:text-[#EDF2F7]">Portfolio review and risk profiling</h2>
         </div>
         <ol className="list-decimal list-outside pl-5 space-y-2.5 text-[14.5px] text-[#172033] dark:text-[#EDF2F7]">
@@ -316,13 +316,13 @@ export function ProcessNote() {
       {/* 7. Client records (CRM) */}
       <section id="sec-7" className={`${card} p-6 space-y-3`}>
         <div className="flex items-center gap-2.5">
-          <span className="flex items-center justify-center w-7 h-7 rounded-full bg-[#0176D3]/10 text-[#0176D3] dark:text-[#1B96FF] font-bold text-sm">7</span>
+          <span className="flex items-center justify-center w-7 h-7 rounded-full bg-[#1A73E8]/10 text-[#1A73E8] dark:text-[#8AB8FF] font-bold text-sm">7</span>
           <h2 className="text-xl font-bold text-[#172033] dark:text-[#EDF2F7]">Client records (CRM)</h2>
         </div>
         <p className="text-[14.5px] text-[#172033] dark:text-[#EDF2F7] leading-relaxed">
           Clients are structured into <strong>households (a family unit)</strong>. Always create the household first, then add individual client family members inside it.
         </p>
-        <div className="p-3.5 rounded-lg bg-[#EAF5FE]/70 dark:bg-[#11304F]/50 border border-[#0176D3]/20 text-[14px]">
+        <div className="p-3.5 rounded-lg bg-[#E3EEFF]/70 dark:bg-[#11304F]/50 border border-[#1A73E8]/20 text-[14px]">
           <strong>💡 Keep records accurate:</strong> Official forms, monthly valuation batches, and consolidated portfolio reports pull identity, PAN, and bank details directly from CRM fields.
         </div>
       </section>
@@ -330,7 +330,7 @@ export function ProcessNote() {
       {/* 8. Recurring tasks: what to do and when */}
       <section id="sec-8" className={`${card} p-6 space-y-5`}>
         <div className="flex items-center gap-2.5">
-          <span className="flex items-center justify-center w-7 h-7 rounded-full bg-[#0176D3]/10 text-[#0176D3] dark:text-[#1B96FF] font-bold text-sm">8</span>
+          <span className="flex items-center justify-center w-7 h-7 rounded-full bg-[#1A73E8]/10 text-[#1A73E8] dark:text-[#8AB8FF] font-bold text-sm">8</span>
           <h2 className="text-xl font-bold text-[#172033] dark:text-[#EDF2F7]">Recurring tasks: what to do and when</h2>
         </div>
         <p className="text-[14.5px] text-[#172033] dark:text-[#EDF2F7]">
@@ -351,32 +351,32 @@ export function ProcessNote() {
               <tr>
                 <td className="py-3 px-4 font-semibold">Daily</td>
                 <td className="py-3 px-4">Answer client service queries and log them in the Service Tracker</td>
-                <td className="py-3 px-4 text-[#0176D3] dark:text-[#1B96FF] font-medium">Same day</td>
+                <td className="py-3 px-4 text-[#1A73E8] dark:text-[#8AB8FF] font-medium">Same day</td>
               </tr>
               <tr>
                 <td className="py-3 px-4 font-semibold">Daily</td>
                 <td className="py-3 px-4">Fill forms needed for those queries</td>
-                <td className="py-3 px-4 text-[#0176D3] dark:text-[#1B96FF] font-medium">Same day</td>
+                <td className="py-3 px-4 text-[#1A73E8] dark:text-[#8AB8FF] font-medium">Same day</td>
               </tr>
               <tr>
                 <td className="py-3 px-4 font-semibold">Weekly</td>
                 <td className="py-3 px-4">Review client portfolios as valuation reports are uploaded</td>
-                <td className="py-3 px-4 text-[#0176D3] dark:text-[#1B96FF] font-medium">Each week</td>
+                <td className="py-3 px-4 text-[#1A73E8] dark:text-[#8AB8FF] font-medium">Each week</td>
               </tr>
               <tr>
                 <td className="py-3 px-4 font-semibold">Monthly</td>
                 <td className="py-3 px-4">Send monthly report to clients with more than 1 Cr AUM</td>
-                <td className="py-3 px-4 text-[#0176D3] dark:text-[#1B96FF] font-medium">1st to 7th of the month</td>
+                <td className="py-3 px-4 text-[#1A73E8] dark:text-[#8AB8FF] font-medium">1st to 7th of the month</td>
               </tr>
               <tr>
                 <td className="py-3 px-4 font-semibold">Monthly</td>
                 <td className="py-3 px-4">Update the PMS and mutual fund tracker</td>
-                <td className="py-3 px-4 text-[#0176D3] dark:text-[#1B96FF] font-medium">On or before the 10th</td>
+                <td className="py-3 px-4 text-[#1A73E8] dark:text-[#8AB8FF] font-medium">On or before the 10th</td>
               </tr>
               <tr>
                 <td className="py-3 px-4 font-semibold">Monthly &amp; quarterly</td>
                 <td className="py-3 px-4">Track FH recommended mutual funds and PMS</td>
-                <td className="py-3 px-4 text-[#0176D3] dark:text-[#1B96FF] font-medium">Monthly check, quarterly review</td>
+                <td className="py-3 px-4 text-[#1A73E8] dark:text-[#8AB8FF] font-medium">Monthly check, quarterly review</td>
               </tr>
               <tr>
                 <td className="py-3 px-4 font-semibold">Every 6 months</td>
@@ -392,10 +392,10 @@ export function ProcessNote() {
           <div className="p-4 rounded-lg bg-[#F7F9FB] dark:bg-[#171E27] border border-[#E4E9EF] dark:border-[#2B3644] space-y-2">
             <h4 className="font-bold text-[#172033] dark:text-[#EDF2F7]">Daily Routines</h4>
             <p className="text-[14px] leading-relaxed">
-              <strong>1. Client service queries:</strong> Clients write in with requests such as email/mobile updates, investment queries, or redemption inquiries. Every query goes into the <Link href="/backoffice/service-desk" className="underline font-medium text-[#0176D3]">Service Tracker</Link>. Log it when it arrives, and update it when done.
+              <strong>1. Client service queries:</strong> Clients write in with requests such as email/mobile updates, investment queries, or redemption inquiries. Every query goes into the <Link href="/backoffice/service-desk" className="underline font-medium text-[#1A73E8]">Service Tracker</Link>. Log it when it arrives, and update it when done.
             </p>
             <p className="text-[14px] leading-relaxed">
-              <strong>2. Form filling:</strong> Many queries require a form (nominee update, change of bank mandate, KYC). Pick from <Link href="/backoffice/operations" className="underline font-medium text-[#0176D3]">Official Forms</Link> and generate it using <em>Form Fill</em>.
+              <strong>2. Form filling:</strong> Many queries require a form (nominee update, change of bank mandate, KYC). Pick from <Link href="/backoffice/operations" className="underline font-medium text-[#1A73E8]">Official Forms</Link> and generate it using <em>Form Fill</em>.
             </p>
           </div>
 
@@ -424,7 +424,7 @@ export function ProcessNote() {
       {/* 9. Golden rules */}
       <section id="sec-9" className={`${card} p-6 space-y-4`}>
         <div className="flex items-center gap-2.5">
-          <span className="flex items-center justify-center w-7 h-7 rounded-full bg-[#0176D3]/10 text-[#0176D3] dark:text-[#1B96FF] font-bold text-sm">9</span>
+          <span className="flex items-center justify-center w-7 h-7 rounded-full bg-[#1A73E8]/10 text-[#1A73E8] dark:text-[#8AB8FF] font-bold text-sm">9</span>
           <h2 className="text-xl font-bold text-[#172033] dark:text-[#EDF2F7]">Golden rules</h2>
         </div>
 
@@ -459,7 +459,7 @@ export function ProcessNote() {
       {/* 10. Suggested first week */}
       <section id="sec-10" className={`${card} p-6 space-y-4`}>
         <div className="flex items-center gap-2.5">
-          <span className="flex items-center justify-center w-7 h-7 rounded-full bg-[#0176D3]/10 text-[#0176D3] dark:text-[#1B96FF] font-bold text-sm">10</span>
+          <span className="flex items-center justify-center w-7 h-7 rounded-full bg-[#1A73E8]/10 text-[#1A73E8] dark:text-[#8AB8FF] font-bold text-sm">10</span>
           <h2 className="text-xl font-bold text-[#172033] dark:text-[#EDF2F7]">Suggested first week (Onboarding Roadmap)</h2>
         </div>
         <p className={`text-[14px] ${muted}`}>
@@ -529,7 +529,7 @@ export function ProcessNote() {
                       className={`mt-0.5 w-5 h-5 rounded flex items-center justify-center border text-xs font-bold transition cursor-pointer ${
                         done
                           ? "bg-emerald-600 text-white border-emerald-600"
-                          : "border-[#A8B4C4] bg-white dark:bg-[#10151C] text-transparent hover:border-[#0176D3]"
+                          : "border-[#A8B4C4] bg-white dark:bg-[#10151C] text-transparent hover:border-[#1A73E8]"
                       }`}
                       aria-label={`Mark ${item.title} as ${done ? "incomplete" : "complete"}`}
                     >

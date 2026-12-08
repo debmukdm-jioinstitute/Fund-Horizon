@@ -142,202 +142,161 @@ export function ProcessNoteBrowser() {
   const openPhaseTotal = countSteps(openPhase);
   const searching = query.trim().length > 0;
 
+  const bar = "h-full rounded-full bg-gradient-to-r from-[#4C9AFF] to-[#1A73E8] transition-[width] duration-700 ease-out";
+
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {/* Header: title, back link, overall progress, search, print */}
-      <div className="flex flex-col gap-3 border-b border-terminal-border pb-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h1 className="text-[20px] font-medium tracking-tight text-terminal-primary">
+      <header className="terminal-panel space-y-4 p-4 sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="text-[28px] font-medium leading-tight tracking-tight text-terminal-primary sm:text-[40px]">
               Process Note
             </h1>
-            <p className="text-[13px] text-terminal-secondary">
+            <p className="mt-1 text-[14px] text-terminal-secondary">
               {PROCESS_NOTE_META.title} (version {PROCESS_NOTE_META.version}, revised{" "}
               {PROCESS_NOTE_META.revision}). Tick each step as you finish it.
             </p>
           </div>
-          <div className="flex items-center gap-2">
-            <Link href="/backoffice" className="terminal-btn text-[12px] py-1 px-2.5">
-              Back to backoffice
+          <div className="flex flex-wrap items-center gap-2 print:hidden">
+            <Link href="/backoffice" className="terminal-btn">
+              <span aria-hidden>←</span> Back to backoffice
             </Link>
-            <button
-              type="button"
-              onClick={() => window.print()}
-              className="terminal-btn text-[12px] py-1 px-2.5"
-              title="Print the open topic"
-            >
+            <button type="button" onClick={() => window.print()} className="terminal-btn-accent" title="Print the open topic">
               Print this topic
             </button>
           </div>
         </div>
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <label className="flex flex-1 items-center gap-2 border border-terminal-border bg-terminal-surface px-2.5 py-1.5">
-            <span className="text-[13px] text-terminal-secondary">Search</span>
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search phases, topics and steps"
-              aria-label="Search the Process Note"
-              className="min-w-0 flex-1 bg-transparent text-[13px] text-terminal-primary outline-none placeholder:text-terminal-secondary"
-            />
-            {query && (
-              <button
-                type="button"
-                onClick={() => setQuery("")}
-                className="text-[12px] text-terminal-accent"
-              >
-                Clear
-              </button>
-            )}
-          </label>
-          <div className="flex min-w-0 flex-1 items-center gap-2" aria-label="Overall progress">
-            <div className="h-2 min-w-0 flex-1 rounded bg-terminal-surface border border-terminal-border">
-              <div
-                className="h-full rounded bg-terminal-accent"
-                style={{ width: `${overallPct}%` }}
-              />
-            </div>
-            <span className="shrink-0 text-[12px] text-terminal-secondary">
-              {tickedTotal} of {totalSteps} steps done ({overallPct}%)
-            </span>
+        <div className="flex flex-wrap items-center gap-3" aria-label="Overall progress">
+          <div className="h-3 min-w-[10rem] flex-1 overflow-hidden rounded-full bg-terminal-accentBg">
+            <div className={bar} style={{ width: `${overallPct}%` }} />
           </div>
-        </div>
-      </div>
-
-      {/* Mobile: phase picker + topic list */}
-      <div className="space-y-2 md:hidden">
-        <button
-          type="button"
-          onClick={() => setMobileNavOpen((o) => !o)}
-          aria-expanded={mobileNavOpen}
-          className="terminal-btn w-full justify-between text-[13px] py-2 px-3"
-        >
-          <span>
-            Phase {openPhase.number}: {openPhase.title}
+          <span className="shrink-0 text-[13px] text-terminal-secondary">
+            <strong className="text-[20px] font-medium text-terminal-accent">{overallPct}%</strong>{" "}
+            ({tickedTotal} of {totalSteps} steps done)
           </span>
-          <span aria-hidden>{mobileNavOpen ? "Hide" : "Show"}</span>
-        </button>
-        {mobileNavOpen && (
-          <div className="space-y-1 border border-terminal-border bg-terminal-surface p-2">
-            {visiblePhases.map((phase) => {
-              const done = countTicked(phase, tickSet);
-              const total = countSteps(phase);
-              return (
-                <button
-                  key={phase.id}
-                  type="button"
-                  onClick={() => {
-                    setOpenPhaseId(phase.id);
-                    const first = phase.topics[0];
-                    if (first) setOpenTopicId(first.id);
-                  }}
-                  aria-current={phase.id === openPhaseId ? "true" : undefined}
-                  className="block w-full rounded border border-terminal-border bg-terminal-bg px-2 py-1.5 text-left text-[13px] text-terminal-primary"
-                >
-                  Phase {phase.number}: {highlight(phase.title, query)} ({done}/{total})
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </div>
+        </div>
+        <div role="search" className="flex items-center gap-3 bg-terminal-surface px-4 py-1.5 print:hidden">
+          <span aria-hidden className="text-[18px] text-terminal-accent">⌕</span>
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search phases, topics and steps"
+            aria-label="Search the Process Note"
+            className="h-9 min-w-0 flex-1 bg-transparent text-[16px] text-terminal-primary placeholder:text-terminal-secondary"
+          />
+          {query && (
+            <button type="button" onClick={() => setQuery("")} className="terminal-btn fh-pop">
+              Clear
+            </button>
+          )}
+        </div>
+      </header>
 
-      <div className="flex gap-4">
+      <button
+        type="button"
+        onClick={() => setMobileNavOpen((o) => !o)}
+        aria-expanded={mobileNavOpen}
+        className="terminal-btn-accent !h-auto min-h-[44px] w-full !justify-between !whitespace-normal py-2 text-left md:hidden print:hidden"
+      >
+        <span>
+          Phase {openPhase.number}: {openPhase.title}
+        </span>
+        <span className="shrink-0">{mobileNavOpen ? "Hide ▲" : "All topics ▼"}</span>
+      </button>
+
+      <div className="flex flex-col gap-5 md:flex-row md:items-start">
         {/* Left: phases and topics */}
-        <nav aria-label="Phases and topics" className="hidden w-72 shrink-0 md:block">
-          <div className="space-y-1">
-            {visiblePhases.map((phase) => {
-              const done = countTicked(phase, tickSet);
-              const total = countSteps(phase);
-              const pct = total ? Math.round((done / total) * 100) : 0;
-              const open = phase.id === openPhaseId;
-              return (
-                <div key={phase.id} className="border border-terminal-border bg-terminal-surface">
-                  <button
-                    type="button"
-                    onClick={() => setOpenPhaseId(phase.id)}
-                    aria-expanded={open}
-                    className="flex w-full items-center justify-between gap-2 px-2 py-1.5 text-left"
-                  >
-                    <span className="text-[13px] font-medium text-terminal-primary">
-                      Phase {phase.number}: {highlight(phase.title, query)}
+        <nav
+          aria-label="Phases and topics"
+          className={`${mobileNavOpen ? "fh-pop block" : "hidden"} w-full shrink-0 space-y-2 md:sticky md:top-20 md:block md:max-h-[calc(100vh-6rem)] md:w-72 md:overflow-y-auto md:pr-1 print:hidden`}
+        >
+          {visiblePhases.map((phase) => {
+            const done = countTicked(phase, tickSet);
+            const total = countSteps(phase);
+            const pct = total ? Math.round((done / total) * 100) : 0;
+            const open = phase.id === openPhaseId;
+            return (
+              <div key={phase.id} className="rounded-2xl border border-terminal-border bg-terminal-surface p-1.5">
+                <button
+                  type="button"
+                  onClick={() => setOpenPhaseId(phase.id)}
+                  aria-expanded={open}
+                  className="flex w-full items-center gap-2.5 rounded-xl p-1.5 text-left"
+                >
+                  <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[13px] font-medium ${open ? "bg-terminal-accent text-white dark:text-[#0B1626]" : "bg-terminal-accentBg text-terminal-accent"}`}>
+                    {phase.number}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[13px] font-medium text-terminal-primary">
+                      <span className="sr-only">Phase {phase.number}: </span>
+                      {highlight(phase.title, query)}
                     </span>
-                    <span className="shrink-0 text-[11px] text-terminal-secondary">
-                      {done}/{total}
+                    <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-terminal-accentBg">
+                      <span className={`block ${bar}`} style={{ width: `${pct}%` }} />
                     </span>
-                  </button>
-                  <div className="mx-2 h-1.5 rounded bg-terminal-bg border border-terminal-border">
-                    <div
-                      className="h-full rounded bg-terminal-accent"
-                      style={{ width: `${pct}%` }}
-                    />
-                  </div>
-                  {open && (
-                    <ul className="space-y-px px-1 pb-1 pt-1">
-                      {phase.topics.map((topic) => {
-                        const topicDone = topic.steps.filter((s) =>
-                          tickSet.has(s.id),
-                        ).length;
-                        return (
-                          <li key={topic.id}>
-                            <button
-                              type="button"
-                              onClick={() => selectTopic(phase.id, topic.id)}
-                              aria-current={
-                                topic.id === openTopicId && !searching ? "page" : undefined
-                              }
-                              className="flex w-full items-center justify-between gap-2 rounded px-2 py-1 text-left text-[13px] text-terminal-secondary hover:bg-terminal-accentBg hover:text-terminal-primary"
-                            >
-                              <span>
-                                {topic.number} {highlight(topic.title, query)}
-                              </span>
-                              <span className="shrink-0 text-[11px]">
-                                {topicDone}/{topic.steps.length}
-                              </span>
-                            </button>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  )}
-                </div>
-              );
-            })}
-            {visiblePhases.length === 0 && (
-              <p className="text-[13px] text-terminal-secondary">
-                No phase, topic or step matches that search.
-              </p>
-            )}
-          </div>
+                  </span>
+                  <span className="shrink-0 text-[11px] text-terminal-secondary">
+                    {done}/{total}
+                  </span>
+                </button>
+                {open && (
+                  <ul className="fh-pop space-y-1 pt-1">
+                    {phase.topics.map((topic) => {
+                      const topicDone = topic.steps.filter((s) => tickSet.has(s.id)).length;
+                      const current = topic.id === openTopic.id && !searching;
+                      return (
+                        <li key={topic.id}>
+                          <button
+                            type="button"
+                            onClick={() => selectTopic(phase.id, topic.id)}
+                            aria-current={current ? "page" : undefined}
+                            className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-[13px] ${current ? "bg-terminal-accentBg font-medium text-terminal-accent" : "text-terminal-secondary hover:bg-terminal-accentBg hover:text-terminal-primary"}`}
+                          >
+                            <span>
+                              {topic.number} {highlight(topic.title, query)}
+                            </span>
+                            <span className="shrink-0 text-[11px]">
+                              {topicDone}/{topic.steps.length}
+                            </span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
+            );
+          })}
+          {visiblePhases.length === 0 && (
+            <p className="text-[13px] text-terminal-secondary">No phase, topic or step matches that search.</p>
+          )}
         </nav>
 
         {/* Right: search results or the open topic */}
         <div className="min-w-0 flex-1">
           {searching ? (
             <section aria-label="Search results">
-              <h2 className="text-[16px] font-medium text-terminal-primary">
+              <h2 className="text-[20px] font-medium text-terminal-primary">
                 {searchHits.length} matching step{searchHits.length === 1 ? "" : "s"}
               </h2>
-              <p className="text-[13px] text-terminal-secondary">
-                Click a result to open its topic.
-              </p>
-              <ul className="mt-3 space-y-2">
+              <p className="text-[13px] text-terminal-secondary">Click a result to open its topic.</p>
+              <ul className="mt-3 space-y-3">
                 {searchHits.map((hit) => (
-                  <li
-                    key={hit.step.id}
-                    className="border border-terminal-border bg-terminal-surface p-3"
-                  >
+                  <li key={hit.step.id}>
                     <button
                       type="button"
-                      onClick={() => selectTopic(hit.phase.id, hit.topic.id)}
-                      className="text-left"
+                      onClick={() => {
+                        setQuery("");
+                        selectTopic(hit.phase.id, hit.topic.id);
+                      }}
+                      className="w-full rounded-2xl border border-terminal-border bg-terminal-surface p-4 text-left"
                     >
-                      <span className="block text-[12px] text-terminal-secondary">
-                        Phase {hit.phase.number} {hit.phase.title} / {hit.topic.number}{" "}
-                        {hit.topic.title}
+                      <span className="block text-[12px] text-terminal-accent">
+                        Phase {hit.phase.number} {hit.phase.title} / {hit.topic.number} {hit.topic.title}
                       </span>
-                      <span className="block text-[14px] font-medium text-terminal-primary">
+                      <span className="block text-[15px] font-medium text-terminal-primary">
                         {highlight(hit.step.title, query)}
                       </span>
                       <span className="block text-[13px] text-terminal-secondary">
@@ -347,38 +306,34 @@ export function ProcessNoteBrowser() {
                   </li>
                 ))}
                 {searchHits.length === 0 && (
-                  <li className="text-[13px] text-terminal-secondary">
-                    No step matches that search. Try a shorter word.
-                  </li>
+                  <li className="text-[13px] text-terminal-secondary">No step matches that search. Try a shorter word.</li>
                 )}
               </ul>
             </section>
           ) : (
-            <section aria-label="Open topic">
-              <div className="border-b border-terminal-border pb-2">
-                <p className="text-[12px] text-terminal-secondary">
-                  Phase {openPhase.number}: {openPhase.title} (Desktop Procedure page{" "}
-                  {openPhase.dtpPage})
+            <section key={openTopic.id} aria-label="Open topic" className="space-y-3">
+              <div className="terminal-panel p-4 sm:p-5">
+                <p className="text-[12px] font-medium text-terminal-accent">
+                  Phase {openPhase.number}: {openPhase.title} (Desktop Procedure page {openPhase.dtpPage})
                 </p>
-                <h2 className="text-[18px] font-medium text-terminal-primary">
+                <h2 className="mt-1 text-[22px] font-medium leading-tight text-terminal-primary sm:text-[26px]">
                   {openTopic.number} {openTopic.title}
                 </h2>
-                <p className="text-[13px] text-terminal-secondary">{openPhase.intro}</p>
-                {openPhase.href && (
-                  <a
-                    href={openPhase.href}
-                    className="text-[13px] text-terminal-accent underline"
-                  >
-                    Open this part of the backoffice
-                  </a>
-                )}
-                <p className="mt-1 text-[12px] text-terminal-secondary">
-                  {openPhaseTicked} of {openPhaseTotal} steps done in this phase.
-                </p>
+                <p className="mt-1 text-[14px] text-terminal-secondary">{openPhase.intro}</p>
+                <div className="mt-3 flex flex-wrap items-center gap-3">
+                  {openPhase.href && (
+                    <a href={openPhase.href} className="terminal-btn-accent print:hidden">
+                      Open this part of the backoffice <span aria-hidden>↗</span>
+                    </a>
+                  )}
+                  <span className="rounded-full bg-terminal-accentBg px-3 py-1 text-[12px] text-terminal-accent">
+                    {openPhaseTicked} of {openPhaseTotal} steps done in this phase
+                  </span>
+                </div>
               </div>
 
               {isProcessNoteTopic ? (
-                <div className="pt-3">
+                <div>
                   <p className="mb-3 text-[13px] text-terminal-secondary">
                     This is the live New Joiner Process Note from the Academy. The Desktop
                     Procedure lists only its shell (title, 10 sections, checklist, first
@@ -389,30 +344,29 @@ export function ProcessNoteBrowser() {
                   </AcademyProvider>
                 </div>
               ) : (
-                <ol className="mt-3 space-y-2">
-                  {openTopic.steps.map((step) => {
+                <ol className="space-y-3">
+                  {openTopic.steps.map((step, i) => {
                     const done = tickSet.has(step.id);
                     return (
-                      <li
-                        key={step.id}
-                        className="border border-terminal-border bg-terminal-surface p-3"
-                      >
-                        <label className="flex cursor-pointer items-start gap-2">
+                      <li key={step.id} className="fh-up" style={{ animationDelay: `${Math.min(i, 8) * 50}ms` }}>
+                        <label className={`flex cursor-pointer items-start gap-3 rounded-2xl border border-terminal-border p-4 ${done ? "bg-terminal-accentBg" : "bg-terminal-surface"}`}>
                           <input
                             type="checkbox"
                             checked={done}
                             onChange={() => toggleTick(step.id)}
                             aria-label={`Mark step ${step.id} done`}
-                            className="mt-0.5 h-4 w-4 shrink-0 accent-[#1A73E8]"
+                            className="peer sr-only"
                           />
-                          <span>
-                            <span className="block text-[14px] font-medium text-terminal-primary">
-                              {step.title}
-                            </span>
-                            <span className="block text-[13px] leading-relaxed text-terminal-secondary">
-                              {step.body}
-                            </span>
-                            <span className="block text-[11px] text-terminal-secondary">
+                          <span
+                            aria-hidden
+                            className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 border-terminal-accent text-[14px] transition-all duration-300 peer-focus-visible:ring-4 peer-focus-visible:ring-[#4C9AFF] ${done ? "scale-110 bg-terminal-accent text-white dark:text-[#0B1626]" : "text-transparent"}`}
+                          >
+                            ✓
+                          </span>
+                          <span className="min-w-0">
+                            <span className="block text-[15px] font-medium text-terminal-primary">{step.title}</span>
+                            <span className="mt-0.5 block text-[14px] leading-relaxed text-terminal-secondary">{step.body}</span>
+                            <span className="mt-1 block text-[11px] text-terminal-secondary">
                               Step {step.id}
                               {done ? " - done" : ""}
                             </span>

@@ -58,6 +58,8 @@ every number it writes is checked against the engine's output.
 | **5. Plan goals** | Future cost, SIP needed, funded or not, chance of success, and ways to close any gap. |
 | **6. Safety net** | Emergency-fund target and gap, term and health cover gaps. When there is a gap, an illustrative shortlist of researched cover plans appears (curated October 2026; not a recommendation). |
 | **7. PDF** | A branded report with the disclosures on every page. |
+
+Beyond the planner, the platform includes a **Customer Portal** (saved plans, personal finance tracker, read-only CRM view, staff chat), **Public Tools** (CAS reader, FY 2026-27 tax calculator, fund analytics/comparison, FH Academy with NISM modules), a **Staff Back Office** (PMS tracker, Mutual Funds screener with FH Next Wave & overlap/tools, NSE Equities workspace with live Yahoo Finance data, Service Desk, CRM, Risk Profiling Studio, Operations for Client Reports / Portfolio Reviews / XIRR Reviews / official PDF forms, HRMS, Data Health, Settings), and a **Model Context Protocol (`POST /mcp`)** server for Claude.
 | **8. Monthly client reports** | Free self-hosted n8n on the same EC2 reads new statements from Drive on the 3rd of the month, calls the report API, and emails the consolidated PDF only if every gate passes. See [`automation/n8n/README.md`](automation/n8n/README.md). |
 | **8b. Client XIRR Summary Report** | A consolidated XIRR report for a client family: FundsIndia, ProAffluence and Prudent statements plus PMS factsheets, reconciled before calculating, with year-wise mutual fund figures, asset allocation, member-wise splits, fully redeemed schemes, and PMS factsheets. Staff review it on screen first (checks, independent recomputation, every page, as-on dates, open items) and any manual change is recorded with who changed what and why. A platform comparison shows each platform's printed XIRR next to the recomputed figure. See [`docs/xirr/XIRR_METHODOLOGY.md`](docs/xirr/XIRR_METHODOLOGY.md). |
 
@@ -98,7 +100,7 @@ flowchart TB
 
     subgraph EXT["Outside data and services"]
         AMFI["AMFI + mfapi.in<br/>fund NAVs"]
-        MKT["NSE, FRED, ECB, Cboe, US Treasury,<br/>APMI, news RSS"]
+        MKT["NSE, FRED, ECB, Cboe, US Treasury,<br/>APMI, Yahoo Finance, news RSS"]
         FS["Fund house websites<br/>factsheets, manager profiles"]
         OAI["OpenAI<br/>Responses API"]
     end
@@ -146,7 +148,7 @@ refresh fund data on a schedule and commit it back to GitHub, and the API picks 
 | 7 | **cobalt** | Open-source engine behind the Download Content box. Not reachable from the internet. | Docker container `cobalt` on EC2 | Node.js (AGPL-3.0, unmodified) | [`deploy/redeploy.sh`](deploy/redeploy.sh) |
 | 8 | **Server** | The one computer that runs 5, 6, 7 and the tunnel agent. | AWS EC2 `fund-horizon-api`, Mumbai | Ubuntu 24.04, Docker | [`deploy/`](deploy) |
 | 9 | **Data bots** | Scheduled robots that download fund data and commit it to GitHub. | GitHub Actions | Python, Playwright | [`.github/workflows/`](.github/workflows) |
-| 10 | **Fund dataset** | NAV history and metrics for about 3,600 schemes, shipped inside the API image. | In the repo, baked into the image | CSV files | [`data/`](data) |
+| 10 | **Fund dataset** | NAV history and metrics for 3,673 schemes, plus monthly holdings, capture ratios, TRI, and factsheet/manager data. | In the repo, baked into the image | CSV & JSON files | [`data/`](data) |
 | 11 | **AI layer** | Picks funds, writes plain-English explanations. Never does the maths. | Inside the API, calls OpenAI | OpenAI Responses API | [`backend/app/ai/`](backend/app/ai) |
 | 12 | **Source code** | The single source of truth for everything above. | GitHub | git | this repository |
 | 13 | **Client XIRR Summary Report** | The consolidated XIRR report: statement parsers, reconciliation gates, scheme classification, 31 March valuation, XIRR calculator, step 10 report pages, step 11 review screen with audited manual override, and the step 12 platform comparison. | Inside the API (`backend/app/report/xirr/`) and the back office (`frontend/components/operations/XirrReview.tsx`) | Python, FastAPI, reportlab | [`backend/app/report/xirr/`](backend/app/report/xirr/) · [`docs/xirr/`](docs/xirr/) |
@@ -209,21 +211,23 @@ flowchart TB
     AD --> BO["Back office<br/>/backoffice/*"]
     L --> PUB["Public tools<br/>plan wizard, CAS, tax, fund pages,<br/>crossword, lead form, risk profile link"]
     CU --> PL["My plans"]
+    CU --> FIN["Personal finance"]
     CU --> CRM["My CRM (read only)"]
     CU --> CH["Messages (chat with staff)"]
     PUB --> PV["Plan results /plan/id<br/>AI fund picks and backtest"]
-    BO --> OPS["Operations<br/>form filling, paperwork processing,<br/>download content"]
+    BO --> MFR["Mutual funds, PMS, Equities"]
+    BO --> OPS["Operations & Service desk<br/>client reports, portfolio review, forms"]
     BO --> RP["Risk profiling studio"]
-    BO --> CRMB["CRM, chats, research, data health ..."]
+    BO --> CRMB["CRM, HRMS, Academy,<br/>data health, settings & MCP"]
 ```
 
 | Area | Routes (under `frontend/app/`) | What it does |
 |---|---|---|
 | **Landing** | `/` | Two boxes: **Customer** (log in or create account) and **Admin** (goes to `/login`). Signed-in users are sent straight to their area. |
-| **Customer area** | `/account/plans`, `/account/crm`, `/account/messages` | Their saved plans, a read-only view of their household, holdings, SIPs and service requests, and chat with the team. |
-| **Plan and tools** | `/plan/new`, `/plan/[id]`, `/portal/[id]/*`, `/tax`, `/cas`, `/funds/*`, `/learn/*` | Five-minute plan wizard, results (allocation, shortlist, stress test, goals, tax, **AI fund picks with Edit and a backtest**), CAS statement reader, tax planner, fund detail, compare and Q&A, the Academy. |
+| **Customer area** | `/account/plans`, `/account/finance`, `/account/crm`, `/account/messages` | Saved plans, personal finance tracker (income, expenses, debts, savings), read-only view of household/holdings/SIPs/service requests, and chat with the team. |
+| **Plan, Academy & tools** | `/plan/new`, `/plan/[id]`, `/portal/[id]/*`, `/tax`, `/cas`, `/funds/*`, `/knowledge/*`, `/learn/*`, `/verify/employee` | Five-minute plan wizard, results (allocation, shortlist, stress test, goals, tax, **AI fund picks with Edit and backtest**), CAS reader, tax planner, fund detail/compare/Q&A, knowledge guides, FH Academy (including NISM V-A, XV, Investment Adviser, Equity Derivatives modules), and employee verification. |
 | **Lead capture** | `/crossword`, `/lead`, `/risk-profile?ref=...` | Pages reached by QR code or a shared link. They post to the public lead endpoints and the lead lands in the CRM. |
-| **Back office (staff)** | `/backoffice/*` | Overview, **Operations** (form filling, Paperwork Processing, Download Content), **Risk profiling studio**, **CRM** (households, contacts, leads, opportunities, cases), **Customer chats**, mutual funds, PMS, derivatives, macro, micro, flows, impact, research, briefings, data health, Academy admin, Process Note, settings. |
+| **Back office (staff)** | `/backoffice/*` | Overview, **PMS tracker** (APMI benchmarks), **Mutual funds** (Fund Screener with **FH Next Wave**, Performance, Tools & Overlap, Category Returns, Investment Proposal, MF Research), **Equities** (portfolios, research, analytics, rebalance, what-if, screener, compare, watchlist, alerts, notes, technicals, live Yahoo Finance data), **CRM** (households, contacts, leads, opportunities, cases, customer chats), **Service desk** (ticket codes, voice/typed query log, priorities, daily export, monthly report tracker), **Risk profiling** studio, **Operations** (Client Report with live PDF preview, Portfolio Review, XIRR Review, Calculators, Paperwork & Valuation archives, official form filling, Download Content), **HRMS** (employees, letters, Indian payroll, payslips, attendance), **Data health** (Source Adapters Registry), **Academy** admin, **Process Note**, **Settings** (AI control centre, lead capture, Claude MCP token, FH Recommended, staff & permissions, watchlists). |
 | **Admin tools** | `/admin` | Admin control centre (plans, CAS sessions, customers, config). |
 
 The backoffice header has a Process Note button that opens `/backoffice/learn/process-note`, the Desktop Procedure for the whole backoffice, phase by phase and topic by topic.
@@ -251,7 +255,7 @@ flowchart LR
     RT --> DBL["db/ and repo_crm_*<br/>read and write SQLite"]
     RT --> AIL["ai/<br/>picks, backtest, explain"]
     RT --> RPT["report/<br/>PDFs and charts"]
-    RT --> BOF["backoffice/<br/>collectors, screening, briefings"]
+    RT --> BOF["backoffice/<br/>collectors, screening, equities"]
     EN --> CFG["config/<br/>assumptions, allocation, scoring, tax rules,<br/>questionnaire, disclosures"]
     EN --> DS["data/<br/>dataset loader (CSV in memory)"]
     AIL --> DS
@@ -274,10 +278,16 @@ flowchart LR
 | `customer_portal.py` | A customer's own CRM view, and **chat** (customer side and staff inbox). |
 | `crm_core.py`, `crm_extras.py`, `crm_phase3.py`, `crm_products.py`, `crm_reports.py` | The CRM: households, contacts, leads (including the public `crossword`/`lead` endpoints), opportunities, cases, KYC, holdings, SIPs, campaigns, commissions, reports, CSV import. |
 | `crm_auth.py` | Who may see which CRM rows (admin, relationship manager, compliance read-only). |
-| `backoffice.py` | Staff data APIs: markets, funds, PMS, derivatives, macro, briefings, screening, **risk-profiling report PDF**, **operations filings register**, recommended-funds list. |
+| `backoffice.py` | Staff data APIs: markets, funds, PMS, screening, **FH Next Wave**, **risk-profiling report PDF**, **operations filings register**, recommended-funds list. |
+| `equities.py` | **Equities**: NSE stock search, Yahoo Finance live quotes/fundamentals/charts, portfolios, baskets, watchlist, alerts, notes, technicals. |
+| `service_desk.py`, `hrms.py` | **Service desk** (ticketed voice/typed query logging, monthly report tracker) and **HRMS** (employees, letters, Indian payroll, payslips, attendance). |
+| `client_report.py`, `portfolio_review.py`, `xirr_review.py`, `monthly_report.py` | **Operations reporting**: universal statement scraper, XIRR & FY summary Client Report PDF, 16:9 Portfolio Review deck, XIRR Review, Monthly Bucket Report PDF + CRM/email. |
+| `category_returns.py`, `fund_performance.py`, `fund_tools.py`, `investment_proposal.py`, `valuation.py` | Mutual fund analytics: category returns, trailing/rolling/point-to-point performance, SIP/STP/SWP/overlap tools, lumpsum proposals, valuation parsing. |
+| `finance.py` | Customer **Personal finance** tracker (income, expenses, debts, savings) with deterministic summaries. |
 | `download.py` | **Download Content**: staff-only proxy to the cobalt container. |
-| `learn.py` | The Academy: lessons, quizzes, flashcards, XP, leaderboard. |
+| `learn.py` | The Academy: lessons, quizzes, flashcards, XP, leaderboard, NISM exam-prep modules. |
 | `admin.py`, `rm.py` | Admin control centre, relationship-manager helpers. |
+| `mcp_server.py`, `mcp_oauth.py` | **Model Context Protocol (`POST /mcp`)**: streamable HTTP MCP server with OAuth & personal staff tokens. |
 
 **Engine and support packages:**
 
@@ -342,17 +352,20 @@ the live server directly.
 | **Daily Data Refresh** (`daily-refresh.yml`) | `30 18 * * 1-5` (00:00 IST, Mon-Fri) | Rebuilds returns for every scheme from the AMFI file and mfapi.in; refuses to overwrite if the new file has under 90% of the old rows; then runs `backend/scripts/refresh_data.py` | `data/fundhorizon_mf_rag_dataset/all_schemes_metrics.csv`, `category_summary.csv`, `nav_monthly/*.csv` |
 | **Factsheet Links (browser)** (`factsheets-browser.yml`) | `30 2 * * *` (08:00 IST daily) | Opens fund-house websites in headless Chromium and collects factsheet download links | `data/factsheet_links/browser.json` |
 | **Fund Manager Profiles** (`manager-profiles.yml`) | `0 3 * * 0` (08:30 IST Sundays) | Refreshes fund manager profile data | `data/mf_manager_profiles.json` |
+| **Monthly AMC Managers Refresh** (`amc-managers-refresh.yml`) | `0 3 1 * *` (1st of month) | Ingests AMC monthly factsheets/disclosures | `data/mf_manager_cache/` |
+| **Monthly Capture Ratio Refresh** (`capture-ratio-refresh.yml`) | `0 4 8 * *` (8th of month) | Rebuilds up/down market capture ratios from AdvisorKhoj | `data/fundhorizon_mf_rag_dataset/capture_ratio.json` |
+| **Monthly Holdings Refresh** (`holdings-refresh.yml`) | `0 3 15 * *` (15th of month) | Ingests AMC monthly portfolio disclosures | `data/mf_holdings/` |
+| **TRI Refresh** (`tri-refresh.yml`) | `30 3 16 * *` (16th of month) | Refreshes NSE total-return index series | `data/mf_benchmark_tri.json` |
 | **Heavy Jobs (D1 / R2)** (`heavy-jobs.yml`) | `0 2 * * *` | Left over from the old Cloudflare-only design. **Not part of the live system.** | none that matter |
 
-All four can also be started by hand (**Actions** tab, then **Run workflow**).
+All scheduled data workflows with `workflow_dispatch` can also be started by hand (**Actions** tab, then **Run workflow**).
 
 > **Important to know.** A bot commit updates the *repository*. The running API holds a **copy of the dataset baked into its Docker
 > image**, so fresh bot data reaches the live site the next time the API is **redeployed** (section 12). Live NAVs for the backtest
 > are the exception: they are fetched from mfapi.in at request time (Way 3).
 
 **Way 2: the collector loop.** Inside the API container, `backoffice/collectors.py` checks every 60 seconds which sources are due,
-fetches them, and stores the numbers in SQLite. The back-office pages (Overview, Macro, Micro, Derivatives, Flows, Briefings,
-Data health) read from there.
+fetches them, and stores the numbers in SQLite. The back-office pages (Overview, PMS tracker, Mutual funds, Data health) read from there.
 
 | Source id | Feed | Runs every |
 |---|---|---|
@@ -360,15 +373,16 @@ Data health) read from there.
 | `SRC_RSS` | News headlines | 10 min |
 | `SRC_IN_YIELDS` | India government bond yields | 30 min |
 | `SRC_ECB`, `SRC_CBOE`, `SRC_TREASURY`, `SRC_FRED` | ECB rates, Cboe volatility, US Treasury yields, FRED series (FRED needs `FRED_API_KEY`) | 1 hour |
-| `SRC_AMFI`, `SRC_FACTSHEETS` | AMFI scheme master and NAV, factsheet source list | 6 hours |
+| `SRC_AMFI`, `SRC_FACTSHEETS`, `SRC_FH_SCORE` | AMFI scheme master and NAV, factsheet source list, FH score & Next Wave calculation | 6 hours |
 | `SRC_APMI` | PMS universe | 12 hours |
 | `SRC_AMFI_TER`, `SRC_SCREENING` | Expense ratios, fund screening funnel | 24 hours |
 
 After a failure a source retries soon instead of waiting its full interval. Each run is logged in `collector_runs`
 and shown on the Data health page.
 
-**Way 3: live look-ups.** The **backtest** under the AI fund picks calls `api.mfapi.in/mf/<code>` for each chosen fund
+**Way 3: live look-ups.** The **backtest** under AI fund picks (and Portfolio Review) calls `api.mfapi.in/mf/<code>` for each chosen fund
 (in parallel), keeps the result in memory for the day, and falls back to the monthly files shipped in the image if mfapi.in is down.
+**Equities** fetches live NSE quotes, fundamentals, and chart series from Yahoo Finance at request time.
 
 ### 8. The database
 
@@ -380,8 +394,10 @@ One SQLite file, `plans.db`, on the server's disk (mounted into the API containe
 | **Plans** | `plans` (stored request and result, by random UUID), `plan_ai_picks` (AI picks and the client's edits), `cas_sessions` | `routes.py`, `plan_picks.py` |
 | **CRM** | `households`, `household_members`, `contacts`, `leads`, `opportunities`, `activities`, `cases`, `holdings`, `sip_schedules`, `kyc_records`, `mandates`, `consents`, `campaigns`, `commissions`, `rm_teams`, `crm_list_views`, `audit_log` | `crm_*.py` |
 | **Chat** | `chat_messages` (one thread per customer) | `customer_portal.py` |
-| **Operations** | `operations_filings` (the filings register), `monthly_reports` (stored monthly reports) | `backoffice.py`, `monthly_report.py` |
-| **Market data** | `observations`, `instrument_registry`, `source_registry`, `collector_runs`, `briefings`, `news_items`, `option_*`, `flows`, `pms_*`, `mf_*`, `screening_*`, `mfref_*` | `backoffice/` collectors |
+| **Operations & reports** | `operations_filings`, `monthly_reports`, `client_report_attachments` | `backoffice.py`, `monthly_report.py`, `client_report.py` |
+| **Service desk & HRMS** | `service_queries`, `hrms_employees`, `hrms_payroll`, `hrms_letters` | `service_desk.py`, `hrms.py` |
+| **Equities & finance** | `equity_baskets`, `equity_holdings`, `finance_entries` | `equities.py`, `finance.py` |
+| **Market data** | `observations`, `instrument_registry`, `source_registry`, `collector_runs`, `news_items`, `option_*`, `flows`, `pms_*`, `mf_*`, `screening_*`, `mfref_*` | `backoffice/` collectors |
 | **Academy** | `learn_progress`, `quiz_attempts`, `card_reviews`, `xp_events`, `badges`, `learn_prefs` | `learn.py` |
 
 - **Migrations.** Alembic (`backend/alembic/`) creates and changes tables. The container refuses to start if migrations fail.
@@ -496,7 +512,11 @@ flowchart LR
 
 The guest login cannot open the staff inbox.
 
-**E. Operations: form filling, Paperwork Processing and Download Content**
+**E. Operations, Service Desk, Client Report & Portfolio Review**
+
+- **Client Report (`client_report.py`):** Universal statement scraper (CAS, CAMS, KFintech, ProAffluence, PMS factsheets), automatic mutual fund / PMS / direct equity classification, XIRR & FY summary tables, investment matrices, PMS section, attached source statements (stored in SQLite with 6h TTL), and a live PDF preview with per-section order, layout controls, and explain-on-hover workings.
+- **Portfolio Review (`portfolio_review.py`) & XIRR Review (`xirr_review.py`):** Parses uploaded client statements, aligns benchmark NAV readings to each fund's exact investment dates, computes a 4-index Nifty matrix, and renders a 16:9 Portfolio Review PDF deck (with optional Fund Horizon branding) saved/emailed to the CRM.
+- **Service Desk (`service_desk.py`):** Logs incoming service queries by voice dictation or typing with ticket codes, priorities, lifecycle progression, daily log export, and the monthly report send tracker.
 
 ```mermaid
 flowchart TB
@@ -611,9 +631,10 @@ backup cron job.
 
 | Check | Command | Covers |
 |---|---|---|
-| Backend tests | `make test` (pytest) | Engine, API, AI picks and backtest, PDFs (including fonts), chat, downloads, compliance wording. |
-| Font and wording lint | `npm run lint` in `frontend/` | Google Sans only; no banned compliance words in the UI. The build also runs the font check. |
-| End to end | Playwright (`frontend/e2e/`) | Wizard, plan view, PDF download, fonts. |
+| Backend tests | `make test` (pytest) | Engine, API, AI picks and backtest, PDFs (including Google Sans fonts), chat, downloads, compliance wording, `/health/core` floors. |
+| Font, copy & type lint | `make lint` | Ruff, ESLint, `tsc --noEmit`, `check-copy.mjs` (banned compliance words), `check-fonts.mjs` (Google Sans only). |
+| End to end | Playwright (`frontend/e2e/`) | Wizard, plan view, PDF download, computed fonts. |
+| Table pagination | `DEFAULT_PAGE_SIZE = 100` | Every paginated table/list defaults to 100 rows (`frontend/lib/pagination.ts`). |
 
 ### 15. Glossary (for non-engineers)
 
@@ -656,7 +677,7 @@ flowchart LR
       P["report/<br/>ReportLab + matplotlib"]
       C["config/<br/>assumptions, allocation, scoring,<br/>tax rules + catalog, disclosures"]
     end
-    D[("Dataset in memory<br/>3,638 schemes<br/>month-end NAVs")]
+    D[("Dataset in memory<br/>3,673 schemes<br/>month-end NAVs")]
     S[("Plans, CAS sessions,<br/>scheme directory<br/>SQLite or PostgreSQL")]
     G["GitHub Action<br/>daily data refresh"]
     W -- "JSON over HTTPS" --> R
@@ -781,7 +802,7 @@ moves to debt and liquid funds. A goal under three years holds no equity and no 
 
 ```mermaid
 flowchart TD
-    ALL["3,638 schemes in the dataset"] --> F1{"Regular plan,<br/>Growth option?"}
+    ALL["3,673 schemes in the dataset"] --> F1{"Regular plan,<br/>Growth option?"}
     F1 -- no --> X["Dropped (Direct plans are kept for a<br/>future cost comparison only)"]
     F1 -- yes --> F2{"Clean data?<br/>not segregated, stale,<br/>flat or shocked"}
     F2 -- no --> X
@@ -985,6 +1006,12 @@ Plans **expire after `FH_PLAN_TTL_DAYS` (default 30)** and can be deleted by id.
 | POST | `/api/rag/ingest` | build the knowledge base |
 | POST | `/api/ai/explain/{plan,fund,cas,tax}` | optional plain-English explanation |
 | — | `/api/admin/*` | admin control center (set `FH_ADMIN_KEY`) |
+| — | `/api/crm/*` | CRM households, contacts, leads, opportunities, cases, KYC, holdings, SIPs, reports |
+| — | `/api/backoffice/*` | PMS tracker, MF screener & FH Next Wave, Equities, HRMS, Risk profiling, Operations |
+| — | `/api/service-desk/*` | incoming service queries (voice/typed) and monthly report send tracker |
+| — | `/api/client-report/*`, `/api/portfolio-review/*`, `/api/xirr-review/*`, `/api/monthly-report/*` | statement scraping, XIRR, live PDF preview, 16:9 review deck, monthly bucket report |
+| — | `/api/finance/*` | customer personal finance tracker |
+| POST | `/mcp` | Model Context Protocol (MCP) server for Claude (OAuth / personal staff token) |
 
 Validation errors return `422` with a readable message.
 

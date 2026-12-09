@@ -3716,7 +3716,7 @@
   {
    "period": "2026-10",
    "title": "Invesco Mutual Fund factsheet 2026-10",
-   "url": "https://www.invescomutualfund.com/docs/default-source/fact-sheet/invesco-factsheet-october-2026.pdf?sfvrsn=d76e13cd_1"
+   "url": "https://www.invescomutualfund.com/docs/default-source/factsheet/invesco-mf-factsheet-october-2026.pdf"
   },
   {
    "period": "2026-09",
@@ -6211,6 +6211,11 @@
   }
  ],
  "ppfas": [
+  {
+   "period": "2026-11",
+   "title": "PPFAS Mutual Fund factsheet 2026-11",
+   "url": "https://amc.ppfas.com/downloads/factsheet/2026/ppfas-mf-factsheet-for-November-2026.pdf?09122026"
+  },
   {
    "period": "2026-10",
    "title": "PPFAS Mutual Fund factsheet 2026-10",

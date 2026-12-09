@@ -356,7 +356,6 @@ the live server directly.
 | **Monthly Capture Ratio Refresh** (`capture-ratio-refresh.yml`) | `0 4 8 * *` (8th of month) | Rebuilds up/down market capture ratios from AdvisorKhoj | `data/fundhorizon_mf_rag_dataset/capture_ratio.json` |
 | **Monthly Holdings Refresh** (`holdings-refresh.yml`) | `0 3 15 * *` (15th of month) | Ingests AMC monthly portfolio disclosures | `data/mf_holdings/` |
 | **TRI Refresh** (`tri-refresh.yml`) | `30 3 16 * *` (16th of month) | Refreshes NSE total-return index series | `data/mf_benchmark_tri.json` |
-| **Heavy Jobs (D1 / R2)** (`heavy-jobs.yml`) | `0 2 * * *` | Left over from the old Cloudflare-only design. **Not part of the live system.** | none that matter |
 
 All scheduled data workflows with `workflow_dispatch` can also be started by hand (**Actions** tab, then **Run workflow**).
 
@@ -617,17 +616,7 @@ container with these settings:
 **On the server, things that run by themselves:** `docker` (containers `fh-api` and `cobalt`, both restart automatically), the `cloudflared` service (the tunnel), and a daily
 backup cron job.
 
-### 13. Retired and unused parts (kept so nothing is lost)
-
-| Item | Status |
-|---|---|
-| **Railway** (old host) | Retired. `deploy/web.Dockerfile` and the "Deploy (Railway)" notes were for it. |
-| **Cloudflare Python Worker API** (`backend/src/entry.py`, `backend/app/worker_app.py`, `backend/wrangler.jsonc`) and the Worker `fund-horizon-api` | An earlier attempt to run the API on Cloudflare's free plan. It only covers part of the routes and is **not used**. |
-| **Cloudflare D1 and R2** | D1 holds an old snapshot; R2 bucket `fund-horizon-files` exists. Neither is read by the live API. |
-| **`heavy-jobs.yml`** | Belongs to that Worker design. |
-| **Internal-network option** (`deploy/compose.internal.yml`, nginx) | An alternative for hosting inside an office network; not in use. |
-
-### 14. Quality gates
+### 13. Quality gates
 
 | Check | Command | Covers |
 |---|---|---|
@@ -636,7 +625,7 @@ backup cron job.
 | End to end | Playwright (`frontend/e2e/`) | Wizard, plan view, PDF download, computed fonts. |
 | Table pagination | `DEFAULT_PAGE_SIZE = 100` | Every paginated table/list defaults to 100 rows (`frontend/lib/pagination.ts`). |
 
-### 15. Glossary (for non-engineers)
+### 14. Glossary (for non-engineers)
 
 | Term | Meaning |
 |---|---|
@@ -925,7 +914,6 @@ frontend/                                               Next.js 14 (App Router),
 data/fundhorizon_mf_rag_dataset/                        metrics CSV + month-end NAVs (as of 2026-10-09)
 deploy/                                                 Dockerfiles and the server redeploy script
 docs/                                                   ARCHITECTURE, ASSUMPTIONS, VERIFICATION, images
-PHASE_*_REPORT.md, ADMIN_PANEL_REPORT.md                what each build phase changed and how it was verified
 ```
 
 ## Configure assumptions
@@ -1017,7 +1005,7 @@ Validation errors return `422` with a readable message.
 
 ## Deploy
 
-The live site runs on **Cloudflare (web) and AWS EC2 (API)**; Railway is retired. The full, current procedure is in
+The live site runs on **Cloudflare (web) and AWS EC2 (API)**. The full, current procedure is in
 [System architecture, section 12](#12-deploying-and-operating).
 Free self-hosted n8n for the monthly client
 reports runs on the same EC2; see [`automation/n8n/README.md`](automation/n8n/README.md).
@@ -1035,7 +1023,7 @@ reports runs on the same EC2; see [`automation/n8n/README.md`](automation/n8n/RE
 | Wording | tests (including the tax YAML) and `frontend/scripts/check-copy.mjs` block "best", "guaranteed", "advice", "advisory" in code and UI copy |
 | Privacy | no PAN, phone, email or address fields in the planner; first name and age only; consent checkbox; CAS files are never stored |
 
-Per-phase results are in the `PHASE_*_REPORT.md` files and [`docs/VERIFICATION.md`](docs/VERIFICATION.md).
+Verification details are in [`docs/VERIFICATION.md`](docs/VERIFICATION.md).
 Decisions made where the brief was ambiguous are in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 **Out of scope:** payments or orders, KYC, filing returns, tax for NRIs and HUFs, international funds, Direct-plan recommendations.

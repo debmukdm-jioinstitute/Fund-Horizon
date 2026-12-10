@@ -1553,6 +1553,11 @@
  ],
  "sbi": [
   {
+   "period": "2026-11",
+   "title": "SBI Mutual Fund factsheet 2026-11",
+   "url": "https://www.sbimf.com/docs/default-source/scheme-factsheets/sbi-mf-passives-(index-etf-fof)-factsheet-november-2026.pdf?sfvrsn=76383bb0_4"
+  },
+  {
    "period": "2026-10",
    "title": "SBI Mutual Fund factsheet 2026-10",
    "url": "https://www.sbimf.com/docs/default-source/scheme-factsheets/sbi-mf-passives-(index-etf-fof)-factsheet-october-2026.pdf?sfvrsn=31aac8a3_4"
@@ -2501,6 +2506,11 @@
   }
  ],
  "baroda_bnp": [
+  {
+   "period": "2026-11",
+   "title": "Baroda BNP Paribas Mutual Fund factsheet 2026-11",
+   "url": "https://www.barodabnpparibasmf.in/assets/download_documents/BBNPP_MF_Fund_Facts_November_2026_21268.pdf"
+  },
   {
    "period": "2026-10",
    "title": "Baroda BNP Paribas Mutual Fund factsheet 2026-10",
@@ -3716,7 +3726,7 @@
   {
    "period": "2026-10",
    "title": "Invesco Mutual Fund factsheet 2026-10",
-   "url": "https://www.invescomutualfund.com/docs/default-source/factsheet/invesco-mf-factsheet-october-2026.pdf"
+   "url": "https://www.invescomutualfund.com/docs/default-source/fact-sheet/invesco-factsheet-october-2026.pdf?sfvrsn=d76e13cd_1"
   },
   {
    "period": "2026-09",
@@ -5543,6 +5553,11 @@
  ],
  "capitalmind": [
   {
+   "period": "2026-11",
+   "title": "Capitalmind Mutual Fund factsheet 2026-11",
+   "url": "https://capitalmindmf.com/uploads/Capitalmind_Mutual_Fund_Factsheet_November_2026_734a489339.pdf"
+  },
+  {
    "period": "2026-10",
    "title": "Capitalmind Mutual Fund factsheet 2026-10",
    "url": "https://capitalmindmf.com/uploads/Capitalmind_Mutual_Fund_Factsheet_October_2026_e628711820.pdf"
@@ -6030,6 +6045,11 @@
   }
  ],
  "absl": [
+  {
+   "period": "2026-12",
+   "title": "Aditya Birla Sun Life Mutual Fund factsheet 2026-12",
+   "url": "https://mutualfund.adityabirlacapital.com/-/media/bsl/files/resources/factsheets/2026/absl-sebi-factsheet_december-2026.pdf"
+  },
   {
    "period": "2026-11",
    "title": "Aditya Birla Sun Life Mutual Fund factsheet 2026-11",
@@ -7014,6 +7034,11 @@
  ],
  "zerodha": [
   {
+   "period": "2026-11",
+   "title": "Zerodha Mutual Fund factsheet 2026-11",
+   "url": "https://assets.zerodhafundhouse.com/offer-documents/factsheet/Factsheet%20-%20Nov%2026.pdf"
+  },
+  {
    "period": "2026-10",
    "title": "Zerodha Mutual Fund factsheet 2026-10",
    "url": "https://assets.zerodhafundhouse.com/offer-documents/factsheet/Factsheet%20-%20Oct%2026.pdf"
@@ -7528,6 +7553,11 @@
  ],
  "abakkus": [
   {
+   "period": "2026-11",
+   "title": "Abakkus Mutual Fund factsheet 2026-11",
+   "url": "https://www.abakkusmf.com/uploads/Abakkus_Mutual_Fund_Factsheet_November_2026_68f18f804a.pdf"
+  },
+  {
    "period": "2026-10",
    "title": "Abakkus Mutual Fund factsheet 2026-10",
    "url": "https://www.abakkusmf.com/uploads/Abakkus_Mutual_Fund_Factsheet_October_2026_33449ca79d.pdf"
@@ -7584,6 +7614,11 @@
   }
  ],
  "jm": [
+  {
+   "period": "2026-12",
+   "title": "JM Financial Mutual Fund factsheet 2026-12",
+   "url": "https://www.jmfinancialmf.com/CMS/downloads/Factsheet/Factsheet/Factsheet%20December%202026.pdf"
+  },
   {
    "period": "2026-11",
    "title": "JM Financial Mutual Fund factsheet 2026-11",

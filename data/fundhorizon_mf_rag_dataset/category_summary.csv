@@ -8,22 +8,22 @@ Debt Scheme - Gilt Fund,28,0.0417,0.0589,0.0553,0.0648,0.031,-0.1841,-0.0385
 Debt Scheme - Liquid Fund,50,0.0651,0.068,0.0637,0.0604,0.0017,1.7152,-0.0001
 Debt Scheme - Medium Duration Fund,2,0.0493,0.0801,0.0674,0.0684,0.0146,1.0199,-0.0125
 Debt Scheme - Money Market Fund,27,0.0636,0.0717,0.0669,0.0658,0.0043,1.5211,-0.0015
-Debt Scheme - Overnight Fund,45,0.0524,0.0592,0.0577,0.0526,0.0011,-5.3539,0.0
+Debt Scheme - Overnight Fund,41,0.0524,0.0592,0.0577,0.0526,0.0011,-5.2806,0.0
 Debt Scheme - Short Duration Fund,6,0.0442,0.0691,0.0631,0.0679,0.0102,0.393,-0.0065
 Debt Scheme - Ultra Short Duration Fund,8,0.0607,0.0683,0.0634,0.053,0.0039,0.762,-0.001
 ELSS,11,0.0763,0.1156,0.1161,0.1104,0.1532,0.2692,-0.2219
 Equity Scheme - Contra Fund,5,0.008,0.1027,0.1404,0.1607,0.1371,0.2577,-0.1756
 Equity Scheme - Dividend Yield Fund,18,0.0428,0.0894,0.1239,0.1343,0.1429,0.1847,-0.2019
-Equity Scheme - ELSS,34,0.0382,0.1005,0.1144,0.1411,0.1375,0.2397,-0.1783
+Equity Scheme - ELSS,31,0.0434,0.1011,0.115,0.1401,0.1375,0.2486,-0.1789
 Equity Scheme - Flexi Cap Fund,60,0.0842,0.1107,0.1127,0.14,0.1431,0.2969,-0.1852
 Equity Scheme - Focused Fund,36,0.073,0.1163,0.1134,0.1407,0.1484,0.3226,-0.1784
-Equity Scheme - Large & Mid Cap Fund,41,0.0639,0.1145,0.1199,0.1429,0.1505,0.3092,-0.1878
+Equity Scheme - Large & Mid Cap Fund,42,0.064,0.1145,0.1199,0.1429,0.1505,0.3092,-0.1878
 Equity Scheme - Large Cap Fund,46,0.0388,0.0984,0.1016,0.1271,0.1352,0.2232,-0.1679
 Equity Scheme - Mid Cap Fund,38,0.0728,0.1255,0.1328,0.1552,0.1592,0.3601,-0.211
 Equity Scheme - Multi Cap Fund,34,0.0922,0.1223,0.1296,0.1636,0.153,0.3873,-0.202
 Equity Scheme - Sectoral/ Thematic,338,0.0517,0.1111,0.121,0.1453,0.1593,0.2711,-0.2117
 Equity Scheme - Small Cap Fund,48,0.1426,0.1214,0.1438,0.1679,0.1693,0.3202,-0.2434
-Equity Scheme - Value Fund,29,0.0231,0.0979,0.1331,0.1455,0.1489,0.2084,-0.1831
+Equity Scheme - Value Fund,28,0.0249,0.0973,0.1306,0.1439,0.1443,0.2066,-0.1832
 Equity Schemes - Contra Fund,6,0.0624,0.1372,0.1381,0.1642,0.1518,0.4698,-0.1884
 Equity Schemes - Dividend Yield Fund,6,0.0105,0.1164,0.1358,0.147,0.1294,0.3954,-0.1724
 Equity Schemes - ELSS- Tax Saver Fund,43,0.0634,0.1075,0.1124,0.145,0.144,0.288,-0.1859
@@ -35,22 +35,22 @@ Equity Schemes - Mid Cap Fund,28,0.1291,0.1579,0.1536,0.1765,0.1691,0.5262,-0.21
 Equity Schemes - Multi Cap Fund,31,0.0679,0.1292,0.1493,0.1543,0.151,0.4033,-0.1879
 Equity Schemes - Sectoral Fund,40,0.0865,0.1315,0.1578,0.1571,0.1641,0.3745,-0.1746
 Equity Schemes - Small Cap Fund,22,0.1789,0.1204,0.1337,0.1753,0.1676,0.3395,-0.2298
-Equity Schemes - Thematic Fund,118,0.0709,0.1229,0.1242,0.1521,0.165,0.3064,-0.2344
-Equity Schemes - Value Fund,17,0.042,0.1065,0.1217,0.1428,0.1423,0.296,-0.1763
-Exchange Traded Funds (ETFs) - Debt ETF,2,0.047,,,,,,
+Equity Schemes - Thematic Fund,120,0.0679,0.1229,0.1242,0.1521,0.165,0.3064,-0.2344
+Equity Schemes - Value Fund,18,0.0347,0.1037,0.1245,0.1428,0.1414,0.2699,-0.183
+Exchange Traded Funds (ETFs) - Debt ETF,5,0.0459,,,,,,
 Exchange Traded Funds (ETFs) - Equity ETF,14,0.0466,0.1193,0.122,0.1322,0.1713,0.2987,-0.2068
 Exchange Traded Funds (ETFs) - Gold ETF,6,0.0,0.2568,0.207,0.1526,0.2032,0.9772,-0.3051
 Exchange Traded Funds (ETFs) - Other ETF,2,0.0503,,,,,,
 Exchange Traded Funds (ETFs) - Silver ETF,2,-0.1602,0.266,,,0.3814,0.5601,-0.6146
-Fund of Funds Scheme (Domestic) - Fund of Funds Scheme (Domestic),141,0.0462,0.1452,0.1109,0.1264,0.1891,0.527,-0.2654
+Fund of Funds Scheme (Domestic) - Fund of Funds Scheme (Domestic),140,0.0462,0.1452,0.1109,0.1264,0.1891,0.527,-0.2654
 Hybrid Scheme - Aggressive Hybrid Fund,27,0.0634,0.0994,0.1014,0.1172,0.1083,0.3246,-0.1345
 Hybrid Scheme - Arbitrage Fund,44,0.0614,0.0679,0.0628,0.0599,0.012,0.2229,-0.0048
 Hybrid Scheme - Balanced Hybrid Fund,2,,,,,,,
 Hybrid Scheme - Conservative Hybrid Fund,12,0.0336,0.071,0.0655,0.0665,0.0359,0.1356,-0.0371
 Hybrid Scheme - Dynamic Asset Allocation or Balanced Advantage,44,0.0525,0.086,0.0896,0.1024,0.0872,0.2573,-0.0915
-Hybrid Scheme - Equity Savings,28,0.0453,0.0745,0.0753,0.0866,0.0441,0.2286,-0.0402
-Hybrid Scheme - Multi Asset Allocation,29,0.0544,0.1228,0.1202,0.1147,0.0941,0.6245,-0.1036
-Hybrid Schemes - Aggressive Hybrid Fund,27,0.0533,0.1015,0.0971,0.1232,0.1088,0.3267,-0.1358
+Hybrid Scheme - Equity Savings,27,0.0453,0.0746,0.0768,0.0871,0.0479,0.2332,-0.045
+Hybrid Scheme - Multi Asset Allocation,32,0.053,0.1228,0.1202,0.1147,0.0941,0.6245,-0.1036
+Hybrid Schemes - Aggressive Hybrid Fund,32,0.0479,0.1019,0.0971,0.1247,0.1086,0.3296,-0.1349
 Hybrid Schemes - Arbitrage Fund,33,0.0597,0.0671,0.0642,0.0576,0.0122,0.1714,-0.0047
 Hybrid Schemes - Balanced Advantage Fund/ Dynamic Asset Allocation,32,0.049,0.0905,0.0933,0.1078,0.0853,0.2974,-0.1008
 Hybrid Schemes - Balanced Hybrid Fund,6,0.0599,0.0981,,,0.0758,0.429,-0.0782
@@ -78,16 +78,16 @@ Income/Debt Oriented Schemes - Short Term Fund,43,0.0431,0.0691,0.0614,0.0631,0.
 Income/Debt Oriented Schemes - Ultra Short Term Fund,43,0.0623,0.0697,0.0643,0.0637,0.0038,1.2117,-0.001
 Income/Debt Oriented Schemes - Ultra Short to Short Term Fund,56,0.0561,0.0697,0.064,0.0639,0.005,0.8875,-0.0023
 Index Funds - Debt Funds,39,0.0508,0.072,,,0.0097,0.7224,-0.0069
-Index Funds - Equity Funds,177,0.047,0.1039,0.1161,,0.1649,0.2517,-0.2118
+Index Funds - Equity Funds,179,0.047,0.1039,0.1161,,0.1649,0.2517,-0.2118
 Index Funds - Hybrid Fund,5,,,,,,,
 Life Cycle Funds - Life Cycle Fund with Maturity of 10 Years,1,,,,,,,
 Life Cycle Funds - Life Cycle Fund with Maturity of 15 Years,1,,,,,,,
 Life Cycle Funds - Life Cycle Fund with Maturity of 30 Years,2,,,,,,,
 Life Cycle Funds - Life Cycle Fund with Maturity of 5 Years,1,,,,,,,
-Other Scheme - FoF Domestic,162,0.0328,0.109,0.1012,0.1104,0.1177,0.4679,-0.1533
+Other Scheme - FoF Domestic,161,0.0328,0.109,0.1012,0.1104,0.1177,0.4679,-0.1533
 Other Scheme - FoF Overseas,60,0.0502,0.1551,0.0941,0.1097,0.1919,0.4685,-0.2167
 Other Scheme - Gold ETF,5,0.0009,0.2604,0.2073,0.1518,0.201,1.0054,-0.3084
-Other Scheme - Index Funds,498,0.0455,0.0744,0.0908,0.1274,0.1364,0.2674,-0.1564
+Other Scheme - Index Funds,503,0.0456,0.0744,0.0908,0.1274,0.1364,0.2674,-0.1565
 Other Scheme - Other  ETFs,25,0.0267,0.0892,0.0915,0.1321,0.143,0.1586,-0.1992
 Overseas Fund of Funds - Fund of Funds investing overseas,38,0.0425,0.1683,0.0788,0.1025,0.2041,0.5694,-0.2393
 Solution Oriented Scheme - Children’s Fund,19,0.0529,0.0899,0.0971,0.1127,0.1306,0.1694,-0.1589
